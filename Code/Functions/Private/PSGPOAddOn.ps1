@@ -46,7 +46,9 @@
       BeforeApproval  param($Directory, $Gpo): called before a pending GPO is approved (the
                   console and Approve-PSGPO). Its error refuses the approval, with its message.
     Their settings for the domain are in AddOns.<name> of the configuration of the domain
-    (Get-PSGPOAddOnConfiguration, Save-PSGPOAddOnConfiguration).
+    (Get-PSGPOAddOnConfiguration, Save-PSGPOAddOnConfiguration), and their texts in the language
+    of the interface (Get-PSGPOInterfaceLanguage): public commands, the API of the add-ons
+    besides their hooks, so that an add-on that follows the Gallery never calls the inside of HGPM.
     A hook added to the contract keeps it: an add-on built before the hook works as it did, and
     one that uses it requires the version of HGPM that has it.
 #>
@@ -135,6 +137,24 @@ function Get-PSGPOAddOnCoreProblem {
     if ($requirement.Maximum -and $core -gt (ConvertTo-PSGPOCoreVersion $requirement.Maximum.Replace('*', "$([int]::MaxValue)"))) {
         return "$named takes HGPM $($requirement.Maximum) at most (MaximumVersion), HGPM $loaded is loaded: update $($Module.Name)."
     }
+}
+
+# A copy of settings of an add-on: its tables and its lists copied too, the other values as they
+# are (texts, numbers, booleans).
+function Copy-PSGPOAddOnSetting {
+    [CmdletBinding()]
+    param([AllowNull()] [object]$Value)
+
+    if ($Value -is [System.Collections.IDictionary]) {
+        $copy = @{}
+        foreach ($key in $Value.Keys) { $copy[$key] = Copy-PSGPOAddOnSetting -Value $Value[$key] }
+        return $copy
+    }
+    if ($Value -is [System.Collections.IList]) {
+        # The comma keeps a list of one, or an empty one, a list.
+        return , @(foreach ($item in $Value) { Copy-PSGPOAddOnSetting -Value $item })
+    }
+    $Value
 }
 
 # The add-ons installed whose package brings the HGPM loaded: their manifest requires it, and it
@@ -596,40 +616,4 @@ function Invoke-PSGPOAddOnBeforeApproval {
             throw $message
         }
     }
-}
-
-# The settings of an add-on in the configuration of the domain in use (AddOns.<Name>): a table,
-# empty when the domain has none.
-function Get-PSGPOAddOnConfiguration {
-    [CmdletBinding()]
-    [OutputType([hashtable])]
-    param([Parameter(Mandatory)] [ValidatePattern('^\w+$')] [string]$Name)
-
-    $addOns = (Get-PSGPOConfigurationData).AddOns
-    if ($addOns -is [hashtable] -and $addOns[$Name] -is [hashtable]) { return $addOns[$Name] }
-    @{}
-}
-
-# Writes the settings of an add-on in the configuration of the domain of $Directory (AddOns.<Name>),
-# the other settings as the domain has them: an administrator of the domain; $null or an empty table
-# removes them. Written in the audit log as every configuration saved.
-function Save-PSGPOAddOnConfiguration {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
-        [Parameter(Mandatory)] [ValidatePattern('^\w+$')] [string]$Name,
-        [AllowNull()] [hashtable]$Settings
-    )
-
-    # As the domain has it now: another console may have changed it.
-    Use-PSGPODomainConfiguration -Directory $Directory -Force
-    $state = $script:PSGPOConfigurationState
-    if ($state.Problem) { throw "The configuration of the domain $($state.Path) cannot be read, nothing is written: $($state.Problem)" }
-    $known = @{}
-    foreach ($key in $state.Override.Keys) { if ($key -ne 'AddOns') { $known[$key] = $state.Override[$key] } }
-    $addOns = @{}
-    if ($state.Override.AddOns -is [hashtable]) { foreach ($key in $state.Override.AddOns.Keys) { $addOns[$key] = $state.Override.AddOns[$key] } }
-    if ($Settings -and $Settings.Count) { $addOns[$Name] = $Settings } else { $addOns.Remove($Name) }
-    # The caller asked: its own confirmation, not that of the configuration.
-    Save-PSGPODomainConfiguration -Directory $Directory -Values (ConvertTo-PSGPOFlatConfiguration -Data $known) -AddOns $addOns -Confirm:$false
 }

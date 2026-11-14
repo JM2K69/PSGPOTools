@@ -465,6 +465,18 @@ Register-PSGPOAddOn -Name 'HGPM.TestFollows' -Contract 1 -Edition 'Follows'
             } finally { $env:PSGPOTOOLS_TEST_TICKET = $Before }
         }
 
+        It 'Gives an add-on the language of the interface, and the languages HGPM has' {
+            $Before = $script:PSGPOLanguage
+            try {
+                $null = Set-PSGPOLanguage -Language 'en-US'
+                Get-PSGPOInterfaceLanguage | Should -Be 'en-US'
+                $null = Set-PSGPOLanguage -Language 'fr-CA'
+                Get-PSGPOInterfaceLanguage | Should -Be 'fr-FR' -Because 'the translation of the same language'
+                @(Get-PSGPOInterfaceLanguage -ListAvailable) | Should -Contain 'en-US'
+                @(Get-PSGPOInterfaceLanguage -ListAvailable) | Should -Contain 'fr-FR'
+            } finally { $null = Set-PSGPOLanguage -Language $(if ($Before) { $Before } else { 'en-US' }) }
+        }
+
         It 'Refuses a format of report that does not fit: the add-on is not loaded' {
             $Save = { param($Html, $Path) }
             { Register-PSGPOAddOn -Name 'HGPM.Format1' -Version '1.0' -Contract 1 -ReportFormat 'pdf' } | Should -Throw '*each format is a hashtable*'

@@ -192,11 +192,30 @@ approver reads in the form, and the GPO stays pending.
 
 An add-on keeps its settings for the domain in the configuration of the domain, `AddOns.<name>`
 ([configuration](../reference/configuration.md#addons)): every console of the domain reads them,
-only an administrator of the domain writes them. In the module of HGPM:
-`Get-PSGPOAddOnConfiguration -Name Contoso` gives them, and
-`Save-PSGPOAddOnConfiguration -Directory $Directory -Name Contoso -Settings @{ ... }` writes them
-(`$null` removes them), the other settings as the domain has them, in the audit log as every
-configuration saved.
+only an administrator of the domain writes them.
+[`Get-PSGPOAddOnConfiguration -Name Contoso`](../reference/commands/get-psgpoaddonconfiguration.md)
+gives a copy of them (`-Directory`: those of its domain), and
+[`Save-PSGPOAddOnConfiguration -Directory $Directory -Name Contoso -Settings @{ ... }`](../reference/commands/save-psgpoaddonconfiguration.md)
+writes them (`$null` removes them), the other settings as the domain has them, in the audit log as
+every configuration saved. HGPM keeps them as they are: the add-on checks its own.
+
+### The language of the interface
+
+An add-on gives its texts in the language of the console:
+[`Get-PSGPOInterfaceLanguage`](../reference/commands/get-psgpointerfacelanguage.md) gives it
+(`en-US`, `fr-FR`), and `-ListAvailable` the languages HGPM has. The lines of `ApprovalNote` and the
+message of the error of `BeforeChange` or `BeforeApproval` are shown in the console as the add-on
+writes them. Outside a console, the commands stay in English, as those of PowerShell.
+
+```powershell
+$Texts = @{ 'en-US' = 'The GPO is linked nowhere.'; 'fr-FR' = "La GPO n'est liée nulle part." }
+$Text = $Texts[(Get-PSGPOInterfaceLanguage)]
+if (-not $Text) { $Text = $Texts['en-US'] }
+```
+
+These three commands and `Register-PSGPOAddOn` are the API of the add-ons, besides their hooks
+and the commands of HGPM: an add-on that follows the PowerShell Gallery uses only them, never the
+inside of the module, so that an update of HGPM leaves it working.
 
 ## Versions
 

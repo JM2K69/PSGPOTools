@@ -377,15 +377,26 @@ function ConvertTo-PSGPODataText {
     $lines.Add('@{')
     foreach ($key in @($Data.Keys | Sort-Object)) {
         if ($key -notmatch '^\w+$') { throw "The setting '$key' is not a name." }
-        $value = $Data[$key]
-        $text = if ($value -is [hashtable]) { ConvertTo-PSGPODataText -Data $value -Depth ($Depth + 1) }
-            elseif ($value -is [bool]) { if ($value) { '$true' } else { '$false' } }
-            elseif ($value -is [int] -or $value -is [long]) { "$value" }
-            else { "'" + ("$value" -replace "'", "''") + "'" }
-        $lines.Add("$indent$key = $text")
+        $lines.Add("$indent$key = $(ConvertTo-PSGPODataValueText -Value $Data[$key] -Depth ($Depth + 1))")
     }
     $lines.Add(('    ' * $Depth) + '}')
     $lines -join [Environment]::NewLine
+}
+
+# A value of a configuration as PowerShell data: a table, a boolean, a number, a list of them
+# (@('a', 'b'): the settings of the add-ons can hold some), else a text.
+function ConvertTo-PSGPODataValueText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([AllowNull()] [object]$Value, [int]$Depth = 0)
+
+    if ($Value -is [hashtable]) { return (ConvertTo-PSGPODataText -Data $Value -Depth $Depth) }
+    if ($Value -is [bool]) { return $(if ($Value) { '$true' } else { '$false' }) }
+    if ($Value -is [int] -or $Value -is [long]) { return "$Value" }
+    if ($Value -is [System.Collections.IList]) {
+        return '@(' + (@(foreach ($item in $Value) { ConvertTo-PSGPODataValueText -Value $item -Depth $Depth }) -join ', ') + ')'
+    }
+    "'" + ("$Value" -replace "'", "''") + "'"
 }
 
 # Writes the configuration of the domain of $Directory: the values it sets (by key), checked first

@@ -196,11 +196,32 @@ celui que l'approbateur lit dans le formulaire, et la GPO reste en attente.
 
 Un add-on garde ses réglages pour le domaine dans la configuration du domaine, `AddOns.<nom>`
 ([configuration](../reference/configuration.md#addons)) : toutes les consoles du domaine les
-lisent, seul un administrateur du domaine les écrit. Dans le module de HGPM :
-`Get-PSGPOAddOnConfiguration -Name Contoso` les donne, et
-`Save-PSGPOAddOnConfiguration -Directory $Directory -Name Contoso -Settings @{ ... }` les écrit
-(`$null` les retire), les autres réglages tels que le domaine les a, dans le journal d'audit comme
-toute configuration enregistrée.
+lisent, seul un administrateur du domaine les écrit.
+[`Get-PSGPOAddOnConfiguration -Name Contoso`](../reference/commands/get-psgpoaddonconfiguration.md)
+en donne une copie (`-Directory` : ceux de son domaine), et
+[`Save-PSGPOAddOnConfiguration -Directory $Directory -Name Contoso -Settings @{ ... }`](../reference/commands/save-psgpoaddonconfiguration.md)
+les écrit (`$null` les retire), les autres réglages tels que le domaine les a, dans le journal
+d'audit comme toute configuration enregistrée. HGPM les garde tels quels : l'add-on vérifie les
+siens.
+
+### La langue de l'interface
+
+Un add-on donne ses textes dans la langue de la console :
+[`Get-PSGPOInterfaceLanguage`](../reference/commands/get-psgpointerfacelanguage.md) la donne
+(`en-US`, `fr-FR`), et `-ListAvailable` les langues qu'a HGPM. Les lignes de `ApprovalNote` et le
+message de l'erreur de `BeforeChange` ou `BeforeApproval` s'affichent dans la console tels que
+l'add-on les écrit. Hors d'une console, les commandes restent en anglais, comme celles de
+PowerShell.
+
+```powershell
+$Texts = @{ 'en-US' = 'The GPO is linked nowhere.'; 'fr-FR' = "La GPO n'est liée nulle part." }
+$Text = $Texts[(Get-PSGPOInterfaceLanguage)]
+if (-not $Text) { $Text = $Texts['en-US'] }
+```
+
+Ces trois commandes et `Register-PSGPOAddOn` sont l'API des add-ons, en plus de leurs points
+d'accroche et des commandes de HGPM : un add-on qui suit la PowerShell Gallery n'utilise qu'elles,
+jamais l'intérieur du module, pour qu'une mise à jour de HGPM le laisse fonctionner.
 
 ## Versions
 

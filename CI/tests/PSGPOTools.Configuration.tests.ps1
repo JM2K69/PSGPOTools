@@ -110,6 +110,18 @@ InModuleScope -ModuleName HGPM {
             $Saved.AddOns.Contoso.Required | Should -BeTrue
             $Saved.AddOns.Fabrikam.Level | Should -Be 2
             (Get-PSGPOAddOnConfiguration -Name 'Fabrikam').Level | Should -Be 2 -Because 'the configuration is read again'
+            Save-PSGPOAddOnConfiguration -Directory $Domain -Name 'Fabrikam' -Settings @{ Level = 3 } -WhatIf
+            (ConvertFrom-PSGPOConfigurationByte -Bytes $Domain.ReadConfigurationFile()).AddOns.Fabrikam.Level | Should -Be 2 -Because '-WhatIf writes nothing'
+            $Copy = Get-PSGPOAddOnConfiguration -Name 'Fabrikam' -Directory $Domain
+            $Copy.Level = 9
+            (Get-PSGPOAddOnConfiguration -Name 'Fabrikam').Level | Should -Be 2 -Because 'the add-on gets a copy: its change is not a change of the configuration in use'
+            Save-PSGPOAddOnConfiguration -Directory $Domain -Name 'Fabrikam' -Settings @{ Rule = @{ Required = $true }; Groups = @('Tier1-Admins') }
+            $Copy = Get-PSGPOAddOnConfiguration -Name 'Fabrikam'
+            $Copy.Rule.Required = $false
+            $Copy.Groups[0] = 'Other'
+            $Kept = Get-PSGPOAddOnConfiguration -Name 'Fabrikam'
+            $Kept.Rule.Required | Should -BeTrue -Because 'its tables are copied too'
+            @($Kept.Groups) | Should -Be @('Tier1-Admins') -Because 'its lists are copied too, a list of one kept a list'
             Save-PSGPOAddOnConfiguration -Directory $Domain -Name 'Contoso' -Settings $null
             @((ConvertFrom-PSGPOConfigurationByte -Bytes $Domain.ReadConfigurationFile()).AddOns.Keys) | Should -Be @('Fabrikam')
 
