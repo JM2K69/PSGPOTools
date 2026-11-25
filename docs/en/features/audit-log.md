@@ -144,8 +144,12 @@ Audit = @{
 
 ### 3. The folders and their permissions
 
-`Initialize-PSGPOAuditShare` makes the folders of the tiers and writes their permissions from the
-roles. Again each time the groups of the tiers change: the files are kept.
+`Initialize-PSGPOAuditShare` makes the folders of the tiers and adds their permissions from the
+roles to those already there (the same entry is not doubled). Again each time the groups of the
+tiers change: the files are kept, the new groups added; the permissions of a group taken out of the
+configuration stay, to remove by hand. The share can also be the audit log of
+[OADUC](https://jm2k69.github.io/OADUC/en/features/audit-log/): its permissions stay, as
+`Initialize-OADUCAuditShare` leaves those of HGPM.
 
 ```powershell
 Initialize-PSGPOAuditShare -WhatIf
@@ -198,9 +202,10 @@ reach of the technicians. [Hardening](../technical/hardening.md#audit-log) says 
 ## Retention and archives
 
 The central log keeps `Audit.RetentionMonths` months (13 by default; `0` keeps everything): this
-month and the ones before it. `Invoke-PSGPOAuditRetention` puts the files of an older month, from
-every tier, in `Archive\audit-<yyyy-MM>.zip` (their folder in it), checks the archive holds them,
-then deletes them; a month already archived gets the files written since. The folder `Archive` has
+month and the ones before it. `Invoke-PSGPOAuditRetention` puts the files of HGPM of an older month,
+from every tier, in `Archive\audit-<yyyy-MM>.zip` (their folder in it), checks the archive holds
+them, then deletes them (on a log shared with OADUC, its files, `-oaduc`, and its archives,
+`audit-oaduc-<yyyy-MM>.zip`, are left to its own retention); a month already archived gets the files written since. The folder `Archive` has
 the permissions of the share: Tier 0 and the readers read it. The retention is written to the log
 itself (`PurgeAuditLog`).
 

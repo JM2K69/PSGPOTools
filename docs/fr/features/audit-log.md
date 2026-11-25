@@ -148,8 +148,12 @@ Audit = @{
 
 ### 3. Les dossiers et leurs droits
 
-`Initialize-PSGPOAuditShare` crée les dossiers des tiers et écrit leurs droits à partir des rôles.
-À relancer chaque fois que les groupes des tiers changent : les fichiers sont gardés.
+`Initialize-PSGPOAuditShare` crée les dossiers des tiers et ajoute leurs droits, à partir des
+rôles, à ceux déjà en place (une même entrée n'est pas doublée). À relancer chaque fois que les
+groupes des tiers changent : les fichiers sont gardés, les nouveaux groupes ajoutés ; les droits
+d'un groupe retiré de la configuration restent, à retirer à la main. Le partage peut aussi être le
+journal d'audit d'[OADUC](https://jm2k69.github.io/OADUC/fr/features/audit-log/) : ses droits
+restent, comme `Initialize-OADUCAuditShare` laisse ceux de HGPM.
 
 ```powershell
 Initialize-PSGPOAuditShare -WhatIf
@@ -208,9 +212,10 @@ une copie de chaque modification hors de portée des techniciens. Le
 ## Rétention et archives
 
 Le journal central garde `Audit.RetentionMonths` mois (13 par défaut ; `0` garde tout) : ce mois-ci
-et ceux d'avant. `Invoke-PSGPOAuditRetention` met les fichiers d'un mois plus ancien, de tous les
-tiers, dans `Archive\audit-<aaaa-MM>.zip` (avec leur dossier), vérifie que l'archive les contient,
-puis les supprime ; un mois déjà archivé reçoit les fichiers écrits depuis. Le dossier `Archive` a
+et ceux d'avant. `Invoke-PSGPOAuditRetention` met les fichiers de HGPM d'un mois plus ancien,
+de tous les tiers, dans `Archive\audit-<aaaa-MM>.zip` (avec leur dossier), vérifie que l'archive les
+contient, puis les supprime (sur un journal partagé avec OADUC, ses fichiers, `-oaduc`, et ses
+archives, `audit-oaduc-<aaaa-MM>.zip`, sont laissés à sa propre rétention) ; un mois déjà archivé reçoit les fichiers écrits depuis. Le dossier `Archive` a
 les droits du partage : le Tier 0 et les lecteurs le lisent. La rétention est écrite dans le
 journal lui-même (`PurgeAuditLog`).
 

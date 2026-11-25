@@ -387,6 +387,55 @@ InModuleScope -ModuleName HGPM {
             @($Acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-2001' }).Count | Should -Be 2
         }
 
+        It 'Adds its permissions to those of the folders already there, the share of OADUC: they stay, nothing is doubled (Windows)' -Skip:(-not $IsWindows) {
+            $Share = Join-Path $TestDrive "share-$([guid]::NewGuid())"
+            $Me = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+            # A folder OADUC prepared: a group of its own writes in Tier1.
+            $Tier1 = New-Item -ItemType Directory -Path (Join-Path $Share 'Tier1') -Force
+            $Oaduc = [System.Security.AccessControl.DirectorySecurity]::new()
+            $Oaduc.SetSecurityDescriptorSddlForm("D:P(A;OICI;0x1f01ff;;;$Me)(A;;0x1200ab;;;S-1-5-21-1-2-3-3001)", [System.Security.AccessControl.AccessControlSections]::Access)
+            [System.IO.FileSystemAclExtensions]::SetAccessControl([System.IO.DirectoryInfo]$Tier1, $Oaduc)
+            $Folders = @(Get-PSGPOAuditShareSddl -DomainAdminsSid $Me -Tier1 'S-1-5-21-1-2-3-2001')
+            $Rules = {
+                $Acl = [System.IO.FileSystemAclExtensions]::GetAccessControl([System.IO.DirectoryInfo](Get-Item (Join-Path $Share 'Tier1')))
+                $Acl.AreAccessRulesProtected | Should -BeTrue
+                @($Acl.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]))
+            }
+            Set-PSGPOAuditShareAcl -Path $Share -Folder $Folders -Confirm:$false
+            $First = & $Rules
+            @($First | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-3001' }).Count | Should -Be 1 -Because 'the group of OADUC keeps its right'
+            @($First | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-2001' }).Count | Should -Be 2 -Because 'the writers of Tier 1 of HGPM are added'
+            Set-PSGPOAuditShareAcl -Path $Share -Folder $Folders -Confirm:$false
+            @(& $Rules).Count | Should -Be $First.Count -Because 'written again, nothing is doubled'
+        }
+
+        It 'Adds its permissions to those of a folder of a share on Linux, with the Python bindings of Samba' -Skip:($IsWindows -or -not (Get-Command -Name 'python3' -CommandType Application -ErrorAction SilentlyContinue)) {
+            # The function merge of the script that writes the permissions, run as it is.
+            $Merge = [regex]::Match($script:PSGPOAuditSharePython, '(?ms)^def merge\(.*?^    return result$').Value
+            $Merge | Should -Not -BeNullOrEmpty
+            $Test = @"
+import sys
+from samba.dcerpc import security
+domain = security.dom_sid('S-1-5-32')
+$Merge
+oaduc = security.descriptor.from_sddl('D:P(A;OICI;0x1f01ff;;;SY)(A;;0x1200ab;;;S-1-5-21-1-2-3-3001)(A;OICIID;0x1200a9;;;S-1-5-21-1-2-3-9999)', domain)
+given = security.descriptor.from_sddl('D:P(A;OICI;0x1f01ff;;;SY)(A;;0x1200ab;;;S-1-5-21-1-2-3-2000)', domain)
+once = merge(oaduc, given)
+twice = merge(once, given)
+print(once.as_sddl(domain))
+print(twice.as_sddl(domain))
+"@
+            $Output = @(& python3 -c $Test 2>&1)
+            if ($LASTEXITCODE -and "$Output" -match 'No module named .samba') { Set-ItResult -Skipped -Because 'the Samba Python bindings are not installed' ; return }
+            $LASTEXITCODE | Should -Be 0 -Because "$Output"
+            $Output[0] | Should -BeLike 'D:P*' -Because 'protected'
+            $Output[0] | Should -BeLike '*S-1-5-21-1-2-3-3001*' -Because 'the entry of OADUC stays'
+            $Output[0] | Should -BeLike '*S-1-5-21-1-2-3-2000*' -Because 'the entry of HGPM is added'
+            $Output[0] | Should -Not -BeLike '*S-1-5-21-1-2-3-9999*' -Because 'an inherited entry is not kept in a protected DACL'
+            ([regex]::Matches($Output[0], ';SY\)')).Count | Should -Be 1 -Because 'the same entry is not doubled'
+            $Output[1] | Should -Be $Output[0] -Because 'written again, nothing changes'
+        }
+
         It 'Reads the groups of the roles in the domain, then prepares the share' {
             $script:Before = $script:PSGPOConfigurationState.Override
             try {

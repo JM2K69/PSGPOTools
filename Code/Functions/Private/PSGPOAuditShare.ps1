@@ -1,7 +1,8 @@
 <#
     The share of the central audit log, prepared by Initialize-PSGPOAuditShare: a folder per tier,
-    and the permissions of the roles (the DACLs are protected: nothing is inherited from the
-    share, nothing given to whoever is not named).
+    and the permissions of the roles, added to those already there (the share can be the one of
+    OADUC, whose permissions stay; the same entry is not doubled). The DACLs are protected: nothing
+    is inherited from the share.
 
     - The share and each folder: the administrators (SYSTEM, Administrators, Domain Admins) have
       full control.
@@ -93,14 +94,36 @@ creds.set_smb_signing(SMB_SIGNING_REQUIRED)
 s3_lp = s3param.get_context()
 if lp.configfile:
     s3_lp.load(lp.configfile)
-conn = libsmb.Conn(server, share, lp=s3_lp, creds=creds)
 domain = security.dom_sid('S-1-5-32')
+
+# The entries of a folder kept, those given added when not there: the share can be the one of
+# OADUC, whose permissions stay. The DACL is protected: an inherited entry is not kept.
+def merge(current, given):
+    result = security.descriptor.from_sddl('D:P', domain)
+    seen = set()
+    for descriptor in (current, given):
+        if descriptor is None or descriptor.dacl is None:
+            continue
+        for ace in descriptor.dacl.aces:
+            if ace.flags & security.SEC_ACE_FLAG_INHERITED_ACE:
+                continue
+            key = (ace.type, ace.flags, ace.access_mask, str(ace.trustee))
+            if key in seen:
+                continue
+            seen.add(key)
+            result.dacl_add(ace)
+    return result
+
+conn = libsmb.Conn(server, share, lp=s3_lp, creds=creds)
 pairs = sys.argv[3:]
 for index in range(0, len(pairs), 2):
     path, sddl = pairs[index], pairs[index + 1]
+    current = None
     if path and not conn.chkpath(path):
         conn.mkdir(path)
-    descriptor = security.descriptor.from_sddl(sddl, domain)
+    else:
+        current = conn.get_acl(path, security.SECINFO_DACL)
+    descriptor = merge(current, security.descriptor.from_sddl(sddl, domain))
     conn.set_acl(path, descriptor, security.SECINFO_DACL | security.SECINFO_PROTECTED_DACL)
     print(path)
 # Samba does not pass the permissions of a folder to the files it holds already: the owner of each
@@ -151,9 +174,15 @@ function Set-PSGPOAuditShareAcl {
     foreach ($item in $Folder) {
         $full = if ($item.Folder) { Join-Path $Path $item.Folder } else { $Path }
         # The root of a share exists: New-Item would try to make \\server itself.
-        $directory = if (Test-Path -LiteralPath $full -PathType Container) { Get-Item -LiteralPath $full -Force } else { New-Item -ItemType Directory -Path $full -Force -ErrorAction Stop }
-        $security = [System.Security.AccessControl.DirectorySecurity]::new()
-        $security.SetSecurityDescriptorSddlForm($item.Sddl, [System.Security.AccessControl.AccessControlSections]::Access)
+        $exists = Test-Path -LiteralPath $full -PathType Container
+        $directory = if ($exists) { Get-Item -LiteralPath $full -Force } else { New-Item -ItemType Directory -Path $full -Force -ErrorAction Stop }
+        # The entries of the folder kept, those of HGPM added (AddAccessRule merges the same entry):
+        # the share can be the one of OADUC, whose permissions stay. Protected: nothing inherited.
+        $security = if ($exists) { [System.IO.FileSystemAclExtensions]::GetAccessControl([System.IO.DirectoryInfo]$directory, [System.Security.AccessControl.AccessControlSections]::Access) } else { [System.Security.AccessControl.DirectorySecurity]::new() }
+        $security.SetAccessRuleProtection($true, $false)
+        $given = [System.Security.AccessControl.DirectorySecurity]::new()
+        $given.SetSecurityDescriptorSddlForm($item.Sddl, [System.Security.AccessControl.AccessControlSections]::Access)
+        foreach ($rule in $given.GetAccessRules($true, $false, [System.Security.Principal.SecurityIdentifier])) { $security.AddAccessRule($rule) }
         [System.IO.FileSystemAclExtensions]::SetAccessControl([System.IO.DirectoryInfo]$directory, $security)
     }
 }

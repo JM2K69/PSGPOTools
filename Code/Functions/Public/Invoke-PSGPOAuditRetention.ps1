@@ -7,7 +7,9 @@ function Invoke-PSGPOAuditRetention {
         month and the ones before it. The files of an older month, in every folder of the log (the
         tiers of the central log), go to a .zip of the folder Archive of the log,
         Archive\audit-<yyyy-MM>.zip, with their folder in it; once the archive holds them, they are
-        deleted. A month already archived gets the files written since added to its archive. The
+        deleted. Only the files of HGPM: on a log shared with OADUC, the files of OADUC (-oaduc,
+        their lines of its format) are left to its own retention, and its archives
+        (audit-oaduc-<yyyy-MM>.zip) too. A month already archived gets the files written since added to its archive. The
         archives are kept: delete them, or copy them away, as the policy of the company says.
 
         Run it as an account that deletes files of the log: a member of Audit.Purgers (the group
@@ -83,7 +85,8 @@ function Invoke-PSGPOAuditRetention {
     try {
         if (-not (Test-Path -LiteralPath $local -PathType Container)) { return }
         $archiveFolder = Join-Path $local 'Archive'
-        $files = @(Get-ChildItem -LiteralPath $local -File -Recurse -Filter '*.jsonl' -ErrorAction SilentlyContinue | Where-Object { -not $_.FullName.StartsWith($archiveFolder, [System.StringComparison]::OrdinalIgnoreCase) })
+        # The files of HGPM only: on a log shared with OADUC, its files are left to its own retention.
+        $files = @(Get-ChildItem -LiteralPath $local -File -Recurse -Filter '*.jsonl' -ErrorAction SilentlyContinue | Where-Object { -not $_.FullName.StartsWith($archiveFolder, [System.StringComparison]::OrdinalIgnoreCase) } | Where-Object { Test-PSGPOAuditFile -File $_ })
         $old = [ordered]@{}
         foreach ($file in $files) {
             $match = [regex]::Match($file.Name, '-(\d{4}-\d{2})(?:-[^\\/]*)?\.jsonl$')

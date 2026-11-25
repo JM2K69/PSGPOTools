@@ -151,6 +151,44 @@ InModuleScope -ModuleName HGPM {
             try { @($Archive.Entries).Count | Should -Be 3 } finally { $Archive.Dispose() }
         }
 
+        It 'Leaves the files of OADUC and its archives to its own retention, on a log both share' {
+            $Log = Join-Path $TestDrive "audit-$([guid]::NewGuid())"
+            $Old = [datetime]::UtcNow.AddMonths(-14).ToString('yyyy-MM')
+            $Files = [ordered]@{
+                "Tier1\contoso.com-$Old-CONTOSO_tiers1-PC1.jsonl" = '{"Seq":1,"PrevHash":"","Format":"PSGPOTools.Audit/1"}'
+                "Tier1\contoso.com-$Old-CONTOSO_tiers1-PC1-oaduc.jsonl" = '{"Seq":1,"PrevHash":"","Format":"OADUC.Audit/1"}'
+                "Tier0\contoso.com-$Old-CONTOSO_admin-PC2-oaduc-imported.jsonl" = ''
+            }
+            foreach ($Name in $Files.Keys) {
+                $Full = [System.IO.Path]::Combine([string[]](@($Log) + @($Name -split '\\')))
+                $null = New-Item -ItemType Directory -Path ([System.IO.Path]::GetDirectoryName($Full)) -Force
+                Set-Content -LiteralPath $Full -Value $Files[$Name]
+            }
+            $null = New-Item -ItemType Directory -Path (Join-Path $Log 'Archive') -Force
+            Set-Content -LiteralPath (Join-Path $Log 'Archive' "audit-oaduc-$Old.zip") -Value 'the archive of OADUC'
+            Mock Write-PSGPOAuditEntry { }
+            $Result = @(Invoke-PSGPOAuditRetention -Path $Log -RetentionMonths 13 -Directory (Import-PSGPODirectory -Path $SamplePath) -Confirm:$false)
+            $Result.Files | Should -Be 1 -Because 'the file of HGPM only'
+            @(Get-ChildItem -LiteralPath $Log -Recurse -File -Filter '*.jsonl' | ForEach-Object Name | Sort-Object) |
+                Should -Be @("contoso.com-$Old-CONTOSO_admin-PC2-oaduc-imported.jsonl", "contoso.com-$Old-CONTOSO_tiers1-PC1-oaduc.jsonl")
+            Get-Content -Raw -LiteralPath (Join-Path $Log 'Archive' "audit-oaduc-$Old.zip") | Should -BeLike 'the archive of OADUC*'
+        }
+
+        It 'Knows the files of HGPM by their first line, else by their name' {
+            $Folder = Join-Path $TestDrive "own-$([guid]::NewGuid())"
+            $null = New-Item -ItemType Directory -Path $Folder
+            $Case = {
+                param([string]$Name, [string]$Content)
+                $Path = Join-Path $Folder $Name
+                [System.IO.File]::WriteAllText($Path, $Content)
+                Test-PSGPOAuditFile -File (Get-Item -LiteralPath $Path)
+            }
+            & $Case 'a.jsonl' "`n{`"Seq`":1,`"Format`":`"PSGPOTools.Audit/1`"}`n" | Should -BeTrue -Because 'its first line is an entry of HGPM'
+            & $Case 'b.jsonl' '{"Seq":1,"Format":"OADUC.Audit/1"}' | Should -BeFalse -Because 'the first line wins over the name'
+            & $Case 'c-2026-10-CONTOSO_x-PC1.jsonl' 'not an entry' | Should -BeTrue -Because 'without a format, the name says it'
+            & $Case 'd-2026-10-CONTOSO_x-PC1-oaduc-imported.jsonl' '' | Should -BeFalse
+        }
+
         It 'Keeps everything with a retention of 0' {
             $Log = Join-Path $TestDrive "audit-$([guid]::NewGuid())"
             $null = New-Item -ItemType Directory -Path $Log
