@@ -128,6 +128,9 @@ Windows, with the rights it needs and those only:
 The secrets are those of the environment `psgallery`, whose protection rules apply before they are
 given.
 
-The documentation is built and published by `.github/workflows/docs.yml`. It makes the Changelog page from
-`CHANGELOG.md`, and puts the version of the module (`ModuleVersion` of its manifest) and the commit the
-site is built from in the footer of every page.
+The documentation is built and published by `.github/workflows/docs.yml`: built for each pull request
+that changes it (a page or a configuration broken fails it), published on GitHub Pages from the branch
+only. It makes the Changelog page from `CHANGELOG.md`, and puts the version of the module (`ModuleVersion`
+of its manifest) and the commit the site is built from in the footer of every page. It fetches the whole
+history of git: each page says its authors (`git-authors`, Zensical 0.1.5) and the dates of its last
+change and of its creation (`git-revision-date-localized`).

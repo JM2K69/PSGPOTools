@@ -3,6 +3,8 @@ name: Documentation
 # The documentation site (Zensical), in English and in French, published on GitHub Pages:
 # <site>/en/ and <site>/fr/, the root sending to the English one. The repository must publish
 # GitHub Pages with GitHub Actions (Settings > Pages > Build and deployment > GitHub Actions).
+# A pull request builds the site (a broken page or configuration fails it), only the branch
+# (main or master) publishes it.
 on:
   push:
     branches: [main, master]
@@ -13,31 +15,40 @@ on:
       - 'zensical.toml'
       - 'zensical.fr.toml'
       - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'CHANGELOG.md'
+      - 'HGPM/HGPM.psd1'
+      - 'zensical.toml'
+      - 'zensical.fr.toml'
+      - '.github/workflows/docs.yml'
   workflow_dispatch:
 
+# Read the repository; the job that publishes asks for the rights of the Pages.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# A new push of a pull request stops the build of the former one.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history: the authors of each page (git blame) and its dates (git log).
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: 3.x
-      # Pinned: a new version of the site generator never changes the site by itself.
-      - run: pip install zensical==0.0.73
+      # Pinned: a new version of the site generator never changes the site by itself. 0.1.5: the
+      # authors of the pages (git-authors).
+      - run: pip install zensical==0.1.5
 
       # The screenshots are kept once, in docs/assets: each language gets a copy.
       - name: Share the assets
@@ -57,14 +68,14 @@ jobs:
           {
             echo '# Changelog'
             echo
-            echo "Version of the module: **${version}**. This documentation is built from the commit [${commit}](${commit_url}) of the branch \`${GITHUB_REF_NAME}\`, on ${day}."
+            echo "Version of the module: **${version}**. This documentation is built from the commit [${commit}](${commit_url}) of the branch \`${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}\`, on ${day}."
             echo
             echo "$history"
           } > docs/en/changelog.md
           {
             echo '# Historique des versions'
             echo
-            echo "Version du module : **${version}**. Cette documentation est construite à partir du commit [${commit}](${commit_url}) de la branche \`${GITHUB_REF_NAME}\`, le ${day}. L'historique est écrit en anglais."
+            echo "Version du module : **${version}**. Cette documentation est construite à partir du commit [${commit}](${commit_url}) de la branche \`${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}\`, le ${day}. L'historique est écrit en anglais."
             echo
             echo "$history"
           } > docs/fr/changelog.md
@@ -96,7 +107,27 @@ jobs:
           EOF
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name != 'pull_request'
         with:
           path: site
+
+  deploy:
+    # The branch only: a pull request is built, never published.
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # One publication at a time, never stopped halfway.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         id: deployment

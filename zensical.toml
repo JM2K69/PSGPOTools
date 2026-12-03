@@ -178,6 +178,22 @@ extra_css = ["assets/stylesheets/mermaid-zoom.css"]
 # A click on a screenshot opens it in full screen (GLightbox, built into Zensical).
 [project.plugins.glightbox]
 
+# The authors of each page, read from the history of git (git blame, built into Zensical 0.1.5):
+# .github/workflows/docs.yml fetches the whole history. The name only: the theme links it to the
+# e-mail address of the commits otherwise (mailto:, whatever href says). The Changelog page is made
+# by the workflow: no history.
+[project.plugins.git-authors]
+show_email_address = false
+exclude = ["changelog.md"]
+
+# The date of the last change of each page and of its creation, read from the history of git.
+[project.plugins.git-revision-date-localized]
+type = "date"
+locale = "en"
+timezone = "Europe/Paris"
+enable_creation_date = true
+exclude = ["changelog.md"]
+
 [project.extra]
 alternate = [
   { name = "English", link = "https://jm2k69.github.io/PSGPOTools/en/", lang = "en" },

@@ -133,6 +133,10 @@ sous Windows, avec les droits dont il a besoin et ceux-là seulement :
 Les secrets sont ceux de l'environnement `psgallery`, dont les règles de protection s'appliquent avant
 qu'ils soient donnés.
 
-La documentation est construite et publiée par `.github/workflows/docs.yml`. Il fait la page Historique des
-versions à partir de `CHANGELOG.md`, et met la version du module (`ModuleVersion` de son manifeste) et le
-commit à partir duquel le site est construit en pied de chaque page.
+La documentation est construite et publiée par `.github/workflows/docs.yml` : construite pour chaque pull
+request qui la modifie (une page ou une configuration cassée la fait échouer), publiée sur GitHub Pages
+depuis la branche seulement. Il fait la page Historique des versions à partir de `CHANGELOG.md`, et met la
+version du module (`ModuleVersion` de son manifeste) et le commit à partir duquel le site est construit en
+pied de chaque page. Il récupère tout l'historique de git : chaque page dit ses auteurs (`git-authors`,
+Zensical 0.1.5) et les dates de sa dernière modification et de sa création
+(`git-revision-date-localized`).
