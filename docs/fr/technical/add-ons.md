@@ -21,7 +21,7 @@ On parle d'add-ons, pas d'extensions : une GPO a déjà des extensions côté cl
 @{
     RootModule      = 'HGPM.Contoso.psm1'
     ModuleVersion   = '1.0.0'
-    RequiredModules = @(@{ ModuleName = 'HGPM'; ModuleVersion = '0.4.0' })
+    RequiredModules = @(@{ ModuleName = 'HGPM'; ModuleVersion = '0.3.2' })
     PrivateData     = @{ PSData = @{ Tags = @('HGPMAddOn') } }
 }
 ```
@@ -66,13 +66,13 @@ laisse ce que fait HGPM tel quel.
 |---|---|---|---|
 | `WindowLogo` | `Icon` ou `Header` | le chemin d'une image | `Icon` : l'icône de chaque fenêtre (barre de titre, barre des tâches) ; `Header` : l'image de l'en-tête des consoles, affichée en 44 x 44 |
 | `ReportHtml` | le HTML d'un rapport | le HTML modifié | les rapports HTML (`Get-PSGPOReport -ReportType Html`, **Enregistrer le rapport...**) |
-| `ReportFormat` (HGPM 0.4.0) | son `Save` : le HTML d'un rapport (`ReportHtml` appliqué) et un chemin | le fichier écrit | les types de fichier de **Enregistrer le rapport...**, après HTML et XML ; `Get-PSGPOReport -ReportType Html -Path` avec son extension |
-| `BeforeChange` (HGPM 0.4.0) | l'annuaire du domaine | rien ; **une erreur refuse la modification** | avant chaque modification du domaine : GPO, liens, filtres WMI, permissions, paramètres, configuration |
-| `AuditEntry` (HGPM 0.4.0) | la ligne du journal d'audit, avant son écriture | rien : il ajoute à `$Entry.Details` | chaque ligne du [journal d'audit](../features/audit-log.md), et du journal du système |
-| `ConsoleField` (HGPM 0.4.0) | son `Get` et son `Set` | la valeur, gardée par l'add-on | un champ de la barre d'outils de la console GPO |
-| `AuditColumn` (HGPM 0.4.0) | son `Get` : une ligne du journal d'audit | sa valeur pour cette ligne | une colonne de la fenêtre du journal d'audit, et une liste de ses valeurs qui filtre les lignes |
-| `ApprovalNote` (HGPM 0.4.0) | l'annuaire et la GPO en attente | des lignes de texte | le formulaire d'approbation d'une GPO en attente, sous ce qu'approuve l'approbateur |
-| `BeforeApproval` (HGPM 0.4.0) | l'annuaire et la GPO en attente | rien ; **une erreur refuse l'approbation** | avant l'approbation d'une GPO en attente, par la console et `Approve-PSGPO` |
+| `ReportFormat` (HGPM 0.3.2) | son `Save` : le HTML d'un rapport (`ReportHtml` appliqué) et un chemin | le fichier écrit | les types de fichier de **Enregistrer le rapport...**, après HTML et XML ; `Get-PSGPOReport -ReportType Html -Path` avec son extension |
+| `BeforeChange` (HGPM 0.3.2) | l'annuaire du domaine | rien ; **une erreur refuse la modification** | avant chaque modification du domaine : GPO, liens, filtres WMI, permissions, paramètres, configuration |
+| `AuditEntry` (HGPM 0.3.2) | la ligne du journal d'audit, avant son écriture | rien : il ajoute à `$Entry.Details` | chaque ligne du [journal d'audit](../features/audit-log.md), et du journal du système |
+| `ConsoleField` (HGPM 0.3.2) | son `Get` et son `Set` | la valeur, gardée par l'add-on | un champ de la barre d'outils de la console GPO |
+| `AuditColumn` (HGPM 0.3.2) | son `Get` : une ligne du journal d'audit | sa valeur pour cette ligne | une colonne de la fenêtre du journal d'audit, et une liste de ses valeurs qui filtre les lignes |
+| `ApprovalNote` (HGPM 0.3.2) | l'annuaire et la GPO en attente | des lignes de texte | le formulaire d'approbation d'une GPO en attente, sous ce qu'approuve l'approbateur |
+| `BeforeApproval` (HGPM 0.3.2) | l'annuaire et la GPO en attente | rien ; **une erreur refuse l'approbation** | avant l'approbation d'une GPO en attente, par la console et `Approve-PSGPO` |
 
 Un rapport HTML contient trois repères où un add-on ajoute ce qu'il donne, sans lire le reste de
 la page : `<!-- hgpm:head -->` avant `</head>`, `<!-- hgpm:body-start -->` après `<body>`,
@@ -230,8 +230,8 @@ comment les deux se mettent à jour :
 
 | Son manifeste exige | L'add-on | Les mises à jour |
 |---|---|---|
-| une version minimale : `@{ ModuleName = 'HGPM'; ModuleVersion = '0.4.0' }` | suit la PowerShell Gallery, comme HGPM | HGPM propose celles de la Gallery, et sa commande met à jour avec lui les add-ons installés depuis la Gallery : `Update-PSResource -Name HGPM, HGPM.Contoso` |
-| une seule version : `@{ ModuleName = 'HGPM'; RequiredVersion = '0.4.0' }` | vient dans un paquet qui apporte ce HGPM, testé avec lui | HGPM se met à jour avec le paquet de l'add-on : les consoles ne proposent jamais la Gallery |
+| une version minimale : `@{ ModuleName = 'HGPM'; ModuleVersion = '0.3.2' }` | suit la PowerShell Gallery, comme HGPM | HGPM propose celles de la Gallery, et sa commande met à jour avec lui les add-ons installés depuis la Gallery : `Update-PSResource -Name HGPM, HGPM.Contoso` |
+| une seule version : `@{ ModuleName = 'HGPM'; RequiredVersion = '0.3.2' }` | vient dans un paquet qui apporte ce HGPM, testé avec lui | HGPM se met à jour avec le paquet de l'add-on : les consoles ne proposent jamais la Gallery |
 
 Un add-on publié sur la PowerShell Gallery exige une version **minimale** : la première version de
 HGPM qui a les points d'accroche qu'il utilise. Un point d'accroche ajouté garde le contrat : les
@@ -239,7 +239,7 @@ versions de HGPM qui suivent laissent l'add-on fonctionner. `MaximumVersion` est
 pour un add-on qui connaît la version de HGPM qu'il ne prend plus.
 
 Un add-on qui vient dans un paquet exige **une seule** version de HGPM. Sa version est celle de HGPM
-avec un quatrième nombre à lui : `HGPM.Contoso` `0.4.0.1` est fait pour HGPM `0.4.0`, et une
+avec un quatrième nombre à lui : `HGPM.Contoso` `0.3.2.1` est fait pour HGPM `0.3.2`, et une
 nouvelle version de HGPM amène un nouveau paquet de l'add-on.
 
 Un add-on qui ne prend pas le HGPM chargé est refusé **avant** d'être importé, avec la raison dans
@@ -254,6 +254,6 @@ session, puisque `Update-PSResource` garde les versions d'avant à côté de la 
 dans une même session.
 
 Avec des add-ons chargés, les consoles montrent leurs versions à côté de celle de HGPM
-(`HGPM 0.4.0 + Contoso 1.0.0`). [`Test-PSGPOUpdate`](../reference/commands/test-psgpoupdate.md)
+(`HGPM 0.3.2 + Contoso 1.0.0`). [`Test-PSGPOUpdate`](../reference/commands/test-psgpoupdate.md)
 donne les add-ons qui suivent la Gallery dans `AddOns`, chacun avec sa version installée et la
 dernière, et l'add-on dont le paquet apporte HGPM dans `Package`.

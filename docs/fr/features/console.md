@@ -123,7 +123,7 @@ données local de l'utilisateur (`~/.local/share/PSGPOTools` sous Linux, `%LOCAL
 sous Windows). La console des paramètres de mot de passe a la même barre d'état.
 
 La version montre les [add-ons](../technical/add-ons.md#versions) chargés à côté de celle de HGPM
-(`HGPM 0.4.0 + Contoso 1.0.0`), et la commande de l'info-bulle met à jour avec HGPM ceux installés
+(`HGPM 0.3.2 + Contoso 1.0.0`), et la commande de l'info-bulle met à jour avec HGPM ceux installés
 depuis la Gallery. Avec un add-on dont le paquet apporte HGPM, la Gallery n'est pas lue : HGPM se
 met à jour avec ce paquet.
 

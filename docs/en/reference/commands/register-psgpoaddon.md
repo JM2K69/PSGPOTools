@@ -25,29 +25,29 @@ the title bar and the task bar) or Header (the image of their header, shown in 4
 - ReportHtml, param($Html): the HTML report changed, returned. Its markers say where to
 add: <!-- hgpm:head --> before </head>, <!-- hgpm:body-start --> after <body>,
 <!-- hgpm:body-end --> before </body>.
-- ReportFormat (HGPM 0.4.0): formats of file the reports are saved in besides HTML and
+- ReportFormat (HGPM 0.3.2): formats of file the reports are saved in besides HTML and
 XML: Save report... of the console offers them, and Get-PSGPOReport -ReportType Html
 writes in one when -Path has its extension. Each one a hashtable: Name, Extension,
 TypeName (the type of file of the save dialog: a text, or a text per language) and
 Save, param($Html, $Path), which writes the HTML report (ReportHtml applied) to $Path
 in that format; its error is the one of the save. A format that does not fit stops the
 registration: the add-on is not loaded, and the technical log says why.
-- BeforeChange (HGPM 0.4.0), param($Directory): called before each change of the
+- BeforeChange (HGPM 0.3.2), param($Directory): called before each change of the
 directory (GPOs, links, WMI filters, permissions, settings, the configuration). Its
 error refuses the change, its message said to the account: nothing is written.
-- AuditEntry (HGPM 0.4.0), param($Entry): the line of the audit log before it is
+- AuditEntry (HGPM 0.3.2), param($Entry): the line of the audit log before it is
 written; what the add-on knows of the change goes in $Entry.Details.
-- ConsoleField (HGPM 0.4.0): fields of the toolbar of the GPO console, each a hashtable:
+- ConsoleField (HGPM 0.3.2): fields of the toolbar of the GPO console, each a hashtable:
 Name, Label, ToolTip and Placeholder (a text, or a text per language), Width (80 to 400
 pixels), Get (its value) and Set, param($Value) (the value typed: its error is said).
-- AuditColumn (HGPM 0.4.0): columns of the audit log window, each a hashtable: Name,
+- AuditColumn (HGPM 0.3.2): columns of the audit log window, each a hashtable: Name,
 Header (a text, or a text per language), Width (60 to 400 pixels), Get, param($Entry)
 (its value for a line of the log), and Filter: a list of its values beside the search
 filters the lines, All (a text, or a text per language) its first item. Three columns
 of add-ons at most.
-- ApprovalNote (HGPM 0.4.0), param($Directory, $Gpo): lines of text the approval form of
+- ApprovalNote (HGPM 0.3.2), param($Directory, $Gpo): lines of text the approval form of
 a pending GPO shows the approver, below what it approves.
-- BeforeApproval (HGPM 0.4.0), param($Directory, $Gpo): called before a pending GPO is
+- BeforeApproval (HGPM 0.3.2), param($Directory, $Gpo): called before a pending GPO is
 approved, by the console and Approve-PSGPO. Its error refuses the approval, its
 message said to the account: nothing is written.
 The settings of an add-on for the domain are in AddOns.<name> of the configuration of the

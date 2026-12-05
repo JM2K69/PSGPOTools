@@ -20,7 +20,7 @@ They are called add-ons, not extensions: a GPO already has client-side extension
 @{
     RootModule      = 'HGPM.Contoso.psm1'
     ModuleVersion   = '1.0.0'
-    RequiredModules = @(@{ ModuleName = 'HGPM'; ModuleVersion = '0.4.0' })
+    RequiredModules = @(@{ ModuleName = 'HGPM'; ModuleVersion = '0.3.2' })
     PrivateData     = @{ PSData = @{ Tags = @('HGPMAddOn') } }
 }
 ```
@@ -64,13 +64,13 @@ as it is.
 |---|---|---|---|
 | `WindowLogo` | `Icon` or `Header` | the path of an image | `Icon`: the icon of every window (title bar, task bar); `Header`: the image of the header of the consoles, shown in 44 x 44 |
 | `ReportHtml` | the HTML of a report | the HTML changed | the HTML reports (`Get-PSGPOReport -ReportType Html`, **Save report...**) |
-| `ReportFormat` (HGPM 0.4.0) | its `Save`: the HTML of a report (`ReportHtml` applied) and a path | the file written | the types of file of **Save report...**, after HTML and XML; `Get-PSGPOReport -ReportType Html -Path` with its extension |
-| `BeforeChange` (HGPM 0.4.0) | the directory of the domain | nothing; **an error refuses the change** | before each change of the domain: GPOs, links, WMI filters, permissions, settings, the configuration |
-| `AuditEntry` (HGPM 0.4.0) | the line of the audit log, before it is written | nothing: it adds to `$Entry.Details` | each line of the [audit log](../features/audit-log.md), and of the log of the system |
-| `ConsoleField` (HGPM 0.4.0) | its `Get` and `Set` | the value, kept by the add-on | a field of the toolbar of the GPO console |
-| `AuditColumn` (HGPM 0.4.0) | its `Get`: a line of the audit log | its value for that line | a column of the audit log window, and a list of its values that filters the lines |
-| `ApprovalNote` (HGPM 0.4.0) | the directory and the pending GPO | lines of text | the approval form of a pending GPO, below what the approver approves |
-| `BeforeApproval` (HGPM 0.4.0) | the directory and the pending GPO | nothing; **an error refuses the approval** | before a pending GPO is approved, by the console and `Approve-PSGPO` |
+| `ReportFormat` (HGPM 0.3.2) | its `Save`: the HTML of a report (`ReportHtml` applied) and a path | the file written | the types of file of **Save report...**, after HTML and XML; `Get-PSGPOReport -ReportType Html -Path` with its extension |
+| `BeforeChange` (HGPM 0.3.2) | the directory of the domain | nothing; **an error refuses the change** | before each change of the domain: GPOs, links, WMI filters, permissions, settings, the configuration |
+| `AuditEntry` (HGPM 0.3.2) | the line of the audit log, before it is written | nothing: it adds to `$Entry.Details` | each line of the [audit log](../features/audit-log.md), and of the log of the system |
+| `ConsoleField` (HGPM 0.3.2) | its `Get` and `Set` | the value, kept by the add-on | a field of the toolbar of the GPO console |
+| `AuditColumn` (HGPM 0.3.2) | its `Get`: a line of the audit log | its value for that line | a column of the audit log window, and a list of its values that filters the lines |
+| `ApprovalNote` (HGPM 0.3.2) | the directory and the pending GPO | lines of text | the approval form of a pending GPO, below what the approver approves |
+| `BeforeApproval` (HGPM 0.3.2) | the directory and the pending GPO | nothing; **an error refuses the approval** | before a pending GPO is approved, by the console and `Approve-PSGPO` |
 
 An HTML report holds three markers where an add-on adds what it gives, without reading the rest
 of the page: `<!-- hgpm:head -->` before `</head>`, `<!-- hgpm:body-start -->` after `<body>`,
@@ -224,8 +224,8 @@ updated:
 
 | Its manifest requires | The add-on | The updates |
 |---|---|---|
-| a minimum version: `@{ ModuleName = 'HGPM'; ModuleVersion = '0.4.0' }` | follows the PowerShell Gallery, as HGPM | HGPM offers those of the Gallery, and its command updates the add-ons installed from the Gallery with it: `Update-PSResource -Name HGPM, HGPM.Contoso` |
-| one version only: `@{ ModuleName = 'HGPM'; RequiredVersion = '0.4.0' }` | comes in a package that brings that HGPM, tested with it | HGPM is updated with the package of the add-on: the consoles never offer the Gallery |
+| a minimum version: `@{ ModuleName = 'HGPM'; ModuleVersion = '0.3.2' }` | follows the PowerShell Gallery, as HGPM | HGPM offers those of the Gallery, and its command updates the add-ons installed from the Gallery with it: `Update-PSResource -Name HGPM, HGPM.Contoso` |
+| one version only: `@{ ModuleName = 'HGPM'; RequiredVersion = '0.3.2' }` | comes in a package that brings that HGPM, tested with it | HGPM is updated with the package of the add-on: the consoles never offer the Gallery |
 
 An add-on published on the PowerShell Gallery requires a **minimum** version: the first version of
 HGPM that has the hooks it uses. A hook added keeps the contract, so the versions of HGPM after it
@@ -233,7 +233,7 @@ keep the add-on working. `MaximumVersion` is honoured too, for an add-on that kn
 HGPM it no longer takes.
 
 An add-on that comes in a package requires **one** version of HGPM. Its own version is that of
-HGPM with a fourth number of its own: `HGPM.Contoso` `0.4.0.1` is made for HGPM `0.4.0`, and a new
+HGPM with a fourth number of its own: `HGPM.Contoso` `0.3.2.1` is made for HGPM `0.3.2`, and a new
 version of HGPM brings a new package of the add-on.
 
 An add-on that does not take the HGPM loaded is refused **before** it is imported, with the reason
@@ -248,6 +248,6 @@ session, as `Update-PSResource` keeps the versions before beside the new one: tw
 session.
 
 With add-ons loaded, the consoles show their versions beside that of HGPM
-(`HGPM 0.4.0 + Contoso 1.0.0`). [`Test-PSGPOUpdate`](../reference/commands/test-psgpoupdate.md)
+(`HGPM 0.3.2 + Contoso 1.0.0`). [`Test-PSGPOUpdate`](../reference/commands/test-psgpoupdate.md)
 gives the add-ons that follow the Gallery in `AddOns`, each with its version installed and the
 latest one, and the add-on whose package brings HGPM in `Package`.
