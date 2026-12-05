@@ -816,6 +816,41 @@ InModuleScope -ModuleName HGPM {
                     ($Rows | Where-Object Key -EQ 'Audit.TierReaders.Tier1').Default | Should -BeLike '*Groups that read the changes of Tier 1 only, without writing*'
                     ($Rows | Where-Object Key -EQ 'NewGpo.SecurityFilteringGroups.ApplyPrefix').Default | Should -BeLike 'Default: APPLY_ - Names of the groups*'
 
+                    # The search: by the key, in any case, then by every word of the description.
+                    $C.searchCountTextBlock.Text | Should -BeNullOrEmpty
+                    $C.searchTextBox.Text = 'backup'
+                    @($C.settingsList.ItemsSource).Key | Should -Contain 'Backup.Path'
+                    @($C.settingsList.ItemsSource | Where-Object { $_.Key -notlike '*Backup*' -and $_.SearchText -notlike '*backup*' }) | Should -BeNullOrEmpty
+                    $C.searchCountTextBlock.Text | Should -BeLike "* of 31 settings"
+                    $C.keyComboBox.SelectedItem | Should -Be 'Backup.ApprovedLabel' -Because 'the first setting whose name holds the words is at hand, before those whose description does'
+                    @($C.settingsList.ItemsSource)[0].Key | Should -Be 'Audit.Path' -Because 'the list keeps its order, and finds the descriptions too'
+                    $C.searchTextBox.Text = 'Backup.Path'
+                    @($C.settingsList.ItemsSource).Key | Should -Be 'Backup.Path'
+                    $C.keyComboBox.SelectedItem | Should -Be 'Backup.Path'
+                    $C.valueTextBox.IsVisible | Should -BeTrue
+                    $Enter = [Avalonia.Input.KeyEventArgs]::new()
+                    $Enter.RoutedEvent = [Avalonia.Input.InputElement]::KeyDownEvent
+                    $Enter.Key = [Avalonia.Input.Key]::Enter
+                    $C.searchTextBox.RaiseEvent($Enter)
+                    $Enter.Handled | Should -BeTrue -Because 'Enter goes to the value of the setting found'
+                    $C.searchTextBox.Text = 'tier 1 read'
+                    @($C.settingsList.ItemsSource).Key | Should -Contain 'Audit.TierReaders.Tier1'
+                    @($C.settingsList.ItemsSource).Key | Should -Not -Contain 'Backup.Path'
+                    $Found = 'Audit.TierReaders.Tier1'
+                    $C.keyComboBox.SelectedItem | Should -Be $Found
+                    $C.searchTextBox.Text = 'nothing like this'
+                    @($C.settingsList.ItemsSource) | Should -BeNullOrEmpty
+                    $C.searchCountTextBlock.Text | Should -Be 'No setting matches.'
+                    $C.keyComboBox.SelectedItem | Should -Be $Found -Because 'the setting chosen stays when nothing is found'
+                    $Escape = [Avalonia.Input.KeyEventArgs]::new()
+                    $Escape.RoutedEvent = [Avalonia.Input.InputElement]::KeyDownEvent
+                    $Escape.Key = [Avalonia.Input.Key]::Escape
+                    $C.searchTextBox.RaiseEvent($Escape)
+                    $C.searchTextBox.Text | Should -BeNullOrEmpty -Because 'Escape clears the search'
+                    $C.searchCountTextBlock.Text | Should -BeNullOrEmpty
+                    @($C.settingsList.ItemsSource).Count | Should -Be 31
+                    $C.settingsList.SelectedItem.Key | Should -Be $Found
+
                     # Create: a choice, a boolean, a text.
                     $C.keyComboBox.SelectedItem = 'NewGpo.SecurityFilteringGroups.Scope'
                     @($C.valueComboBox.ItemsSource) | Should -Be @('Global', 'DomainLocal', 'Universal')

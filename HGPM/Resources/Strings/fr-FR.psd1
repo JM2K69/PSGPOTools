@@ -581,6 +581,10 @@
     'Saved: {0}.' = 'Enregistré : {0}.'
     'Saved: {0}, every setting with its default.' = 'Enregistré : {0}, chaque réglage avec sa valeur par défaut.'
     'Your changes are not saved: Save them, or Close again to drop them.' = 'Vos modifications ne sont pas enregistrées : Enregistrez-les, ou Fermez à nouveau pour les abandonner.'
+    'Search a setting: Backup, Audit, approvers...' = 'Rechercher un réglage : Backup, Audit, approbateurs...'
+    'Finds the settings by their name, their value or their description (Ctrl+F). Enter goes to the value, Escape clears the search.' = 'Trouve les réglages par leur nom, leur valeur ou leur description (Ctrl+F). Entrée va à la valeur, Échap efface la recherche.'
+    '{0} of {1} settings' = '{0} réglages sur {1}'
+    'No setting matches.' = 'Aucun réglage ne correspond.'
 
     # --- Delegation tab -------------------------------------------------------------------------
     'The settings in this GPO apply only to the following groups, users, and computers:' = 'Les paramètres de cet objet GPO s''appliquent uniquement aux groupes, utilisateurs et ordinateurs suivants :'

@@ -38,6 +38,12 @@ Every setting is described in [the configuration reference](../reference/configu
 comes from. Choose a setting, give its value, **Set the value**, or **Remove** it to use its
 default; **Save** writes the file. A value is checked with the others before it is kept.
 
+The search box above the list finds a setting as you type: `backup` keeps `Backup.Path` and the
+settings whose description speaks of the backups, `tier 1 read` the settings that hold each word
+in their name, their value or their description (in the language of the interface, and in
+English). The first setting whose name holds the words is chosen, else the first of the list;
+**Enter** goes to its value, **Escape** clears the search, **Ctrl+F** comes back to it.
+
 **Settings** is for the administrators of the domain: it is greyed for any other account (its tool
 tip says why), without a domain, and for a directory that cannot be written.
 

@@ -27,22 +27,30 @@ function New-PSGPOConfigurationWindow {
             <TextBlock Name='pathTextBlock' TextWrapping='Wrap' FontSize='12' Opacity='0.75'/>
         </StackPanel>
 
-        <ListBox Grid.Row='1' Name='settingsList' Margin='0,12,0,12'>
-            <ListBox.ItemTemplate>
-                <DataTemplate>
-                    <Grid ColumnDefinitions='*,Auto' Margin='0,2'>
-                        <StackPanel Spacing='2'>
-                            <TextBlock Text='{Binding Key}' FontWeight='SemiBold'/>
-                            <TextBlock Text='{Binding Value}' TextWrapping='Wrap'/>
-                            <TextBlock Text='{Binding Default}' FontSize='11' Opacity='0.7' TextWrapping='Wrap'/>
-                        </StackPanel>
-                        <Border Grid.Column='1' Background='{Binding SourceBrush}' CornerRadius='3' Padding='6,1' VerticalAlignment='Top' Margin='12,0,0,0'>
-                            <TextBlock Text='{Binding Source}' Foreground='White' FontSize='11' FontWeight='SemiBold'/>
-                        </Border>
-                    </Grid>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+        <Grid Grid.Row='1' RowDefinitions='Auto,*' Margin='0,12,0,12'>
+            <!-- The search: the settings whose key, value or description hold every word typed -->
+            <Grid ColumnDefinitions='*,Auto' Margin='0,0,0,8'>
+                <TextBox Name='searchTextBox' Watermark='Search a setting: Backup, Audit, approvers...'
+                         ToolTip.Tip='Finds the settings by their name, their value or their description (Ctrl+F). Enter goes to the value, Escape clears the search.'/>
+                <TextBlock Grid.Column='1' Name='searchCountTextBlock' VerticalAlignment='Center' Margin='12,0,0,0' FontSize='12' Opacity='0.75'/>
+            </Grid>
+            <ListBox Grid.Row='1' Name='settingsList'>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions='*,Auto' Margin='0,2'>
+                            <StackPanel Spacing='2'>
+                                <TextBlock Text='{Binding Key}' FontWeight='SemiBold'/>
+                                <TextBlock Text='{Binding Value}' TextWrapping='Wrap'/>
+                                <TextBlock Text='{Binding Default}' FontSize='11' Opacity='0.7' TextWrapping='Wrap'/>
+                            </StackPanel>
+                            <Border Grid.Column='1' Background='{Binding SourceBrush}' CornerRadius='3' Padding='6,1' VerticalAlignment='Top' Margin='12,0,0,0'>
+                                <TextBlock Text='{Binding Source}' Foreground='White' FontSize='11' FontWeight='SemiBold'/>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
 
         <!-- The value of the selected setting: set (create or change) or removed -->
         <Border Grid.Row='2' Padding='12' CornerRadius='4' BorderThickness='1' BorderBrush='#0078D4'>
@@ -81,7 +89,7 @@ function New-PSGPOConfigurationWindow {
     # The theme of the session, followed while the window is open (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $Window
     $Controls = @{ Window = $Window }
-    foreach ($Name in 'pathTextBlock', 'settingsList', 'keyComboBox', 'descriptionTextBlock', 'valueTextBox', 'valueComboBox', 'setButton', 'removeButton', 'statusTextBlock', 'saveButton', 'closeButton') {
+    foreach ($Name in 'pathTextBlock', 'searchTextBox', 'searchCountTextBlock', 'settingsList', 'keyComboBox', 'descriptionTextBlock', 'valueTextBox', 'valueComboBox', 'setButton', 'removeButton', 'statusTextBlock', 'saveButton', 'closeButton') {
         $Controls[$Name] = Get-PSGPOAvaloniaControl $Window $Name
     }
 
@@ -97,7 +105,7 @@ function New-PSGPOConfigurationWindow {
     $RowType = [AvaloniaConfigurationRow]
 
     # The values of the configuration of the domain, by key, as edited (saved with Save).
-    $State = @{ Values = @{}; Dirty = $false; CloseAsked = $false; Settings = @(); Directory = $Directory; Saved = $false }
+    $State = @{ Values = @{}; Dirty = $false; CloseAsked = $false; Settings = @(); Rows = @(); Directory = $Directory; Saved = $false }
     # As the domain has it now: an administrator may have changed it meanwhile.
     Use-PSGPODomainConfiguration -Directory $Directory -Force
     $domainState = $script:PSGPOConfigurationState
@@ -120,10 +128,41 @@ function New-PSGPOConfigurationWindow {
         if ($Problem) { $Controls.statusTextBlock.Foreground = $red } else { $Controls.statusTextBlock.ClearValue([Avalonia.Controls.TextBlock]::ForegroundProperty) }
     }.GetNewClosure()
 
+    # The settings shown: those whose key, value or description hold every word of the search, in
+    # any case. The setting chosen stays chosen when it is shown; else the first one shown is
+    # chosen while searching, so that its value is at hand.
+    $Filter = {
+        param([string]$Select)
+        $words = @("$($Controls.searchTextBox.Text)".ToLowerInvariant() -split '\s+' | Where-Object { $_ })
+        $shown = [object[]]@(foreach ($row in $State.Rows) {
+                $kept = $true
+                foreach ($word in $words) { if (-not $row.SearchText.Contains($word)) { $kept = $false; break } }
+                if ($kept) { $row }
+            })
+        $Controls.settingsList.ItemsSource = $shown
+        $Controls.searchCountTextBlock.Text = if (-not $words.Count) { '' }
+        elseif ($shown.Count) { & $T '{0} of {1} settings' $shown.Count $State.Rows.Count }
+        else { & $T 'No setting matches.' }
+        # A setting just set or removed stays chosen, even when the search does not show it.
+        $explicit = [bool]$Select
+        if (-not $Select) { $Select = "$($Controls.keyComboBox.SelectedItem)" }
+        $row = $shown | Where-Object Key -EQ $Select | Select-Object -First 1
+        if (-not $row -and $words.Count -and -not $explicit) {
+            # The first whose name holds every word (backup: Backup.Path, not Audit.Path whose
+            # description speaks of the backups), else the first shown.
+            foreach ($candidate in $shown) {
+                $key = $candidate.Key.ToLowerInvariant()
+                if (-not @($words | Where-Object { -not $key.Contains($_) }).Count) { $row = $candidate; break }
+            }
+            if (-not $row) { $row = $shown | Select-Object -First 1 }
+        }
+        if ($row) { $Controls.settingsList.SelectedItem = $row }
+    }.GetNewClosure()
+
     $Refresh = {
         param([string]$Select)
         $State.Settings = @(& $GetSettings -Override $State.Values)
-        $Controls.settingsList.ItemsSource = @(foreach ($setting in $State.Settings) {
+        $State.Rows = [object[]]@(foreach ($setting in $State.Settings) {
                 $row = $RowType::new()
                 $row.Key = $setting.Key
                 $row.Value = & $T 'Value: {0}' (& $Text $setting.Value)
@@ -131,9 +170,10 @@ function New-PSGPOConfigurationWindow {
                 $row.Source = & $T $(if ($setting.IsSet) { 'Set for the domain' } else { 'Default' })
                 $row.SourceBrush = if ($setting.IsSet) { '#0078D4' } else { '#8A8886' }
                 $row.Setting = $setting
+                $row.SearchText = ($row.Key, $row.Value, $row.Default, $setting.Description -join "`n").ToLowerInvariant()
                 $row
             })
-        if ($Select) { $Controls.settingsList.SelectedItem = @($Controls.settingsList.ItemsSource) | Where-Object Key -EQ $Select | Select-Object -First 1 }
+        & $Filter $Select
     }.GetNewClosure()
 
     # The editor of the value of a setting, by its kind.
@@ -166,6 +206,34 @@ function New-PSGPOConfigurationWindow {
         if ($row) { $Controls.keyComboBox.SelectedItem = $row.Key }
     }.GetNewClosure())
     $Controls.keyComboBox.add_SelectionChanged({ if ($Controls.keyComboBox.SelectedItem) { & $ShowSetting "$($Controls.keyComboBox.SelectedItem)" } }.GetNewClosure())
+
+    # The search, as it is typed; Enter goes to the value of the setting found, Escape clears it.
+    $Controls.searchTextBox.add_PropertyChanged({
+        param($control, $Arguments)
+        if ($Arguments.Property -eq [Avalonia.Controls.TextBox]::TextProperty) { & $Filter $null }
+    }.GetNewClosure())
+    $Controls.searchTextBox.add_KeyDown({
+        param($control, $Arguments)
+        if ($Arguments.Key -eq [Avalonia.Input.Key]::Enter -and $Controls.settingsList.SelectedItem) {
+            $editor = if ($Controls.valueComboBox.IsVisible) { $Controls.valueComboBox } else { $Controls.valueTextBox }
+            $null = $editor.Focus()
+            if ($editor -is [Avalonia.Controls.TextBox]) { $editor.SelectAll() }
+            $Arguments.Handled = $true
+        } elseif ($Arguments.Key -eq [Avalonia.Input.Key]::Escape -and $Controls.searchTextBox.Text) {
+            $Controls.searchTextBox.Text = ''
+            $Arguments.Handled = $true
+        }
+    }.GetNewClosure())
+    # Ctrl+F from anywhere in the window; the search has the focus when the window opens.
+    $Window.add_KeyDown({
+        param($control, $Arguments)
+        if ($Arguments.Key -eq [Avalonia.Input.Key]::F -and $Arguments.KeyModifiers -eq [Avalonia.Input.KeyModifiers]::Control) {
+            $null = $Controls.searchTextBox.Focus()
+            $Controls.searchTextBox.SelectAll()
+            $Arguments.Handled = $true
+        }
+    }.GetNewClosure())
+    $Window.add_Opened({ $null = $Controls.searchTextBox.Focus() }.GetNewClosure())
 
     # Create or update: the value is checked with the others before it is kept.
     $Controls.setButton.Add_Click({

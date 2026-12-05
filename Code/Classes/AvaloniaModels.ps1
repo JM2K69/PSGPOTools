@@ -158,6 +158,9 @@ class AvaloniaConfigurationRow {
     [string]$Source
     [string]$SourceBrush
     [object]$Setting
+    # The key, the value and the description (English and the language of the interface), in
+    # lower case: what the search box of the window finds the setting by.
+    [string]$SearchText
 }
 
 # One account of the permissions of a GPO (Delegation tab, Get-PSGPOPermissionFromDescriptor)

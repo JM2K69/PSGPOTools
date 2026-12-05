@@ -41,6 +41,13 @@ l'origine de la valeur. Choisissez un réglage, donnez sa valeur, **Définir la 
 **Retirer** pour revenir à sa valeur par défaut ; **Enregistrer** écrit le fichier. Une valeur est
 vérifiée avec les autres avant d'être retenue.
 
+La zone de recherche au-dessus de la liste trouve un réglage au fil de la frappe : `backup` garde
+`Backup.Path` et les réglages dont la description parle des backups, `sauvegardes` ceux dont la
+description en français en parle, `tier 1 lisent` les réglages qui contiennent chaque mot dans leur
+nom, leur valeur ou leur description (dans la langue de l'interface, et en anglais). Le premier
+réglage dont le nom contient les mots est choisi, sinon le premier de la liste ; **Entrée** va à sa
+valeur, **Échap** efface la recherche, **Ctrl+F** y revient.
+
 **Paramètres** est réservé aux administrateurs du domaine : il est grisé pour tout autre compte (son
 info-bulle dit pourquoi), sans domaine, et pour un annuaire qu'on ne peut pas écrire.
 
