@@ -21,7 +21,8 @@ Function Initialize-PSGPOAdmx {
         Folder containing the .admx files and one sub-folder per culture for the .adml files.
         Defaults to the central store of the domain when it holds ADMX files, as GPMC
         (\\<domain>\SYSVOL\<domain>\Policies\PolicyDefinitions; on Linux, the SYSVOL share mounted,
-        found in /proc/mounts and /etc/fstab, or the SYSVOL of a Samba domain controller), else to
+        found in /proc/mounts and /etc/fstab, the SYSVOL of a Samba domain controller, or the copy
+        of the store the console reads through SMB, in the cache of the user), else to
         %windir%\PolicyDefinitions on Windows; required elsewhere on Linux and macOS.
     .PARAMETER UICulture
         Culture of the ADML files to load (sub-folder name, for example en-US or fr-FR); detected

@@ -144,7 +144,8 @@ function Show-GPOManagerAvalonia {
     }
 
     # Else, when none is loaded: as GPMC, the central store of the domain shown (on Linux, the
-    # SYSVOL share mounted), else the folder chosen last, read the first time the console needs
+    # SYSVOL share mounted, else a copy read through SMB), else the folder chosen last, read the
+    # first time the console needs
     # them (the editor, the Settings and History
     # tabs, a report); a console that only links or approves never waits for them. Asked for in
     # a window when there is none, or when the last load of the console failed.
@@ -167,8 +168,11 @@ function Show-GPOManagerAvalonia {
         if (-not $admxSource -and [GPOToolsUtility]::Policies.Count -eq 0) {
             $window = @{}
             if ($null -ne $source.CentralStore) { $window.CentralStore = $source.CentralStore }
+            if ($source.StoreProblem) { $window.StoreProblem = $source.StoreProblem }
             if (-not (Show-PSGPOAdmxWindow @window)) {
-                Write-Warning 'No ADMX file loaded: the console is not opened. Choose a PolicyDefinitions folder, give -PolicyDefinitions, or install the ADMX files of Windows with Install-PSGPOAdmx (from the package of Microsoft).'
+                $warning = 'No ADMX file loaded: the console is not opened. Choose a PolicyDefinitions folder, give -PolicyDefinitions, or install the ADMX files of Windows with Install-PSGPOAdmx (from the package of Microsoft).'
+                if ($source.StoreProblem) { $warning += ' ' + (Format-PSGPOAdmxStoreProblem -Problem $source.StoreProblem -English) }
+                Write-Warning $warning
                 return
             }
         }

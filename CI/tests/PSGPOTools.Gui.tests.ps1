@@ -3676,6 +3676,30 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        It 'Says why the central store could not be read through SMB, and what to do' {
+            $Problem = @{ DomainName = 'hbox.lab'; Server = 'dc01.hbox.lab'; Reason = 'There is no valid Kerberos ticket in this session.' }
+            $null = Show-PSGPOAdmxWindow -CentralStore @() -StoreProblem $Problem -OnShown {
+                param($Ui)
+                $Ui.storeTextBlock.IsVisible | Should -BeTrue
+                $Ui.storeTextBlock.Text | Should -BeLike 'The central store of hbox.lab cannot be read through SMB from dc01.hbox.lab: There is no valid Kerberos ticket in this session. *(kinit)*New-PSGPOShareMount.sh //dc01.hbox.lab/sysvol --fstab*'
+            }
+            # In French, and not at all when there is a store.
+            $null = Set-PSGPOLanguage -Language 'fr-FR'
+            $null = Show-PSGPOAdmxWindow -CentralStore @() -StoreProblem $Problem -OnShown {
+                param($Ui)
+                $Ui.storeTextBlock.Text | Should -BeLike 'Le magasin central de hbox.lab ne peut pas *'
+            }
+            $null = Set-PSGPOLanguage -Language 'en-US'
+            $null = Show-PSGPOAdmxWindow -CentralStore @($PolicyDefinitions) -StoreProblem $Problem -OnShown {
+                param($Ui)
+                $Ui.storeTextBlock.IsVisible | Should -BeFalse
+            }
+            $null = Show-PSGPOAdmxWindow -CentralStore @() -OnShown {
+                param($Ui)
+                $Ui.storeTextBlock.IsVisible | Should -BeFalse
+            }
+        }
+
         It 'Does not open the console when no ADMX file is loaded' {
             Mock Show-PSGPOAdmxWindow { $false }
             Mock Start-PSGPOManagerWindow { }
@@ -3683,6 +3707,12 @@ InModuleScope -ModuleName HGPM {
             Show-GPOManagerAvalonia -NoDirectory -WarningVariable Warn 3>$null
             Should -Invoke Start-PSGPOManagerWindow -Times 0 -Exactly
             $Warn | Should -BeLike '*console is not opened*'
+
+            # The central store not read through SMB: the window and the warning say why.
+            Mock Get-PSGPOAdmxStartSource { @{ Path = $null; UICulture = $null; CentralStore = @(); StoreProblem = @{ DomainName = 'hbox.lab'; Server = 'dc01.hbox.lab'; Reason = 'smbclient //dc01.hbox.lab/SYSVOL failed: NT_STATUS_ACCESS_DENIED' } } }
+            Show-GPOManagerAvalonia -NoDirectory -WarningVariable Warn 3>$null
+            Should -Invoke Show-PSGPOAdmxWindow -Times 1 -Exactly -ParameterFilter { $StoreProblem.Server -eq 'dc01.hbox.lab' }
+            "$Warn" | Should -BeLike '*console is not opened*central store of hbox.lab cannot be read through SMB from dc01.hbox.lab: smbclient //dc01.hbox.lab/SYSVOL failed: NT_STATUS_ACCESS_DENIED.*'
         }
 
         It 'Opens the console at once on the folder chosen before, and asks only when there is none' {

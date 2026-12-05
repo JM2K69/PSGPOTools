@@ -84,6 +84,10 @@ function Select-PSGPOAdmxFolder {
 # folder is a central store (the node Administrative Templates of the editor says it, as GPMC).
 $script:PSGPOAdmxFolder = $null
 
+# Why the last Get-PSGPOAdmxCentralStore could not read the central store through SMB (Linux):
+# DomainName, Server and Reason, for the ADMX window and the warnings; $null when nothing failed.
+$script:PSGPOAdmxStoreProblem = $null
+
 # Is a PolicyDefinitions folder the central store of a domain, SYSVOL\<domain>\Policies\
 # PolicyDefinitions: through its share (Windows), the share mounted (Linux) or on the disk of a
 # Samba domain controller? A copy elsewhere is not.
@@ -147,7 +151,10 @@ function Get-PSGPOSysvolMountStore {
 # the computer: \\<domain>\SYSVOL\<domain>\Policies\PolicyDefinitions on a computer of the domain
 # (Windows, the domain controllers Windows or Samba); on Linux, the SYSVOL share mounted
 # (Get-PSGPOSysvolMountStore), then Policies/PolicyDefinitions in the SYSVOL of a Samba domain
-# controller, which Samba gives to root and the administrators only.
+# controller, which Samba gives to root and the administrators only, else the store read through
+# SMB into a copy in the cache of the user (Sync-PSGPOAdmxStoreCopy) when the domain controller is
+# given (the console), else the copy made last. What stops the SMB read is kept for the messages
+# ($script:PSGPOAdmxStoreProblem, Format-PSGPOAdmxStoreProblem).
 function Get-PSGPOAdmxCentralStore {
     [CmdletBinding()]
     [OutputType([string])]
@@ -166,21 +173,57 @@ function Get-PSGPOAdmxCentralStore {
         [string[]]$Mounts
     )
 
+    $script:PSGPOAdmxStoreProblem = $null
     $paths = [System.Collections.Generic.List[string]]::new()
     if ($IsWindows) {
         $domain = if ($DomainName) { $DomainName } else { (Get-PSGPOPlatform).DomainName }
         if ($domain -and $Server) { $paths.Add("\\$Server\SYSVOL\$domain\Policies\PolicyDefinitions") }
         if ($domain) { $paths.Add("\\$domain\SYSVOL\$domain\Policies\PolicyDefinitions") }
-    } else {
-        $mount = @{ DomainName = $DomainName; Server = $Server }
-        if ($PSBoundParameters.ContainsKey('Mounts')) { $mount.Mounts = $Mounts }
-        foreach ($store in @(Get-PSGPOSysvolMountStore @mount)) { $paths.Add($store) }
-        foreach ($sysvol in @(Get-ChildItem -LiteralPath $SambaSysvol -Directory -ErrorAction SilentlyContinue)) {
-            if ($DomainName -and $sysvol.Name -ne $DomainName) { continue }
-            $paths.Add((Join-Path $sysvol.FullName 'Policies' 'PolicyDefinitions'))
+        return Select-PSGPOAdmxFolder -Path $paths
+    }
+    $mount = @{ DomainName = $DomainName; Server = $Server }
+    if ($PSBoundParameters.ContainsKey('Mounts')) { $mount.Mounts = $Mounts }
+    foreach ($store in @(Get-PSGPOSysvolMountStore @mount)) { $paths.Add($store) }
+    foreach ($sysvol in @(Get-ChildItem -LiteralPath $SambaSysvol -Directory -ErrorAction SilentlyContinue)) {
+        if ($DomainName -and $sysvol.Name -ne $DomainName) { continue }
+        $paths.Add((Join-Path $sysvol.FullName 'Policies' 'PolicyDefinitions'))
+    }
+    $found = @(Select-PSGPOAdmxFolder -Path $paths)
+    if ($found.Count) { return $found }
+
+    # Neither mounted nor readable on the disk (an account on a Samba domain controller, a Linux
+    # computer without the mount): through SMB, as the GPOs.
+    $domain = if ($DomainName) { $DomainName } else { (Get-PSGPOPlatform).DomainName }
+    if (-not $domain) { return }
+    if ($Server) {
+        try {
+            $copied = Sync-PSGPOAdmxStoreCopy -DomainName $domain -Server $Server
+            return $(if ($copied) { Select-PSGPOAdmxFolder -Path $copied })
+        } catch {
+            $script:PSGPOAdmxStoreProblem = @{ DomainName = $domain; Server = $Server; Reason = $_.Exception.GetBaseException().Message }
+            Write-PSGPOLogEntry -Level Warning -Source 'SYSVOL' -Message (Format-PSGPOAdmxStoreProblem -Problem $script:PSGPOAdmxStoreProblem -English) -ErrorRecord $_
         }
     }
-    Select-PSGPOAdmxFolder -Path $paths
+    # The copy made last, by the console: the store as it was then.
+    $copy = try { Get-PSGPOAdmxStoreCopyPath -DomainName $domain } catch { $null }
+    if ($copy) { Select-PSGPOAdmxFolder -Path $copy.Store }
+}
+
+# What stops the console reading the central store through SMB ($script:PSGPOAdmxStoreProblem),
+# and what to do: in the language of the interface, or in English for the warnings and the log.
+function Format-PSGPOAdmxStoreProblem {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param(
+        [Parameter(Mandatory)] [hashtable]$Problem,
+        [switch]$English
+    )
+
+    $reason = "$($Problem.Reason)".Trim().TrimEnd('.')
+    if ($English) {
+        return 'The central store of {0} cannot be read through SMB from {1}: {2}. Linux reads it with smbclient and the Kerberos ticket of the session (kinit), or in SYSVOL mounted (New-PSGPOShareMount.sh //{1}/sysvol --fstab, as root).' -f $Problem.DomainName, $Problem.Server, $reason
+    }
+    Get-PSGPOText 'The central store of {0} cannot be read through SMB from {1}: {2}. Linux reads it with smbclient and the Kerberos ticket of the session (kinit), or in SYSVOL mounted (New-PSGPOShareMount.sh //{1}/sysvol --fstab, as root).' $Problem.DomainName $Problem.Server $reason
 }
 
 # PolicyDefinitions folders found on this computer, the most relevant first: the central store of
@@ -226,7 +269,7 @@ function Get-PSGPOAdmxStartSource {
         [string]$Server
     )
 
-    $source = @{ Path = $null; UICulture = $null; CentralStore = $null }
+    $source = @{ Path = $null; UICulture = $null; CentralStore = $null; StoreProblem = $null }
     $settings = Get-PSGPOUserSetting
     # The language of a folder by the names of its language folders (one listing through the
     # network), then one listing of the folder chosen: the .adml files are read by the load.
@@ -247,7 +290,10 @@ function Get-PSGPOAdmxStartSource {
         if ($culture) { $source.Path = $Path; $source.UICulture = $culture }
         [bool]$culture
     }
+    $script:PSGPOAdmxStoreProblem = $null
     $source.CentralStore = @(Get-PSGPOAdmxCentralStore -DomainName $DomainName -Server $Server)
+    # Why the store could not be read through SMB, for the ADMX window.
+    $source.StoreProblem = $script:PSGPOAdmxStoreProblem
     if ($settings.AdmxFailed) { return $source }
     foreach ($store in $source.CentralStore) { if (& $take $store) { return $source } }
     $saved = if ($settings.PolicyDefinitions) { @(Select-PSGPOAdmxFolder -Path "$($settings.PolicyDefinitions)")[0] }

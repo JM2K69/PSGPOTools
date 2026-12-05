@@ -72,6 +72,14 @@ InModuleScope -ModuleName HGPM {
             (Get-PSGPOAdmxStartSource).Path | Should -Be $Store
         }
 
+        It 'Gives why the central store could not be read through SMB' {
+            $Problem = @{ DomainName = 'hbox.lab'; Server = 'dc01.hbox.lab'; Reason = 'There is no valid Kerberos ticket in this session.' }
+            Mock Get-PSGPOAdmxCentralStore { $script:PSGPOAdmxStoreProblem = $Problem }
+            (Get-PSGPOAdmxStartSource -DomainName 'hbox.lab' -Server 'dc01.hbox.lab').StoreProblem.Server | Should -Be 'dc01.hbox.lab'
+            Mock Get-PSGPOAdmxCentralStore { }
+            (Get-PSGPOAdmxStartSource -DomainName 'hbox.lab' -Server 'dc01.hbox.lab').StoreProblem | Should -BeNullOrEmpty -Because 'the problem of a former search is not kept'
+        }
+
         It 'Gives no folder, and the central stores found, when the last load failed' {
             $Store = [System.IO.Path]::GetFullPath((New-PolicyDefinitions 'FailedStore' 'en-US'))
             Mock Get-PSGPOAdmxCentralStore { $Store } -ParameterFilter { $DomainName -eq 'hardenbox.labo' }
@@ -123,6 +131,177 @@ InModuleScope -ModuleName HGPM {
             Test-PSGPOAdmxCentralStorePath -Path '/var/lib/samba/sysvol/hardenbox.labo/Policies/PolicyDefinitions' | Should -BeTrue
             Test-PSGPOAdmxCentralStorePath -Path 'C:\Windows\PolicyDefinitions' | Should -BeFalse
             Test-PSGPOAdmxCentralStorePath -Path '/home/admin/.local/share/PSGPOTools/PolicyDefinitions' | Should -BeFalse
+        }
+    }
+
+    Describe 'Central store read through SMB' {
+        BeforeAll {
+            $CacheBefore = $env:PSGPOTOOLS_CACHE_PATH
+            $StoreFolder = 'hbox.lab\Policies\PolicyDefinitions'
+            # An item as smbclient lists it: name, attributes, size, date (asctime).
+            function Get-SmbLine {
+                param([string]$Name, [string]$Attributes, [long]$Size, [datetime]$Date)
+                $text = $Date.ToString('ddd MMM ', [cultureinfo]::InvariantCulture) + "$($Date.Day)".PadLeft(2) + $Date.ToString(' HH:mm:ss yyyy', [cultureinfo]::InvariantCulture)
+                '  {0,-30}{1,7} {2,8}  {3}' -f $Name, $Attributes, $Size, $text
+            }
+            # What "recurse ON; ls <folder>\*" writes for a folder of the test drive.
+            function Get-SmbListing {
+                param([string]$Path)
+                $lines = [System.Collections.Generic.List[string]]::new()
+                $queue = [System.Collections.Generic.Queue[string]]::new()
+                $queue.Enqueue('')
+                while ($queue.Count) {
+                    $relative = $queue.Dequeue()
+                    $local = if ($relative) { Join-Path $Path $relative.Replace('\', [System.IO.Path]::DirectorySeparatorChar) } else { $Path }
+                    if ($relative) { $lines.Add(''); $lines.Add("\$StoreFolder\$relative") }
+                    $lines.Add((Get-SmbLine '.' 'D' 0 ([datetime]::Now)))
+                    $lines.Add((Get-SmbLine '..' 'D' 0 ([datetime]::Now)))
+                    foreach ($item in @(Get-ChildItem -LiteralPath $local | Sort-Object Name)) {
+                        if ($item.PSIsContainer) {
+                            $lines.Add((Get-SmbLine $item.Name 'D' 0 $item.LastWriteTime))
+                            $queue.Enqueue($(if ($relative) { "$relative\$($item.Name)" } else { $item.Name }))
+                        } else {
+                            $lines.Add((Get-SmbLine $item.Name 'A' $item.Length $item.LastWriteTime))
+                        }
+                    }
+                }
+                $lines.Add('')
+                $lines.Add("`t`t48450092 blocks of size 1024. 31212088 blocks available")
+                , $lines.ToArray()
+            }
+        }
+        AfterAll { $env:PSGPOTOOLS_CACHE_PATH = $CacheBefore }
+        BeforeEach {
+            $env:PSGPOTOOLS_CACHE_PATH = Join-Path $TestDrive "cache-$([guid]::NewGuid())"
+            # The store on the domain controller: a PolicyDefinitions folder of the test drive.
+            $Smb = @{ Store = (New-PolicyDefinitions "smb-$([guid]::NewGuid())" 'en-US', 'fr-FR'); Commands = [System.Collections.Generic.List[string]]::new(); Fail = $false }
+            $CopyRoot = Join-Path $env:PSGPOTOOLS_CACHE_PATH 'CentralStore' 'hbox.lab'
+            Mock Assert-PSGPOKerberosTicket { }
+            Mock Write-PSGPOLogEntry { }
+            # smbclient: the listing of the store ($null when it is not there, as -AllowMissing),
+            # and the files it gets.
+            Mock Invoke-PSGPOSmbClient {
+                $Smb.Commands.Add($Command)
+                if ($Command -like 'recurse ON; ls *') {
+                    if (-not (Test-Path -LiteralPath $Smb.Store)) { return $null }
+                    return , (Get-SmbListing -Path $Smb.Store)
+                }
+                if ($Smb.Fail) { throw 'smbclient //dc01.hbox.lab/SYSVOL failed: NT_STATUS_ACCESS_DENIED' }
+                foreach ($get in [regex]::Matches($Command, 'get "([^"]+)" "([^"]+)"')) {
+                    $relative = $get.Groups[1].Value.Substring($StoreFolder.Length + 1)
+                    Copy-Item -LiteralPath (Join-Path $Smb.Store $relative.Replace('\', [System.IO.Path]::DirectorySeparatorChar)) -Destination $get.Groups[2].Value
+                }
+                , @()
+            }
+        }
+
+        It 'Reads the files and folders of a recursive listing of smbclient' {
+            $Lines = @(
+                '  .                                   D        0  Mon Nov  2 10:00:00 2026'
+                '  ..                                  D        0  Mon Nov  2 10:00:00 2026'
+                '  windows.admx                        A    12345  Mon Nov  2 10:00:00 2026'
+                '  en-US                               D        0  Mon Nov  2 10:00:00 2026'
+                ''
+                '\hbox.lab\Policies\PolicyDefinitions\en-US'
+                '  .                                   D        0  Mon Nov  2 10:00:00 2026'
+                '  windows.adml                        A      678  Tue Nov 10 09:05:01 2026'
+                ''
+                '\HBOX.LAB\Policies\PolicyDefinitions\Templates and more\'
+                '  a name with spaces.adml             N        5  Tue Nov 10 09:05:01 2026'
+                '  a.very.long.name.of.an.administrative.template.admx      A   999999  Tue Nov 10 09:05:01 2026'
+                ''
+                "`t`t48450092 blocks of size 1024. 31212088 blocks available"
+            )
+            $Items = @(ConvertFrom-PSGPOSmbListing -Line $Lines -Folder 'hbox.lab\Policies\PolicyDefinitions')
+            $Items.Path | Should -Be @('windows.admx', 'en-US', 'en-US\windows.adml', 'Templates and more\a name with spaces.adml', 'Templates and more\a.very.long.name.of.an.administrative.template.admx')
+            @($Items | Where-Object IsDirectory).Path | Should -Be @('en-US')
+            $Items[2].Size | Should -Be 678
+            $Items[2].Date | Should -Be 'Tue Nov 10 09:05:01 2026'
+            $Items[4].Size | Should -Be 999999
+            @(ConvertFrom-PSGPOSmbListing -Line $null -Folder 'hbox.lab\Policies\PolicyDefinitions') | Should -BeNullOrEmpty
+        }
+
+        It 'Copies the central store into the cache, then only the files changed, and deletes the files gone' {
+            $Copy = Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab'
+            $Copy | Should -Be (Join-Path $CopyRoot 'Policies' 'PolicyDefinitions')
+            Test-PSGPOAdmxCentralStorePath -Path $Copy | Should -BeTrue -Because 'the console shows the copy as the central store'
+            Get-Content -LiteralPath (Join-Path $Copy 'en-US' 'test.adml') -Raw | Should -Be (Get-Content -LiteralPath (Join-Path $Smb.Store 'en-US' 'test.adml') -Raw)
+            Join-Path $Copy 'Templates and more' 'x.adml' | Should -Exist
+            Join-Path $Copy 'fr-FR' 'test.adml' | Should -Exist
+            @($Smb.Commands | Where-Object { $_ -like '*get "*' }).Count | Should -Be 1 -Because 'one smbclient copies the files'
+            (Get-PSGPOAdmxStoreCopyPath -DomainName 'HBOX.LAB').Root | Should -Be $CopyRoot -Because 'the folder of a domain is its name in lower case'
+
+            # Nothing changed: listed, nothing copied.
+            $Smb.Commands.Clear()
+            Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab' | Should -Be $Copy
+            @($Smb.Commands) | Should -HaveCount 1
+
+            # A file changed, one added, one gone.
+            Set-Content -LiteralPath (Join-Path $Smb.Store 'en-US' 'test.adml') -Value '<policyDefinitionResources revision="2.0"/>'
+            Set-Content -LiteralPath (Join-Path $Smb.Store 'new.admx') -Value '<policyDefinitions/>'
+            Remove-Item -LiteralPath (Join-Path $Smb.Store 'fr-FR') -Recurse
+            $Smb.Commands.Clear()
+            $null = Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab'
+            @([regex]::Matches(($Smb.Commands -join "`n"), 'get "([^"]+)"') | ForEach-Object { $_.Groups[1].Value } | Sort-Object) |
+                Should -Be @("$StoreFolder\en-US\test.adml", "$StoreFolder\new.admx")
+            Get-Content -LiteralPath (Join-Path $Copy 'en-US' 'test.adml') -Raw | Should -BeLike '*revision="2.0"*'
+            Join-Path $Copy 'new.admx' | Should -Exist
+            Join-Path $Copy 'fr-FR' | Should -Not -Exist -Because 'a folder left empty goes too'
+            @(Get-ChildItem -LiteralPath $CopyRoot -Directory -Force -Filter '.copy-*') | Should -BeNullOrEmpty
+        }
+
+        It 'Deletes the copy when the domain has no central store any more' {
+            $null = Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab'
+            Remove-Item -LiteralPath $Smb.Store -Recurse
+            Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab' | Should -BeNullOrEmpty
+            $CopyRoot | Should -Not -Exist
+        }
+
+        It 'Leaves the copy as it was when the store cannot be copied, and copies it the next time' {
+            $Copy = Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab'
+            Set-Content -LiteralPath (Join-Path $Smb.Store 'en-US' 'test.adml') -Value 'changed, and longer than before'
+            $Smb.Fail = $true
+            { Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab' } | Should -Throw '*NT_STATUS_ACCESS_DENIED*'
+            Get-Content -LiteralPath (Join-Path $Copy 'en-US' 'test.adml') -Raw | Should -BeLike '<policyDefinitionResources/>*'
+            @(Get-ChildItem -LiteralPath $CopyRoot -Directory -Force -Filter '.copy-*') | Should -BeNullOrEmpty
+            $Smb.Fail = $false
+            $null = Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab'
+            Get-Content -LiteralPath (Join-Path $Copy 'en-US' 'test.adml') -Raw | Should -BeLike 'changed*'
+        }
+
+        It 'Reads nothing without a Kerberos ticket, and says what to do' {
+            Mock Assert-PSGPOKerberosTicket { throw 'expired' }
+            { Sync-PSGPOAdmxStoreCopy -DomainName 'hbox.lab' -Server 'dc01.hbox.lab' } | Should -Throw 'There is no valid Kerberos ticket in this session.'
+            Should -Invoke Invoke-PSGPOSmbClient -Times 0 -Exactly
+            $Problem = @{ DomainName = 'hbox.lab'; Server = 'dc01.hbox.lab'; Reason = 'There is no valid Kerberos ticket in this session.' }
+            Format-PSGPOAdmxStoreProblem -Problem $Problem -English |
+                Should -Be 'The central store of hbox.lab cannot be read through SMB from dc01.hbox.lab: There is no valid Kerberos ticket in this session. Linux reads it with smbclient and the Kerberos ticket of the session (kinit), or in SYSVOL mounted (New-PSGPOShareMount.sh //dc01.hbox.lab/sysvol --fstab, as root).'
+            { Get-PSGPOAdmxStoreCopyPath -DomainName '../etc' } | Should -Throw '*not the DNS name of a domain*'
+        }
+
+        It 'Is how Linux reads the central store when SYSVOL is neither mounted nor readable, and says why it cannot' -Skip:$IsWindows {
+            $NoSysvol = Join-Path $TestDrive 'no-sysvol'
+            $Read = @{ DomainName = 'hbox.lab'; Mounts = @(); SambaSysvol = $NoSysvol }
+            $Found = @(Get-PSGPOAdmxCentralStore @Read -Server 'dc01.hbox.lab')
+            $Found | Should -Be @([System.IO.Path]::GetFullPath((Join-Path $CopyRoot 'Policies' 'PolicyDefinitions')))
+            $script:PSGPOAdmxStoreProblem | Should -BeNullOrEmpty
+
+            # The store out of reach: the copy made last, and why.
+            Mock Invoke-PSGPOSmbClient { throw 'smbclient //dc01.hbox.lab/SYSVOL failed: NT_STATUS_ACCESS_DENIED' }
+            @(Get-PSGPOAdmxCentralStore @Read -Server 'dc01.hbox.lab') | Should -Be $Found
+            $script:PSGPOAdmxStoreProblem.Server | Should -Be 'dc01.hbox.lab'
+            $script:PSGPOAdmxStoreProblem.Reason | Should -BeLike '*NT_STATUS_ACCESS_DENIED*'
+            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Warning' -and $Message -like '*cannot be read through SMB from dc01.hbox.lab*' }
+
+            # Without the domain controller (Initialize-PSGPOAdmx): the copy made last, nothing read.
+            Mock Sync-PSGPOAdmxStoreCopy { }
+            @(Get-PSGPOAdmxCentralStore @Read) | Should -Be $Found
+            Should -Invoke Sync-PSGPOAdmxStoreCopy -Times 0 -Exactly
+            $script:PSGPOAdmxStoreProblem | Should -BeNullOrEmpty
+
+            # A domain without central store: nothing.
+            Remove-Item -LiteralPath $CopyRoot -Recurse
+            @(Get-PSGPOAdmxCentralStore @Read -Server 'dc01.hbox.lab') | Should -BeNullOrEmpty
         }
     }
 

@@ -18,6 +18,10 @@ function Show-PSGPOAdmxWindow {
         # for again: a domain controller out of reach makes one wait once.
         [AllowEmptyCollection()] [string[]]$CentralStore,
 
+        # Why the central store could not be read through SMB (Linux, Get-PSGPOAdmxStartSource):
+        # said above the folders, with what to do.
+        [hashtable]$StoreProblem,
+
         [scriptblock]$OnShown
     )
 
@@ -32,6 +36,7 @@ function Show-PSGPOAdmxWindow {
         <TextBlock Text='Administrative Templates (ADMX)' FontSize='20' FontWeight='SemiBold'/>
         <TextBlock TextWrapping='Wrap'
                    Text='No ADMX policy is loaded. Choose the PolicyDefinitions folder to load: its .admx files, and one folder per language (en-US, fr-FR...) with the .adml files.'/>
+        <TextBlock Name='storeTextBlock' TextWrapping='Wrap' IsVisible='False' Foreground='#D13438'/>
 
         <TextBlock Text='Found on this computer' FontWeight='SemiBold' Margin='0,8,0,0'/>
         <ComboBox Name='candidateComboBox' HorizontalAlignment='Stretch' PlaceholderText='No PolicyDefinitions folder found'/>
@@ -59,7 +64,7 @@ function Show-PSGPOAdmxWindow {
     # The theme of the session, followed while the window is open (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $window
     $controls = @{ Window = $window }
-    foreach ($name in 'candidateComboBox', 'pathTextBox', 'browseButton', 'cultureComboBox', 'statusTextBlock', 'cancelButton', 'loadButton') {
+    foreach ($name in 'candidateComboBox', 'pathTextBox', 'browseButton', 'cultureComboBox', 'statusTextBlock', 'storeTextBlock', 'cancelButton', 'loadButton') {
         $controls[$name] = Get-PSGPOAvaloniaControl $window $name
     }
     $candidateComboBox = $controls.candidateComboBox
@@ -107,6 +112,12 @@ function Show-PSGPOAdmxWindow {
     }
 
     $central = @(if ($PSBoundParameters.ContainsKey('CentralStore')) { $CentralStore } else { Get-PSGPOAdmxCentralStore })
+    if (-not $PSBoundParameters.ContainsKey('CentralStore') -and -not $StoreProblem) { $StoreProblem = $script:PSGPOAdmxStoreProblem }
+    # The central store that could not be read through SMB, and what to do (Linux).
+    if ($StoreProblem -and -not $central.Count) {
+        $controls.storeTextBlock.Text = Format-PSGPOAdmxStoreProblem -Problem $StoreProblem
+        $controls.storeTextBlock.IsVisible = $true
+    }
     $candidates = @(Get-PSGPOAdmxCandidate -CentralStore $central)
     $candidateComboBox.ItemsSource = $candidates
     $candidateComboBox.IsEnabled = $candidates.Count -gt 0

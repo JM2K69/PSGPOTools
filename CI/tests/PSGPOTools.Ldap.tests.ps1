@@ -1090,6 +1090,24 @@ $written = try { $d.WritePolicyFile($gpo, 'Machine', [byte[]](0x50, 0x52, 0x65, 
                 [System.Text.Encoding]::UTF8.GetString($Read) | Should -Be '<policyDefinitionResources/>'
                 # Again: the files there are replaced, the folders kept.
                 $null = Copy-PSGPOAdmxCentralStore -Directory $Directory -Source $Source -Folder $Folder
+
+                # Read back through SMB as a Linux console reads the central store without the
+                # mount: the listing of this smbclient, a name with spaces, a language folder.
+                if (-not $IsWindows) {
+                    $CacheBefore = $env:PSGPOTOOLS_CACHE_PATH
+                    $env:PSGPOTOOLS_CACHE_PATH = Join-Path $TestDrive 'store-cache'
+                    try {
+                        $Copy = Sync-PSGPOAdmxStoreCopy -DomainName $Directory.DomainName -Server $Directory.Server -Folder $Folder
+                        $Copy | Should -Be (Join-Path $env:PSGPOTOOLS_CACHE_PATH 'CentralStore' $Directory.DomainName.ToLowerInvariant() 'Policies' 'PolicyDefinitions')
+                        [System.IO.File]::ReadAllText((Join-Path $Copy 'Test.admx')) | Should -Be '<policyDefinitions/>'
+                        [System.IO.File]::ReadAllText((Join-Path $Copy 'en-US' 'Test.adml')) | Should -Be '<policyDefinitionResources/>'
+                        $null = Remove-PSGPOSysvolItem -Directory $Directory -Share 'SYSVOL' -Path "$($Directory.DomainName)\Policies\$Folder\en-US\Test.adml"
+                        Sync-PSGPOAdmxStoreCopy -DomainName $Directory.DomainName -Server $Directory.Server -Folder $Folder | Should -Be $Copy
+                        Join-Path $Copy 'en-US' 'Test.adml' | Should -Not -Exist -Because 'a file gone from the store goes from the copy'
+                    } finally {
+                        $env:PSGPOTOOLS_CACHE_PATH = $CacheBefore
+                    }
+                }
             } finally {
                 if ($IsWindows) { Remove-Item -LiteralPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\$Folder" -Recurse -Force -ErrorAction SilentlyContinue }
                 else { try { $null = Invoke-PSGPOSmbClient -Server $Directory.Server -Share 'SYSVOL' -Command ('deltree "{0}\Policies\{1}"' -f $Directory.DomainName, $Folder) } catch { Write-Warning $_ } }

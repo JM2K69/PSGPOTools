@@ -61,7 +61,7 @@ The module does not ship ADMX files: the console reads those of the central stor
 (`\domain\SYSVOL\domain\Policies\PolicyDefinitions`), of Windows (`%windir%\PolicyDefinitions`)
 or of the SYSVOL of a Samba domain controller, else asks for a folder. As GPMC, it takes the
 central store of the domain it shows whenever it holds ADMX files (on Linux, through the SYSVOL
-share mounted: [the central store on Linux](#central-store-linux)); a folder chosen in its window
+share mounted, else copied through SMB: [the central store on Linux](#central-store-linux)); a folder chosen in its window
 is read when there is no central store. **Administrative Templates** in the tree of the editor
 says where they come from: its folder is blue when they come from the central store, and its
 tooltip and its details give the folder. `Initialize-PSGPOAdmx` without `-Path` takes the central
@@ -153,14 +153,24 @@ product.
 
 On Windows, the console and `Initialize-PSGPOAdmx` read the central store of the domain through its
 share, `\\<domain>\SYSVOL\<domain>\Policies\PolicyDefinitions`, as GPMC does. Linux has no path to a
-share: HGPM reads the central store through the SYSVOL share **mounted** (mount.cifs), which it
-finds by itself in `/proc/mounts` and `/etc/fstab`, the SYSVOL of the domain controller read first.
-Without it, it looks only in the SYSVOL of a Samba domain controller, on its disk
-(`/var/lib/samba/sysvol/<domain>/Policies/PolicyDefinitions`), which Samba gives to root and
-`BUILTIN\Administrators` only: the console of an account, on the domain controller or on another
-Linux computer, does not find it there and reads a folder of the computer. Creating the central
-store from Linux is then not enough: every console on Windows reads it at once, a console on Linux
-once the SYSVOL share is mounted.
+share. HGPM reads the central store, in this order:
+
+- through the SYSVOL share **mounted** (mount.cifs), which it finds by itself in `/proc/mounts` and
+  `/etc/fstab`, the SYSVOL of the domain controller read first;
+- in the SYSVOL of a Samba domain controller, on its disk
+  (`/var/lib/samba/sysvol/<domain>/Policies/PolicyDefinitions`), which Samba gives to root and
+  `BUILTIN\Administrators` only;
+- else **through SMB**, as it reads the GPOs: `smbclient` and the Kerberos ticket of the session
+  copy the store into the cache of the user
+  (`$XDG_CACHE_HOME/PSGPOTools/CentralStore/<domain>/Policies/PolicyDefinitions`, else
+  `~/.cache/PSGPOTools/CentralStore/...`). Each start of the console lists the store and copies
+  again only the files changed, deleting the files gone; a store emptied takes its copy with it.
+
+Nothing to mount and no root: a central store created from Linux is read at once by every console,
+on Windows and on Linux. When it cannot be read through SMB (no ticket, no `smbclient`, the rights
+of the account), the ADMX window says why and what to do, and so does the warning of the console;
+meanwhile the console reads the copy made last, if there is one. `Initialize-PSGPOAdmx` without
+`-Path` takes the mount, the disk, or the copy the console made last.
 
 **1. Create the central store**, from Linux, with the Kerberos ticket of an account that writes
 SYSVOL (a domain administrator). The files go over SMB (`smbclient`); the package of Windows needs
@@ -185,7 +195,8 @@ Write the files over SMB, as these commands do, not by a copy on the disk of the
 there, a language folder `fr-fr` beside `fr-FR` would be another folder, which the consoles do not
 read.
 
-**2. Mount the SYSVOL share on each Linux console**, as root, with the script of the
+**2. Optional: mount the SYSVOL share on each Linux console**, to read the store in place rather
+than a copy, as root, with the script of the
 [central backups](../features/backup-history.md): Kerberos, multiuser (each account reaches the
 share with its own ticket, the server checks its rights), `--fstab` to mount it by itself at each
 start. It needs `cifs-utils` and `keyutils`:
@@ -197,17 +208,19 @@ ls /mnt/sysvol/hardenbox.labo/Policies/PolicyDefinitions
 
 [Download linux/New-PSGPOShareMount.sh](../assets/scripts/linux/New-PSGPOShareMount.sh){ download }
 
-**3. Nothing to choose**: the console finds the store in the mount, before any folder chosen
-before, and reads it at each start, from [the cache](#admx-cache) while its files do not change;
-its **Administrative Templates** are blue, the folder of the store in their tooltip.
-`Initialize-PSGPOAdmx` without `-Path` takes it too:
+**3. Nothing to choose**: the console finds the store (in the mount, else its copy through SMB),
+before any folder chosen before, and reads it at each start, from [the cache](#admx-cache) while
+its files do not change; its **Administrative Templates** are blue, the folder of the store in
+their tooltip. `Initialize-PSGPOAdmx` without `-Path` takes it too:
 
 ```powershell
 Initialize-PSGPOAdmx -UICulture fr-FR            # /mnt/sysvol/hardenbox.labo/Policies/PolicyDefinitions
 ```
 
 On the Samba lab, the store of Windows and of seven products (258 `.admx` files, 11,699 policies)
-is parsed in about 7 seconds through the mount, then read in about 4 seconds from the cache.
+is parsed in about 7 seconds through the mount, then read in about 4 seconds from the cache. Through
+SMB, on a domain controller of HardenBox, the first copy of a store of 708 files (Windows in en-US and
+fr-FR) takes about 3 seconds, each start after it half a second.
 
 ![Administrative Templates read from the central store, mounted on Linux: a blue folder, the store in its details](../assets/screenshots/95-central-store.png){ width="560" }
 
@@ -269,7 +282,7 @@ identity of the session.
 | `smbclient` | read and write SYSVOL | `apt install smbclient` | `dnf install samba-client` |
 | `samba-tool`, Samba Python bindings | create and delete GPOs, SYSVOL permissions | `apt install python3-samba samba-common-bin` | `dnf install samba-tools python3-samba` |
 | `msitools`, `cabextract` | install the ADMX files: of Windows (`Install-PSGPOAdmx`), of Office and Edge (`Install-PSGPOProductAdmx`) | `apt install msitools cabextract` | `dnf install msitools cabextract` |
-| `cifs-utils`, `keyutils` | read the central store: the SYSVOL share mounted ([the central store on Linux](#central-store-linux)) | `apt install cifs-utils keyutils` | `dnf install cifs-utils keyutils` |
+| `cifs-utils`, `keyutils` | optional: read the central store in place, the SYSVOL share mounted; without it, `smbclient` copies it ([the central store on Linux](#central-store-linux)) | `apt install cifs-utils keyutils` | `dnf install cifs-utils keyutils` |
 | A graphical session | the window (X11 or Wayland with XWayland) | | |
 
 The console authenticates with **Kerberos**: get a ticket first, and give the domain controller
