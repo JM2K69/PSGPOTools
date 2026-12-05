@@ -255,6 +255,9 @@ function Start-PSGPOToolProcess {
     $info = [System.Diagnostics.ProcessStartInfo]::new($pwsh)
     foreach ($argument in '-NoProfile', '-NoLogo', '-Command', $script) { $info.ArgumentList.Add($argument) }
     $info.UseShellExecute = $false
+    # In the home folder: never in a folder deleted since the launcher started, and the folder the
+    # launcher was started from is not held while the consoles run (a share can be unmounted).
+    if ($HOME -and [System.IO.Directory]::Exists($HOME)) { $info.WorkingDirectory = $HOME }
     # Windows: a console of its own, hidden, so that closing the terminal of the launcher does not
     # close the consoles.
     $info.CreateNoWindow = $true

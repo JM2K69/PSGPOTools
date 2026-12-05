@@ -190,5 +190,43 @@ InModuleScope -ModuleName HGPM {
             { Assert-PSGPOAvaloniaRuntime -Path $Runtime -Rid osx } | Should -Throw -ExpectedMessage 'No file of the Avalonia runtime is pinned for osx*'
         }
     }
+
+    Describe 'Working directory of the windows' {
+        BeforeAll {
+            $Before = [System.IO.Directory]::GetCurrentDirectory()
+        }
+        AfterAll {
+            [System.IO.Directory]::SetCurrentDirectory($Before)
+        }
+
+        It 'Leaves a working directory that exists as it is' {
+            Repair-PSGPOWorkingDirectory
+            [System.IO.Directory]::GetCurrentDirectory() | Should -Be $Before
+        }
+
+        # Windows does not delete the working directory of a process; /proc is Linux.
+        It 'Takes the folder of the same path, else the home folder, when the working directory was deleted (Fontconfig reads it)' -Skip:(-not $IsLinux) {
+            $Folder = Join-Path $TestDrive "cwd-$([guid]::NewGuid())"
+            $null = New-Item -ItemType Directory -Path $Folder
+            Push-Location -LiteralPath $Folder
+            try {
+                # Deleted then created again, as a copy of the module over itself.
+                [System.IO.Directory]::SetCurrentDirectory($Folder)
+                [System.IO.Directory]::Delete($Folder)
+                $null = New-Item -ItemType Directory -Path $Folder
+                { [System.IO.Directory]::GetCurrentDirectory() } | Should -Throw
+                Repair-PSGPOWorkingDirectory
+                [System.IO.Directory]::GetCurrentDirectory() | Should -Be $Folder
+                (Get-Item -LiteralPath '/proc/self/cwd' -Force).LinkTarget | Should -Be $Folder -Because 'the folder there now, not the one deleted'
+
+                # Deleted for good: the home folder.
+                [System.IO.Directory]::Delete($Folder)
+                Repair-PSGPOWorkingDirectory
+                [System.IO.Directory]::GetCurrentDirectory() | Should -Be ([System.IO.Path]::GetFullPath($HOME).TrimEnd('/'))
+            } finally {
+                Pop-Location
+            }
+        }
+    }
     }
 }

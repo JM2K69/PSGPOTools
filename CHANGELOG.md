@@ -20,6 +20,10 @@
 
 * Add-ons never stop the updates of HGPM: how the manifest of an add-on requires HGPM says how both are updated. A minimum version (`ModuleVersion`): the add-on follows the PowerShell Gallery, the import and the consoles keep offering the updates of HGPM, and their command updates the add-ons installed from the Gallery with it (`Update-PSResource -Name HGPM, HGPM.Contoso`). One version only (`RequiredVersion`): the package of the add-on brings that HGPM, and the Gallery is not offered. An add-on that does not take the HGPM loaded (another version only, a newer minimum, an older maximum) is refused before it is imported, with the reason, as PowerShell would load the HGPM it requires beside the one of the session. `Test-PSGPOUpdate` gives the add-ons that follow the Gallery in `AddOns`, and the one whose package brings HGPM in `Package` ([add-ons](https://jm2k69.github.io/PSGPOTools/en/technical/add-ons/#versions))
 
+### Fixed
+
+* On Linux, a window started from a folder deleted since, or replaced by a folder of the same path (the module copied again or updated from its own folder), wrote `Fontconfig error: "/etc/fonts/fonts.conf", line 86: out of memory` and loaded no configuration of the fonts: Fontconfig resolves the relative globs of `fonts.conf` against the working directory of the process. The windows now take the folder of the same path, else the home folder, and the consoles of `Start-HGPM` start in the home folder, which also no longer holds the folder the launcher was started from (a share can be unmounted while they run)
+
 ## 0.3.1
 
 ### Fixed

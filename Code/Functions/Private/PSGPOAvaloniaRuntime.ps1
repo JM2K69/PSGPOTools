@@ -16,10 +16,41 @@ function Get-PSGPOAvaloniaRid {
     }
 }
 
+# The working directory of this process, when it no longer exists: deleted, or replaced by a folder
+# of the same path, while the shell was in it (the module updated or copied again from its own
+# folder). The native libraries of the windows read it: Fontconfig resolves the relative globs of
+# fonts.conf against it, and without it writes "Fontconfig error: ... out of memory" and loads no
+# configuration of the fonts. It becomes the location of PowerShell when that folder exists (the
+# folder of the same path), else the home folder. The location of PowerShell is left as it is.
+function Repair-PSGPOWorkingDirectory {
+    [CmdletBinding()]
+    param()
+
+    try {
+        $null = [System.IO.Directory]::GetCurrentDirectory()
+        return
+    } catch {
+        Write-Verbose "The working directory of this process no longer exists: $($_.Exception.GetBaseException().Message)"
+    }
+    $location = $ExecutionContext.SessionState.Path.CurrentFileSystemLocation.ProviderPath
+    foreach ($folder in $location, $HOME, [System.IO.Path]::GetTempPath()) {
+        if (-not $folder -or -not [System.IO.Directory]::Exists($folder)) { continue }
+        try {
+            [System.IO.Directory]::SetCurrentDirectory($folder)
+            Write-Verbose "Working directory of this process: $folder"
+            return
+        } catch {
+            Write-Verbose "$folder cannot be the working directory: $($_.Exception.GetBaseException().Message)"
+        }
+    }
+}
+
 function Initialize-PSGPOAvaloniaRuntime {
     [CmdletBinding()]
     param()
 
+    # Before any window, and before the consoles started from here, which inherit it.
+    Repair-PSGPOWorkingDirectory
     if ($script:PSGPOAvaloniaInitialized) { return }
 
     # Avalonia can only be set up once per process. Re-importing the module (Import-Module -Force,

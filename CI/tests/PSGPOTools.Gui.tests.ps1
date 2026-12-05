@@ -4062,6 +4062,7 @@ InModuleScope -ModuleName HGPM {
             $Started = Start-PSGPOToolProcess -Command 'Get-Date' -Language 'en-US'
             try {
                 $Started.Process.StartInfo.ArgumentList | Should -Contain '-NoProfile'
+                $Started.Process.StartInfo.WorkingDirectory | Should -Be $HOME -Because 'never a folder deleted since, nor the folder of the launcher held'
                 ($Started.Process.StartInfo.ArgumentList | Select-Object -Last 1) | Should -BeLike "Import-Module -Name '*HGPM.psd1'; & (Get-Module -Name 'HGPM') { Invoke-PSGPOLauncherTool @args } 'Get-Date' 'en-US' '*'"
                 $Started.Process.WaitForExit(120000) | Should -BeTrue
                 $Started.Process.ExitCode | Should -Be 1
