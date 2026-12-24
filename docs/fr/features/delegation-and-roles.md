@@ -1,8 +1,6 @@
 # Délégation et rôles
 
-![La tuile Délégation et rôles](../assets/screenshots/151-tile-delegation.fr.png){ align=right width="170" }
-
-`Show-DelegationAvalonia` (ou la tuile **Délégation et rôles** de `Start-HGPM`) ouvre la console de la
+`Show-DelegationAvalonia` (ou **Délégation et rôles** dans le lanceur, `Start-HGPM`) ouvre la console de la
 **délégation de contrôle** du domaine, son contrôle d'accès par rôles : les **rôles** du domaine, qui
 les détient et où, les tâches déléguées, et la **dérive** de ce qui a été attribué. Pour les domaines
 Windows et Samba AD, depuis Windows ou Linux.

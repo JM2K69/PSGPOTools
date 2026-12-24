@@ -1,8 +1,6 @@
 # Éditeur de l'annuaire
 
-![La tuile Éditeur de l'annuaire](../assets/screenshots/155-tile-directory-editor.fr.png){ align=right width="170" }
-
-`Show-DirectoryEditorAvalonia` (ou la tuile **Éditeur de l'annuaire** de `Start-HGPM`) ouvre
+`Show-DirectoryEditorAvalonia` (ou **Éditeur de l'annuaire** dans le lanceur, `Start-HGPM`) ouvre
 l'équivalent d'**ADSI Edit** (adsiedit.msc) : chaque entrée de la forêt et ses attributs, dans chaque
 contexte de nommage, lus et écrits en LDAP, pour les forêts Windows et Samba AD de la même façon,
 depuis Windows ou Linux.

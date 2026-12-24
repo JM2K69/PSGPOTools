@@ -1,8 +1,6 @@
 # Sites et services
 
-![La tuile Sites et services](../assets/screenshots/154-tile-sites-and-services.fr.png){ align=right width="170" }
-
-`Show-SitesAndServicesAvalonia` (ou la tuile **Sites et services** de `Start-HGPM`) ouvre la console de
+`Show-SitesAndServicesAvalonia` (ou **Sites et services** dans le lanceur, `Start-HGPM`) ouvre la console de
 la **topologie de la réplication** de la forêt, comme *Sites et services Active Directory* de Windows
 (dssite.msc) : les sites et leurs sous-réseaux, les transports intersites, les liens de sites et leurs
 ponts, les serveurs des sites avec leurs NTDS Settings, et les connexions des contrôleurs de domaine.

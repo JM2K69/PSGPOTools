@@ -4,7 +4,7 @@
 
 ### Added
 
-* OADUC (Open Active Directory Users and Computers), the module derived from HGPM for the objects of a domain, is merged into HGPM: its consoles are tiles of the launcher, its commands are named as those of HGPM (`Get-OADUCObject` is `Get-PSGPOObject`), and they share one directory, one configuration of the domain, one audit log and one kind of add-on. The names of the consoles: `Show-OADUCUsersAndComputers` is `Show-UsersAndComputersAvalonia`, `Show-OADUCDelegation` is `Show-DelegationAvalonia`, `Show-OADUCDnsManager` is `Show-DnsManagerAvalonia`, `Show-OADUCDhcpManager` is `Show-DhcpManagerAvalonia`, `Show-OADUCSitesAndServices` is `Show-SitesAndServicesAvalonia`, `Show-OADUCDirectoryEditor` is `Show-DirectoryEditorAvalonia`, `Show-OADUCConfiguration` is `Show-ConfigurationAvalonia`, `Show-OADUCPasswordSettings` is `Show-PSOManagerAvalonia`, `Show-OADUCAuditLog` is `Show-AuditLogAvalonia` and `Start-OADUC` is `Start-HGPM`
+* OADUC (Open Active Directory Users and Computers), the module derived from HGPM for the objects of a domain, is merged into HGPM: its consoles are in the launcher, its commands are named as those of HGPM (`Get-OADUCObject` is `Get-PSGPOObject`), and they share one directory, one configuration of the domain, one audit log and one kind of add-on. The names of the consoles: `Show-OADUCUsersAndComputers` is `Show-UsersAndComputersAvalonia`, `Show-OADUCDelegation` is `Show-DelegationAvalonia`, `Show-OADUCDnsManager` is `Show-DnsManagerAvalonia`, `Show-OADUCDhcpManager` is `Show-DhcpManagerAvalonia`, `Show-OADUCSitesAndServices` is `Show-SitesAndServicesAvalonia`, `Show-OADUCDirectoryEditor` is `Show-DirectoryEditorAvalonia`, `Show-OADUCConfiguration` is `Show-ConfigurationAvalonia`, `Show-OADUCPasswordSettings` is `Show-PSOManagerAvalonia`, `Show-OADUCAuditLog` is `Show-AuditLogAvalonia` and `Start-OADUC` is `Start-HGPM`
 
 * **Users and Computers** (`Show-UsersAndComputersAvalonia`), as Active Directory Users and Computers: the tree of the domain, its objects, the search, their properties read and changed, New, Move, Rename, Delete, the accounts and their passwords (generated as long as their PSO asks), the members of the groups, Windows LAPS and legacy LAPS (the encrypted passwords decrypted from Windows and Linux), the protection from accidental deletion, the permissions and the Delegation of Control, what the account does not manage greyed or hidden; each action is also a command (`Get-PSGPOObject`, `New-PSGPOUser`, `Set-PSGPOAccountPassword`, `Get-PSGPOLapsPassword`, `Add-PSGPOObjectPermission`...)
 
@@ -26,7 +26,9 @@
 
 ### Changed
 
-* The launcher has twelve tiles; the audit log window and the configuration window take the objects and the settings above
+* The launcher shows its twelve consoles by group (Group Policies, Directory, Network, Audit and settings), a line for each one instead of a tile, what a console does in its tooltip; a search finds one by its name, its acronym or what it does (`pso`, `laps`, `adsi`), Enter opens it; the language, the theme and About are small buttons of its header
+
+* The audit log window and the configuration window take the objects and the settings above
 
 * HGPM does not read the configuration OADUC wrote (`SYSVOL\<domain>\OADUC\Configuration.psd1`) nor its audit log (`-oaduc.jsonl` files): copy the roles (`Delegation.Roles`) and the DHCP servers (`Dhcp.Servers`) to the configuration of HGPM to keep them
 

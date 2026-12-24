@@ -971,7 +971,12 @@
     'Check: {0}. {1}' = 'Vérification : {0}. {1}'
     'Imported by {0}, from {1}' = 'Importée par {0}, depuis {1}'
     'the log of your account only: Audit.Path of the configuration sets no central log' = 'le journal de votre compte seulement : Audit.Path de la configuration ne donne pas de journal central'
-    'Choose a console' = 'Choisissez une console'
+    'Search a console...' = 'Rechercher une console...'
+    'No console matches "{0}".' = 'Aucune console ne correspond à « {0} ».'
+    'Group Policies' = 'Stratégies de groupe'
+    'Directory' = 'Annuaire'
+    'Network' = 'Réseau'
+    'Audit and settings' = 'Suivi et réglages'
     'The GPOs of the domain, their links, settings, delegation and backups' = 'Les GPO du domaine, leurs liens, paramètres, délégation et sauvegardes'
     'The fine-grained password policies (PSO) and the ones a user or a group gets' = "Les stratégies de mot de passe affinées (PSO) et celles qu'obtient un utilisateur ou un groupe"
     '{0} did not open: {1}' = "{0} ne s'est pas ouvert : {1}"
@@ -1378,7 +1383,6 @@
     'The comment is not read: {0}' = 'Le commentaire n''est pas lu : {0}'
     'The comment is not saved: {0}' = 'Le commentaire n''est pas enregistré : {0}'
     'Comment saved.' = 'Commentaire enregistré.'
-    'About' = 'À propos'
     'About HGPM: its version, the Hardenad community' = 'À propos de HGPM : sa version, la communauté Hardenad'
     'Version {0}' = 'Version {0}'
     'Group Policy management for Samba AD and Active Directory, in the spirit of GPMC, on Windows and Linux.' = 'La gestion des stratégies de groupe de Samba AD et d''Active Directory, dans l''esprit de GPMC, sous Windows et Linux.'

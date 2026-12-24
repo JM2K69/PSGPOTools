@@ -51,7 +51,7 @@ tip says why), without a domain, and for a directory that cannot be written.
 
 ## A window of its own { #configuration-window }
 
-The tile **Configuration** of the [launcher](launcher.md), or `Show-ConfigurationAvalonia`, opens the
+**Configuration** in the [launcher](launcher.md), or `Show-ConfigurationAvalonia`, opens the
 same window without the console of the GPOs:
 
 ```powershell

@@ -1,8 +1,6 @@
 # Users and Computers
 
-![The Users and Computers tile](../assets/screenshots/150-tile-users-and-computers.png){ align=right width="170" }
-
-`Show-UsersAndComputersAvalonia` (or the **Users and Computers** tile of `Start-HGPM`) opens the
+`Show-UsersAndComputersAvalonia` (or **Users and Computers** in the launcher, `Start-HGPM`) opens the
 console of the users and computers of a domain, as Active Directory Users and Computers (dsa.msc):
 the tree of the domain on the left, the containers and objects of the selected container on the
 right. It works with Samba AD and Active Directory, from Windows and Linux, over LDAP.

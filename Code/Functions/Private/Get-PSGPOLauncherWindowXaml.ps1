@@ -1,6 +1,6 @@
 <#
-    XAML of the Start-HGPM window (Start-PSGPOLauncherWindow): a tile for each console of HGPM,
-    added to toolsPanel by the code, and About: the version of HGPM installed, the Hardenad
+    XAML of the Start-HGPM window (Start-PSGPOLauncherWindow): the search, the consoles of HGPM by
+    group, added to toolsPanel by the code, and About: the version of HGPM installed, the Hardenad
     community it comes from. Its texts are set by the code, in the language of the launcher.
 #>
 
@@ -13,7 +13,7 @@ function Get-PSGPOLauncherWindowXaml {
 <Window xmlns='https://github.com/avaloniaui'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
         Title='HGPM'
-        Width='980' Height='740'
+        Width='760' Height='500'
         MinWidth='420' MinHeight='300'
         WindowStartupLocation='CenterScreen'
         Background='{DynamicResource BackgroundBrush}'
@@ -23,46 +23,88 @@ $(Get-PSGPOWindowResourceXaml)
 
     <Grid RowDefinitions='Auto,*,Auto'>
 
-        <!-- Header: logo, title, language of the consoles, theme, About -->
+        <!-- Header: logo, search, language of the consoles, theme, About; the names of the buttons in their tooltips -->
         <Border Grid.Row='0' Background='{DynamicResource BackgroundBrush}' BorderThickness='0,0,0,1'
                 BorderBrush='{DynamicResource BorderBrush}' Padding='20,16'>
-            <Grid ColumnDefinitions='Auto,*,Auto,Auto,Auto'>
+            <Grid ColumnDefinitions='Auto,Auto,*,Auto,Auto,Auto'>
                 <Image Grid.Column='0' Name='logoImage' Width='44' Height='44' VerticalAlignment='Center' Margin='0,0,12,0'
                        RenderOptions.BitmapInterpolationMode='HighQuality'/>
-                <StackPanel Grid.Column='1' VerticalAlignment='Center' Margin='0,0,16,0'>
-                    <TextBlock Text='HGPM' FontSize='22' FontWeight='Bold' Foreground='{DynamicResource TextBrush}'/>
-                    <TextBlock Name='subtitleTextBlock' Text='Choose a console' FontSize='12' TextTrimming='CharacterEllipsis'
-                               Foreground='{DynamicResource SecondaryTextBrush}' Margin='0,2,0,0'/>
-                </StackPanel>
-                <!-- The language of the launcher and of the consoles it opens, kept for the next time: an item
-                     for each language of Resources/Strings, added by the code -->
-                <ComboBox Grid.Column='2' Name='languageComboBox' Height='36' Width='130' Margin='0,0,12,0' VerticalAlignment='Center'
-                          ToolTip.Tip='Language of the consoles'/>
-                <Button Grid.Column='3' Name='themeToggleButton' Height='36' Width='140' VerticalAlignment='Center'>
-                    <StackPanel Orientation='Horizontal' Spacing='8'>
-                        <PathIcon Name='themeToggleIcon' Data='{StaticResource Icon.weather-moon}'/>
-                        <TextBlock Name='themeToggleText' Text='Dark mode' VerticalAlignment='Center'/>
-                    </StackPanel>
+                <TextBlock Grid.Column='1' Text='HGPM' FontSize='22' FontWeight='Bold' VerticalAlignment='Center' Margin='0,0,20,0'
+                           Foreground='{DynamicResource TextBrush}'/>
+                <TextBox Grid.Column='2' Name='searchTextBox' Height='36' MinWidth='60' VerticalAlignment='Center' VerticalContentAlignment='Center'
+                         Watermark='Search a console...'/>
+                <!-- The language of the launcher and of the consoles it opens (EN, FR), kept for the next time: its
+                     menu has an item for each language of Resources/Strings, added by the code -->
+                <Button Grid.Column='3' Name='languageButton' Height='36' MinWidth='44' Margin='12,0,0,0' VerticalAlignment='Center'
+                        HorizontalContentAlignment='Center' VerticalContentAlignment='Center' ToolTip.Tip='Language of the consoles'/>
+                <Button Grid.Column='4' Name='themeToggleButton' Height='36' Width='44' Margin='8,0,0,0' VerticalAlignment='Center'
+                        HorizontalContentAlignment='Center' AutomationProperties.Name='{Binding #themeToggleText.Text}'>
+                    <ToolTip.Tip><TextBlock Name='themeToggleText' Text='Dark mode'/></ToolTip.Tip>
+                    <PathIcon Name='themeToggleIcon' Data='{StaticResource Icon.weather-moon}'/>
                 </Button>
-                <Button Grid.Column='4' Name='aboutButton' Height='36' Margin='12,0,0,0' VerticalAlignment='Center'>
-                    <StackPanel Orientation='Horizontal' Spacing='8'>
-                        <PathIcon Data='{StaticResource Icon.info}'/>
-                        <TextBlock Name='aboutButtonText' Text='About' VerticalAlignment='Center'/>
-                    </StackPanel>
+                <Button Grid.Column='5' Name='aboutButton' Height='36' Width='44' Margin='8,0,0,0' VerticalAlignment='Center'
+                        HorizontalContentAlignment='Center' AutomationProperties.Name='{Binding #aboutButtonText.Text}'>
+                    <ToolTip.Tip><TextBlock Name='aboutButtonText' Text='About HGPM: its version, the Hardenad community'/></ToolTip.Tip>
+                    <PathIcon Data='{StaticResource Icon.info}'/>
                 </Button>
             </Grid>
         </Border>
 
-        <!-- The tiles of the consoles -->
+        <!-- The consoles by group, on two columns (one when the window is narrow): a line for each one -->
         <ScrollViewer Grid.Row='1'>
-            <WrapPanel Name='toolsPanel' Margin='14' HorizontalAlignment='Center'/>
+            <ScrollViewer.Styles>
+                <Style Selector='TextBlock.group'>
+                    <Setter Property='FontSize' Value='12'/>
+                    <Setter Property='Foreground' Value='{DynamicResource SecondaryTextBrush}'/>
+                    <Setter Property='Margin' Value='12,0,12,4'/>
+                </Style>
+                <Style Selector='Button.tool'>
+                    <Setter Property='Background' Value='Transparent'/>
+                    <Setter Property='BorderThickness' Value='0'/>
+                    <Setter Property='CornerRadius' Value='6'/>
+                    <Setter Property='Padding' Value='12,9'/>
+                    <Setter Property='HorizontalAlignment' Value='Stretch'/>
+                    <Setter Property='HorizontalContentAlignment' Value='Stretch'/>
+                </Style>
+                <Style Selector='Button.tool PathIcon'>
+                    <Setter Property='Width' Value='20'/>
+                    <Setter Property='Height' Value='20'/>
+                    <Setter Property='Foreground' Value='{DynamicResource PrimaryBrush}'/>
+                </Style>
+                <Style Selector='Button.tool TextBlock'>
+                    <Setter Property='FontSize' Value='15'/>
+                    <Setter Property='Foreground' Value='{DynamicResource TextBrush}'/>
+                </Style>
+                <!-- The console Enter opens, under the pointer or pressed -->
+                <Style Selector='Button.tool.match /template/ ContentPresenter#PART_ContentPresenter'>
+                    <Setter Property='Background' Value='#260078D4'/>
+                </Style>
+                <Style Selector='Button.tool:pointerover /template/ ContentPresenter#PART_ContentPresenter'>
+                    <Setter Property='Background' Value='#260078D4'/>
+                </Style>
+                <Style Selector='Button.tool:pressed /template/ ContentPresenter#PART_ContentPresenter'>
+                    <Setter Property='Background' Value='#400078D4'/>
+                </Style>
+                <!-- A console that is open -->
+                <Style Selector='Button.tool:disabled'>
+                    <Setter Property='Opacity' Value='0.45'/>
+                </Style>
+                <Style Selector='Button.tool:disabled /template/ ContentPresenter#PART_ContentPresenter'>
+                    <Setter Property='Background' Value='Transparent'/>
+                </Style>
+            </ScrollViewer.Styles>
+            <StackPanel MaxWidth='720' Margin='20,20,20,12'>
+                <WrapPanel Name='toolsPanel'/>
+                <TextBlock Name='noMatchTextBlock' IsVisible='False' Margin='12,0' TextWrapping='Wrap'
+                           Foreground='{DynamicResource SecondaryTextBrush}'/>
+            </StackPanel>
         </ScrollViewer>
 
         <!-- Why a console did not open -->
         <TextBlock Grid.Row='2' Name='statusTextBlock' IsVisible='False' TextWrapping='Wrap' Margin='20,0,20,14'
                    Foreground='#D13438'/>
 
-        <!-- About HGPM, over the tiles: its version and where it is installed, the Hardenad community -->
+        <!-- About HGPM, over the consoles: its version and where it is installed, the Hardenad community -->
         <Border Grid.Row='0' Grid.RowSpan='3' Name='aboutPanel' IsVisible='False' Background='#99000000'>
             <Border Background='{DynamicResource BackgroundBrush}' BorderBrush='{DynamicResource BorderBrush}' BorderThickness='1'
                     CornerRadius='8' Padding='24,20' MaxWidth='560' Margin='16' HorizontalAlignment='Center' VerticalAlignment='Center'>

@@ -55,7 +55,7 @@ info-bulle dit pourquoi), sans domaine, et pour un annuaire qu'on ne peut pas é
 
 ## Une fenêtre à elle { #fenetre-configuration }
 
-La tuile **Configuration** du [lanceur](launcher.md), ou `Show-ConfigurationAvalonia`, ouvre la même
+**Configuration** dans le [lanceur](launcher.md), ou `Show-ConfigurationAvalonia`, ouvre la même
 fenêtre sans la console des GPO :
 
 ```powershell

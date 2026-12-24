@@ -25,8 +25,8 @@ aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 
 - **Le lanceur**
 
-    `Start-HGPM` : une tuile pour chaque outil de HGPM, dans la langue et le thème choisis pour
-    tous.
+    `Start-HGPM` : les outils de HGPM par groupe, une recherche pour en ouvrir un en quelques lettres,
+    la langue et le thème choisis pour tous.
     [Le lanceur](features/launcher.md)
 
 - **Vue Group Policy Management**

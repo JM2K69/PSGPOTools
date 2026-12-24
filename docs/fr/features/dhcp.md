@@ -1,8 +1,6 @@
 # DHCP
 
-![La tuile DHCP](../assets/screenshots/153-tile-dhcp.fr.png){ align=right width="170" }
-
-`Show-DhcpManagerAvalonia` (ou la tuile **DHCP** de `Start-HGPM`) ouvre la console des **serveurs
+`Show-DhcpManagerAvalonia` (ou **DHCP** dans le lanceur, `Start-HGPM`) ouvre la console des **serveurs
 DHCP** du domaine, comme la console *DHCP* de Windows (dhcpmgmt.msc) : leurs étendues, le pool
 d'adresses, les baux, les réservations et les options de chacune, leurs stratégies, les définitions
 de leurs options et leurs classes, pour trois sortes de serveurs, depuis Windows ou Linux.

@@ -1,8 +1,6 @@
 # Utilisateurs et ordinateurs
 
-![La tuile Utilisateurs et ordinateurs](../assets/screenshots/150-tile-users-and-computers.fr.png){ align=right width="170" }
-
-`Show-UsersAndComputersAvalonia` (ou la tuile **Utilisateurs et ordinateurs** de `Start-HGPM`) ouvre
+`Show-UsersAndComputersAvalonia` (ou **Utilisateurs et ordinateurs** dans le lanceur, `Start-HGPM`) ouvre
 la console des utilisateurs et des ordinateurs d'un domaine, comme Utilisateurs et ordinateurs
 Active Directory (dsa.msc) : l'arborescence du domaine à gauche, les conteneurs et les objets du
 conteneur sélectionné à droite. Elle fonctionne avec Samba AD et Active Directory, depuis Windows

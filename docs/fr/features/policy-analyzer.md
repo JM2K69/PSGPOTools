@@ -1,7 +1,5 @@
 # Policy Analyzer
 
-![La tuile Policy Analyzer](../assets/screenshots/60-tile-policy-analyzer.fr.png){ align=right width="170" }
-
 Le [Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) de
 Microsoft contient Policy Analyzer : il compare des ensembles de GPO paramètre par paramètre, et
 montre les paramètres qu'un ensemble configure deux fois ou avec des valeurs différentes. HGPM fait
@@ -11,8 +9,8 @@ sont lus tels quels, et les fichiers qu'écrit HGPM s'ouvrent dans Policy Analyz
 
 ## La fenêtre
 
-`Show-PolicyAnalyzerAvalonia` ouvre Policy Analyzer dans une fenêtre à part, comme le fait la
-tuile **Policy Analyzer** du lanceur (`Start-HGPM`). Il n'a pas besoin de domaine : les GPO du
+`Show-PolicyAnalyzerAvalonia` ouvre Policy Analyzer dans une fenêtre à part, comme le fait
+**Policy Analyzer** dans le lanceur (`Start-HGPM`). Il n'a pas besoin de domaine : les GPO du
 domaine sont lues la première fois qu'elles sont demandées (`-Server`, sinon le domaine de
 l'ordinateur). Les paramètres sont nommés avec les fichiers ADMX chargés, sinon ceux du magasin
 central ou de `%windir%\PolicyDefinitions` (`-PolicyDefinitions` ailleurs) ; sans eux, une valeur

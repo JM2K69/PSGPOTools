@@ -7,11 +7,13 @@ Import-Module HGPM
 Start-HGPM
 ```
 
-[Le lanceur](../features/launcher.md) a une tuile pour chaque outil de HGPM : Gestion de stratégie
-de groupe, Utilisateurs et ordinateurs, Paramètres de mot de passe, Délégation et rôles, Gestionnaire
-DNS, DHCP, Sites et services, Éditeur de l'annuaire, Créateur de filtres WMI, Policy Analyzer, Journal
-d'audit et Configuration. Un clic ouvre l'outil sur le domaine de l'ordinateur, dans la langue choisie dans sa liste. Chaque outil est aussi
-une commande, qui prend les paramètres que la tuile ne donne pas, comme ci-dessous.
+[Le lanceur](../features/launcher.md) range les outils de HGPM par groupe : les stratégies de groupe
+(Gestion de stratégie de groupe, Policy Analyzer, Créateur de filtres WMI), l'annuaire (Utilisateurs
+et ordinateurs, Délégation et rôles, Paramètres de mot de passe, Éditeur de l'annuaire), le réseau
+(Gestionnaire DNS, DHCP, Sites et services), le Journal d'audit et la Configuration. Un clic ouvre
+l'outil sur le domaine de l'ordinateur, dans la langue du lanceur ; sa recherche trouve un outil en
+quelques lettres. Chaque outil est aussi une commande, qui prend les paramètres que le lanceur ne
+donne pas, comme ci-dessous.
 
 ![Le lanceur](../assets/screenshots/56-launcher.fr.png)
 

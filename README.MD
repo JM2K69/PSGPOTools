@@ -42,7 +42,7 @@ It was named PSGPOTools: the module is published on the PowerShell Gallery as `H
   of the directory and its attributes, as ADSI Edit.
 - **Audit log**: what the consoles and the commands changed in the domain, who, when and from where.
 
-`Start-HGPM` opens the launcher, a tile for each console.
+`Start-HGPM` opens the launcher: the consoles by group, and a search.
 
 ![The launcher](docs/assets/screenshots/56-launcher.png)
 
@@ -56,7 +56,7 @@ PowerShell **7.4 or later**, on Windows or Linux. From the PowerShell Gallery:
 
 ```powershell
 Install-PSResource -Name HGPM -Scope CurrentUser
-Start-HGPM                          # the launcher: a tile for each console
+Start-HGPM                          # the launcher: every console, by group
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 
@@ -67,7 +67,7 @@ git clone https://github.com/JM2K69/PSGPOTools.git
 cd PSGPOTools
 pwsh -File CI/03_Build.ps1          # builds HGPM/HGPM.psm1 from Code/
 Import-Module ./HGPM/HGPM.psd1
-Start-HGPM                          # the launcher: a tile for each console
+Start-HGPM                          # the launcher: every console, by group
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 

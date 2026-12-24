@@ -1,8 +1,6 @@
 # Journal d'audit
 
-![La tuile Journal d'audit](../assets/screenshots/62-tile-audit-log.fr.png){ align=right width="170" }
-
-`Show-AuditLogAvalonia` (ou la tuile **Journal d'audit** de `Start-HGPM`) montre le journal d'audit
+`Show-AuditLogAvalonia` (ou **Journal d'audit** dans le lanceur, `Start-HGPM`) montre le journal d'audit
 de HGPM : chaque modification acceptée par le domaine, depuis une console ou une commande, la plus
 récente d'abord. Qui, quand, depuis quel ordinateur, sur quel contrôleur de domaine, quoi et sur
 quelle GPO, UO ou réglage. Il ne demande aucun droit sur le domaine : seulement la lecture du

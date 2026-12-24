@@ -1,8 +1,6 @@
 # Delegation and Roles
 
-![The Delegation and Roles tile](../assets/screenshots/151-tile-delegation.png){ align=right width="170" }
-
-`Show-DelegationAvalonia` (or the **Delegation and Roles** tile of `Start-HGPM`) opens the console of
+`Show-DelegationAvalonia` (or **Delegation and Roles** in the launcher, `Start-HGPM`) opens the console of
 the **delegation of control** of the domain, its role-based access: the **roles** of the domain, who
 holds them and where, the tasks delegated, and the **drift** of what was granted. For Windows and
 Samba AD domains, from Windows or Linux.

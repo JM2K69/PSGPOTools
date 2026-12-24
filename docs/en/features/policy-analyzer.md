@@ -1,7 +1,5 @@
 # Policy Analyzer
 
-![The Policy Analyzer tile](../assets/screenshots/60-tile-policy-analyzer.png){ align=right width="170" }
-
 The [Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) of
 Microsoft comes with Policy Analyzer: it compares sets of GPOs setting by setting, and shows the
 settings a set configures twice or with different values. HGPM does the same, on Windows and on
@@ -11,8 +9,8 @@ writes open in Policy Analyzer.
 
 ## The window
 
-`Show-PolicyAnalyzerAvalonia` opens Policy Analyzer in a window of its own, as the **Policy
-Analyzer** tile of the launcher (`Start-HGPM`) does. It needs no domain: the GPOs of the domain are
+`Show-PolicyAnalyzerAvalonia` opens Policy Analyzer in a window of its own, as **Policy
+Analyzer** in the launcher (`Start-HGPM`) does. It needs no domain: the GPOs of the domain are
 read the first time they are asked for (`-Server`, else the domain of the computer). The settings
 are named with the ADMX files loaded, else those of the central store or of
 `%windir%\PolicyDefinitions` (`-PolicyDefinitions` elsewhere); without them, a registry value is

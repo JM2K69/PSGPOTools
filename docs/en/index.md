@@ -25,8 +25,8 @@ Directory** domains alike.
 
 - **The launcher**
 
-    `Start-HGPM`: a tile for each tool of HGPM, in the language and the theme chosen for all of
-    them.
+    `Start-HGPM`: the tools of HGPM by group, a search to open one in a few letters, the language and
+    the theme chosen for all of them.
     [The launcher](features/launcher.md)
 
 - **Group Policy Management view**

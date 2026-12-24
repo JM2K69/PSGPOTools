@@ -7,11 +7,12 @@ Import-Module HGPM
 Start-HGPM
 ```
 
-[The launcher](../features/launcher.md) has a tile for each tool of HGPM: Group Policy Management,
-Users and Computers, Password Settings, Delegation and Roles, DNS Manager, DHCP, Sites and Services,
-Directory Editor, WMI Filter Creator, Policy Analyzer, Audit Log and Configuration. A click opens the
-tool on the domain of the computer, in the language chosen in its list. Each tool is also a command, which takes the
-parameters the tile does not give, as below.
+[The launcher](../features/launcher.md) has the tools of HGPM by group: the Group Policies (Group
+Policy Management, Policy Analyzer, WMI Filter Creator), the directory (Users and Computers,
+Delegation and Roles, Password Settings, Directory Editor), the network (DNS Manager, DHCP, Sites and
+Services), the Audit Log and the Configuration. A click opens the tool on the domain of the computer,
+in the language of the launcher; its search finds a tool in a few letters. Each tool is also a
+command, which takes the parameters the launcher does not give, as below.
 
 ![The launcher](../assets/screenshots/56-launcher.png)
 

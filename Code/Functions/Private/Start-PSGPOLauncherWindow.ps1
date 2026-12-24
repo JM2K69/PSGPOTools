@@ -1,21 +1,24 @@
 <#
-    Private implementation of Start-HGPM: a tile for each console, a click on a tile runs its
-    command in a PowerShell process of its own (Start-PSGPOToolProcess), so several consoles can be
-    open at once, each with its own windows and loop, and they stay open once the launcher is
-    closed; the tile of an open console is disabled until its process ends.
+    Private implementation of Start-HGPM: the consoles by group, a line for each one; a click on it
+    runs its command in a PowerShell process of its own (Start-PSGPOToolProcess), so several
+    consoles can be open at once, each with its own windows and loop, and they stay open once the
+    launcher is closed; the line of an open console is disabled until its process ends.
+
+    The search keeps the consoles that have its words (Find-PSGPOLauncherTool); Enter opens the one
+    it names best, Escape clears it.
 
     The language of the launcher can be changed in its window: its texts change at once, the consoles
     opened after are in it, and Start-HGPM starts on it the next time (the settings of the user).
 
     -OnShown exists for the GUI tests, as for Start-PSGPOManagerWindow: the scriptblock receives a
-    hashtable of the named controls and the tiles, runs inside the loop once the window is shown,
+    hashtable of the named controls and the lines of the consoles (Tiles), runs inside the loop once the window is shown,
     and the window is then closed.
 #>
 
 function Start-PSGPOLauncherWindow {
     [CmdletBinding()]
     param(
-        # The consoles: hashtables with Command, Title, Description (translated) and Icon (a name of Resources/Icons): Get-PSGPOLauncherTool.
+        # The consoles: hashtables with Command, Group, Title, Description (translated), Keywords and Icon (a name of Resources/Icons): Get-PSGPOLauncherTool.
         [Parameter(Mandatory)]
         [hashtable[]]$Tools,
 
@@ -40,81 +43,87 @@ function Start-PSGPOLauncherWindow {
     Register-PSGPOThemeWindow -Window $window -ToggleText $ui.themeToggleText -ToggleIcon $ui.themeToggleIcon
     $ui.themeToggleButton.Add_Click({ Switch-PSGPOTheme })
 
-    # The tiles: an icon, the title and what the console does; the tool is the Tag of the button.
-    # Built again in the language chosen.
+    # The consoles by group: an icon and the title, what the console does and its command in the
+    # tooltip; the tool is the Tag of the button. Built again in the language chosen.
+    # Running: the consoles started, each @{ Tool; Started }.
+    $launch = @{ Language = $Language; Running = [System.Collections.Generic.List[hashtable]]::new(); Timer = $null; Match = $null }
     $tiles = [System.Collections.Generic.List[object]]::new()
     function Update-LauncherTile {
         $ui.toolsPanel.Children.Clear()
         $tiles.Clear()
+        $groups = @{}
         foreach ($tool in $Tools) {
+            if (-not $groups.ContainsKey($tool.Group)) {
+                $header = [Avalonia.Controls.TextBlock]::new()
+                $header.Text = $tool.Group
+                $header.Classes.Add('group')
+                $group = [Avalonia.Controls.StackPanel]::new()
+                $group.Width = 336
+                $group.Margin = [Avalonia.Thickness]::new(0, 0, 24, 20)
+                $group.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Top
+                $group.Children.Add($header)
+                $groups[$tool.Group] = $group
+                $ui.toolsPanel.Children.Add($group)
+            }
+
             $icon = [Avalonia.Controls.PathIcon]::new()
             $icon.Data = [Avalonia.Media.Geometry]::Parse((Get-PSGPOIconData -Name $tool.Icon))
-            $icon.Width = 40
-            $icon.Height = 40
-            # The brushes follow the theme (DynamicResource).
-            $null = $icon.Bind([Avalonia.Controls.PathIcon]::ForegroundProperty, [Avalonia.Controls.ResourceNodeExtensions]::GetResourceObservable($window, 'PrimaryBrush', $null))
-
+            $icon.Margin = [Avalonia.Thickness]::new(0, 0, 12, 0)
+            [Avalonia.Controls.DockPanel]::SetDock($icon, [Avalonia.Controls.Dock]::Left)
             $title = [Avalonia.Controls.TextBlock]::new()
             $title.Text = $tool.Title
-            $title.FontWeight = [Avalonia.Media.FontWeight]::SemiBold
-            $title.TextAlignment = [Avalonia.Media.TextAlignment]::Center
-            $title.TextWrapping = [Avalonia.Media.TextWrapping]::Wrap
-            # Two lines at most, then an ellipsis: the fonts of Linux are wider than those of
-            # Windows, a text that does not fit would run out of the tile.
-            $title.MaxLines = 2
+            $title.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Center
             $title.TextTrimming = [Avalonia.Media.TextTrimming]::CharacterEllipsis
-            # Its own brush, as the description: the foreground the tile gives it on pointer over made it
-            # lay out its lines again, on the left, once the pointer left.
-            $null = $title.Bind([Avalonia.Controls.TextBlock]::ForegroundProperty, [Avalonia.Controls.ResourceNodeExtensions]::GetResourceObservable($window, 'TextBrush', $null))
-
-            $description = [Avalonia.Controls.TextBlock]::new()
-            $description.Text = $tool.Description
-            $description.FontSize = 11
-            $description.TextAlignment = [Avalonia.Media.TextAlignment]::Center
-            $description.TextWrapping = [Avalonia.Media.TextWrapping]::Wrap
-            $description.MaxLines = 4
-            $description.TextTrimming = [Avalonia.Media.TextTrimming]::CharacterEllipsis
-            $null = $description.Bind([Avalonia.Controls.TextBlock]::ForegroundProperty, [Avalonia.Controls.ResourceNodeExtensions]::GetResourceObservable($window, 'SecondaryTextBrush', $null))
-
-            # The texts as wide as the inside of the tile, centered by their TextAlignment: measured on
-            # the width of their panel, a title on two lines was drawn on another once the pointer left
-            # the tile, its lines then on the left.
-            $icon.HorizontalAlignment = [Avalonia.Layout.HorizontalAlignment]::Center
-            foreach ($text in $title, $description) { $text.Width = 220 - 2 * 12 - 2 }
-            $content = [Avalonia.Controls.StackPanel]::new()
-            $content.Spacing = 8
-            $content.HorizontalAlignment = [Avalonia.Layout.HorizontalAlignment]::Stretch
-            $content.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Center
-            foreach ($child in $icon, $title, $description) { $content.Children.Add($child) }
+            $content = [Avalonia.Controls.DockPanel]::new()
+            foreach ($child in $icon, $title) { $content.Children.Add($child) }
 
             $tile = [Avalonia.Controls.Button]::new()
-            $tile.Width = 220
-            $tile.Height = 184
-            $tile.Margin = [Avalonia.Thickness]::new(6)
-            $tile.Padding = [Avalonia.Thickness]::new(12)
-            $tile.HorizontalContentAlignment = [Avalonia.Layout.HorizontalAlignment]::Stretch
+            $tile.Classes.Add('tool')
             $tile.Content = $content
             $tile.Tag = $tool
-            [Avalonia.Controls.ToolTip]::SetTip($tile, $tool.Command)
-            $ui.toolsPanel.Children.Add($tile)
+            $tile.IsEnabled = -not @($launch.Running | Where-Object { $_.Tool.Command -eq $tool.Command })
+            [Avalonia.Controls.ToolTip]::SetTip($tile, "$($tool.Description)`n$($tool.Command)")
+            [Avalonia.Automation.AutomationProperties]::SetName($tile, $tool.Title)
+            [Avalonia.Automation.AutomationProperties]::SetHelpText($tile, $tool.Description)
+            $groups[$tool.Group].Children.Add($tile)
             $tiles.Add($tile)
         }
+        Update-LauncherSearch
     }
 
-    # A click on a tile starts its console in a PowerShell process of its own (Start-PSGPOToolProcess):
-    # its tile stays disabled while that process runs, and says why it stopped when it did not open.
-    # Running: the consoles started, each @{ Tile; Tool; Started }.
-    $launch = @{ Language = $Language; Running = [System.Collections.Generic.List[hashtable]]::new(); Timer = $null }
+    # The search: the consoles that have its words, the groups left without one hidden; the console
+    # Enter opens is marked.
+    function Update-LauncherSearch {
+        $text = "$($ui.searchTextBox.Text)".Trim()
+        $found = @(Find-PSGPOLauncherTool -Tool $Tools -Text $text)
+        $launch.Match = if ($text -and $found) { $found[0].Command } else { $null }
+        foreach ($tile in $tiles) {
+            $tile.IsVisible = $tile.Tag.Command -in $found.Command
+            $tile.Classes.Set('match', $tile.Tag.Command -eq $launch.Match)
+        }
+        foreach ($group in $ui.toolsPanel.Children) {
+            $group.IsVisible = @($group.Children | Where-Object { $_ -is [Avalonia.Controls.Button] -and $_.IsVisible }).Count -gt 0
+        }
+        $ui.noMatchTextBlock.Text = Get-PSGPOText 'No console matches "{0}".' $text
+        $ui.noMatchTextBlock.IsVisible = -not $found
+    }
+
+    # A console is started in a PowerShell process of its own (Start-PSGPOToolProcess): its line stays
+    # disabled while that process runs, and says why it stopped when it did not open.
     function Show-LauncherProblem {
         param([string]$Text)
         $ui.statusTextBlock.Text = $Text
         $ui.statusTextBlock.IsVisible = $true
     }
+    function Set-LauncherTileState {
+        param([string]$Command, [bool]$Enabled)
+        foreach ($tile in $tiles) { if ($tile.Tag.Command -eq $Command) { $tile.IsEnabled = $Enabled } }
+    }
     function Update-LauncherProcess {
         foreach ($entry in @($launch.Running)) {
             if (-not $entry.Started.Process.HasExited) { continue }
             [void]$launch.Running.Remove($entry)
-            $entry.Tile.IsEnabled = $true
+            Set-LauncherTileState -Command $entry.Tool.Command -Enabled $true
             $code = $entry.Started.Process.ExitCode
             if ($code) {
                 $problem = Read-PSGPOToolProblem -Path $entry.Started.ProblemPath
@@ -123,28 +132,46 @@ function Start-PSGPOLauncherWindow {
         }
         if (-not $launch.Running.Count -and $launch.Timer) { $launch.Timer.Stop() }
     }
+    function Start-LauncherTool {
+        param([hashtable]$Tool)
+        $ui.statusTextBlock.IsVisible = $false
+        try {
+            $started = Start-PSGPOToolProcess -Command $Tool.Command -Language $launch.Language
+        } catch {
+            Write-PSGPOLogEntry -Level Error -Source 'Launcher' -Message "$($Tool.Command) did not open." -ErrorRecord $_
+            Show-LauncherProblem (Get-PSGPOText '{0} did not open: {1}' $Tool.Command $_.Exception.GetBaseException().Message)
+            return
+        }
+        $launch.Running.Add(@{ Tool = $Tool; Started = $started })
+        Set-LauncherTileState -Command $Tool.Command -Enabled $false
+        if (-not $launch.Timer) {
+            $launch.Timer = [Avalonia.Threading.DispatcherTimer]::new()
+            $launch.Timer.Interval = [TimeSpan]::FromMilliseconds(500)
+            $launch.Timer.Add_Tick({ Update-LauncherProcess })
+        }
+        $launch.Timer.Start()
+    }
     $ui.toolsPanel.AddHandler([Avalonia.Controls.Button]::ClickEvent, [EventHandler[Avalonia.Interactivity.RoutedEventArgs]] {
             param($source, $e)
-            $tile = $e.Source
-            $tool = $tile.Tag
+            $tool = $e.Source.Tag
             if ($tool -isnot [hashtable]) { return }
             $e.Handled = $true
-            $ui.statusTextBlock.IsVisible = $false
-            try {
-                $started = Start-PSGPOToolProcess -Command $tool.Command -Language $launch.Language
-            } catch {
-                Write-PSGPOLogEntry -Level Error -Source 'Launcher' -Message "$($tool.Command) did not open." -ErrorRecord $_
-                Show-LauncherProblem (Get-PSGPOText '{0} did not open: {1}' $tool.Command $_.Exception.GetBaseException().Message)
-                return
+            Start-LauncherTool -Tool $tool
+        })
+    $ui.searchTextBox.Add_TextChanged({ Update-LauncherSearch })
+    $ui.searchTextBox.add_KeyDown({
+            param($control, $e)
+            if ($e.Key -eq [Avalonia.Input.Key]::Escape -and $ui.searchTextBox.Text) {
+                $ui.searchTextBox.Text = ''
+                $e.Handled = $true
+            } elseif ($e.Key -eq [Avalonia.Input.Key]::Enter -and $launch.Match) {
+                $e.Handled = $true
+                # A console already open is not opened twice.
+                $tile = $tiles | Where-Object { $_.Tag.Command -eq $launch.Match -and $_.IsEnabled } | Select-Object -First 1
+                if (-not $tile) { return }
+                $ui.searchTextBox.Text = ''
+                Start-LauncherTool -Tool $tile.Tag
             }
-            $tile.IsEnabled = $false
-            $launch.Running.Add(@{ Tile = $tile; Tool = $tool; Started = $started })
-            if (-not $launch.Timer) {
-                $launch.Timer = [Avalonia.Threading.DispatcherTimer]::new()
-                $launch.Timer.Interval = [TimeSpan]::FromMilliseconds(500)
-                $launch.Timer.Add_Tick({ Update-LauncherProcess })
-            }
-            $launch.Timer.Start()
         })
 
     # About: the version of HGPM installed and where, PowerShell and the system it runs on, the
@@ -152,8 +179,7 @@ function Start-PSGPOLauncherWindow {
     # its source code; the links open in the browser of the system.
     $about = Get-PSGPOModuleVersion
     function Update-LauncherAbout {
-        $ui.aboutButtonText.Text = Get-PSGPOText 'About'
-        [Avalonia.Controls.ToolTip]::SetTip($ui.aboutButton, (Get-PSGPOText 'About HGPM: its version, the Hardenad community'))
+        $ui.aboutButtonText.Text = Get-PSGPOText 'About HGPM: its version, the Hardenad community'
         # With the add-ons loaded: 0.3.0 + Contoso 0.3.0.1.
         $ui.aboutVersionTextBlock.Text = Get-PSGPOText 'Version {0}' (Get-PSGPOEditionVersion)
         $ui.aboutDescriptionTextBlock.Text = Get-PSGPOText 'The Group Policies, the users and computers, the delegation, the DNS, the DHCP and the sites of Samba AD and Active Directory, on Windows and Linux.'
@@ -178,47 +204,55 @@ function Start-PSGPOLauncherWindow {
             if ($e.Key -eq [Avalonia.Input.Key]::Escape -and $ui.aboutPanel.IsVisible) { $ui.aboutPanel.IsVisible = $false; $e.Handled = $true }
         })
 
-    # The language: an item for each one of the module, in its own language. The texts of the window
-    # and of the tiles change with it (the titles of the tools from Get-PSGPOLauncherTool).
+    # The language: an item for each one of the module in the menu of its button, in its own language.
+    # The texts of the window and of the consoles change with it (those of the tools from Get-PSGPOLauncherTool).
+    $languageItems = [System.Collections.Generic.List[object]]::new()
     function Update-LauncherText {
-        $ui.subtitleTextBlock.Text = Get-PSGPOText 'Choose a console'
         Update-LauncherAbout
-        [Avalonia.Controls.ToolTip]::SetTip($ui.languageComboBox, (Get-PSGPOText 'Language of the consoles'))
+        $ui.languageButton.Content = ([cultureinfo]::GetCultureInfo($launch.Language)).TwoLetterISOLanguageName.ToUpperInvariant()
+        [Avalonia.Controls.ToolTip]::SetTip($ui.languageButton, (Get-PSGPOText 'Language of the consoles'))
+        foreach ($item in $languageItems) { $item.IsChecked = $item.Tag -eq $launch.Language }
         $ui.themeToggleText.Text = Get-PSGPOText $(if (Get-PSGPOThemeIsDark) { 'Light mode' } else { 'Dark mode' })
+        $ui.searchTextBox.Watermark = Get-PSGPOText 'Search a console...'
         $translated = @{}
         foreach ($tool in Get-PSGPOLauncherTool) { $translated[$tool.Command] = $tool }
         foreach ($tool in $Tools) {
             if (-not $translated.ContainsKey($tool.Command)) { continue }
-            $tool.Title = $translated[$tool.Command].Title
-            $tool.Description = $translated[$tool.Command].Description
+            foreach ($name in 'Group', 'Title', 'Description') { $tool[$name] = $translated[$tool.Command][$name] }
         }
         Update-LauncherTile
     }
+    $languageMenu = [Avalonia.Controls.MenuFlyout]::new()
     foreach ($name in Get-PSGPOLanguage) {
         $neutral = ([cultureinfo]::GetCultureInfo($name)).Parent
-        $item = [Avalonia.Controls.ComboBoxItem]::new()
-        $item.Content = $neutral.TextInfo.ToTitleCase($neutral.NativeName)
+        $item = [Avalonia.Controls.MenuItem]::new()
+        $item.Header = $neutral.TextInfo.ToTitleCase($neutral.NativeName)
         $item.Tag = $name
-        $null = $ui.languageComboBox.Items.Add($item)
-        if ($name -eq $launch.Language) { $ui.languageComboBox.SelectedItem = $item }
+        $item.ToggleType = [Avalonia.Controls.MenuItemToggleType]::Radio
+        $item.Add_Click({
+                param($control, $e)
+                $chosen = $control.Tag
+                if ($chosen -ne $launch.Language) {
+                    $launch.Language = Set-PSGPOLanguage -Language $chosen
+                    try { Set-PSGPOUserSetting -Values @{ Language = $launch.Language } -Confirm:$false } catch { Write-Verbose "Language not saved: $($_.Exception.Message)" }
+                }
+                Update-LauncherText
+            })
+        $languageItems.Add($item)
+        $null = $languageMenu.Items.Add($item)
     }
-    Update-LauncherTile
-    Update-LauncherAbout
-    $ui.languageComboBox.add_SelectionChanged({
-            $chosen = $ui.languageComboBox.SelectedItem.Tag
-            if (-not $chosen -or $chosen -eq $launch.Language) { return }
-            $launch.Language = Set-PSGPOLanguage -Language $chosen
-            Update-LauncherText
-            try { Set-PSGPOUserSetting -Values @{ Language = $launch.Language } -Confirm:$false } catch { Write-Verbose "Language not saved: $($_.Exception.Message)" }
-        })
+    $ui.languageButton.Flyout = $languageMenu
+    Update-LauncherText
 
     # The consoles keep running once the launcher is closed; it stops looking at them.
     $window.Add_Closed({ if ($launch.Timer) { $launch.Timer.Stop() } })
     Show-PSGPOWindow -Window $window
+    # Ready to type the name of a console.
+    $null = $ui.searchTextBox.Focus()
 
     $onShownState = @{ Error = $null }
     if ($OnShown) {
-        $controls = @{ Window = $window; Tiles = $tiles }
+        $controls = @{ Window = $window; Tiles = $tiles; LanguageItems = $languageItems }
         foreach ($controlName in $ui.Keys) { $controls[$controlName] = $ui[$controlName] }
         [Avalonia.Threading.Dispatcher]::UIThread.Post([System.Action] {
                 try { & $OnShown $controls } catch { $onShownState.Error = $_ } finally { $window.Close() }
@@ -301,8 +335,44 @@ function Read-PSGPOToolProblem {
     try { "$(Get-Content -LiteralPath $Path -Raw)".Trim() } finally { Remove-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue }
 }
 
-# The consoles of the launcher, their texts in the language of the interface. A new console is one
-# more entry here.
+# The consoles of the launcher that have every word of a text in their title, their keywords, their
+# command or their description, whatever the case and the accents; the one it names best first (a
+# title that begins with it, then its title, its keywords, its command, its description). All of
+# them, in their order, without text.
+function Find-PSGPOLauncherTool {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param(
+        [Parameter(Mandatory)] [hashtable[]]$Tool,
+        [AllowEmptyString()] [string]$Text
+    )
+
+    $words = @("$Text".Split([char[]]@(), [System.StringSplitOptions]::RemoveEmptyEntries))
+    if (-not $words) { return $Tool }
+    $compare = [cultureinfo]::InvariantCulture.CompareInfo
+    $options = [System.Globalization.CompareOptions]'IgnoreCase, IgnoreNonSpace'
+    $rows = foreach ($item in $Tool) {
+        $rank = 0
+        foreach ($word in $words) {
+            $position = $compare.IndexOf($item.Title, $word, $options)
+            $wordRank = if ($position -eq 0) { 0 }
+                elseif ($position -gt 0) { 1 }
+                elseif ($compare.IndexOf("$($item.Keywords)", $word, $options) -ge 0) { 2 }
+                elseif ($compare.IndexOf($item.Command, $word, $options) -ge 0) { 3 }
+                elseif ($compare.IndexOf("$($item.Description)", $word, $options) -ge 0) { 4 }
+                else { -1 }
+            if ($wordRank -lt 0) { $rank = -1; break }
+            $rank += $wordRank
+        }
+        if ($rank -ge 0) { [pscustomobject]@{ Tool = $item; Rank = $rank } }
+    }
+    # Nothing at all without a match, not an empty value.
+    foreach ($row in @($rows | Sort-Object -Property Rank -Stable)) { $row.Tool }
+}
+
+# The consoles of the launcher by group, their texts in the language of the interface. A new console
+# is one more entry here. Keywords: what an administrator types in the search beside the title (the
+# console of Windows, an acronym), in no language.
 function Get-PSGPOLauncherTool {
     [CmdletBinding()]
     [OutputType([hashtable])]
@@ -310,74 +380,98 @@ function Get-PSGPOLauncherTool {
 
     @{
         Command     = 'Show-GPOManagerAvalonia'
+        Group       = Get-PSGPOText 'Group Policies'
         Title       = Get-PSGPOText 'Group Policy Management'
         Description = Get-PSGPOText 'The GPOs of the domain, their links, settings, delegation and backups'
+        Keywords    = 'GPO GPMC gpmc.msc link'
         Icon        = 'organization'
     }
     @{
+        Command     = 'Show-PolicyAnalyzerAvalonia'
+        Group       = Get-PSGPOText 'Group Policies'
+        Title       = Get-PSGPOText 'Policy Analyzer'
+        Description = Get-PSGPOText 'GPOs and the security baselines of Microsoft compared setting by setting, as in the Security Compliance Toolkit'
+        Keywords    = 'GPO baseline SCT compare'
+        Icon        = 'table-search'
+    }
+    @{
+        Command     = 'Show-WmiFilterCreatorAvalonia'
+        Group       = Get-PSGPOText 'Group Policies'
+        Title       = Get-PSGPOText 'WMI Filter Creator'
+        Description = Get-PSGPOText 'Build, check and test WMI filters from ready-made queries, then export them to .mof'
+        Keywords    = 'GPO WQL mof'
+        Icon        = 'filter'
+    }
+    @{
         Command     = 'Show-UsersAndComputersAvalonia'
+        Group       = Get-PSGPOText 'Directory'
         Title       = Get-PSGPOText 'Users and Computers'
         Description = Get-PSGPOText 'The users, groups, computers and organizational units of the domain'
+        Keywords    = 'ADUC dsa.msc OU LAPS account group member'
         Icon        = 'people'
     }
     @{
-        Command     = 'Show-PSOManagerAvalonia'
-        Title       = Get-PSGPOText 'Password Settings'
-        Description = Get-PSGPOText 'The fine-grained password policies (PSO) and the ones a user or a group gets'
-        Icon        = 'key'
-    }
-    @{
         Command     = 'Show-DelegationAvalonia'
+        Group       = Get-PSGPOText 'Directory'
         Title       = Get-PSGPOText 'Delegation and Roles'
         Description = Get-PSGPOText 'The roles of the domain, who holds them and where, the tasks delegated and their drift'
+        Keywords    = 'RBAC role rights permission ACL tier'
         Icon        = 'shield'
     }
     @{
+        Command     = 'Show-PSOManagerAvalonia'
+        Group       = Get-PSGPOText 'Directory'
+        Title       = Get-PSGPOText 'Password Settings'
+        Description = Get-PSGPOText 'The fine-grained password policies (PSO) and the ones a user or a group gets'
+        Keywords    = 'PSO password policy ADAC'
+        Icon        = 'key'
+    }
+    @{
+        Command     = 'Show-DirectoryEditorAvalonia'
+        Group       = Get-PSGPOText 'Directory'
+        Title       = Get-PSGPOText 'Directory Editor'
+        Description = Get-PSGPOText 'Every entry of the forest and its attributes, in every naming context, as ADSI Edit shows them'
+        Keywords    = 'ADSI Edit adsiedit.msc LDAP attribute schema'
+        Icon        = 'code'
+    }
+    @{
         Command     = 'Show-DnsManagerAvalonia'
+        Group       = Get-PSGPOText 'Network'
         Title       = Get-PSGPOText 'DNS Manager'
         Description = Get-PSGPOText 'The DNS zones of the domain integrated in Active Directory and their records'
+        Keywords    = 'DNS dnsmgmt.msc zone record'
         Icon        = 'globe'
     }
     @{
         Command     = 'Show-DhcpManagerAvalonia'
+        Group       = Get-PSGPOText 'Network'
         Title       = Get-PSGPOText 'DHCP'
         Description = Get-PSGPOText 'The DHCP servers of Windows, Kea and ISC dhcpd: their scopes, leases, reservations and options'
+        Keywords    = 'DHCP dhcpmgmt.msc Kea ISC scope lease reservation'
         Icon        = 'server'
     }
     @{
         Command     = 'Show-SitesAndServicesAvalonia'
+        Group       = Get-PSGPOText 'Network'
         Title       = Get-PSGPOText 'Sites and Services'
         Description = Get-PSGPOText 'The sites of the forest, their subnets, the site links and the replication of the domain controllers'
+        Keywords    = 'dssite.msc site subnet replication'
         Icon        = 'location'
     }
     @{
-        Command     = 'Show-DirectoryEditorAvalonia'
-        Title       = Get-PSGPOText 'Directory Editor'
-        Description = Get-PSGPOText 'Every entry of the forest and its attributes, in every naming context, as ADSI Edit shows them'
-        Icon        = 'code'
-    }
-    @{
-        Command     = 'Show-WmiFilterCreatorAvalonia'
-        Title       = Get-PSGPOText 'WMI Filter Creator'
-        Description = Get-PSGPOText 'Build, check and test WMI filters from ready-made queries, then export them to .mof'
-        Icon        = 'filter'
-    }
-    @{
-        Command     = 'Show-PolicyAnalyzerAvalonia'
-        Title       = Get-PSGPOText 'Policy Analyzer'
-        Description = Get-PSGPOText 'GPOs and the security baselines of Microsoft compared setting by setting, as in the Security Compliance Toolkit'
-        Icon        = 'table-search'
-    }
-    @{
         Command     = 'Show-AuditLogAvalonia'
+        Group       = Get-PSGPOText 'Audit and settings'
         Title       = Get-PSGPOText 'Audit Log'
         Description = Get-PSGPOText 'What the consoles and the commands changed in the domain: who, when, from where, on which GPO or object'
+        Keywords    = 'audit log history SIEM'
         Icon        = 'book'
     }
     @{
         Command     = 'Show-ConfigurationAvalonia'
+        Group       = Get-PSGPOText 'Audit and settings'
         Title       = Get-PSGPOText 'Configuration'
         Description = Get-PSGPOText 'The settings of HGPM for the domain: the new GPOs, the approval workflow, the backups, the audit log, the passwords'
+        Keywords    = 'settings Configuration.psd1'
         Icon        = 'settings'
     }
 }
