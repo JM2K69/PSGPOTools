@@ -160,6 +160,9 @@ InModuleScope -ModuleName HGPM {
             @{ Line = 'Approve-PSGPO -DenyTo Domain'; Expected = "'Domain Admins'" }
             @{ Line = 'Set-PSGPOPermission -Account Admins'; Expected = "'Admins du domaine'" }
             @{ Line = "Set-PSGPOWmiFilterPermission -Account 'Tout"; Expected = "'Tout le monde'" }
+            @{ Line = 'Grant-PSGPODelegation -Principal Domain'; Expected = "'Domain Admins'" }
+            @{ Line = 'Add-PSGPOObjectPermission -Principal Auth'; Expected = "'Authenticated Users'" }
+            @{ Line = 'Set-PSGPOObjectOwner -Owner Admins'; Expected = "'Admins du domaine'" }
         ) {
             $Completion = TabExpansion2 -inputScript $Line -cursorColumn $Line.Length
             @($Completion.CompletionMatches.CompletionText) | Should -Contain $Expected
