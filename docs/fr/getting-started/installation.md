@@ -331,8 +331,8 @@ PowerShell Gallery en a une :
 
 ```text
 PS> Import-Module HGPM
-HGPM 0.3.2
-HGPM 0.3.3 is available on the PowerShell Gallery: Update-PSResource -Name HGPM, then open a new PowerShell session.
+HGPM 0.4.0
+HGPM 0.4.1 is available on the PowerShell Gallery: Update-PSResource -Name HGPM, then open a new PowerShell session.
 ```
 
 L'import lit la Gallery au plus une fois par jour (`UpdateCheck.json` dans le dossier de données
@@ -349,8 +349,8 @@ Les préversions comptent quand la version chargée en est une (ou avec `-Prerel
 ```powershell
 Test-PSGPOUpdate
 # Name             : HGPM
-# InstalledVersion : 0.3.2
-# LatestVersion    : 0.3.3
+# InstalledVersion : 0.4.0
+# LatestVersion    : 0.4.1
 # UpdateAvailable  : True
 # UpdateCommand    : Update-PSResource -Name HGPM
 

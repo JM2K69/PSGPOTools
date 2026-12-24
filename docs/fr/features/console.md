@@ -106,7 +106,7 @@ lequel l'annuaire a été lu, son service d'annuaire (`Samba AD` ou `Active Dire
 l'émulateur PDC, le compte connecté, et la version de HGPM avec une pastille :
 
 - **verte** : la dernière version de la PowerShell Gallery ;
-- **orange** : une version plus récente est sur la Gallery (`HGPM 0.3.2 : 0.3.3
+- **orange** : une version plus récente est sur la Gallery (`HGPM 0.4.0 : 0.4.1
   disponible`) ; son info-bulle donne la commande qui l'installe (`Update-PSResource -Name HGPM`, ou `Install-PSResource` pour un module qui n'a pas été installé depuis la Gallery,
   une copie du dépôt par exemple), puis ouvrez une nouvelle session PowerShell ;
 - **grise** : la Gallery n'a pas été lue (pas de réseau, ou vérification désactivée), les mises à
@@ -121,7 +121,7 @@ données local de l'utilisateur (`~/.local/share/PSGPOTools` sous Linux, `%LOCAL
 sous Windows). La console des paramètres de mot de passe a la même barre d'état.
 
 La version montre les [add-ons](../technical/add-ons.md#versions) chargés à côté de celle de HGPM
-(`HGPM 0.3.2 + Contoso 1.0.0`), et la commande de l'info-bulle met à jour avec HGPM ceux installés
+(`HGPM 0.4.0 + Contoso 1.0.0`), et la commande de l'info-bulle met à jour avec HGPM ceux installés
 depuis la Gallery. Avec un add-on dont le paquet apporte HGPM, la Gallery n'est pas lue : HGPM se
 met à jour avec ce paquet.
 

@@ -104,7 +104,7 @@ directory was read from, its directory service (`Samba AD` or `Active Directory`
 the PDC emulator, the account connected, and the version of HGPM with a dot:
 
 - **green**: the latest version of the PowerShell Gallery;
-- **orange**: a newer version is on the Gallery (`HGPM 0.3.2: 0.3.3 available`); its
+- **orange**: a newer version is on the Gallery (`HGPM 0.4.0: 0.4.1 available`); its
   tooltip gives the command that installs it (`Update-PSResource -Name HGPM`, or
   `Install-PSResource` for a module not installed from the Gallery, a checkout of the repository
   for instance), then open a new PowerShell session;
@@ -119,7 +119,7 @@ day, or at once after deleting `UpdateCheck.json` from the local data folder of 
 password settings has the same status bar.
 
 The version shows the [add-ons](../technical/add-ons.md#versions) loaded beside that of HGPM
-(`HGPM 0.3.2 + Contoso 1.0.0`), and the command of the tooltip updates those installed from the
+(`HGPM 0.4.0 + Contoso 1.0.0`), and the command of the tooltip updates those installed from the
 Gallery with HGPM. With an add-on whose package brings HGPM, the Gallery is not read: HGPM is
 updated with that package.
 
