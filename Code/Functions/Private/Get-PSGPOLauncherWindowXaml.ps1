@@ -13,7 +13,7 @@ function Get-PSGPOLauncherWindowXaml {
 <Window xmlns='https://github.com/avaloniaui'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
         Title='HGPM'
-        Width='1240' Height='340'
+        Width='980' Height='740'
         MinWidth='420' MinHeight='300'
         WindowStartupLocation='CenterScreen'
         Background='{DynamicResource BackgroundBrush}'

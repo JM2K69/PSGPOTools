@@ -8,11 +8,14 @@ _The help of the command, as `Get-Help Remove-PSGPOFineGrainedPasswordPolicy -Fu
 
 ```powershell
 Remove-PSGPOFineGrainedPasswordPolicy [-Name] <string[]> [-Server <string>] [-Credential <pscredential>] [-UseSsl] [-WhatIf] [-Confirm] [<CommonParameters>]
+Remove-PSGPOFineGrainedPasswordPolicy [-Name] <string[]> -Directory <GPOToolsDirectory> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## Description
 
-The users the PSO applied to get the next PSO that concerns them, or the password policy of the domain. As in the Active Directory Administrative Center, a PSO protected from accidental deletion is kept: clear its protection first (Set-PSGPOFineGrainedPasswordPolicy -ProtectedFromAccidentalDeletion $false).
+The users the PSO applied to get the next PSO that concerns them, or the password policy of the domain. As in the Active Directory Administrative Center, a PSO protected from accidental deletion is kept: clear its protection first (Set-PSGPOFineGrainedPasswordPolicy -ProtectedFromAccidentalDeletion $false). Asks to confirm.
+
+The deletion is made on the domain controller the domain is read from, then written to the audit log (RemovePasswordPolicy); an add-on may refuse it.
 
 ## Parameters
 
@@ -24,9 +27,17 @@ Names of the PSOs (* and ? make a pattern).
 |---|---|---|---|---|
 | `String[]` | Yes | 1 | None | No |
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
 ### -Server
 
-Domain controller to write to: its DNS name. By default, the domain of the computer.
+Domain controller to read the domain from and write to: its DNS name. By default, the domain of the computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -34,7 +45,7 @@ Domain controller to write to: its DNS name. By default, the domain of the compu
 
 ### -Credential
 
-Account to write with, instead of the current identity (Kerberos).
+Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -66,6 +77,13 @@ LDAPS (port 636): the certificate of the server must be trusted by the system.
 
 ```powershell
 Remove-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old'
+```
+
+### Example 2
+
+```powershell
+Set-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old' -ProtectedFromAccidentalDeletion $false
+Remove-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old' -Confirm:$false
 ```
 
 ## Related

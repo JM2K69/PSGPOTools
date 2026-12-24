@@ -16,7 +16,7 @@ Describe 'Module manifest' {
 
     It 'Exports only the public functions' {
         (Get-Module HGPM).ExportedCommands.Keys | Sort-Object |
-            Should -Be @('Add-PSGPOFineGrainedPasswordPolicySubject', 'Approve-PSGPO', 'Backup-PSGPO', 'Compare-PSGPOBackup', 'Compare-PSGPOPolicyRuleSet', 'Copy-PSGPO', 'Export-PSGPOPolicyRuleComparison', 'Export-PSGPOPolicyRuleSet', 'Export-PSGPOWmiFilter', 'Find-PSGPO', 'Get-PSGPOAddOnConfiguration', 'Get-PSGPOAuditLog', 'Get-PSGPOBackup', 'Get-PSGPOCategory', 'Get-PSGPOConfiguration', 'Get-PSGPODefaultPasswordPolicy', 'Get-PSGPODirectory', 'Get-PSGPODrift', 'Get-PSGPOFineGrainedPasswordPolicy', 'Get-PSGPOGpmcBackup', 'Get-PSGPOInheritance', 'Get-PSGPOInterfaceLanguage', 'Get-PSGPOMigrationEntry', 'Get-PSGPOMigrationTable', 'Get-PSGPOModeling', 'Get-PSGPOPermission', 'Get-PSGPOPolicy', 'Get-PSGPOPolicyRuleSet', 'Get-PSGPOProductAdmx', 'Get-PSGPOReplicationStatus', 'Get-PSGPOReport', 'Get-PSGPOResult', 'Get-PSGPOResultantPasswordPolicy', 'Get-PSGPOStarterGpo', 'Get-PSGPOSupportedOn', 'Get-PSGPOWmiFilter', 'Get-PSGPOWmiFilterPermission', 'Get-PSGPOWmiQueryTemplate', 'Import-PSGPO', 'Import-PSGPOAuditLog', 'Import-PSGPODirectory', 'Import-PSGPOPolicyRuleSet', 'Import-PSGPOWmiFilter', 'Initialize-PSGPOAdmx', 'Initialize-PSGPOAuditShare', 'Initialize-PSGPOBackupShare', 'Initialize-PSGPOWorkflow', 'Install-PSGPOAdmx', 'Install-PSGPOProductAdmx', 'Invoke-PSGPOAuditRetention', 'Invoke-PSGPOUpdate', 'New-PSGPO', 'New-PSGPOFineGrainedPasswordPolicy', 'New-PSGPOLink', 'New-PSGPOMigrationTable', 'New-PSGPOStarterGpo', 'New-PSGPOWmiFilter', 'Register-PSGPOAddOn', 'Register-PSGPOEventSource', 'Remove-PSGPO', 'Remove-PSGPOBackup', 'Remove-PSGPOFineGrainedPasswordPolicy', 'Remove-PSGPOFineGrainedPasswordPolicySubject', 'Remove-PSGPOLink', 'Remove-PSGPOStarterGpo', 'Remove-PSGPOWmiFilter', 'Restore-PSGPO', 'Save-PSGPOAddOnConfiguration', 'Set-PSGPO', 'Set-PSGPOBackup', 'Set-PSGPOFineGrainedPasswordPolicy', 'Set-PSGPOInheritance', 'Set-PSGPOLink', 'Set-PSGPOPermission', 'Set-PSGPOWmiFilter', 'Set-PSGPOWmiFilterPermission', 'Show-AuditLogAvalonia', 'Show-GPOManagerAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-PSOManagerAvalonia', 'Show-WmiFilterCreatorAvalonia', 'Start-HGPM', 'Test-PSGPOHealth', 'Test-PSGPOSecurityPosture', 'Test-PSGPOUpdate', 'Test-PSGPOWmiFilter')
+            Should -Be @('Add-PSGPODhcpAuthorizedServer', 'Add-PSGPODhcpClass', 'Add-PSGPODhcpOptionDefinition', 'Add-PSGPODhcpReservation', 'Add-PSGPODnsRecord', 'Add-PSGPOFineGrainedPasswordPolicySubject', 'Add-PSGPOGroupMember', 'Add-PSGPOObjectPermission', 'Approve-PSGPO', 'Backup-PSGPO', 'Compare-PSGPOBackup', 'Compare-PSGPOPolicyRuleSet', 'Copy-PSGPO', 'Disable-PSGPOAccount', 'Disable-PSGPOObjectInheritance', 'Enable-PSGPOAccount', 'Enable-PSGPOObjectInheritance', 'Export-PSGPOPolicyRuleComparison', 'Export-PSGPOPolicyRuleSet', 'Export-PSGPOWmiFilter', 'Find-PSGPO', 'Find-PSGPOObject', 'Get-PSGPOAddOnConfiguration', 'Get-PSGPOAuditLog', 'Get-PSGPOBackup', 'Get-PSGPOCategory', 'Get-PSGPOConfiguration', 'Get-PSGPODefaultPasswordPolicy', 'Get-PSGPODelegation', 'Get-PSGPODelegationRole', 'Get-PSGPODelegationTask', 'Get-PSGPODhcpAuthorizedServer', 'Get-PSGPODhcpClass', 'Get-PSGPODhcpLease', 'Get-PSGPODhcpOption', 'Get-PSGPODhcpOptionDefinition', 'Get-PSGPODhcpPolicy', 'Get-PSGPODhcpReservation', 'Get-PSGPODhcpScope', 'Get-PSGPODhcpServer', 'Get-PSGPODirectory', 'Get-PSGPODirectoryEntry', 'Get-PSGPODnsRecord', 'Get-PSGPODnsZone', 'Get-PSGPODrift', 'Get-PSGPOFineGrainedPasswordPolicy', 'Get-PSGPOGpmcBackup', 'Get-PSGPOInheritance', 'Get-PSGPOInterfaceLanguage', 'Get-PSGPOLapsPassword', 'Get-PSGPOMigrationEntry', 'Get-PSGPOMigrationTable', 'Get-PSGPOModeling', 'Get-PSGPOObject', 'Get-PSGPOObjectPermission', 'Get-PSGPOObjectProperty', 'Get-PSGPOObjectSecurity', 'Get-PSGPOPermission', 'Get-PSGPOPolicy', 'Get-PSGPOPolicyRuleSet', 'Get-PSGPOProductAdmx', 'Get-PSGPOReplicationConnection', 'Get-PSGPOReplicationServer', 'Get-PSGPOReplicationSite', 'Get-PSGPOReplicationSiteLink', 'Get-PSGPOReplicationSiteLinkBridge', 'Get-PSGPOReplicationStatus', 'Get-PSGPOReplicationSubnet', 'Get-PSGPOReplicationTransport', 'Get-PSGPOReport', 'Get-PSGPOResult', 'Get-PSGPOResultantPasswordPolicy', 'Get-PSGPORoleAssignment', 'Get-PSGPOStarterGpo', 'Get-PSGPOSupportedOn', 'Get-PSGPOWmiFilter', 'Get-PSGPOWmiFilterPermission', 'Get-PSGPOWmiQueryTemplate', 'Grant-PSGPODelegation', 'Import-PSGPO', 'Import-PSGPOAuditLog', 'Import-PSGPODirectory', 'Import-PSGPOPolicyRuleSet', 'Import-PSGPOWmiFilter', 'Initialize-PSGPOAdmx', 'Initialize-PSGPOAuditShare', 'Initialize-PSGPOBackupShare', 'Initialize-PSGPOWorkflow', 'Install-PSGPOAdmx', 'Install-PSGPOProductAdmx', 'Invoke-PSGPOAuditRetention', 'Invoke-PSGPOUpdate', 'Move-PSGPOObject', 'Move-PSGPOReplicationServer', 'New-PSGPO', 'New-PSGPOComputer', 'New-PSGPOContact', 'New-PSGPODelegationRole', 'New-PSGPODhcpPolicy', 'New-PSGPODhcpScope', 'New-PSGPODnsZone', 'New-PSGPOFineGrainedPasswordPolicy', 'New-PSGPOGroup', 'New-PSGPOLink', 'New-PSGPOMigrationTable', 'New-PSGPOOrganizationalUnit', 'New-PSGPOPassword', 'New-PSGPOReplicationConnection', 'New-PSGPOReplicationSite', 'New-PSGPOReplicationSiteLink', 'New-PSGPOReplicationSiteLinkBridge', 'New-PSGPOReplicationSubnet', 'New-PSGPOStarterGpo', 'New-PSGPOUser', 'New-PSGPOWmiFilter', 'Register-PSGPOAddOn', 'Register-PSGPODhcpServer', 'Register-PSGPOEventSource', 'Remove-PSGPO', 'Remove-PSGPOBackup', 'Remove-PSGPODelegationRole', 'Remove-PSGPODhcpAuthorizedServer', 'Remove-PSGPODhcpClass', 'Remove-PSGPODhcpLease', 'Remove-PSGPODhcpOption', 'Remove-PSGPODhcpOptionDefinition', 'Remove-PSGPODhcpPolicy', 'Remove-PSGPODhcpReservation', 'Remove-PSGPODhcpScope', 'Remove-PSGPODnsRecord', 'Remove-PSGPODnsZone', 'Remove-PSGPOFineGrainedPasswordPolicy', 'Remove-PSGPOFineGrainedPasswordPolicySubject', 'Remove-PSGPOGroupMember', 'Remove-PSGPOLink', 'Remove-PSGPOObject', 'Remove-PSGPOObjectPermission', 'Remove-PSGPOReplicationConnection', 'Remove-PSGPOReplicationSite', 'Remove-PSGPOReplicationSiteLink', 'Remove-PSGPOReplicationSiteLinkBridge', 'Remove-PSGPOReplicationSubnet', 'Remove-PSGPOStarterGpo', 'Remove-PSGPOWmiFilter', 'Rename-PSGPOObject', 'Restore-PSGPO', 'Revoke-PSGPODelegation', 'Save-PSGPOAddOnConfiguration', 'Set-PSGPO', 'Set-PSGPOAccountPassword', 'Set-PSGPOBackup', 'Set-PSGPODelegationRole', 'Set-PSGPODhcpClass', 'Set-PSGPODhcpOption', 'Set-PSGPODhcpOptionDefinition', 'Set-PSGPODhcpPolicy', 'Set-PSGPODhcpReservation', 'Set-PSGPODhcpScope', 'Set-PSGPODnsRecord', 'Set-PSGPODnsZone', 'Set-PSGPOFineGrainedPasswordPolicy', 'Set-PSGPOInheritance', 'Set-PSGPOLapsPasswordExpiration', 'Set-PSGPOLink', 'Set-PSGPOObject', 'Set-PSGPOObjectOwner', 'Set-PSGPOPermission', 'Set-PSGPOReplicationConnection', 'Set-PSGPOReplicationServer', 'Set-PSGPOReplicationSite', 'Set-PSGPOReplicationSiteLink', 'Set-PSGPOReplicationSiteLinkBridge', 'Set-PSGPOReplicationSubnet', 'Set-PSGPOReplicationTransport', 'Set-PSGPOWmiFilter', 'Set-PSGPOWmiFilterPermission', 'Show-AuditLogAvalonia', 'Show-ConfigurationAvalonia', 'Show-DelegationAvalonia', 'Show-DhcpManagerAvalonia', 'Show-DirectoryEditorAvalonia', 'Show-DnsManagerAvalonia', 'Show-GPOManagerAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-PSOManagerAvalonia', 'Show-SitesAndServicesAvalonia', 'Show-UsersAndComputersAvalonia', 'Show-WmiFilterCreatorAvalonia', 'Start-HGPM', 'Test-PSGPOHealth', 'Test-PSGPOSecurityPosture', 'Test-PSGPOUpdate', 'Test-PSGPOWmiFilter', 'Unlock-PSGPOAccount', 'Unregister-PSGPODhcpServer')
         (Get-Module HGPM).ExportedVariables.Count | Should -Be 0
     }
 
@@ -47,7 +47,9 @@ Describe 'Module manifest' {
 Describe 'Commands that write' {
     It '<Command> supports -WhatIf and -Confirm' -ForEach @(
         (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1')).FunctionsToExport |
-            Where-Object { $_ -match '^(New|Set|Remove|Restore|Approve|Backup|Install|Add|Initialize-PSGPOWorkflow)' } | ForEach-Object { @{ Command = $_ } }
+            Where-Object { $_ -match '^(New|Set|Remove|Restore|Approve|Backup|Install|Add|Move|Rename|Enable|Disable|Unlock|Grant|Revoke|Save|Initialize-PSGPOWorkflow)' } |
+            # New-PSGPOPassword generates a text: it writes nothing.
+            Where-Object { $_ -ne 'New-PSGPOPassword' } | ForEach-Object { @{ Command = $_ } }
     ) {
         # PSScriptAnalyzer leaves the private functions out of this rule: the commands ask.
         (Get-Command $Command).Parameters.Keys | Should -Contain 'WhatIf'
@@ -56,11 +58,28 @@ Describe 'Commands that write' {
 }
 
 Describe 'Help of the commands' {
-    It '<Command> has a synopsis, an example and the help of each of its parameters' -ForEach @(
+    BeforeAll {
+        # Read from the file of each command, loaded in the module (its classes are there): Get-Help
+        # parses the whole file of a command, a second for each one of HGPM.psm1.
+        $CommandHelp = & (Get-Module HGPM) {
+            param([string]$Folder)
+            $Found = @{}
+            foreach ($File in Get-ChildItem -LiteralPath $Folder -Filter '*.ps1') { . $File.FullName; $Found[$File.BaseName] = Get-Help -Name $File.BaseName -Full }
+            $Found
+        } (Join-Path $PSScriptRoot '..' '..' 'Code' 'Functions' 'Public')
+    }
+
+    It 'Gives the help of the files with Get-Help on the module built from them' {
+        foreach ($Command in 'Get-PSGPODirectory', 'Start-HGPM') {
+            (Get-Help -Name $Command -Full | Out-String) | Should -Be ($CommandHelp[$Command] | Out-String)
+        }
+    }
+
+    It '<Command> has a synopsis, an example, the help of each of its parameters, and opens its page of the documentation site' -ForEach @(
         # At discovery: the module is imported after it.
         (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1')).FunctionsToExport | ForEach-Object { @{ Command = $_ } }
     ) {
-        $Help = Get-Help -Name $Command -Full
+        $Help = $CommandHelp[$Command]
         "$($Help.Synopsis)".Trim() | Should -Not -BeLike "$Command*" -Because 'a command without help shows its syntax as synopsis'
         @($Help.Examples.Example).Count | Should -BeGreaterThan 0
         $Common = [System.Management.Automation.Cmdlet]::CommonParameters + [System.Management.Automation.Cmdlet]::OptionalCommonParameters
@@ -68,13 +87,8 @@ Describe 'Help of the commands' {
             $Text = @($Help.Parameters.Parameter | Where-Object Name -EQ $Parameter)[0].Description.Text
             "$Text".Trim() | Should -Not -BeNullOrEmpty -Because "-$Parameter of $Command is described"
         }
-    }
-
-    It '<Command> opens its page of the documentation site with Get-Help -Online' -ForEach @(
-        (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1')).FunctionsToExport | ForEach-Object { @{ Command = $_ } }
-    ) {
         # Get-Help -Online opens the first link of the help.
-        @((Get-Help -Name $Command -Full).relatedLinks.navigationLink)[0].uri | Should -Be "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$($Command.ToLowerInvariant())/"
+        @($Help.relatedLinks.navigationLink)[0].uri | Should -Be "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$($Command.ToLowerInvariant())/"
     }
 
     It 'Has the page of each command on the documentation site, as its help is, in its menu and its table' {

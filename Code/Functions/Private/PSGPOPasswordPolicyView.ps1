@@ -1,8 +1,8 @@
 <#
     What Show-PSOManagerAvalonia shows of the fine-grained password policies, in the language of
-    the interface: the settings of a PSO, its line in the list, the users and groups, and the rows
-    of the Resultant Password Settings view. Kept free of any Avalonia type (the rows are the
-    classes of AvaloniaModels.ps1) so that it can be tested without a UI.
+    the interface: the settings of a PSO, its line in the list, the users and groups, and the rows of
+    the Resultant Password Settings view. Kept free of any Avalonia type (the rows are the classes of
+    AvaloniaModels.ps1) so that it can be tested without a UI.
 #>
 
 # A number of days or minutes of a duration ("1.5", "42").
@@ -126,8 +126,24 @@ function ConvertTo-PSGPOPasswordAccountRow {
     $row
 }
 
-# A PSO that concerns an account (Resolve-PSGPOPasswordPolicy), in the Resultant Password
-# Settings view: how it reaches the account, whether it applies, and why.
+# The users and groups a PSO applies to, as rows: each one read from the domain, else by its name.
+function Get-PSGPOPasswordSubjectRow {
+    [CmdletBinding()]
+    [OutputType([AvaloniaPasswordAccountRow])]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicyStore]$Store,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [string[]]$DistinguishedName
+    )
+
+    foreach ($dn in $DistinguishedName) {
+        $account = $null
+        try { $account = $Store.GetAccount($dn) } catch { Write-Verbose "The subject $dn cannot be read: $($_.Exception.Message)" }
+        if ($account) { ConvertTo-PSGPOPasswordAccountRow -Account $account } else { ConvertTo-PSGPOPasswordAccountRow -DistinguishedName $dn }
+    }
+}
+
+# A PSO that concerns an account (Resolve-PSGPOPasswordPolicy), in the Resultant Password Settings
+# view: how it reaches the account, whether it applies, and why.
 function ConvertTo-PSGPOPasswordCandidateRow {
     [CmdletBinding()]
     [OutputType([AvaloniaPasswordCandidateRow])]

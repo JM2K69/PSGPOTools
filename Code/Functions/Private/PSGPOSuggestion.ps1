@@ -17,7 +17,17 @@ function Get-PSGPODirectoryDomainSid {
     [OutputType([string])]
     param([AllowNull()] [GPOToolsDirectory]$Directory)
 
-    if ($Directory -isnot [GPOToolsLdapDirectory]) { return $null }
+    if (-not $Directory) { return $null }
+    # The account the directory was read with is of the domain, when it is not of a trusted one.
+    if ($Directory -isnot [GPOToolsLdapDirectory]) {
+        if ($Directory.AccountSid -match '^(S-1-5-21-\d+-\d+-\d+)-\d+$') { return $Matches[1] }
+        foreach ($list in @(if ($Directory.MemoryObjects) { $Directory.MemoryObjects.Values })) {
+            foreach ($object in $list) {
+                if ("$($object.ObjectSid)" -match '^(S-1-5-21-\d+-\d+-\d+)-\d+$') { return $Matches[1] }
+            }
+        }
+        return $null
+    }
     if (-not $script:PSGPODirectoryDomainSids) { $script:PSGPODirectoryDomainSids = @{} }
     $key = "$($Directory.Server)|$($Directory.Domain.DistinguishedName)"
     if ($script:PSGPODirectoryDomainSids.ContainsKey($key)) { return $script:PSGPODirectoryDomainSids[$key] }

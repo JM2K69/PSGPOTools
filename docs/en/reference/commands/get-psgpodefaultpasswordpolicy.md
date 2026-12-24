@@ -7,7 +7,8 @@ _The help of the command, as `Get-Help Get-PSGPODefaultPasswordPolicy -Full` giv
 ## Syntax
 
 ```powershell
-Get-PSGPODefaultPasswordPolicy [[-Server] <string>] [[-Credential] <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPODefaultPasswordPolicy [-Server <string>] [-Credential <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPODefaultPasswordPolicy -Directory <GPOToolsDirectory> [<CommonParameters>]
 ```
 
 ## Description
@@ -18,13 +19,21 @@ A MaxPasswordAge of zero means that the passwords never expire, a LockoutDuratio
 
 ## Parameters
 
-### -Server
+### -Directory
 
-Domain controller to read the domain from: its DNS name. By default, the domain of the computer (see Get-PSGPODirectory).
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | No | 1 | None | No |
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
+### -Server
+
+Domain controller to read the domain from: its DNS name. By default, the domain of the computer.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `String` | No | Named | None | No |
 
 ### -Credential
 
@@ -32,7 +41,7 @@ Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `PSCredential` | No | 2 | None | No |
+| `PSCredential` | No | Named | None | No |
 
 ### -UseSsl
 
@@ -57,4 +66,5 @@ Get-PSGPODefaultPasswordPolicy
 ## Related
 
 - [Get-PSGPOFineGrainedPasswordPolicy](get-psgpofinegrainedpasswordpolicy.md)
+- [Get-PSGPOResultantPasswordPolicy](get-psgporesultantpasswordpolicy.md)
 - [All the commands](../commands.md)

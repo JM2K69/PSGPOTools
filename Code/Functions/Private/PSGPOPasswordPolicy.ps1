@@ -1,8 +1,8 @@
 <#
-    Fine-grained password policies (GPOToolsPasswordPolicyStore) read and written over LDAP, the
-    same way on a Windows or a Samba domain controller: the msDS-PasswordSettings objects of the
-    Password Settings Container, the password policy of the domain (its domain object), the users
-    and groups they apply to, and the PSO that applies to an account.
+    The password policies of a domain read over LDAP, the same way on a Windows or a Samba domain
+    controller: the msDS-PasswordSettings objects of the Password Settings Container (PSO), the
+    password policy of the domain (its domain object), the users and groups they apply to, and the
+    PSO that applies to an account; the PSOs created, changed and deleted.
 
     Durations are stored as negative numbers of 100-nanosecond intervals; -9223372036854775808
     means "never" (a password that does not expire, a lockout until an administrator unlocks
@@ -20,23 +20,6 @@ $script:PSGPOPasswordPolicyAttributes = @(
     'msDS-PasswordSettingsPrecedence', 'msDS-MinimumPasswordLength', 'msDS-PasswordHistoryLength', 'msDS-PasswordComplexityEnabled',
     'msDS-PasswordReversibleEncryptionEnabled', 'msDS-MinimumPasswordAge', 'msDS-MaximumPasswordAge', 'msDS-LockoutThreshold',
     'msDS-LockoutDuration', 'msDS-LockoutObservationWindow', 'description', 'msDS-PSOAppliesTo')
-
-# Everyone, and the rights "Delete" and "Delete subtree" an accidental deletion needs.
-$script:PSGPOEveryoneSid = 'S-1-1-0'
-$script:PSGPODeleteMask = [uint32]0x00010040
-$script:PSGPODeleteChildMask = [uint32]0x00000002
-
-# A value of a distinguished name (RFC 4514): CN=<value>.
-function ConvertTo-PSGPODistinguishedNameValue {
-    [CmdletBinding()]
-    [OutputType([string])]
-    param([Parameter(Mandatory)] [AllowEmptyString()] [string]$Value)
-
-    $escaped = $Value -replace '([,\\+<>;"=])', '\$1'
-    if ($escaped.StartsWith('#') -or $escaped.StartsWith(' ')) { $escaped = '\' + $escaped }
-    if ($escaped.EndsWith(' ') -and -not $escaped.EndsWith('\ ')) { $escaped = $escaped.Substring(0, $escaped.Length - 1) + '\ ' }
-    $escaped
-}
 
 # A duration of the directory as a TimeSpan; "never" is TimeSpan.Zero.
 function ConvertFrom-PSGPODirectoryInterval {
@@ -95,25 +78,26 @@ function Test-PSGPOPasswordPolicy {
         [switch]$Localized
     )
 
-    $T = if ($Localized) { ${function:Get-PSGPOText} } else { { param($Text, [Parameter(ValueFromRemainingArguments)] $Argument) if ($Argument.Count) { $Text -f $Argument } else { $Text } } }
-    if ([string]::IsNullOrWhiteSpace($Policy.Name)) { & $T 'The name is required.' }
-    elseif ($Policy.Name.Length -gt 64) { & $T 'The name has 64 characters at most.' }
-    if ($Policy.Precedence -lt 1) { & $T 'The precedence is a number of 1 or more.' }
-    if ($Policy.MinPasswordLength -lt 0 -or $Policy.MinPasswordLength -gt 255) { & $T 'The minimum password length is between 0 and 255 characters.' }
-    if ($Policy.PasswordHistoryCount -lt 0 -or $Policy.PasswordHistoryCount -gt 1024) { & $T 'The password history is between 0 and 1024 passwords.' }
-    if ($Policy.LockoutThreshold -lt 0 -or $Policy.LockoutThreshold -gt 65535) { & $T 'The number of failed logon attempts is between 0 and 65535.' }
-    foreach ($duration in $Policy.MinPasswordAge, $Policy.MaxPasswordAge, $Policy.LockoutDuration, $Policy.LockoutObservationWindow) {
-        if ($duration -lt [TimeSpan]::Zero) { & $T 'A duration cannot be negative.'; break }
+    $problems = [System.Collections.Generic.List[string]]::new()
+    if ([string]::IsNullOrWhiteSpace($Policy.Name)) { $problems.Add('The name is required.') }
+    elseif ($Policy.Name.Length -gt 64) { $problems.Add('The name has 64 characters at most.') }
+    if ($Policy.Precedence -lt 1) { $problems.Add('The precedence is a number of 1 or more.') }
+    if ($Policy.MinPasswordLength -lt 0 -or $Policy.MinPasswordLength -gt 255) { $problems.Add('The minimum password length is between 0 and 255 characters.') }
+    if ($Policy.PasswordHistoryCount -lt 0 -or $Policy.PasswordHistoryCount -gt 1024) { $problems.Add('The password history is between 0 and 1024 passwords.') }
+    if ($Policy.LockoutThreshold -lt 0 -or $Policy.LockoutThreshold -gt 65535) { $problems.Add('The number of failed logon attempts is between 0 and 65535.') }
+    if (@($Policy.MinPasswordAge, $Policy.MaxPasswordAge, $Policy.LockoutDuration, $Policy.LockoutObservationWindow | Where-Object { $_ -lt [TimeSpan]::Zero }).Count) {
+        $problems.Add('A duration cannot be negative.')
     }
     if ($Policy.MaxPasswordAge -ne [TimeSpan]::Zero -and $Policy.MinPasswordAge -ge $Policy.MaxPasswordAge) {
-        & $T 'The minimum password age is shorter than the maximum password age.'
+        $problems.Add('The minimum password age is shorter than the maximum password age.')
     }
     if ($Policy.LockoutThreshold -gt 0 -and $Policy.LockoutObservationWindow -le [TimeSpan]::Zero) {
-        & $T 'With a lockout, the failed logon attempts count is reset after one minute or more.'
+        $problems.Add('With a lockout, the failed logon attempts count is reset after one minute or more.')
     }
     if ($Policy.LockoutDuration -ne [TimeSpan]::Zero -and $Policy.LockoutObservationWindow -gt $Policy.LockoutDuration) {
-        & $T 'The failed logon attempts count is reset after a time no longer than the lockout duration.'
+        $problems.Add('The failed logon attempts count is reset after a time no longer than the lockout duration.')
     }
+    foreach ($problem in $problems) { if ($Localized) { Get-PSGPOText $problem } else { $problem } }
 }
 
 # Text value of an attribute of a binary search entry ($null when absent); -All: every value.
@@ -197,63 +181,8 @@ function ConvertTo-PSGPOPasswordPolicy {
     $policy
 }
 
-# The object is protected from accidental deletion: an explicit ACE denies Everyone to delete it.
-function Test-PSGPODeletionProtection {
-    [CmdletBinding()]
-    [OutputType([bool])]
-    param([Parameter(Mandatory)] [GPOToolsSecurityDescriptor]$Descriptor)
-
-    foreach ($ace in @($Descriptor.Dacl)) {
-        if ($ace.IsKnown() -and $ace.Type -eq [GPOToolsAce]::AccessDenied -and -not ($ace.Flags -band [GPOToolsAce]::Inherited) -and
-            $ace.Sid -eq $script:PSGPOEveryoneSid -and ($ace.Mask -band $script:PSGPODeleteMask) -eq $script:PSGPODeleteMask) { return $true }
-    }
-    $false
-}
-
-# Protects an object of the directory from accidental deletion, or no longer, as the Active
-# Directory Administrative Center does: Everyone is denied "Delete" and "Delete subtree" on the
-# object, and "Delete all child objects" on its container (without it, who may delete the
-# children of the container would still delete it).
-function Set-PSGPODomainDeletionProtection {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] $Connection,
-        [Parameter(Mandatory)] [string]$DistinguishedName,
-        [Parameter(Mandatory)] [bool]$Protected,
-        [string]$Name = $DistinguishedName
-    )
-
-    $descriptor = Get-PSGPODomainSecurityDescriptor -Connection $Connection -DistinguishedName $DistinguishedName
-    if ((Test-PSGPODeletionProtection -Descriptor $descriptor) -eq $Protected) { return }
-    $explicit = Get-PSGPOExplicitDescriptor -Descriptor $descriptor
-    for ($i = $explicit.Dacl.Count - 1; $i -ge 0; $i--) {
-        $ace = $explicit.Dacl[$i]
-        if ($ace.IsKnown() -and $ace.Type -eq [GPOToolsAce]::AccessDenied -and $ace.Sid -eq $script:PSGPOEveryoneSid -and ($ace.Mask -band $script:PSGPODeleteMask)) {
-            $ace.Mask = $ace.Mask -band -bnot $script:PSGPODeleteMask
-            if (-not $ace.Mask) { $explicit.Dacl.RemoveAt($i) }
-        }
-    }
-    if ($Protected) { $explicit.AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessDenied, 0, $script:PSGPODeleteMask, $script:PSGPOEveryoneSid, [guid]::Empty)) }
-    Set-PSGPODomainDacl -Connection $Connection -DistinguishedName $DistinguishedName -Descriptor $explicit -Name $Name
-    if (-not $Protected) { return }
-
-    $container = [GPOToolsDirectory]::GetParentDistinguishedName($DistinguishedName)
-    try {
-        $parent = Get-PSGPODomainSecurityDescriptor -Connection $Connection -DistinguishedName $container
-        $denied = @($parent.Dacl | Where-Object { $_.IsKnown() -and $_.Type -eq [GPOToolsAce]::AccessDenied -and -not ($_.Flags -band [GPOToolsAce]::Inherited) -and
-                $_.Sid -eq $script:PSGPOEveryoneSid -and ($_.Mask -band $script:PSGPODeleteChildMask) }).Count
-        if (-not $denied) {
-            $parentExplicit = Get-PSGPOExplicitDescriptor -Descriptor $parent
-            $parentExplicit.AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessDenied, 0, $script:PSGPODeleteChildMask, $script:PSGPOEveryoneSid, [guid]::Empty))
-            Set-PSGPODomainDacl -Connection $Connection -DistinguishedName $container -Descriptor $parentExplicit -Name $container
-        }
-    } catch {
-        Write-Warning "$Name is protected, but its container is not ($($_.Exception.GetBaseException().Message)): who may delete the objects of $container may still delete it."
-    }
-}
-
-# Reads the PSOs and the password policy of the domain into the store, and whether the account
-# may create PSOs.
+# Reads the PSOs and the password policy of the domain into the store, and whether the account may
+# create PSOs.
 function Read-PSGPODomainPasswordPolicy {
     [CmdletBinding()]
     param([Parameter(Mandatory)] [GPOToolsLdapPasswordPolicyStore]$Store)
@@ -263,19 +192,22 @@ function Read-PSGPODomainPasswordPolicy {
         $domain = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Store.DomainDistinguishedName -Scope Base `
             -Attribute 'minPwdLength', 'pwdHistoryLength', 'pwdProperties', 'minPwdAge', 'maxPwdAge', 'lockoutThreshold', 'lockoutDuration', 'lockOutObservationWindow'
         if (-not $domain) { throw "The domain object $($Store.DomainDistinguishedName) cannot be read: the account has no access to the directory (anonymous bind?)." }
-        $container = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Store.GetContainer() -Scope Base -Attribute 'allowedChildClassesEffective' -AllowMissing
-        if (-not $container) {
-            throw "The domain $($Store.DomainName) has no Password Settings Container: fine-grained password policies need the functional level Windows Server 2008 or later."
+        $container = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Store.GetContainer() -Scope Base -Attribute 'cn', 'allowedChildClassesEffective' -AllowMissing
+        # No Password Settings Container (a functional level below Windows Server 2008): no PSO.
+        $entries = if ($container) {
+            @(Invoke-PSGPOLdapBinarySearch -Connection $connection -SearchBase $Store.GetContainer() -Scope OneLevel -Filter '(objectClass=msDS-PasswordSettings)' `
+                    -Attribute (@('name', 'cn', 'objectGUID', 'whenChanged', 'allowedAttributesEffective', 'nTSecurityDescriptor') + $script:PSGPOPasswordPolicyAttributes) -SecurityMasks Dacl)
         }
-        $entries = @(Invoke-PSGPOLdapBinarySearch -Connection $connection -SearchBase $Store.GetContainer() -Scope OneLevel -Filter '(objectClass=msDS-PasswordSettings)' `
-                -Attribute (@('name', 'cn', 'objectGUID', 'whenChanged', 'allowedAttributesEffective', 'nTSecurityDescriptor') + $script:PSGPOPasswordPolicyAttributes) -SecurityMasks Dacl)
+    } catch {
+        Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password policies of $($Store.DomainName) cannot be read from $($Store.Server)." -ErrorRecord $_
+        throw
     } finally {
         $connection.Dispose()
     }
     $Store.DomainPolicy = ConvertTo-PSGPODomainPasswordPolicy -Entry $domain
-    $Store.CanCreate = @($container.Attributes['allowedChildClassesEffective']) -contains 'msDS-PasswordSettings'
+    $Store.CanCreate = [bool]$container -and @($container.Attributes['allowedChildClassesEffective']) -contains 'msDS-PasswordSettings'
     $Store.Policies.Clear()
-    foreach ($entry in $entries) { $Store.Policies.Add((ConvertTo-PSGPOPasswordPolicy -Entry $entry -EffectiveRights)) }
+    foreach ($entry in @($entries)) { if ($entry) { $Store.Policies.Add((ConvertTo-PSGPOPasswordPolicy -Entry $entry -EffectiveRights)) } }
     $Store.SortPolicies()
 }
 
@@ -286,8 +218,9 @@ function Get-PSGPOPasswordPolicyErrorMessage {
     param([Parameter(Mandatory)] [Exception]$Exception, [Parameter(Mandatory)] [string]$Action)
 
     $base = $Exception.GetBaseException()
-    $code = if ($base.PSObject.Properties['Response'] -and $base.Response) { "$($base.Response.ResultCode)" }
-    $detail = if ($base.PSObject.Properties['Response'] -and $base.Response.ErrorMessage) { "$($base.Message) ($($base.Response.ErrorMessage.Trim()))" } else { $base.Message }
+    $response = if ($base.PSObject.Properties['Response']) { $base.Response }
+    $code = if ($response) { "$($response.ResultCode)" }
+    $detail = if ($response -and "$($response.ErrorMessage)".Trim()) { "$($base.Message) ($("$($response.ErrorMessage)".Trim()))" } else { $base.Message }
     switch ($code) {
         'InsufficientAccessRights' { "The account cannot $Action`: $detail" }
         { $_ -in 'NoSuchAttribute', 'AttributeOrValueExists' } { "Cannot $Action`: it changed in the domain meanwhile. Read the domain again, then try again." }
@@ -299,6 +232,7 @@ function Get-PSGPOPasswordPolicyErrorMessage {
 # Creates a PSO in the domain and gives it the objectGUID the domain chose.
 function New-PSGPODomainPasswordPolicy {
     [CmdletBinding()]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
     param(
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy
@@ -317,7 +251,10 @@ function New-PSGPODomainPasswordPolicy {
     $connection = New-PSGPODirectoryConnection -Directory $Directory
     try {
         try { [void]$connection.SendRequest($request) }
-        catch { throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "create the password settings object '$($Policy.Name)' in $($Directory.DomainName)") }
+        catch {
+            Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password settings object '$($Policy.Name)' cannot be created on $($Directory.Server)." -ErrorRecord $_
+            throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "create the password settings object '$($Policy.Name)' in $($Directory.DomainName)")
+        }
         if ($Policy.ProtectedFromAccidentalDeletion) {
             Set-PSGPODomainDeletionProtection -Connection $connection -DistinguishedName $Policy.DistinguishedName -Protected $true -Name "the password settings object '$($Policy.Name)'"
         }
@@ -335,6 +272,7 @@ function New-PSGPODomainPasswordPolicy {
 # only if the domain still has the one read. Returns its distinguished name.
 function Set-PSGPODomainPasswordPolicy {
     [CmdletBinding()]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
     [OutputType([string])]
     param(
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
@@ -368,7 +306,10 @@ function Set-PSGPODomainPasswordPolicy {
     try {
         if ($request.Modifications.Count) {
             try { [void]$connection.SendRequest($request) }
-            catch { throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "change the password settings object '$($Policy.Name)'") }
+            catch {
+                Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password settings object '$($Policy.Name)' cannot be changed on $($Directory.Server)." -ErrorRecord $_
+                throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "change the password settings object '$($Policy.Name)'")
+            }
         }
         $Policy.DirectoryValues = $new
         if ($Changed.ProtectedFromAccidentalDeletion -ne $Policy.ProtectedFromAccidentalDeletion) {
@@ -376,9 +317,12 @@ function Set-PSGPODomainPasswordPolicy {
         }
         if (-not [string]::Equals($Changed.Name, $Policy.Name, [System.StringComparison]::Ordinal)) {
             $container = [GPOToolsDirectory]::GetParentDistinguishedName($distinguishedName)
-            $rdn = 'CN=' + (ConvertTo-PSGPODistinguishedNameValue -Value $Changed.Name)
+            $rdn = 'CN=' + [GPOToolsDirectory]::EscapeRdnValue($Changed.Name)
             try { [void]$connection.SendRequest([System.DirectoryServices.Protocols.ModifyDNRequest]::new($distinguishedName, $container, $rdn)) }
-            catch { throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "rename the password settings object '$($Policy.Name)' to '$($Changed.Name)'") }
+            catch {
+                Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password settings object '$($Policy.Name)' cannot be renamed on $($Directory.Server)." -ErrorRecord $_
+                throw (Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "rename the password settings object '$($Policy.Name)' to '$($Changed.Name)'")
+            }
             $distinguishedName = "$rdn,$container"
         }
     } finally {
@@ -388,8 +332,10 @@ function Set-PSGPODomainPasswordPolicy {
     $distinguishedName
 }
 
+# Deletes a PSO from the domain.
 function Remove-PSGPODomainPasswordPolicy {
     [CmdletBinding()]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
     param(
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy
@@ -399,14 +345,73 @@ function Remove-PSGPODomainPasswordPolicy {
     try {
         try { [void]$connection.SendRequest([System.DirectoryServices.Protocols.DeleteRequest]::new($Policy.DistinguishedName)) }
         catch {
+            Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password settings object '$($Policy.Name)' cannot be deleted on $($Directory.Server)." -ErrorRecord $_
             $message = Get-PSGPOPasswordPolicyErrorMessage -Exception $_.Exception -Action "delete the password settings object '$($Policy.Name)'"
-            if ("$($_.Exception.GetBaseException().Response.ResultCode)" -eq 'InsufficientAccessRights') { $message += ' Is it protected from accidental deletion?' }
+            $base = $_.Exception.GetBaseException()
+            if ($base.PSObject.Properties['Response'] -and "$($base.Response.ResultCode)" -eq 'InsufficientAccessRights') { $message += ' Is it protected from accidental deletion?' }
             throw $message
         }
     } finally {
         $connection.Dispose()
     }
     Write-Verbose "Password settings object '$($Policy.Name)' deleted."
+}
+
+# What the audit log keeps of a PSO: its settings, or what a change changed.
+function Get-PSGPOPasswordPolicyAuditDetail {
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy,
+        [GPOToolsPasswordPolicy]$Before
+    )
+
+    $names = 'Name', 'Precedence', 'MinPasswordLength', 'PasswordHistoryCount', 'ComplexityEnabled', 'ReversibleEncryptionEnabled', 'MinPasswordAge', 'MaxPasswordAge',
+    'LockoutThreshold', 'LockoutDuration', 'LockoutObservationWindow', 'Description', 'ProtectedFromAccidentalDeletion'
+    $details = [ordered]@{ Name = $Policy.Name }
+    foreach ($name in $names) {
+        $value = if ($Policy.$name -is [TimeSpan]) { $Policy.$name.ToString() } else { $Policy.$name }
+        if (-not $Before) { $details[$name] = $value; continue }
+        $old = if ($Before.$name -is [TimeSpan]) { $Before.$name.ToString() } else { $Before.$name }
+        if ("$old" -cne "$value") { $details[$name] = [ordered]@{ Before = $old; After = $value } }
+    }
+    if (-not $Before) { $details.AppliesTo = [string[]]@($Policy.AppliesTo); return $details }
+    $added = @($Policy.AppliesTo | Where-Object { -not $Before.AppliesDirectlyTo($_) })
+    $removed = @($Before.AppliesTo | Where-Object { -not $Policy.AppliesDirectlyTo($_) })
+    if ($added.Count) { $details.AddedSubjects = [string[]]$added }
+    if ($removed.Count) { $details.RemovedSubjects = [string[]]$removed }
+    $details
+}
+
+# The PSOs of the store whose name matches the patterns; an error for a pattern without one.
+function Find-PSGPOPasswordPolicy {
+    [CmdletBinding()]
+    [OutputType([GPOToolsPasswordPolicy])]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicyStore]$Store,
+        [Parameter(Mandatory)] [string[]]$Name
+    )
+
+    foreach ($pattern in $Name) {
+        $found = @($Store.Policies | Where-Object { Test-PSGPONameMatch -Name $_.Name -Pattern $pattern })
+        if (-not $found) { Write-Error "No password settings object named '$pattern' in $($Store.DomainName)."; continue }
+        $found
+    }
+}
+
+# The settings of a PSO given to New- and Set-PSGPOFineGrainedPasswordPolicy.
+function Set-PSGPOPasswordPolicySetting {
+    [CmdletBinding()]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'The properties of an object in memory.')]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy,
+        [Parameter(Mandatory)] [hashtable]$BoundParameters
+    )
+
+    foreach ($name in 'Precedence', 'MinPasswordLength', 'PasswordHistoryCount', 'ComplexityEnabled', 'ReversibleEncryptionEnabled', 'MinPasswordAge', 'MaxPasswordAge',
+        'LockoutThreshold', 'LockoutDuration', 'LockoutObservationWindow', 'Description', 'ProtectedFromAccidentalDeletion') {
+        if ($BoundParameters.ContainsKey($name)) { $Policy.$name = $BoundParameters[$name] }
+    }
 }
 
 # A user or a group from a binary search entry.
@@ -630,134 +635,116 @@ function Resolve-PSGPOPasswordPolicy {
     }
 }
 
-# What the audit log keeps of a PSO: its settings, or what a change changed.
-function Get-PSGPOPasswordPolicyAuditDetail {
-    [CmdletBinding()]
-    [OutputType([System.Collections.Specialized.OrderedDictionary])]
-    param(
-        [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy,
-        [GPOToolsPasswordPolicy]$Before
-    )
-
-    $names = 'Name', 'Precedence', 'MinPasswordLength', 'PasswordHistoryCount', 'ComplexityEnabled', 'ReversibleEncryptionEnabled', 'MinPasswordAge', 'MaxPasswordAge',
-    'LockoutThreshold', 'LockoutDuration', 'LockoutObservationWindow', 'Description', 'ProtectedFromAccidentalDeletion'
-    $details = [ordered]@{ Name = $Policy.Name }
-    foreach ($name in $names) {
-        $value = if ($Policy.$name -is [TimeSpan]) { $Policy.$name.ToString() } else { $Policy.$name }
-        if (-not $Before) { $details[$name] = $value; continue }
-        $old = if ($Before.$name -is [TimeSpan]) { $Before.$name.ToString() } else { $Before.$name }
-        if ("$old" -cne "$value") { $details[$name] = [ordered]@{ Before = $old; After = $value } }
-    }
-    if (-not $Before) { $details.AppliesTo = [string[]]@($Policy.AppliesTo); return $details }
-    $added = @($Policy.AppliesTo | Where-Object { -not $Before.AppliesDirectlyTo($_) })
-    $removed = @($Before.AppliesTo | Where-Object { -not $Policy.AppliesDirectlyTo($_) })
-    if ($added.Count) { $details.AddedSubjects = [string[]]$added }
-    if ($removed.Count) { $details.RemovedSubjects = [string[]]$removed }
-    $details
-}
-
-# Connects to a domain controller and reads the fine-grained password policies of its domain,
-# without its GPOs.
-function Connect-PSGPOPasswordPolicyStore {
-    [CmdletBinding()]
-    [OutputType([GPOToolsLdapPasswordPolicyStore])]
-    param(
-        [string]$Server,
-        [pscredential]$Credential,
-        [switch]$UseSsl,
-        [int]$Port
-    )
-
-    $Server = Resolve-PSGPODomainServer -Server $Server
-    $connection = New-PSGPOLdapConnection -Server $Server -Credential $Credential -UseSsl:$UseSsl -Port $Port
-    try {
-        $rootDse = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase '' -Scope Base -Attribute 'defaultNamingContext', 'dnsHostName', 'vendorName'
-        $domainDN = Get-PSGPOLdapValue $rootDse 'defaultNamingContext'
-        if (-not $domainDN) { throw "$Server did not give its default naming context: is it a domain controller?" }
-        $dnsHostName = Get-PSGPOLdapValue $rootDse 'dnsHostName'
-        $account = Get-PSGPOLdapAccount -Connection $connection
-    } finally {
-        $connection.Dispose()
-    }
-    $domainName = (@([regex]::Matches($domainDN, '(?i)(?:^|,)DC=([^,]+)') | ForEach-Object { $_.Groups[1].Value }) -join '.').ToLowerInvariant()
-    $directory = [GPOToolsLdapDirectory]::new($domainName, $domainDN, $(if ($dnsHostName) { $dnsHostName } else { $Server }), [GPOToolsLdapDirectory]::GetServerType((Get-PSGPOLdapValue $rootDse 'vendorName')))
-    $directory.Account = $account
-    $directory.Credential = $Credential
-    $directory.UseSsl = [bool]$UseSsl
-    $directory.Port = $Port
-    $store = [GPOToolsLdapPasswordPolicyStore]::new($directory)
-    $store.Refresh()
-    $store
-}
-
-# The fine-grained password policies of the commands: those of the domain of -Server (or of the
-# domain of the computer), read with -Credential and -UseSsl when given.
+# The password policies of the domain of a directory, read once (-Force: again): from its domain
+# controller, or in memory from its users and groups and the policies of its JSON description.
 function Get-PSGPOPasswordPolicyStore {
     [CmdletBinding()]
     [OutputType([GPOToolsPasswordPolicyStore])]
-    param([hashtable]$BoundParameters)
+    param(
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [switch]$Force
+    )
 
-    $read = @{}
-    foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($BoundParameters.ContainsKey($name)) { $read[$name] = $BoundParameters[$name] } }
-    Connect-PSGPOPasswordPolicyStore @read
+    if (-not $Force -and $Directory.PasswordPolicyStore) { return $Directory.PasswordPolicyStore }
+    $store = if ($Directory -is [GPOToolsLdapDirectory]) {
+        $read = [GPOToolsLdapPasswordPolicyStore]::new($Directory)
+        $read.Refresh()
+        $read
+    } else {
+        New-PSGPOMemoryPasswordPolicyStore -Directory $Directory
+    }
+    $Directory.PasswordPolicyStore = $store
+    $store
 }
 
-# The fine-grained password policies of a JSON description (Samples/PasswordPolicy.sample.json):
-# the domain, its password policy, its users and groups (by account name), and its PSOs.
-function Import-PSGPOPasswordPolicyStore {
+# The settings of a policy of a JSON description (minPasswordLength, maxPasswordAgeDays...).
+function Set-PSGPOMemoryPasswordPolicySetting {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy,
+        [Parameter(Mandatory)] [System.Collections.IDictionary]$Values
+    )
+
+    $number = { param($Name, $Default) if ($Values.Contains($Name)) { $Values[$Name] } else { $Default } }
+    $Policy.MinPasswordLength = [int](& $number 'minPasswordLength' $Policy.MinPasswordLength)
+    $Policy.PasswordHistoryCount = [int](& $number 'passwordHistoryCount' $Policy.PasswordHistoryCount)
+    $Policy.ComplexityEnabled = [bool](& $number 'complexityEnabled' $Policy.ComplexityEnabled)
+    $Policy.ReversibleEncryptionEnabled = [bool](& $number 'reversibleEncryptionEnabled' $Policy.ReversibleEncryptionEnabled)
+    $Policy.MinPasswordAge = [TimeSpan]::FromDays([double](& $number 'minPasswordAgeDays' $Policy.MinPasswordAge.TotalDays))
+    $Policy.MaxPasswordAge = [TimeSpan]::FromDays([double](& $number 'maxPasswordAgeDays' $Policy.MaxPasswordAge.TotalDays))
+    $Policy.LockoutThreshold = [int](& $number 'lockoutThreshold' $Policy.LockoutThreshold)
+    $Policy.LockoutDuration = [TimeSpan]::FromMinutes([double](& $number 'lockoutDurationMinutes' $Policy.LockoutDuration.TotalMinutes))
+    $Policy.LockoutObservationWindow = [TimeSpan]::FromMinutes([double](& $number 'lockoutObservationWindowMinutes' $Policy.LockoutObservationWindow.TotalMinutes))
+}
+
+# The users and groups of a directory in memory, as the password policies see them, in the store
+# (those read before replaced): the primary group of a user by its SID, the groups of each one as
+# the directory has them now (an account made, a member added since are seen).
+function Read-PSGPOMemoryPasswordAccount {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [GPOToolsPasswordPolicyStore]$Store,
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory
+    )
+
+    $Store.Accounts.Clear()
+    foreach ($list in @(if ($Directory.MemoryObjects) { $Directory.MemoryObjects.Values })) {
+        foreach ($object in $list) {
+            if ($object -isnot [GPOToolsUser] -and $object -isnot [GPOToolsGroup]) { continue }
+            $account = [GPOToolsPasswordAccount]::new()
+            $account.Name = $object.Name
+            $account.SamAccountName = $object.SamAccountName
+            $account.DistinguishedName = $object.DistinguishedName
+            $account.Sid = $object.ObjectSid
+            $account.MemberOf = [string[]]@($object.MemberOf)
+            if ($object -is [GPOToolsGroup]) {
+                $account.Kind = 'Group'
+                $account.SetGroupType($object.GroupType)
+            } else {
+                $account.Kind = 'User'
+                if ($object.PrimaryGroupId -and $object.ObjectSid -match '^(S-1-5-21-\d+-\d+-\d+)-\d+$') {
+                    $account.PrimaryGroup = $Directory.FindDistinguishedNameBySid("$($Matches[1])-$($object.PrimaryGroupId)")
+                }
+            }
+            $Store.Accounts[$account.DistinguishedName] = $account
+        }
+    }
+}
+
+# The password policies of a directory in memory: its users and groups (Read-PSGPOMemoryPasswordAccount),
+# the password policy and the PSOs of its JSON description (Import-PSGPODirectory: passwordPolicy,
+# passwordPolicies, each applied to accounts by their account name or DN).
+function New-PSGPOMemoryPasswordPolicyStore {
     [CmdletBinding()]
     [OutputType([GPOToolsPasswordPolicyStore])]
-    param([Parameter(Mandatory)] [string]$Path)
+    param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory)
 
-    $data = Get-Content -LiteralPath $Path -Raw -ErrorAction Stop | ConvertFrom-Json
-    $store = [GPOToolsPasswordPolicyStore]::new($data.domain)
-    $store.Source = "read from $Path"
-    $setPolicy = {
-        param($Policy, $Values)
-        $Policy.MinPasswordLength = [int]$Values.minPasswordLength
-        $Policy.PasswordHistoryCount = [int]$Values.passwordHistoryCount
-        $Policy.ComplexityEnabled = [bool]$Values.complexityEnabled
-        $Policy.ReversibleEncryptionEnabled = [bool]$Values.reversibleEncryptionEnabled
-        $Policy.MinPasswordAge = [TimeSpan]::FromDays([double]$Values.minPasswordAgeDays)
-        $Policy.MaxPasswordAge = [TimeSpan]::FromDays([double]$Values.maxPasswordAgeDays)
-        $Policy.LockoutThreshold = [int]$Values.lockoutThreshold
-        $Policy.LockoutDuration = [TimeSpan]::FromMinutes([double]$Values.lockoutDurationMinutes)
-        $Policy.LockoutObservationWindow = [TimeSpan]::FromMinutes([double]$Values.lockoutObservationWindowMinutes)
-    }
-    & $setPolicy $store.DomainPolicy $data.domainPolicy
-    $store.DomainPolicy.DistinguishedName = $store.DomainDistinguishedName
-
+    $store = [GPOToolsPasswordPolicyStore]::new($Directory.DomainName)
+    $store.Directory = $Directory
+    $store.DomainDistinguishedName = $Directory.Domain.DistinguishedName
+    $store.DomainPolicy.DistinguishedName = $Directory.Domain.DistinguishedName
+    $store.Source = $Directory.Source
+    $store.Account = $Directory.Account
+    Read-PSGPOMemoryPasswordAccount -Store $store -Directory $Directory
     $bySam = @{}
-    foreach ($item in @($data.accounts)) {
-        $account = [GPOToolsPasswordAccount]::new()
-        $account.Name = $item.name
-        $account.SamAccountName = if ($item.samAccountName) { $item.samAccountName } else { $item.name }
-        $account.Kind = $item.kind
-        $container = if ($item.container) { $item.container } else { 'CN=Users' }
-        $account.DistinguishedName = 'CN={0},{1},{2}' -f (ConvertTo-PSGPODistinguishedNameValue -Value $item.name), $container, $store.DomainDistinguishedName
-        if ($account.Kind -eq 'Group') {
-            $account.GroupScope = if ($item.scope) { $item.scope } else { 'Global' }
-            $account.IsSecurityGroup = $item.security -ne $false
-        }
-        $bySam[$account.SamAccountName] = @{ Account = $account; MemberOf = @($item.memberOf); PrimaryGroup = $item.primaryGroup }
-        $store.Accounts[$account.DistinguishedName] = $account
-    }
-    $resolve = { param($Name) if (-not $bySam.ContainsKey($Name)) { throw "$Path names an unknown account: $Name." }; $bySam[$Name].Account.DistinguishedName }
-    foreach ($entry in $bySam.Values) {
-        $entry.Account.MemberOf = [string[]]@($entry.MemberOf | Where-Object { $_ } | ForEach-Object { & $resolve $_ })
-        if ($entry.PrimaryGroup) { $entry.Account.PrimaryGroup = & $resolve $entry.PrimaryGroup }
-    }
-
-    foreach ($item in @($data.policies)) {
-        $policy = [GPOToolsPasswordPolicy]::new()
-        $policy.Name = $item.name
-        $policy.Id = [guid]$item.id
+    foreach ($account in $store.Accounts.Values) { if ($account.SamAccountName) { $bySam[$account.SamAccountName] = $account.DistinguishedName } }
+    $data = $Directory.PasswordPolicyData
+    if (-not $data) { return $store }
+    if ($data.Domain) { Set-PSGPOMemoryPasswordPolicySetting -Policy $store.DomainPolicy -Values $data.Domain }
+    foreach ($item in @($data.Policies | Where-Object { $_ })) {
+        $policy = [GPOToolsPasswordPolicy]::NewDefault()
+        $policy.Name = "$($item.name)"
+        $policy.Id = if ($item.id) { [guid]"$($item.id)" } else { [guid]::new([System.Security.Cryptography.MD5]::HashData([System.Text.Encoding]::UTF8.GetBytes($policy.Name))) }
         $policy.Precedence = [int]$item.precedence
-        & $setPolicy $policy $item
-        $policy.Description = $item.description
+        Set-PSGPOMemoryPasswordPolicySetting -Policy $policy -Values $item
+        $policy.Description = "$($item.description)"
         $policy.ProtectedFromAccidentalDeletion = [bool]$item.protectedFromAccidentalDeletion
-        $policy.DistinguishedName = 'CN={0},{1}' -f (ConvertTo-PSGPODistinguishedNameValue -Value $policy.Name), $store.GetContainer()
-        foreach ($name in @($item.appliesTo)) { if ($name) { $policy.AppliesTo.Add((& $resolve $name)) } }
+        $policy.DistinguishedName = 'CN={0},{1}' -f [GPOToolsDirectory]::EscapeRdnValue($policy.Name), $store.GetContainer()
+        foreach ($subject in @($item.appliesTo | Where-Object { $_ })) {
+            if ("$subject" -match '=') { $policy.AppliesTo.Add("$subject"); continue }
+            if (-not $bySam.ContainsKey("$subject")) { throw "The password policy '$($policy.Name)' of $($Directory.DomainName) applies to an unknown account: $subject." }
+            $policy.AppliesTo.Add($bySam["$subject"])
+        }
         $store.Policies.Add($policy)
     }
     $store.SortPolicies()
@@ -797,34 +784,4 @@ function ConvertTo-PSGPOPasswordPolicyOutput {
     $output.DistinguishedName = $Policy.DistinguishedName
     $output.Domain = $Store.DomainName
     [pscustomobject]$output
-}
-
-# The PSOs of the store whose name matches the patterns; an error for a pattern without one.
-function Find-PSGPOPasswordPolicy {
-    [CmdletBinding()]
-    [OutputType([GPOToolsPasswordPolicy])]
-    param(
-        [Parameter(Mandatory)] [GPOToolsPasswordPolicyStore]$Store,
-        [Parameter(Mandatory)] [string[]]$Name
-    )
-
-    foreach ($pattern in $Name) {
-        $found = @($Store.Policies | Where-Object { Test-PSGPONameMatch -Name $_.Name -Pattern $pattern })
-        if (-not $found) { Write-Error "No password settings object named '$pattern' in $($Store.DomainName)."; continue }
-        $found
-    }
-}
-
-# The settings of a PSO given to New- and Set-PSGPOFineGrainedPasswordPolicy.
-function Set-PSGPOPasswordPolicySetting {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory)] [GPOToolsPasswordPolicy]$Policy,
-        [Parameter(Mandatory)] [hashtable]$BoundParameters
-    )
-
-    foreach ($name in 'Precedence', 'MinPasswordLength', 'PasswordHistoryCount', 'ComplexityEnabled', 'ReversibleEncryptionEnabled', 'MinPasswordAge', 'MaxPasswordAge',
-        'LockoutThreshold', 'LockoutDuration', 'LockoutObservationWindow', 'Description', 'ProtectedFromAccidentalDeletion') {
-        if ($BoundParameters.ContainsKey($name)) { $Policy.$name = $BoundParameters[$name] }
-    }
 }

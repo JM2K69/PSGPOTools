@@ -263,4 +263,43 @@ InModuleScope -ModuleName HGPM {
             ($Add.Attributes | Where-Object Name -EQ 'description').GetValues([string]) | Should -Be 'Apply Proxy (Tier 1)'
         }
     }
+
+    Describe 'Settings of the consoles of the objects' {
+        BeforeAll {
+            # The domain of the consoles of the objects, with a configuration.
+            function Set-ObjectConfiguration {
+                param([string]$Text)
+                $Domain = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+                $Domain.WriteConfigurationFile([System.Text.Encoding]::UTF8.GetBytes($Text))
+                Use-PSGPODomainConfiguration -Directory $Domain -Force
+                $Domain
+            }
+        }
+        AfterAll { Use-PSGPODomainConfiguration -Directory $null }
+
+        It 'Hides what an account does not manage for the members of the groups the domain names, or for every account' {
+            $Domain = Set-ObjectConfiguration "@{ View = @{ HideUnmanagedFor = 'GG-Unknown, GG-Paris-Helpdesk' } }"
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeFalse -Because 'an administrator of the domain sees it all'
+            Test-PSGPOUnmanagedHidden -Directory $null | Should -BeFalse
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeTrue -Because 'the account is a member of GG-Paris-Helpdesk, the unknown group left out'
+            $Domain = Set-ObjectConfiguration "@{ View = @{ HideUnmanagedFor = 'GG-Tier0-Admins' } }"
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeFalse -Because 'the account is not a member of GG-Tier0-Admins'
+            $Domain = Set-ObjectConfiguration "@{ View = @{ ShowUnmanaged = `$false } }"
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeTrue -Because 'every account sees only what it manages'
+        }
+
+        It 'Describes each setting as the window of the configuration edits it: its kind, its values, whether it holds groups' {
+            Use-PSGPODomainConfiguration -Directory $null
+            $Settings = @{}
+            foreach ($Setting in Get-PSGPOConfigurationSetting) { $Settings[$Setting.Key] = $Setting }
+            "$($Settings['Password.Kind'].Kind) $(@($Settings['Password.Kind'].Choices) -join ',')" | Should -Be 'Choice Password,Passphrase'
+            $Settings['View.ShowUnmanaged'].Kind | Should -Be 'Bool'
+            @($Settings.Values | Where-Object IsGroupList | ForEach-Object Key | Sort-Object) | Should -Be @(
+                'Audit.Purgers', 'Audit.Readers', 'Audit.TierReaders.Tier1', 'Audit.TierReaders.Tier2', 'Audit.Tiers.Tier1', 'Audit.Tiers.Tier2', 'View.HideUnmanagedFor', 'Workflow.Approvers', 'Workflow.Creators')
+            $Settings['View.HideUnmanagedFor'].Description | Should -BeLike 'Groups whose members see only what they manage in Users and Computers, *'
+        }
+    }
 }

@@ -230,6 +230,17 @@ function Test-PSGPOConfiguration {
     foreach ($name in 'Readers', 'Purgers') {
         if ("$($Configuration.Audit[$name])" -match '[";|=+*?<>]') { "Audit.$name holds names of groups separated by commas." }
     }
+    if ("$($Configuration.View.HideUnmanagedFor)" -match '[";|=+*?<>]') { 'View.HideUnmanagedFor holds names of groups separated by commas.' }
+    if ($Configuration.Password.Kind -notin 'Password', 'Passphrase') { "Password.Kind must be Password or Passphrase, not '$($Configuration.Password.Kind)'." }
+    foreach ($range in @(@('Length', 8, 256), @('Words', 3, 20))) {
+        $number = 0
+        if (-not [int]::TryParse("$($Configuration.Password[$range[0]])", [ref]$number) -or $number -lt $range[1] -or $number -gt $range[2]) { "Password.$($range[0]) must be a number from $($range[1]) to $($range[2])." }
+    }
+    foreach ($name in 'Symbols', 'ExcludeAmbiguous') {
+        if ($Configuration.Password[$name] -isnot [bool]) { "Password.$name must be `$true or `$false." }
+    }
+    foreach ($problem in @(Test-PSGPODelegationRoleData -Role @($Configuration.Delegation.Roles))) { $problem }
+    foreach ($problem in @(Test-PSGPODhcpServerData -Server @($Configuration.Dhcp.Servers))) { $problem }
     $minimum = "$($Configuration.Console.MinimumVersion)".Trim()
     if ($minimum -and $minimum -notmatch '^\d+\.\d+(\.\d+)?$') { "Console.MinimumVersion must be a version of HGPM (0.1.14), not '$minimum'." }
     if ($groups.Container -and "$($groups.Container)" -notmatch '^(?:(?:OU|CN)=[^,]+)(?:,(?:OU|CN|DC)=[^,]+)*$') { "NewGpo.SecurityFilteringGroups.Container is not a distinguished name: '$($groups.Container)'." }
@@ -262,6 +273,25 @@ function Test-PSGPOUnmanagedShown {
     [bool](Get-PSGPOConfigurationData).View.ShowUnmanaged
 }
 
+# Whether the configuration of the domain shows the account of $Directory only what it manages: an
+# account that is not an administrator of the domain, with View.ShowUnmanaged $false, or a member
+# of a group of View.HideUnmanagedFor (its groups read with the account, Directory.ManagerSids).
+function Test-PSGPOUnmanagedHidden {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([AllowNull()] [GPOToolsDirectory]$Directory)
+
+    if (-not $Directory -or $null -eq $Directory.ManagerSids) { return $false }
+    $configuration = Get-PSGPOConfigurationData
+    if (-not $configuration.View.ShowUnmanaged) { return $true }
+    $groups = @("$($configuration.View.HideUnmanagedFor)" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    foreach ($group in $groups) {
+        $sid = try { Resolve-PSGPOPrincipalSid -Directory $Directory -Principal $group } catch { Write-Verbose "The group $group of View.HideUnmanagedFor is not found: $($_.Exception.Message)"; $null }
+        if ($sid -and @($Directory.ManagerSids) -contains $sid) { return $true }
+    }
+    $false
+}
+
 # The container of the security filtering groups for a directory: the configuration, made a
 # distinguished name of the domain, else the users container.
 function Resolve-PSGPOGroupContainer {
@@ -282,8 +312,13 @@ $script:PSGPOConfigurationChoices = @{
     'NewGpo.Status' = @('Enabled', 'ComputerOnly', 'UserOnly')
     'NewGpo.SecurityFilteringGroups.Scope' = @('Global', 'DomainLocal', 'Universal')
     'Workflow.CreatorRights' = @('ReadOnly', 'EditSettings')
+    'Password.Kind' = @('Password', 'Passphrase')
     'Log.Level' = @('Error', 'Warning', 'Information', 'Verbose')
 }
+
+# The settings that hold names of groups, separated by commas: the Settings window chooses them in
+# the domain.
+$script:PSGPOConfigurationGroupSetting = @('Audit.Purgers', 'Audit.Readers', 'Audit.TierReaders.Tier1', 'Audit.TierReaders.Tier2', 'Audit.Tiers.Tier1', 'Audit.Tiers.Tier2', 'View.HideUnmanagedFor', 'Workflow.Approvers', 'Workflow.Creators')
 
 # The settings one by one (NewGpo.SecurityFilteringGroups.Scope...): their default, their value
 # in the configuration of the domain if it sets it, their kind (Bool, Choice, Text) and the
@@ -325,6 +360,7 @@ function Get-PSGPOConfigurationSetting {
             IsSet = $Override.ContainsKey($key)
             Kind = if ($default -is [bool]) { 'Bool' } elseif ($script:PSGPOConfigurationChoices.ContainsKey($key)) { 'Choice' } else { 'Text' }
             Choices = $script:PSGPOConfigurationChoices[$key]
+            IsGroupList = $script:PSGPOConfigurationGroupSetting -contains $key
             Description = $comments[$key]
         }
     }

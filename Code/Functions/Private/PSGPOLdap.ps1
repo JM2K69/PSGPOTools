@@ -184,7 +184,13 @@ function Invoke-PSGPOLdapSearch {
         [int]$PageSize = 500,
 
         # Nothing, instead of an error, when the search base is not in the directory.
-        [switch]$AllowMissing
+        [switch]$AllowMissing,
+
+        # Attributes read as bytes (objectGUID, objectSid): each value a byte[].
+        [string[]]$BinaryAttribute = @(),
+
+        # The first entries only (0: all): the next pages are not asked for.
+        [int]$First = 0
     )
 
     $request = [System.DirectoryServices.Protocols.SearchRequest]::new()
@@ -198,6 +204,7 @@ function Invoke-PSGPOLdapSearch {
         [void]$request.Controls.Add($page)
     }
 
+    $count = 0
     do {
         try {
             $response = $Connection.SendRequest($request)
@@ -209,9 +216,13 @@ function Invoke-PSGPOLdapSearch {
         foreach ($entry in $response.Entries) {
             $attributes = @{}
             foreach ($name in $entry.Attributes.AttributeNames) {
-                $attributes[$name] = [string[]]$entry.Attributes[$name].GetValues([string])
+                # Assigned in each branch: an if that returns an array of one value unrolls it.
+                if ($BinaryAttribute -contains $name) { $attributes[$name] = [object[]]$entry.Attributes[$name].GetValues([byte[]]) }
+                else { $attributes[$name] = [string[]]$entry.Attributes[$name].GetValues([string]) }
             }
             [pscustomobject]@{ DistinguishedName = $entry.DistinguishedName; Attributes = $attributes }
+            $count++
+            if ($First -gt 0 -and $count -ge $First) { return }
         }
         $cookie = $null
         if ($page) {

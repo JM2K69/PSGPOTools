@@ -73,7 +73,7 @@ $(Get-PSGPOWindowResourceXaml)
                     <ComboBox Grid.Column='2' Name='auditActionComboBox' MinWidth='240' Margin='8,0,0,0'/>
                     <!-- The lists of the columns the add-ons give (their hook AuditColumn) -->
                     <StackPanel Grid.Column='3' Name='auditAddOnFilterPanel' Orientation='Horizontal'/>
-                    <TextBox Grid.Column='4' Name='auditSearchTextBox' Margin='8,0' Watermark='Search an account, a GPO, a computer, a detail...'/>
+                    <TextBox Grid.Column='4' Name='auditSearchTextBox' Margin='8,0' Watermark='Search an account, a GPO, an object, a computer, a detail...'/>
                     <Button Grid.Column='5' Name='auditExportButton' ToolTip.Tip='Export the changes shown to a CSV file'>
                         <StackPanel Orientation='Horizontal' Spacing='6'>
                             <PathIcon Data='{StaticResource Icon.arrow-export}'/>
@@ -87,14 +87,16 @@ $(Get-PSGPOWindowResourceXaml)
                     <DataGrid Name='auditGrid' IsReadOnly='True' CanUserSortColumns='True' CanUserResizeColumns='True'
                               GridLinesVisibility='Horizontal' HeadersVisibility='Column' SelectionMode='Single' RowHeight='28' FontSize='12'>
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header='Time' Binding='{Binding Time}' Width='185'/>
-                            <DataGridTextColumn Header='Account' Binding='{Binding Account}' Width='205'/>
-                            <DataGridTextColumn Header='Action' Binding='{Binding Action}' Width='250'/>
-                            <DataGridTextColumn Header='GPO or object' Binding='{Binding Object}' Width='*'/>
-                            <DataGridTextColumn Header='Tier' Binding='{Binding Tier}' Width='75'/>
-                            <DataGridTextColumn Header='Check' Binding='{Binding Check}' Width='140'/>
-                            <DataGridTextColumn Header='Computer' Binding='{Binding Computer}' Width='95'/>
-                            <DataGridTextColumn Header='Domain' Binding='{Binding Domain}' Width='135'/>
+                            <!-- The object takes what the others leave: about 180 pixels in a window of 1280 -->
+                            <DataGridTextColumn Header='Time' Binding='{Binding Time}' Width='160'/>
+                            <DataGridTextColumn Header='Account' Binding='{Binding Account}' Width='165'/>
+                            <DataGridTextColumn Header='Action' Binding='{Binding Action}' Width='210'/>
+                            <DataGridTextColumn Header='GPO or object' Binding='{Binding Object}' Width='*' MinWidth='120'/>
+                            <DataGridTextColumn Header='Type' Binding='{Binding ObjectClass}' Width='100'/>
+                            <DataGridTextColumn Header='Tier' Binding='{Binding Tier}' Width='65'/>
+                            <DataGridTextColumn Header='Check' Binding='{Binding Check}' Width='105'/>
+                            <DataGridTextColumn Header='Computer' Binding='{Binding Computer}' Width='100'/>
+                            <DataGridTextColumn Header='Domain' Binding='{Binding Domain}' Width='115'/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

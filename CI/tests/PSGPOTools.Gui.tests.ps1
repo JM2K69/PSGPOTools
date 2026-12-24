@@ -811,8 +811,8 @@ InModuleScope -ModuleName HGPM {
                     $C.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*(not created yet)*'
                     $C.saveButton.IsEnabled | Should -BeTrue
                     $Rows = @($C.settingsList.ItemsSource)
-                    $Rows.Count | Should -Be 31
-                    @($Rows | Where-Object Source -EQ 'Default').Count | Should -Be 31
+                    $Rows.Count | Should -Be 37
+                    @($Rows | Where-Object Source -EQ 'Default').Count | Should -Be 37
                     ($Rows | Where-Object Key -EQ 'Audit.TierReaders.Tier1').Default | Should -BeLike '*Groups that read the changes of Tier 1 only, without writing*'
                     ($Rows | Where-Object Key -EQ 'NewGpo.SecurityFilteringGroups.ApplyPrefix').Default | Should -BeLike 'Default: APPLY_ - Names of the groups*'
 
@@ -821,7 +821,7 @@ InModuleScope -ModuleName HGPM {
                     $C.searchTextBox.Text = 'backup'
                     @($C.settingsList.ItemsSource).Key | Should -Contain 'Backup.Path'
                     @($C.settingsList.ItemsSource | Where-Object { $_.Key -notlike '*Backup*' -and $_.SearchText -notlike '*backup*' }) | Should -BeNullOrEmpty
-                    $C.searchCountTextBlock.Text | Should -BeLike "* of 31 settings"
+                    $C.searchCountTextBlock.Text | Should -BeLike "* of 37 settings"
                     $C.keyComboBox.SelectedItem | Should -Be 'Backup.ApprovedLabel' -Because 'the first setting whose name holds the words is at hand, before those whose description does'
                     @($C.settingsList.ItemsSource)[0].Key | Should -Be 'Audit.Path' -Because 'the list keeps its order, and finds the descriptions too'
                     $C.searchTextBox.Text = 'Backup.Path'
@@ -848,7 +848,7 @@ InModuleScope -ModuleName HGPM {
                     $C.searchTextBox.RaiseEvent($Escape)
                     $C.searchTextBox.Text | Should -BeNullOrEmpty -Because 'Escape clears the search'
                     $C.searchCountTextBlock.Text | Should -BeNullOrEmpty
-                    @($C.settingsList.ItemsSource).Count | Should -Be 31
+                    @($C.settingsList.ItemsSource).Count | Should -Be 37
                     $C.settingsList.SelectedItem.Key | Should -Be $Found
 
                     # Create: a choice, a boolean, a text.
@@ -3872,165 +3872,6 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'PSO Manager window' -Skip:$AvaloniaMissing {
-        BeforeEach {
-            $SamplePolicies = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json'
-            $Store = Import-PSGPOPasswordPolicyStore -Path $SamplePolicies
-            $Store.IsDemonstration = $true
-        }
-
-        It 'Lists the PSOs by order of priority, and shows the settings and subjects of the selected one' {
-            Start-PSGPOPasswordPolicyWindow -Store $Store -OnShown {
-                param($Ui)
-                $Ui.Window.Icon | Should -Not -BeNullOrEmpty -Because 'the logo of HGPM is the icon of the window'
-                $Ui.demoBanner.IsVisible | Should -BeTrue
-                $Ui.policiesView.IsVisible | Should -BeTrue
-                $Ui.policiesButton.Classes | Should -Contain 'active'
-                @($Ui.policiesList.ItemsSource).Name | Should -Be @($Store.Policies.Name)
-                $Ui.policiesHeaderTextBlock.Text | Should -BeLike '7 password settings objects*'
-                $Ui.domainPolicyTextBlock.Text | Should -Be '7 characters, history 24, expires after 42 days, no lockout'
-                $Ui.editPolicyButton.IsEnabled | Should -BeFalse
-                $Ui.policiesList.SelectedItem = @($Ui.policiesList.ItemsSource) | Where-Object Name -EQ 'PSO - Tier 0 Admins'
-                $Ui.policyTitleTextBlock.Text | Should -Be 'PSO - Tier 0 Admins'
-                ($Ui.policySettingsList.ItemsSource | Where-Object Key -EQ 'Minimum password length').Value | Should -Be '20 characters'
-                ($Ui.policySettingsList.ItemsSource | Where-Object Key -EQ 'Account will be locked out').Value | Should -Be 'Until an administrator manually unlocks the account'
-                $Ui.appliesToHeaderTextBlock.Text | Should -Be 'Directly Applies To (1)'
-                @($Ui.appliesToList.ItemsSource)[0].Kind | Should -Be 'Global security group'
-                @($Ui.statusBarList.ItemsSource).Count | Should -Be 5 -Because 'this computer, its addresses, its domain, the source of the policies and the version of HGPM'
-                @($Ui.statusBarList.ItemsSource)[4] | Should -BeOfType [AvaloniaStatusItem]
-                @($Ui.statusBarList.ItemsSource)[4].Text | Should -BeLike 'HGPM *'
-                @($Ui.statusBarList.ItemsSource)[0].Text | Should -Not -BeNullOrEmpty
-                @($Ui.statusBarList.ItemsSource)[0] | Should -BeOfType [AvaloniaStatusItem] -Because 'a binding does not read the properties of a PSObject'
-            }
-        }
-
-        It 'Creates a PSO in its window, checked first, and applies it to a user' {
-            Start-PSGPOPasswordPolicyWindow -Store $Store -OnShown {
-                param($Ui)
-                Invoke-Click $Ui.newPolicyButton
-                $Editor = $Ui.Editor.Ui.Controls
-                $Ui.Editor.Ui.Window.Title | Should -Be 'Create Password Settings'
-                $Editor.protectCheckBox.IsChecked | Should -BeTrue
-                $Editor.minLengthUpDown.Value | Should -Be 7
-                Invoke-Click $Editor.okButton
-                $Editor.errorTextBlock.Text | Should -Be 'The name is required. The precedence is a number of 1 or more.'
-                $Editor.nameTextBox.Text = 'PSO - Helpdesk'
-                $Editor.precedenceUpDown.Value = [decimal]2
-                $Editor.enforceMaxAgeCheckBox.IsChecked = $false
-                $Editor.maxAgeUpDown.IsEnabled | Should -BeFalse -Because 'a value is entered for a setting enforced only'
-                $Editor.enforceLockoutCheckBox.IsChecked = $true
-                $Editor.lockUntilUnlockRadio.IsChecked = $true
-                $Editor.subjectSearchTextBox.Text = 'Jean'
-                Invoke-Click $Editor.subjectSearchButton
-                @($Editor.subjectResultsList.ItemsSource).Name | Should -Be @('Jean Dupont')
-                $Editor.subjectResultsList.SelectedIndex = 0
-                Invoke-Click $Editor.subjectAddButton
-                Invoke-Click $Editor.okButton
-                $Ui.Editor.Ui.Window.IsVisible | Should -BeFalse -Because 'the PSO is created'
-                $New = $Store.FindPolicy('PSO - Helpdesk')
-                $New.MaxPasswordAge | Should -Be ([TimeSpan]::Zero)
-                $New.LockoutThreshold | Should -Be 5
-                $New.LockoutDuration | Should -Be ([TimeSpan]::Zero)
-                $New.AppliesTo | Should -Be @($Store.ResolveAccount('jdupont').DistinguishedName)
-                $Ui.policyTitleTextBlock.Text | Should -Be 'PSO - Helpdesk' -Because 'the new PSO is selected'
-                $Ui.policyResultTextBlock.Text | Should -Be 'Saved: PSO - Helpdesk.'
-                @($Ui.policiesList.ItemsSource)[0].Name | Should -Be 'PSO - Helpdesk' -Because 'precedence 2 comes first'
-            }
-        }
-
-        It 'Changes nothing when a PSO is opened and saved as it is' {
-            $Policy = $Store.FindPolicy('PSO - IT Staff')
-            $Policy.MinPasswordAge = [TimeSpan]::FromHours(36)
-            $Before = Get-PSGPOPasswordPolicyValue -Policy $Policy
-            Start-PSGPOPasswordPolicyWindow -Store $Store -OnShown {
-                param($Ui)
-                $Ui.policiesList.SelectedItem = @($Ui.policiesList.ItemsSource) | Where-Object Name -EQ 'PSO - IT Staff'
-                Invoke-Click $Ui.editPolicyButton
-                $Ui.Editor.Ui.Window.Title | Should -Be 'Password Settings: PSO - IT Staff'
-                $Ui.Editor.Ui.Controls.minAgeUpDown.Value | Should -Be 2 -Because '1.5 days shows rounded'
-                Invoke-Click $Ui.Editor.Ui.Controls.okButton
-                $Ui.Editor.Ui.Window.IsVisible | Should -BeFalse
-            }
-            $After = Get-PSGPOPasswordPolicyValue -Policy $Policy
-            foreach ($Name in $Before.Keys) { "$($After[$Name])" | Should -Be "$($Before[$Name])" -Because "$Name did not change" }
-        }
-
-        It 'Deletes a PSO once confirmed, but not one protected from accidental deletion' {
-            Start-PSGPOPasswordPolicyWindow -Store $Store -OnShown {
-                param($Ui)
-                $Ui.policiesList.SelectedItem = @($Ui.policiesList.ItemsSource) | Where-Object Name -EQ 'PSO - Tier 0 Admins'
-                Invoke-Click $Ui.deletePolicyButton
-                $Ui.deletePolicyPanel.IsVisible | Should -BeFalse
-                $Ui.policyResultTextBlock.Text | Should -BeLike '*protected from accidental deletion*'
-                $Ui.policiesList.SelectedItem = @($Ui.policiesList.ItemsSource) | Where-Object Name -EQ 'PSO - IT Staff'
-                Invoke-Click $Ui.deletePolicyButton
-                $Ui.deletePolicyPanel.IsVisible | Should -BeTrue
-                Invoke-Click $Ui.deletePolicyConfirmButton
-                $Store.FindPolicy('PSO - IT Staff') | Should -BeNullOrEmpty
-                $Ui.policyResultTextBlock.Text | Should -Be 'PSO - IT Staff deleted.'
-                @($Ui.policiesList.ItemsSource).Count | Should -Be 6
-            }
-        }
-
-        It 'Shows what applies to a user and why, by order of priority' {
-            Start-PSGPOPasswordPolicyWindow -Store $Store -StartView Resultant -OnShown {
-                param($Ui)
-                $Ui.resultantView.IsVisible | Should -BeTrue
-                $Ui.resultantButton.Classes | Should -Contain 'active'
-                $Ui.resultEmptyTextBlock.IsVisible | Should -BeTrue
-                $Ui.identitySearchTextBox.Text = 'Bob'
-                Invoke-Click $Ui.identitySearchButton
-                $Ui.identityStatusTextBlock.Text | Should -Be '1 users and groups found.'
-                $Ui.identitiesList.SelectedIndex = 0
-                $Ui.resultTitleTextBlock.Text | Should -Be 'Bob Durand (User)'
-                $Ui.appliedNameTextBlock.Text | Should -Be 'PSO - Tier 1 Admins'
-                $Ui.appliedSourceTextBlock.Text | Should -Be 'Computed from the password settings objects and the groups of the account.'
-                $Ui.differsTextBlock.IsVisible | Should -BeFalse
-                $Rows = @($Ui.candidatesList.ItemsSource)
-                $Rows.Name | Should -Be @('PSO - VPN Users', 'PSO - Tier 1 Admins', 'PSO - IT Staff', 'Default domain password policy')
-                $Rows.Status | Should -Be @('Ignored', 'Applies', 'Not applied', 'Not applied')
-                $Rows[2].Through | Should -Be 'Through Tier 1 Admins > IT Staff'
-                $Ui.groupRuleTextBlock.Text | Should -BeLike '*global security groups only*'
-                # A change of the PSOs shows there at once.
-                Invoke-Click $Ui.policiesButton
-                $Ui.policiesList.SelectedItem = @($Ui.policiesList.ItemsSource) | Where-Object Name -EQ 'PSO - IT Staff'
-                Invoke-Click $Ui.editPolicyButton
-                $Ui.Editor.Ui.Controls.precedenceUpDown.Value = [decimal]1
-                Invoke-Click $Ui.Editor.Ui.Controls.okButton
-                $Ui.appliedNameTextBlock.Text | Should -Be 'PSO - IT Staff'
-            }
-        }
-
-        It 'Speaks French' {
-            try {
-                Start-PSGPOPasswordPolicyWindow -Store $Store -Language 'fr-FR' -OnShown {
-                    param($Ui)
-                    $Ui.subtitleTextBlock.Text | Should -Be 'Stratégies de mot de passe affinées de corp.contoso.com'
-                    $Ui.domainPolicyTextBlock.Text | Should -Be '7 caractères, historique 24, expire après 42 jours, pas de verrouillage'
-                    Invoke-Click $Ui.newPolicyButton
-                    $Ui.Editor.Ui.Window.Title | Should -Be 'Créer des paramètres de mot de passe'
-                    $Ui.Editor.Ui.Controls.enforceLengthCheckBox.Content | Should -Be 'Appliquer la longueur minimale du mot de passe'
-                }
-            } finally { $null = Set-PSGPOLanguage -Language 'en-US' }
-        }
-
-        It 'Says why the domain was not read, and opens anyway' {
-            Start-PSGPOPasswordPolicyWindow -Store $null -StoreError 'dc.contoso.com cannot be reached' -OnShown {
-                param($Ui)
-                $Ui.errorBanner.IsVisible | Should -BeTrue
-                $Ui.errorBannerTextBlock.Text | Should -Be 'The domain could not be read. dc.contoso.com cannot be reached'
-                $Ui.newPolicyButton.IsEnabled | Should -BeFalse
-                $Ui.identitySearchButton.IsEnabled | Should -BeFalse
-            }
-        }
-
-        It 'Opens on the sample policies when no domain is discovered' {
-            Mock Get-PSGPOPlatform { [GPOToolsPlatform]@{ OperatingSystem = 'Linux' } }
-            Mock Start-PSGPOPasswordPolicyWindow { }
-            Show-PSOManagerAvalonia -Language en-US -View Resultant
-            Should -Invoke Start-PSGPOPasswordPolicyWindow -Times 1 -Exactly -ParameterFilter { $Store.IsDemonstration -and $Store.Policies.Count -eq 7 -and $StartView -eq 'Resultant' -and -not $StoreError }
-        }
-    }
     Describe 'Launcher window' -Skip:$AvaloniaMissing {
         It 'Shows a tile for each console, and a click opens it in a process of its own, in the language of the launcher' {
             $script:LauncherProcess = [pscustomobject]@{ HasExited = $false; ExitCode = 0 }
@@ -4038,16 +3879,19 @@ InModuleScope -ModuleName HGPM {
             Start-PSGPOLauncherWindow -Tools (Get-PSGPOLauncherTool) -OnShown {
                 param($Ui)
                 $Ui.Window.Icon | Should -Not -BeNullOrEmpty
-                @($Ui.Tiles.Tag.Command) | Should -Be @('Show-GPOManagerAvalonia', 'Show-PSOManagerAvalonia', 'Show-WmiFilterCreatorAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-AuditLogAvalonia')
-                $Ui.Tiles[1].Content.Children[1].Text | Should -Be 'Password Settings'
-                Invoke-Click $Ui.Tiles[1]
-                $Ui.Tiles[1].IsEnabled | Should -BeFalse -Because 'its console runs'
+                @($Ui.Tiles.Tag.Command) | Should -Be @(
+                    'Show-GPOManagerAvalonia', 'Show-UsersAndComputersAvalonia', 'Show-PSOManagerAvalonia', 'Show-DelegationAvalonia'
+                    'Show-DnsManagerAvalonia', 'Show-DhcpManagerAvalonia', 'Show-SitesAndServicesAvalonia', 'Show-DirectoryEditorAvalonia'
+                    'Show-WmiFilterCreatorAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-AuditLogAvalonia', 'Show-ConfigurationAvalonia')
+                $Ui.Tiles[2].Content.Children[1].Text | Should -Be 'Password Settings'
+                Invoke-Click $Ui.Tiles[2]
+                $Ui.Tiles[2].IsEnabled | Should -BeFalse -Because 'its console runs'
                 $Ui.Tiles[0].IsEnabled | Should -BeTrue -Because 'the other consoles open beside it'
                 Invoke-UiLoop -TimeoutMilliseconds 700
-                $Ui.Tiles[1].IsEnabled | Should -BeFalse -Because 'its process still runs'
+                $Ui.Tiles[2].IsEnabled | Should -BeFalse -Because 'its process still runs'
                 $script:LauncherProcess.HasExited = $true
-                Invoke-UiLoop -Until { $Ui.Tiles[1].IsEnabled }
-                $Ui.Tiles[1].IsEnabled | Should -BeTrue -Because 'the tile comes back once the console is closed'
+                Invoke-UiLoop -Until { $Ui.Tiles[2].IsEnabled }
+                $Ui.Tiles[2].IsEnabled | Should -BeTrue -Because 'the tile comes back once the console is closed'
                 $Ui.statusTextBlock.IsVisible | Should -BeFalse
             }
             Should -Invoke Start-PSGPOToolProcess -Times 1 -Exactly -ParameterFilter { $Command -eq 'Show-PSOManagerAvalonia' -and $Language -eq 'en-US' }
@@ -4174,11 +4018,11 @@ InModuleScope -ModuleName HGPM {
             Mock Start-PSGPOToolProcess { [pscustomobject]@{ Process = [pscustomobject]@{ HasExited = $true; ExitCode = 1 }; ProblemPath = $script:LauncherProblem } }
             Start-PSGPOLauncherWindow -Tools (Get-PSGPOLauncherTool) -OnShown {
                 param($Ui)
-                Invoke-Click $Ui.Tiles[1]
+                Invoke-Click $Ui.Tiles[2]
                 Invoke-UiLoop -Until { $Ui.statusTextBlock.IsVisible }
                 $Ui.statusTextBlock.IsVisible | Should -BeTrue
                 $Ui.statusTextBlock.Text | Should -Be 'Show-PSOManagerAvalonia did not open: no display'
-                $Ui.Tiles[1].IsEnabled | Should -BeTrue
+                $Ui.Tiles[2].IsEnabled | Should -BeTrue
             }
             Test-Path -LiteralPath $script:LauncherProblem | Should -BeFalse
         }
@@ -4225,10 +4069,10 @@ InModuleScope -ModuleName HGPM {
             Mock Start-PSGPOToolProcess { throw 'pwsh is not found: /opt/pwsh' }
             Start-PSGPOLauncherWindow -Tools (Get-PSGPOLauncherTool) -OnShown {
                 param($Ui)
-                Invoke-Click $Ui.Tiles[2]
+                Invoke-Click $Ui.Tiles[8]
                 $Ui.statusTextBlock.IsVisible | Should -BeTrue
                 $Ui.statusTextBlock.Text | Should -Be 'Show-WmiFilterCreatorAvalonia did not open: pwsh is not found: /opt/pwsh'
-                $Ui.Tiles[2].IsEnabled | Should -BeTrue
+                $Ui.Tiles[8].IsEnabled | Should -BeTrue
             }
         }
 
@@ -4257,8 +4101,8 @@ InModuleScope -ModuleName HGPM {
                     $Ui.subtitleTextBlock.Text | Should -Be 'Choisissez une console'
                     $Ui.themeToggleText.Text | Should -BeIn 'Mode sombre', 'Mode clair'
                     $Ui.toolsPanel.Children[0].Content.Children[1].Text | Should -Be ('Gestion de strat' + [char]0xE9 + 'gie de groupe')
-                    Invoke-Click $Ui.toolsPanel.Children[1]
-                    Invoke-UiLoop -Until { $Ui.toolsPanel.Children[1].IsEnabled }
+                    Invoke-Click $Ui.toolsPanel.Children[2]
+                    Invoke-UiLoop -Until { $Ui.toolsPanel.Children[2].IsEnabled }
                 }
                 Should -Invoke Start-PSGPOToolProcess -Times 1 -Exactly -ParameterFilter { $Command -eq 'Show-PSOManagerAvalonia' -and $Language -eq 'fr-FR' }
                 (Get-PSGPOUserSetting).Language | Should -Be 'fr-FR'
@@ -4364,10 +4208,10 @@ InModuleScope -ModuleName HGPM {
                 )
                 Start-PSGPOAuditLogWindow -Path $Tickets -OnShown {
                     param($Ui)
-                    @($Ui.auditGrid.Columns | ForEach-Object Header)[0..6] | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Ticket', 'Broken', 'Tier')
-                    $Ui.auditGrid.Columns[0].Width.Value | Should -Be 185 -Because 'the time keeps its width'
-                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 164 -Because 'the other columns of HGPM give the room of those of the add-ons, a fifth at most'
-                    $Ui.auditGrid.Columns[4].Width.Value | Should -Be 110
+                    @($Ui.auditGrid.Columns | ForEach-Object Header)[0..7] | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Ticket', 'Broken', 'Tier')
+                    $Ui.auditGrid.Columns[0].Width.Value | Should -Be 160 -Because 'the time keeps its width'
+                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 132 -Because 'the other columns of HGPM give the room of those of the add-ons, a fifth at most'
+                    $Ui.auditGrid.Columns[5].Width.Value | Should -Be 110
                     @($Ui.auditGrid.ItemsSource).Count | Should -Be 4
                     @($Ui.auditGrid.ItemsSource).AddOn1 | Should -Be @('', 'CHG1', 'CHG1', 'CHG2') -Because 'the value of the add-on for each line, the newest first'
                     @($Ui.auditGrid.ItemsSource | Where-Object AddOn2).Count | Should -Be 0 -Because 'a column that cannot be read stays empty'
@@ -4409,6 +4253,35 @@ InModuleScope -ModuleName HGPM {
                 $Ui.auditFolderTextBox.Text | Should -Be $Log
                 $Ui.subtitleTextBlock.Text | Should -BeLike "What the consoles and the commands changed in the domain - $($Directory.DomainName) - Connected as *" -Because 'who reads the log'
                 @($Ui.auditGrid.ItemsSource).Count | Should -Be 3
+            }
+        }
+
+        It 'Shows the changes of the objects of the domain with their type, beside those of the GPOs' {
+            $Objects = Join-Path $TestDrive 'AuditObjects'
+            $null = New-Item -ItemType Directory -Path $Objects -Force
+            $Alice = 'CN=Alice Martin,OU=Users,DC=contoso,DC=com'
+            $Entry = [ordered]@{
+                Format = 'PSGPOTools.Audit/1'; Time = $Now.AddMinutes(-5).ToString('o'); Domain = 'contoso.com'; Server = 'dc1.contoso.com'
+                Account = 'CONTOSO\tiers1'; Computer = 'ADMIN-PC'; Action = 'NewUser'; Target = $Alice; ObjectClass = 'user'; ObjectName = 'Alice Martin'
+                Details = @{ telephoneNumber = '+33 1 23 45 67 89' }
+            } | ConvertTo-Json -Compress -Depth 5
+            Set-Content -LiteralPath (Join-Path $Objects 'contoso.com-2026-12.jsonl') -Encoding utf8 -Value @(
+                (New-TestEntry -Time $Now.AddHours(-1) -Domain 'contoso.com' -Account 'CONTOSO\bob' -Action 'NewGpo' -Target 'CN=Policies' -GpoName 'C - Servers')
+                $Entry)
+            Start-PSGPOAuditLogWindow -Path $Objects -OnShown {
+                param($Ui)
+                @($Ui.auditGrid.Columns | ForEach-Object Header) | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Tier', 'Check', 'Computer', 'Domain')
+                $Rows = @($Ui.auditGrid.ItemsSource)
+                @($Rows.Object) | Should -Be @('Alice Martin', 'C - Servers')
+                @($Rows.ObjectClass)[0] | Should -Be 'User'
+                $Ui.auditSearchTextBox.Text = 'user martin'
+                @($Ui.auditGrid.ItemsSource).Object | Should -Be @('Alice Martin') -Because 'the search reads the type of the object'
+                Invoke-UiLoop -TimeoutMilliseconds 300
+                $Ui.auditGrid.SelectedIndex = 0
+                $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike "Object: Alice Martin (User)*Target: $Alice*Action: NewUser*"
+                $Csv = Join-Path $TestDrive 'objects.csv'
+                & $Ui.Export -File $Csv
+                (Import-Csv -LiteralPath $Csv).ObjectName | Should -Be 'Alice Martin'
             }
         }
     }
@@ -4646,7 +4519,7 @@ InModuleScope -ModuleName HGPM {
                         [System.Threading.Thread]::CurrentThread.ManagedThreadId
                         # A method of a class that calls the module (Test-PSGPOPasswordPolicy): it runs
                         # in the runspace of the window, which takes the call during its loop.
-                        $Store = Import-PSGPOPasswordPolicyStore -Path $SamplePolicies
+                        $Store = Get-PSGPOPasswordPolicyStore -Directory (Import-PSGPODirectory -Path $SamplePolicies)
                         $Policy = $Store.Policies[0].Clone()
                         $Policy.Name = 'PSO - Worker'
                         $Policy.Precedence = 99

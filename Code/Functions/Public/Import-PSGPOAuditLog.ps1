@@ -129,6 +129,8 @@ function Import-PSGPOAuditLog {
             Target = $entry.Target
             GpoId = if ($entry.GpoId) { $entry.GpoId.ToString() }
             GpoName = $entry.GpoName
+            ObjectClass = $entry.ObjectClass
+            ObjectName = $entry.ObjectName
             Tier = $tier
             Details = if ($entry.Details) { $entry.Details } else { @{} }
             # Who copied it, from which file: the file is the importer's, not the account's.

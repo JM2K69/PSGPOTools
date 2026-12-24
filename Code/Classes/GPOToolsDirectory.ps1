@@ -2,6 +2,10 @@
     Active Directory side of the console, as GPMC shows it: the domain and its OUs (scopes of
     management, SOM), the GPOs and the links between them.
 
+    The objects of the domain (users, groups, computers, DNS, DHCP...) are those of
+    GPOToolsAdDirectory, which GPOToolsDirectory adds the Group Policy to: one directory for every
+    console.
+
     GPOToolsDirectory keeps the directory in memory: read from JSON (Import-PSGPODirectory), its
     changes stay in memory. GPOToolsLdapDirectory is read from a domain over LDAP
     (Get-PSGPODirectory, Windows AD or Samba AD) and writes its changes to the domain through
@@ -179,34 +183,18 @@ class GPOToolsSom {
     [string] ToString() { return $this.Name }
 }
 
-class GPOToolsDirectory {
-    [string]$DomainName
+class GPOToolsDirectory : GPOToolsAdDirectory {
     [GPOToolsSom]$Domain
     [System.Collections.Generic.List[GPOToolsGpo]]$Gpos
-    # Where the directory comes from, shown by the window
-    [string]$Source = 'in memory'
-    # NewGpo and NewLink are refused while writing to the source is not implemented
-    [bool]$IsReadOnly
-    # Sample data shown because no domain was discovered (Show-GPOManagerAvalonia)
-    [bool]$IsDemonstration
+    # The Group Policy of the domain (GPOs, links, WMI filters) was not read: Get-PSGPODirectory
+    # -SkipGpo, for the consoles and the commands of the objects of the domain
+    [bool]$IsGpoSkipped
     # Container of the users and groups (wellKnownObjects of the domain); CN=Users when not read
     [string]$UsersContainer
-    # Account the directory was read with (NetBIOS domain and user name); $null in memory
-    [string]$Account
     # The account can create GPOs (groupPolicyContainer objects in CN=Policies)
     [bool]$CanCreateGpo = $true
     # The account can create WMI filters (msWMI-Som objects in CN=SOM,CN=WMIPolicy,CN=System)
     [bool]$CanCreateWmiFilter = $true
-    # The account is an administrator of the domain (Domain Admins, Enterprise Admins,
-    # Administrators): it changes the configuration of HGPM for the domain. In memory, the
-    # directory is the one of its user.
-    [bool]$IsDomainAdministrator = $true
-    # The tier of the account in the central audit log (Audit.Path, Audit.Tiers) and backups
-    # (Backup.Path, Tier 0 only): Tier0, Tier1, Tier2 or Unassigned; empty without them
-    [string]$AuditTier = ''
-    # The SID of the account, read with its tier: written in its entries of the audit log, which
-    # the reader compares with the owner of their file
-    [string]$AccountSid = ''
     # WMI filters of the domain
     [System.Collections.Generic.List[GPOToolsWmiFilter]]$WmiFilters
     # Sites of the forest with their links, as GPMC shows them under Sites: read, not changed
@@ -216,16 +204,40 @@ class GPOToolsDirectory {
     # IsCreator, the SIDs and names of the groups, the owner of the approved GPOs; $null without it
     [pscustomobject]$Workflow
 
-    GPOToolsDirectory([string]$DomainName) {
-        if ([string]::IsNullOrWhiteSpace($DomainName)) { throw 'The domain name is required.' }
-        $this.DomainName = $DomainName
+    GPOToolsDirectory([string]$DomainName) : base($DomainName) {
         $this.Gpos = [System.Collections.Generic.List[GPOToolsGpo]]::new()
         $this.WmiFilters = [System.Collections.Generic.List[GPOToolsWmiFilter]]::new()
         $this.Sites = [System.Collections.Generic.List[GPOToolsSom]]::new()
         $this.Domain = [GPOToolsSom]::new()
         $this.Domain.Name = $DomainName
-        $this.Domain.DistinguishedName = (($DomainName.Split('.') | ForEach-Object { "DC=$_" }) -join ',')
+        $this.Domain.DistinguishedName = $this.RootContainer.DistinguishedName
         $this.Domain.Kind = [GPOToolsSomKind]::Domain
+    }
+
+    # An organizational unit made, renamed, moved or deleted in Users and Computers: the scope of
+    # management the GPOs are linked to follows it, with its links.
+    hidden [void] UpdateOrganizationalUnit([string]$OldDistinguishedName, [GPOToolsContainer]$Container) {
+        if ($this.IsGpoSkipped) { return }
+        $Som = if ($OldDistinguishedName) { $this.FindSom($OldDistinguishedName) } else { $null }
+        if ($Som -and $Som.Parent) { [void]$Som.Parent.Children.Remove($Som) }
+        if (-not $Container -or $Container.Kind -ne [GPOToolsContainerKind]::OrganizationalUnit) { return }
+        $ParentSom = $this.FindSom([GPOToolsAdDirectory]::GetParentDistinguishedName($Container.DistinguishedName))
+        if (-not $ParentSom) { return }
+        if ($Som) {
+            $Stack = [System.Collections.Generic.Stack[GPOToolsSom]]::new()
+            $Stack.Push($Som)
+            while ($Stack.Count) {
+                $Each = $Stack.Pop()
+                $Each.DistinguishedName = $Each.DistinguishedName.Substring(0, $Each.DistinguishedName.Length - $OldDistinguishedName.Length) + $Container.DistinguishedName
+                foreach ($Child in $Each.Children) { $Stack.Push($Child) }
+            }
+            $Som.Name = $Container.Name
+            $Som.Parent = $ParentSom
+            $ParentSom.Children.Add($Som)
+        } else {
+            $null = $this.AddOrganizationalUnit($ParentSom, $Container.Name, $Container.DistinguishedName)
+        }
+        $ParentSom.Children.Sort([System.Comparison[GPOToolsSom]] { param($a, $b) [string]::Compare($a.Name, $b.Name, $true) })
     }
 
     [GPOToolsGpo] FindGpo([string]$DisplayName) {
@@ -250,13 +262,6 @@ class GPOToolsDirectory {
             if ([string]::Equals($Som.DistinguishedName, $DistinguishedName, [System.StringComparison]::OrdinalIgnoreCase)) { return $Som }
             foreach ($Child in $Som.Children) { $Stack.Push($Child) }
         }
-        return $null
-    }
-
-    # Parent DN: what follows the first comma that is not escaped.
-    static [string] GetParentDistinguishedName([string]$DistinguishedName) {
-        $Match = [regex]::Match($DistinguishedName, '(?<!\\),')
-        if ($Match.Success) { return $DistinguishedName.Substring($Match.Index + 1) }
         return $null
     }
 
@@ -442,23 +447,6 @@ class GPOToolsDirectory {
         # A path below the domain (OU=Groups,OU=Tier 1) is made a distinguished name.
         if ([string]::IsNullOrWhiteSpace($Container)) { $Container = (Get-PSGPOConfigurationData).NewGpo.SecurityFilteringGroups.Container }
         return $this.SaveApprovalGroups($Gpo, (Resolve-PSGPOGroupContainer -Directory $this -Container $Container))
-    }
-
-    # Configuration of HGPM for the domain (Use-PSGPODomainConfiguration): Configuration.psd1
-    # in SYSVOL\<domain>\PSGPOTools; its bytes, $null when the domain has none.
-    [byte[]] ReadConfigurationFile() {
-        return $this.LoadConfigurationFile()
-    }
-
-    # Writes the configuration of the domain; $null or no byte removes it.
-    [void] WriteConfigurationFile([byte[]]$Bytes) {
-        $this.AssertWritable()
-        $this.SaveConfigurationFile($Bytes)
-    }
-
-    # Where the configuration of the domain is, as shown to the user.
-    [string] GetConfigurationPath() {
-        return "SYSVOL\$($this.DomainName)\PSGPOTools\Configuration.psd1 ($($this.Source))"
     }
 
     # The Default Domain Policy and the Default Domain Controllers Policy: never deleted.
@@ -1034,15 +1022,6 @@ class GPOToolsDirectory {
         return ($User -shl 16) -bor $Computer
     }
 
-    hidden [void] AssertWritable() {
-        if ($this.IsReadOnly) { throw "The directory $($this.DomainName) is read-only ($($this.Source))." }
-        $this.BeforeChange()
-    }
-
-    # Before a change of the domain: nothing for a directory in memory (a sample, a file read);
-    # the domain (GPOToolsLdapDirectory) asks the add-ons.
-    hidden [void] BeforeChange() {}
-
     hidden [void] AssertCanLink([GPOToolsSom]$Som) {
         if ($Som.Kind -eq [GPOToolsSomKind]::Site) { throw "The links of the site $($Som.Name) are read, not changed, by this console: change them with GPMC." }
         if (-not $Som.CanLink) { throw "The account $($this.Account) cannot link GPOs to $($Som.Name): no delegation there." }
@@ -1143,11 +1122,6 @@ class GPOToolsDirectory {
         return $Created
     }
 
-    # The configuration of the domain kept in memory.
-    hidden [byte[]]$ConfigurationBytes
-    hidden [byte[]] LoadConfigurationFile() { return $this.ConfigurationBytes }
-    hidden [void] SaveConfigurationFile([byte[]]$Bytes) { $this.ConfigurationBytes = if ($Bytes -and $Bytes.Length) { $Bytes } else { $null } }
-
     # Files of the Starter GPOs kept in memory, by path in StarterGPOs ({GUID}\StarterGPO.tmplx).
     hidden [System.Collections.Specialized.OrderedDictionary]$StarterGpoFiles = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::OrdinalIgnoreCase)
     hidden [System.Collections.Specialized.OrderedDictionary] LoadStarterGpoFiles() {
@@ -1234,6 +1208,7 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
 
     GPOToolsLdapDirectory([string]$DomainName, [string]$DomainDistinguishedName, [string]$Server, [string]$ServerType) : base($DomainName) {
         $this.Domain.DistinguishedName = $DomainDistinguishedName
+        $this.RootContainer.DistinguishedName = $DomainDistinguishedName
         $this.Server = $Server
         $this.ServerType = $ServerType
         $this.Source = "read over LDAP from $Server ($ServerType)"
@@ -1438,5 +1413,115 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
     static [string] GetServerType([string]$VendorName) {
         if ($VendorName -match 'Samba') { return 'Samba AD' }
         return 'Active Directory'
+    }
+
+    # The objects of the domain (GPOToolsAdDirectory), read from the domain controller and changed
+    # there: its containers first, read the first time they are asked for.
+    hidden [void] LoadContainers() {
+        Read-PSGPODirectoryContainer -Directory $this
+    }
+
+    # The containers of the advanced view, read from the domain controller.
+    hidden [void] LoadAdvancedContainers() {
+        Read-PSGPOAdvancedContainer -Directory $this
+    }
+
+    # The attributes of an object, read from the domain controller (one base search).
+    hidden [System.Collections.Generic.Dictionary[string, object[]]] LoadAttributes([string]$DistinguishedName) {
+        return Read-PSGPOObjectAttribute -Directory $this -DistinguishedName $DistinguishedName
+    }
+
+    hidden [string] LoadDistinguishedNameBySid([string]$Sid) {
+        return Find-PSGPOLdapSid -Directory $this -Sid $Sid
+    }
+
+    # The objects found in a container and below, read from the domain controller.
+    hidden [GPOToolsObject[]] SearchObjects([string]$SearchBase, [string]$Text, [string[]]$Type, [bool]$Advanced, [int]$First) {
+        return [GPOToolsObject[]]@(Find-PSGPOLdapObject -Directory $this -SearchBase $SearchBase -Text $Text -Type $Type -Advanced:$Advanced -First $First)
+    }
+
+    # The objects of a container, read from the domain controller (one level, paged).
+    hidden [GPOToolsObject[]] LoadObjects([string]$ContainerDistinguishedName, [bool]$Advanced) {
+        return [GPOToolsObject[]]@(Read-PSGPOContainerObject -Directory $this -Container $ContainerDistinguishedName -Advanced:$Advanced)
+    }
+
+    # The accounts found on the domain controller, and their changes written there (and to the
+    # audit log).
+    hidden [GPOToolsObject[]] LoadAccounts([string]$Identity) {
+        return [GPOToolsObject[]]@(Find-PSGPOLdapAccount -Directory $this -Identity $Identity)
+    }
+    hidden [int] SaveAccountEnabled([GPOToolsObject]$Account, [bool]$Enabled) {
+        return Write-PSGPOLdapAccountEnabled -Directory $this -Account $Account -Enabled $Enabled
+    }
+    hidden [void] SaveUnlock([GPOToolsObject]$Account) {
+        Write-PSGPOLdapAccountUnlock -Directory $this -Account $Account
+    }
+    hidden [void] SavePassword([GPOToolsObject]$Account, [securestring]$Password, [bool]$MustChange, [bool]$Unlock) {
+        Write-PSGPOLdapAccountPassword -Directory $this -Account $Account -Password $Password -MustChange $MustChange -Unlock $Unlock
+    }
+    hidden [GPOToolsObject] SaveNewObject([GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange) {
+        return New-PSGPOLdapObject -Directory $this -Object $Object -Password $Password -MustChange $MustChange
+    }
+    hidden [void] SaveNewOrganizationalUnit([string]$DistinguishedName, [string]$Name, [string]$Description, [bool]$Protected) {
+        New-PSGPOLdapOrganizationalUnit -Directory $this -DistinguishedName $DistinguishedName -Name $Name -Description $Description -Protected $Protected
+    }
+    hidden [GPOToolsObject[]] LoadObjectsByIdentity([string]$Identity) {
+        return [GPOToolsObject[]]@(Find-PSGPOLdapObjectByIdentity -Directory $this -Identity $Identity)
+    }
+    hidden [void] SaveAttributes([object]$Item, [hashtable]$Replace, [hashtable]$Add, [hashtable]$Remove) {
+        Set-PSGPOLdapAttribute -Directory $this -Item $Item -Replace $Replace -Add $Add -Remove $Remove
+    }
+    hidden [void] SaveMove([object]$Item, [string]$NewDistinguishedName, [string]$Action) {
+        Move-PSGPOLdapObject -Directory $this -Item $Item -NewDistinguishedName $NewDistinguishedName -Action $Action
+    }
+    hidden [void] SaveRemove([object]$Item, [bool]$Recursive) {
+        Remove-PSGPOLdapObject -Directory $this -Item $Item -Recursive $Recursive
+    }
+    hidden [void] SaveProtection([object]$Item, [bool]$Protected) {
+        Set-PSGPOLdapDeletionProtection -Directory $this -Item $Item -Protected $Protected
+    }
+    hidden [object[]] SaveGroupMember([GPOToolsGroup]$Group, [object[]]$Member, [string]$Change) {
+        return @(Set-PSGPOLdapGroupMember -Directory $this -Group $Group -Member $Member -Change $Change)
+    }
+    hidden [bool] LoadProtection([object]$Item) {
+        return Test-PSGPOLdapDeletionProtection -Directory $this -DistinguishedName $Item.DistinguishedName
+    }
+    hidden [string[]] LoadLapsSchema() {
+        return [string[]]@(Read-PSGPOLdapLapsSchema -Directory $this)
+    }
+    hidden [hashtable] LoadNamingContexts() { return Read-PSGPOLdapNamingContext -Directory $this }
+    hidden [GPOToolsDirectoryEntry[]] LoadEntries([string]$SearchBase, [string]$Scope, [string]$Filter, [string[]]$Attribute, [string[]]$BinaryAttribute) {
+        return [GPOToolsDirectoryEntry[]]@(Search-PSGPOLdapEntry -Directory $this -SearchBase $SearchBase -Scope $Scope -Filter $Filter -Attribute $Attribute -BinaryAttribute $BinaryAttribute)
+    }
+    hidden [void] SaveEntries([hashtable[]]$Change, [string]$Action) { Set-PSGPOLdapEntry -Directory $this -Change $Change -Action $Action }
+    hidden [GPOToolsDnsZone[]] LoadDnsZones() { return [GPOToolsDnsZone[]]@(Read-PSGPOLdapDnsZone -Directory $this) }
+    hidden [GPOToolsDnsRecord[]] LoadDnsRecords([GPOToolsDnsZone]$Zone) { return [GPOToolsDnsRecord[]]@(Read-PSGPOLdapDnsRecord -Directory $this -Zone $Zone) }
+    hidden [GPOToolsDnsRecord] SaveDnsRecord([GPOToolsDnsZone]$Zone, [GPOToolsDnsRecord]$Old, [GPOToolsDnsRecord]$New) {
+        return Set-PSGPOLdapDnsRecord -Directory $this -Zone $Zone -Old $Old -New $New
+    }
+    hidden [GPOToolsDnsZone] SaveDnsZone([GPOToolsDnsZone]$Zone, [string]$Change, [hashtable]$Setting, [string]$PrimaryServer) {
+        return Set-PSGPOLdapDnsZone -Directory $this -Zone $Zone -Change $Change -Setting $Setting -PrimaryServer $PrimaryServer
+    }
+    hidden [hashtable] LoadSchemaGuids() { return Read-PSGPOLdapSchemaGuid -Directory $this }
+    hidden [void] LoadManagedState([object[]]$Items) { Read-PSGPOLdapManagedState -Directory $this -Item $Items }
+    hidden [GPOToolsSecurityDescriptor] LoadSecurityDescriptor([string]$DistinguishedName) {
+        return Read-PSGPOLdapSecurityDescriptor -Directory $this -DistinguishedName $DistinguishedName
+    }
+    hidden [hashtable] LoadSidNames([string[]]$Sid) { return Resolve-PSGPOLdapSidName -Directory $this -Sid $Sid }
+    hidden [int] SavePermission([object]$Item, [GPOToolsAce[]]$Ace, [string]$Change) {
+        return Set-PSGPOLdapPermission -Directory $this -Item $Item -Ace $Ace -Change $Change
+    }
+    hidden [void] SaveOwner([object]$Item, [string]$Sid) { Set-PSGPOLdapOwner -Directory $this -Item $Item -Sid $Sid }
+    hidden [void] SaveInheritance([object]$Item, [bool]$Enabled, [bool]$KeepInherited) {
+        Set-PSGPOLdapInheritance -Directory $this -Item $Item -Enabled $Enabled -KeepInherited $KeepInherited
+    }
+    hidden [GPOToolsLapsPassword] LoadLapsPassword([GPOToolsComputer]$Computer) {
+        return Read-PSGPOLdapLapsPassword -Directory $this -Computer $Computer
+    }
+    hidden [void] SaveLapsExpiration([GPOToolsComputer]$Computer, [datetime]$When) {
+        Write-PSGPOLdapLapsExpiration -Directory $this -Computer $Computer -When $When
+    }
+    hidden [GPOToolsLapsPassword[]] LoadLapsPasswordHistory([GPOToolsLapsPassword]$Laps) {
+        return [GPOToolsLapsPassword[]]@(Read-PSGPOLdapLapsPasswordHistory -Directory $this -Laps $Laps)
     }
 }

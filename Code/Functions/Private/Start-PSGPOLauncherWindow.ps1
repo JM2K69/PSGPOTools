@@ -59,6 +59,10 @@ function Start-PSGPOLauncherWindow {
             $title.FontWeight = [Avalonia.Media.FontWeight]::SemiBold
             $title.TextAlignment = [Avalonia.Media.TextAlignment]::Center
             $title.TextWrapping = [Avalonia.Media.TextWrapping]::Wrap
+            # Two lines at most, then an ellipsis: the fonts of Linux are wider than those of
+            # Windows, a text that does not fit would run out of the tile.
+            $title.MaxLines = 2
+            $title.TextTrimming = [Avalonia.Media.TextTrimming]::CharacterEllipsis
             # Its own brush, as the description: the foreground the tile gives it on pointer over made it
             # lay out its lines again, on the left, once the pointer left.
             $null = $title.Bind([Avalonia.Controls.TextBlock]::ForegroundProperty, [Avalonia.Controls.ResourceNodeExtensions]::GetResourceObservable($window, 'TextBrush', $null))
@@ -68,6 +72,8 @@ function Start-PSGPOLauncherWindow {
             $description.FontSize = 11
             $description.TextAlignment = [Avalonia.Media.TextAlignment]::Center
             $description.TextWrapping = [Avalonia.Media.TextWrapping]::Wrap
+            $description.MaxLines = 4
+            $description.TextTrimming = [Avalonia.Media.TextTrimming]::CharacterEllipsis
             $null = $description.Bind([Avalonia.Controls.TextBlock]::ForegroundProperty, [Avalonia.Controls.ResourceNodeExtensions]::GetResourceObservable($window, 'SecondaryTextBrush', $null))
 
             # The texts as wide as the inside of the tile, centered by their TextAlignment: measured on
@@ -83,7 +89,7 @@ function Start-PSGPOLauncherWindow {
 
             $tile = [Avalonia.Controls.Button]::new()
             $tile.Width = 220
-            $tile.Height = 160
+            $tile.Height = 184
             $tile.Margin = [Avalonia.Thickness]::new(6)
             $tile.Padding = [Avalonia.Thickness]::new(12)
             $tile.HorizontalContentAlignment = [Avalonia.Layout.HorizontalAlignment]::Stretch
@@ -150,7 +156,7 @@ function Start-PSGPOLauncherWindow {
         [Avalonia.Controls.ToolTip]::SetTip($ui.aboutButton, (Get-PSGPOText 'About HGPM: its version, the Hardenad community'))
         # With the add-ons loaded: 0.3.0 + Contoso 0.3.0.1.
         $ui.aboutVersionTextBlock.Text = Get-PSGPOText 'Version {0}' (Get-PSGPOEditionVersion)
-        $ui.aboutDescriptionTextBlock.Text = Get-PSGPOText 'Group Policy management for Samba AD and Active Directory, in the spirit of GPMC, on Windows and Linux.'
+        $ui.aboutDescriptionTextBlock.Text = Get-PSGPOText 'The Group Policies, the users and computers, the delegation, the DNS, the DHCP and the sites of Samba AD and Active Directory, on Windows and Linux.'
         $ui.aboutCommunityTextBlock.Text = Get-PSGPOText 'HGPM is a product of the Hardenad community:'
         # A name of domain, not a text to translate.
         $ui.aboutHardenadLink.Content = 'hardenad.net'
@@ -309,10 +315,46 @@ function Get-PSGPOLauncherTool {
         Icon        = 'organization'
     }
     @{
+        Command     = 'Show-UsersAndComputersAvalonia'
+        Title       = Get-PSGPOText 'Users and Computers'
+        Description = Get-PSGPOText 'The users, groups, computers and organizational units of the domain'
+        Icon        = 'people'
+    }
+    @{
         Command     = 'Show-PSOManagerAvalonia'
         Title       = Get-PSGPOText 'Password Settings'
         Description = Get-PSGPOText 'The fine-grained password policies (PSO) and the ones a user or a group gets'
         Icon        = 'key'
+    }
+    @{
+        Command     = 'Show-DelegationAvalonia'
+        Title       = Get-PSGPOText 'Delegation and Roles'
+        Description = Get-PSGPOText 'The roles of the domain, who holds them and where, the tasks delegated and their drift'
+        Icon        = 'shield'
+    }
+    @{
+        Command     = 'Show-DnsManagerAvalonia'
+        Title       = Get-PSGPOText 'DNS Manager'
+        Description = Get-PSGPOText 'The DNS zones of the domain integrated in Active Directory and their records'
+        Icon        = 'globe'
+    }
+    @{
+        Command     = 'Show-DhcpManagerAvalonia'
+        Title       = Get-PSGPOText 'DHCP'
+        Description = Get-PSGPOText 'The DHCP servers of Windows, Kea and ISC dhcpd: their scopes, leases, reservations and options'
+        Icon        = 'server'
+    }
+    @{
+        Command     = 'Show-SitesAndServicesAvalonia'
+        Title       = Get-PSGPOText 'Sites and Services'
+        Description = Get-PSGPOText 'The sites of the forest, their subnets, the site links and the replication of the domain controllers'
+        Icon        = 'location'
+    }
+    @{
+        Command     = 'Show-DirectoryEditorAvalonia'
+        Title       = Get-PSGPOText 'Directory Editor'
+        Description = Get-PSGPOText 'Every entry of the forest and its attributes, in every naming context, as ADSI Edit shows them'
+        Icon        = 'code'
     }
     @{
         Command     = 'Show-WmiFilterCreatorAvalonia'
@@ -329,7 +371,13 @@ function Get-PSGPOLauncherTool {
     @{
         Command     = 'Show-AuditLogAvalonia'
         Title       = Get-PSGPOText 'Audit Log'
-        Description = Get-PSGPOText 'What the consoles and the commands changed in the domain: who, when, from where, on which GPO'
+        Description = Get-PSGPOText 'What the consoles and the commands changed in the domain: who, when, from where, on which GPO or object'
         Icon        = 'book'
+    }
+    @{
+        Command     = 'Show-ConfigurationAvalonia'
+        Title       = Get-PSGPOText 'Configuration'
+        Description = Get-PSGPOText 'The settings of HGPM for the domain: the new GPOs, the approval workflow, the backups, the audit log, the passwords'
+        Icon        = 'settings'
     }
 }

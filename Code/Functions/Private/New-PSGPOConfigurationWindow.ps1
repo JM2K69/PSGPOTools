@@ -1,11 +1,15 @@
 <#
-    Window of the configuration of HGPM (Get-PSGPOConfiguration), opened from the console:
+    Window of the configuration of HGPM (Get-PSGPOConfiguration), opened from the console of the
+    GPOs, and by Show-ConfigurationAvalonia (Start-PSGPOConfigurationConsole):
     every setting with its value, its default and where the value comes from. A value is set
     (created or changed) for a setting, or removed (the default applies again); Save writes the
     configuration of the domain (SYSVOL\<domain>\PSGPOTools\Configuration.psd1) with the values
     set, once checked: only an administrator of the domain can. Without a domain that can be
     written (a sample directory), the configuration is shown, not saved. Only the settings of the
-    module can be set: an unknown one would be refused when the configuration is read.
+    module can be set: an unknown one would be refused when the configuration is read. The groups of
+    a setting that holds names of groups are chosen in the domain (Add groups...). The roles
+    (Delegation.Roles) and the DHCP servers (Dhcp.Servers) are not listed: the consoles Delegation
+    and Roles and DHCP define them, and they are kept as they are.
 
     Returns @{ Window; Controls; State }: the window is shown by the caller (owned by the console).
 #>
@@ -60,12 +64,14 @@ function New-PSGPOConfigurationWindow {
                     <ComboBox Grid.Column='1' Name='keyComboBox' HorizontalAlignment='Stretch'/>
                 </Grid>
                 <TextBlock Name='descriptionTextBlock' TextWrapping='Wrap' FontSize='12' Opacity='0.8'/>
-                <Grid ColumnDefinitions='Auto,*'>
+                <Grid ColumnDefinitions='Auto,*,Auto'>
                     <TextBlock Text='Value' VerticalAlignment='Center' Margin='0,0,12,0' FontWeight='SemiBold'/>
                     <Panel Grid.Column='1'>
                         <TextBox Name='valueTextBox'/>
                         <ComboBox Name='valueComboBox' HorizontalAlignment='Stretch' IsVisible='False'/>
                     </Panel>
+                    <Button Grid.Column='2' Name='groupsButton' Content='Add groups...' Margin='8,0,0,0' IsVisible='False'
+                            ToolTip.Tip='Chooses groups of the domain and adds their names to the value'/>
                 </Grid>
                 <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                     <Button Name='setButton' Content='Set the value' ToolTip.Tip='Adds the setting to the configuration of the domain, or changes its value'/>
@@ -89,7 +95,7 @@ function New-PSGPOConfigurationWindow {
     # The theme of the session, followed while the window is open (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $Window
     $Controls = @{ Window = $Window }
-    foreach ($Name in 'pathTextBlock', 'searchTextBox', 'searchCountTextBlock', 'settingsList', 'keyComboBox', 'descriptionTextBlock', 'valueTextBox', 'valueComboBox', 'setButton', 'removeButton', 'statusTextBlock', 'saveButton', 'closeButton') {
+    foreach ($Name in 'pathTextBlock', 'searchTextBox', 'searchCountTextBlock', 'settingsList', 'keyComboBox', 'descriptionTextBlock', 'valueTextBox', 'valueComboBox', 'groupsButton', 'setButton', 'removeButton', 'statusTextBlock', 'saveButton', 'closeButton') {
         $Controls[$Name] = Get-PSGPOAvaloniaControl $Window $Name
     }
 
@@ -101,11 +107,12 @@ function New-PSGPOConfigurationWindow {
     $MergeConfiguration = ${function:Merge-PSGPOConfiguration}
     $Unflatten = ${function:ConvertFrom-PSGPOFlatConfiguration}
     $SaveConfiguration = ${function:Save-PSGPODomainConfiguration}
+    $NewSelectWindow = ${function:New-PSGPOSelectObjectWindow}
     $T = ${function:Get-PSGPOText}
     $RowType = [AvaloniaConfigurationRow]
 
     # The values of the configuration of the domain, by key, as edited (saved with Save).
-    $State = @{ Values = @{}; Dirty = $false; CloseAsked = $false; Settings = @(); Rows = @(); Directory = $Directory; Saved = $false }
+    $State = @{ Values = @{}; Dirty = $false; CloseAsked = $false; Settings = @(); Rows = @(); Directory = $Directory; Saved = $false; SelectWindow = $null }
     # As the domain has it now: an administrator may have changed it meanwhile.
     Use-PSGPODomainConfiguration -Directory $Directory -Force
     $domainState = $script:PSGPOConfigurationState
@@ -161,7 +168,7 @@ function New-PSGPOConfigurationWindow {
 
     $Refresh = {
         param([string]$Select)
-        $State.Settings = @(& $GetSettings -Override $State.Values)
+        $State.Settings = @(& $GetSettings -Override $State.Values | Where-Object Key -NotIn 'Delegation.Roles', 'Dhcp.Servers')
         $State.Rows = [object[]]@(foreach ($setting in $State.Settings) {
                 $row = $RowType::new()
                 $row.Key = $setting.Key
@@ -185,6 +192,8 @@ function New-PSGPOConfigurationWindow {
         $choice = $setting.Kind -in 'Bool', 'Choice'
         $Controls.valueComboBox.IsVisible = $choice
         $Controls.valueTextBox.IsVisible = -not $choice
+        $Controls.groupsButton.IsVisible = [bool]$setting.IsGroupList
+        $Controls.groupsButton.IsEnabled = [bool]$canSave
         if ($setting.Kind -eq 'Bool') {
             # True, False in the language of the interface: read by their index.
             $Controls.valueComboBox.ItemsSource = @((& $T 'True'), (& $T 'False'))
@@ -243,7 +252,12 @@ function New-PSGPOConfigurationWindow {
         $value = switch ($setting.Kind) {
             'Bool' { $Controls.valueComboBox.SelectedIndex -eq 0 }
             'Choice' { "$($Controls.valueComboBox.SelectedItem)" }
-            default { "$($Controls.valueTextBox.Text)" }
+            default {
+                # A number for a setting whose default is a number.
+                $typed = "$($Controls.valueTextBox.Text)"
+                $number = 0
+                if ($setting.Default -is [int] -and [int]::TryParse($typed.Trim(), [ref]$number)) { $number } else { $typed }
+            }
         }
         $values = @{}
         foreach ($name in $State.Values.Keys) { $values[$name] = $State.Values[$name] }
@@ -256,6 +270,24 @@ function New-PSGPOConfigurationWindow {
         $State.CloseAsked = $false
         & $Refresh $key
         & $SetStatus (& $T '{0} = {1}: not saved yet.' $key (& $Text $value))
+    }.GetNewClosure())
+
+    # Add groups...: the groups chosen in the domain added to the names of the text (not twice).
+    $Controls.groupsButton.Add_Click({
+        $setting = $State.Settings | Where-Object Key -EQ "$($Controls.keyComboBox.SelectedItem)" | Select-Object -First 1
+        if (-not $setting -or -not $State.Directory) { return }
+        if ($State.SelectWindow -and $State.SelectWindow.IsVisible) { $State.SelectWindow.Activate(); return }
+        # What the choice acts on is given: a closure made in a closure would not see it.
+        $context = @{ Key = $setting.Key; TextBox = $Controls.valueTextBox; SetStatus = $SetStatus; T = $T }
+        $State.SelectWindow = & $NewSelectWindow -Directory $State.Directory -Type Group -Title (& $T 'Select Groups') -Message (& $T 'The groups to add to {0}:' $setting.Key) -Context $context -OnAccept {
+            param($Chosen, $Context)
+            $names = [System.Collections.Generic.List[string]]::new()
+            foreach ($name in @("$($Context.TextBox.Text)" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) { if (-not $names.Contains($name)) { $names.Add($name) } }
+            foreach ($group in $Chosen) { if (-not @($names | Where-Object { $_ -eq $group.Name }).Count) { $names.Add($group.Name) } }
+            $Context.TextBox.Text = $names -join ', '
+            & $Context.SetStatus (& $Context.T 'Set the value to keep the groups of {0}.' $Context.Key)
+        }
+        $State.SelectWindow.Show($Window)
     }.GetNewClosure())
 
     # Delete: the default applies again.

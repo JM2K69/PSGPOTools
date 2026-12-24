@@ -1,15 +1,17 @@
 <#
-    Fine-grained password policies of a domain (password settings objects, PSO), as the Active
-    Directory Administrative Center manages them: msDS-PasswordSettings objects of
+    The password policies of a domain, as the generator of the passwords needs them: the password
+    policy of the domain (the attributes of its domain object) and the fine-grained password
+    policies (password settings objects, PSO): msDS-PasswordSettings objects of
     CN=Password Settings Container,CN=System,<domain>, each with its precedence, its settings and
     the users and groups it directly applies to (msDS-PSOAppliesTo). An account no PSO applies to
-    has the password policy of the domain (the attributes of the domain object). Windows and Samba
-    AD (4.9 and later, functional level 2008 or more) have the same schema: the PSOs are read and
-    written over LDAP, from Windows and Linux.
+    has the password policy of the domain. Windows and Samba AD (4.9 and later, functional level 2008
+    or more) have the same schema: the PSOs are read and written over LDAP, from Windows and Linux.
 
-    GPOToolsPasswordPolicyStore holds them in memory (sample data, tests);
-    GPOToolsLdapPasswordPolicyStore reads them from a domain controller and writes the changes
-    there, as GPOToolsDirectory and GPOToolsLdapDirectory do for the GPOs.
+    GPOToolsPasswordPolicyStore holds them in memory (a directory
+    of a JSON description, the tests); GPOToolsLdapPasswordPolicyStore reads them from the domain
+    controller of a directory (Get-PSGPOPasswordPolicyStore), and writes the changes there and to
+    the audit log. A change goes through the directory first (AssertWritable): refused for a
+    directory read only, asked to the add-ons.
 #>
 
 class GPOToolsPasswordPolicy {
@@ -48,7 +50,17 @@ class GPOToolsPasswordPolicy {
         $this.AppliesTo = [System.Collections.Generic.List[string]]::new()
     }
 
-    # The settings of a new PSO in the Active Directory Administrative Center.
+    [GPOToolsPasswordPolicy] Clone() {
+        $Copy = [GPOToolsPasswordPolicy]::new()
+        foreach ($Property in $this.PSObject.Properties) {
+            if ($Property.Name -ne 'AppliesTo') { $Copy.($Property.Name) = $Property.Value }
+        }
+        $Copy.DirectoryValues = $this.DirectoryValues
+        $Copy.AppliesTo.AddRange([string[]]@($this.AppliesTo))
+        return $Copy
+    }
+
+    # The settings of a new domain, and of a new PSO in the Active Directory Administrative Center.
     static [GPOToolsPasswordPolicy] NewDefault() {
         $Policy = [GPOToolsPasswordPolicy]::new()
         $Policy.MinPasswordLength = 7
@@ -59,15 +71,6 @@ class GPOToolsPasswordPolicy {
         $Policy.LockoutDuration = [TimeSpan]::FromMinutes(30)
         $Policy.LockoutObservationWindow = [TimeSpan]::FromMinutes(30)
         return $Policy
-    }
-
-    [GPOToolsPasswordPolicy] Clone() {
-        $Copy = [GPOToolsPasswordPolicy]::new()
-        foreach ($Property in $this.PSObject.Properties) {
-            if ($Property.Name -ne 'AppliesTo') { $Copy.($Property.Name) = $Property.Value }
-        }
-        $Copy.AppliesTo.AddRange([string[]]@($this.AppliesTo))
-        return $Copy
     }
 
     # The order of priority of the domain controllers: the lowest precedence, then the smallest
@@ -118,10 +121,8 @@ class GPOToolsPasswordAccount {
 class GPOToolsPasswordPolicyStore {
     [string]$DomainName
     [string]$DomainDistinguishedName
-    # Where the policies come from, shown by the window
+    # Where the policies come from
     [string]$Source = 'in memory'
-    # Sample data shown because no domain was discovered (Show-PSOManagerAvalonia)
-    [bool]$IsDemonstration
     # Account the domain was read with; $null in memory
     [string]$Account
     # The account can create PSOs (msDS-PasswordSettings objects in the Password Settings Container)
@@ -135,6 +136,9 @@ class GPOToolsPasswordPolicyStore {
     [string]$GroupRule = 'GlobalSecurity'
     # In memory: the users and groups, by distinguished name
     hidden [System.Collections.Generic.Dictionary[string, GPOToolsPasswordAccount]]$Accounts
+    # The directory the policies belong to: a change goes through it (read only, the add-ons), and
+    # the domain controller of an GPOToolsLdapDirectory is where they are read and written
+    hidden [GPOToolsDirectory]$Directory
 
     GPOToolsPasswordPolicyStore([string]$DomainName) {
         if ([string]::IsNullOrWhiteSpace($DomainName)) { throw 'The domain name is required.' }
@@ -170,8 +174,11 @@ class GPOToolsPasswordPolicyStore {
         $this.Policies.Sort([System.Comparison[GPOToolsPasswordPolicy]] { param($A, $B) [GPOToolsPasswordPolicy]::Compare($A, $B) })
     }
 
-    # Reads the policies again from where they come from (nothing to read in memory).
-    [void] Refresh() {}
+    # Reads again where the policies come from: in memory, the users and groups of the directory
+    # (the policies are those of the store).
+    [void] Refresh() {
+        if ($this.Directory) { Read-PSGPOMemoryPasswordAccount -Store $this -Directory $this.Directory }
+    }
 
     # Creates a PSO: its settings and the users and groups it applies to (AppliesTo).
     [GPOToolsPasswordPolicy] NewPolicy([GPOToolsPasswordPolicy]$Policy) {
@@ -179,23 +186,26 @@ class GPOToolsPasswordPolicyStore {
         $Problems = @(Test-PSGPOPasswordPolicy -Policy $Policy)
         if ($Problems.Count) { throw ($Problems -join ' ') }
         if ($this.FindPolicy($Policy.Name)) { throw "A password settings object named '$($Policy.Name)' already exists in $($this.DomainName)." }
+        $this.AssertWritable()
         $New = $Policy.Clone()
         $New.IsDefault = $false
         $New.CanEdit = $true
-        $New.DistinguishedName = 'CN={0},{1}' -f (ConvertTo-PSGPODistinguishedNameValue -Value $New.Name), $this.GetContainer()
+        $New.DirectoryValues = $null
+        $New.DistinguishedName = 'CN={0},{1}' -f [GPOToolsDirectory]::EscapeRdnValue($New.Name), $this.GetContainer()
         $this.SaveNewPolicy($New)
         $this.Policies.Add($New)
         $this.SortPolicies()
         return $New
     }
 
-    # Changes a PSO to the settings, name and subjects of $Changed.
+    # Changes a PSO to the settings, name, protection and subjects of $Changed.
     [GPOToolsPasswordPolicy] SetPolicy([GPOToolsPasswordPolicy]$Policy, [GPOToolsPasswordPolicy]$Changed) {
         if (-not $Policy.CanEdit) { throw "The account $($this.Account) cannot change the password settings object '$($Policy.Name)'." }
         $Problems = @(Test-PSGPOPasswordPolicy -Policy $Changed)
         if ($Problems.Count) { throw ($Problems -join ' ') }
         $Other = $this.FindPolicy($Changed.Name)
         if ($Other -and -not [object]::ReferenceEquals($Other, $Policy)) { throw "A password settings object named '$($Changed.Name)' already exists in $($this.DomainName)." }
+        $this.AssertWritable()
         $DistinguishedName = $this.SavePolicy($Policy, $Changed)
         foreach ($Name in 'Name', 'Precedence', 'MinPasswordLength', 'PasswordHistoryCount', 'ComplexityEnabled', 'ReversibleEncryptionEnabled', 'MinPasswordAge',
             'MaxPasswordAge', 'LockoutThreshold', 'LockoutDuration', 'LockoutObservationWindow', 'Description', 'ProtectedFromAccidentalDeletion') {
@@ -215,6 +225,7 @@ class GPOToolsPasswordPolicyStore {
             throw "The password settings object '$($Policy.Name)' is protected from accidental deletion: clear its protection first."
         }
         if (-not $Policy.CanEdit) { throw "The account $($this.Account) cannot delete the password settings object '$($Policy.Name)'." }
+        $this.AssertWritable()
         $this.SaveRemovedPolicy($Policy)
         [void]$this.Policies.Remove($Policy)
     }
@@ -224,7 +235,7 @@ class GPOToolsPasswordPolicyStore {
         if ($Policy.AppliesDirectlyTo($Account.DistinguishedName)) { return }
         $Changed = $Policy.Clone()
         $Changed.AppliesTo.Add($Account.DistinguishedName)
-        $this.SetPolicy($Policy, $Changed)
+        $null = $this.SetPolicy($Policy, $Changed)
     }
 
     [void] RemoveSubject([GPOToolsPasswordPolicy]$Policy, [string]$DistinguishedName) {
@@ -232,8 +243,25 @@ class GPOToolsPasswordPolicyStore {
         $Changed = $Policy.Clone()
         $Changed.AppliesTo.Clear()
         $Changed.AppliesTo.AddRange([string[]]@($Policy.AppliesTo | Where-Object { -not [string]::Equals($_, $DistinguishedName, [System.StringComparison]::OrdinalIgnoreCase) }))
-        $this.SetPolicy($Policy, $Changed)
+        $null = $this.SetPolicy($Policy, $Changed)
     }
+
+    # A change of the policies: refused when the directory is read only, then asked to the add-ons
+    # (the directory of a domain).
+    hidden [void] AssertWritable() {
+        if ($this.Directory) { $this.Directory.AssertWritable() }
+    }
+
+    # Writes the changes where the policies come from: nothing to write in memory.
+    hidden [void] SaveNewPolicy([GPOToolsPasswordPolicy]$Policy) {
+        if ($Policy.Id -eq [guid]::Empty) { $Policy.Id = [guid]::NewGuid() }
+        $Policy.Modified = [datetime]::UtcNow
+    }
+    # Returns the distinguished name of the PSO once renamed.
+    hidden [string] SavePolicy([GPOToolsPasswordPolicy]$Policy, [GPOToolsPasswordPolicy]$Changed) {
+        return 'CN={0},{1}' -f [GPOToolsDirectory]::EscapeRdnValue($Changed.Name), $this.GetContainer()
+    }
+    hidden [void] SaveRemovedPolicy([GPOToolsPasswordPolicy]$Policy) {}
 
     # The users and groups whose name, account name or display name starts with $Text (all of
     # them with an empty text), by name.
@@ -272,28 +300,15 @@ class GPOToolsPasswordPolicyStore {
     # '' for the policy of the domain; $null when there is no domain controller to ask (an [object]:
     # a [string] method would turn $null into '').
     [object] GetServerResultant([GPOToolsPasswordAccount]$Account) { return $null }
-
-    # Writes the changes where the policies come from: nothing to write in memory.
-    hidden [void] SaveNewPolicy([GPOToolsPasswordPolicy]$Policy) {
-        if ($Policy.Id -eq [guid]::Empty) { $Policy.Id = [guid]::NewGuid() }
-        $Policy.Modified = [datetime]::UtcNow
-    }
-    # Returns the distinguished name of the PSO once renamed.
-    hidden [string] SavePolicy([GPOToolsPasswordPolicy]$Policy, [GPOToolsPasswordPolicy]$Changed) {
-        return 'CN={0},{1}' -f (ConvertTo-PSGPODistinguishedNameValue -Value $Changed.Name), $this.GetContainer()
-    }
-    hidden [void] SaveRemovedPolicy([GPOToolsPasswordPolicy]$Policy) {}
 }
 
-# Fine-grained password policies read from a domain controller over LDAP (Connect-
-# PSGPOPasswordPolicyStore); the changes are written there, and to the audit log of HGPM.
+# The password policies read from the domain controller of a directory over LDAP
+# (Get-PSGPOPasswordPolicyStore); the changes are written there, and to the audit log.
 class GPOToolsLdapPasswordPolicyStore : GPOToolsPasswordPolicyStore {
     # Domain controller the policies are read from, and that the changes go to
     [string]$Server
     # 'Samba AD' or 'Active Directory' (Windows)
     [string]$ServerType
-    # How to connect again, and the domain of the audit log: a directory without its GPOs
-    hidden [GPOToolsLdapDirectory]$Directory
 
     GPOToolsLdapPasswordPolicyStore([GPOToolsLdapDirectory]$Directory) : base($Directory.DomainName) {
         $this.Directory = $Directory
@@ -311,18 +326,21 @@ class GPOToolsLdapPasswordPolicyStore : GPOToolsPasswordPolicyStore {
 
     hidden [void] SaveNewPolicy([GPOToolsPasswordPolicy]$Policy) {
         New-PSGPODomainPasswordPolicy -Directory $this.Directory -Policy $Policy
-        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'NewPasswordPolicy' -Target $Policy.DistinguishedName -Details (Get-PSGPOPasswordPolicyAuditDetail -Policy $Policy)
+        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'NewPasswordPolicy' -Target $Policy.DistinguishedName -ObjectClass 'msDS-PasswordSettings' -ObjectName $Policy.Name `
+            -Details (Get-PSGPOPasswordPolicyAuditDetail -Policy $Policy)
     }
 
     hidden [string] SavePolicy([GPOToolsPasswordPolicy]$Policy, [GPOToolsPasswordPolicy]$Changed) {
         $DistinguishedName = Set-PSGPODomainPasswordPolicy -Directory $this.Directory -Policy $Policy -Changed $Changed
-        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'SetPasswordPolicy' -Target $DistinguishedName -Details (Get-PSGPOPasswordPolicyAuditDetail -Policy $Changed -Before $Policy)
+        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'SetPasswordPolicy' -Target $DistinguishedName -ObjectClass 'msDS-PasswordSettings' -ObjectName $Changed.Name `
+            -Details (Get-PSGPOPasswordPolicyAuditDetail -Policy $Changed -Before $Policy)
         return $DistinguishedName
     }
 
     hidden [void] SaveRemovedPolicy([GPOToolsPasswordPolicy]$Policy) {
         Remove-PSGPODomainPasswordPolicy -Directory $this.Directory -Policy $Policy
-        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'RemovePasswordPolicy' -Target $Policy.DistinguishedName -Details @{ Name = $Policy.Name }
+        Write-PSGPOAuditEntry -Directory $this.Directory -Action 'RemovePasswordPolicy' -Target $Policy.DistinguishedName -ObjectClass 'msDS-PasswordSettings' -ObjectName $Policy.Name `
+            -Details ([ordered]@{ Name = $Policy.Name; Precedence = $Policy.Precedence; AppliesTo = [string[]]@($Policy.AppliesTo) })
     }
 
     [GPOToolsPasswordAccount[]] FindAccounts([string]$Text) {

@@ -2,8 +2,8 @@
     Audit log: what the consoles and the commands change in a domain, one JSON line per change,
     appended only and chained to the previous line of its file (Write-PSGPOAuditEntry), checked
     when read (Read-PSGPOAuditFile): when, who (the account of the directory), from which computer, on which
-    domain controller, what (Action), on what (Target: a GPO, a container, the configuration) and
-    how (Details). Only the changes the domain accepted are written: they are logged once made.
+    domain controller, what (Action), on what (Target: a GPO, an object, a container, the
+    configuration; ObjectClass and ObjectName: the object) and how (Details). Only the changes the domain accepted are written: they are logged once made.
 
     The central log is Audit.Path of the configuration of the domain, the same for every console:
     a share of a file server (not SYSVOL, copied to every domain controller), prepared by
@@ -33,6 +33,28 @@ $script:PSGPOAuditActionText = [ordered]@{
     RemoveWmiFilter = 'WMI filter deleted'; SetWmiFilterPermission = 'Permissions of a WMI filter changed'
     NewPasswordPolicy = 'Password policy created'; SetPasswordPolicy = 'Password policy changed'; RemovePasswordPolicy = 'Password policy deleted'
     SaveConfiguration = 'Configuration saved'; InstallAdmx = 'ADMX files installed'; InitializeAuditShare = 'Share of the audit log prepared'; InitializeBackupShare = 'Share of the backups prepared'; PurgeAuditLog = 'Old months of the audit log archived'
+    EnableAccount = 'Account enabled'; DisableAccount = 'Account disabled'; UnlockAccount = 'Account unlocked'; ResetPassword = 'Password reset'
+    NewUser = 'User created'; NewGroup = 'Group created'; NewComputer = 'Computer created'; NewContact = 'Contact created'; NewOrganizationalUnit = 'Organizational unit created'
+    RenameObject = 'Object renamed'; MoveObject = 'Object moved'; RemoveObject = 'Object deleted'; SetDeletionProtection = 'Protection from accidental deletion changed'; SetAttributes = 'Attributes changed'
+    AddGroupMember = 'Members added to a group'; RemoveGroupMember = 'Members removed from a group'
+    ReadLapsPassword = 'LAPS password read'; SetLapsPasswordExpiration = 'LAPS password expiration changed'
+    AddPermission = 'Permission added'; RemovePermission = 'Permission removed'; SetOwner = 'Owner changed'; SetInheritance = 'Inheritance of the permissions changed'
+    AddDnsRecord = 'DNS record added'; SetDnsRecord = 'DNS record changed'; RemoveDnsRecord = 'DNS record deleted'; NewDnsZone = 'DNS zone created'; SetDnsZone = 'DNS zone changed'; RemoveDnsZone = 'DNS zone deleted'
+    NewDhcpScope = 'DHCP scope created'; SetDhcpScope = 'DHCP scope changed'; RemoveDhcpScope = 'DHCP scope deleted'
+    AddDhcpReservation = 'DHCP reservation added'; SetDhcpReservation = 'DHCP reservation changed'; RemoveDhcpReservation = 'DHCP reservation deleted'
+    RemoveDhcpLease = 'DHCP lease deleted'; SetDhcpOption = 'DHCP option set'; RemoveDhcpOption = 'DHCP option deleted'
+    AuthorizeDhcpServer = 'DHCP server authorized'; UnauthorizeDhcpServer = 'DHCP server unauthorized'
+    AddDhcpOptionDefinition = 'DHCP option defined'; SetDhcpOptionDefinition = 'DHCP option definition changed'; RemoveDhcpOptionDefinition = 'DHCP option definition deleted'
+    AddDhcpClass = 'DHCP class added'; SetDhcpClass = 'DHCP class changed'; RemoveDhcpClass = 'DHCP class deleted'
+    NewDhcpPolicy = 'DHCP policy created'; SetDhcpPolicy = 'DHCP policy changed'; RemoveDhcpPolicy = 'DHCP policy deleted'
+    NewReplicationSite = 'Site created'; SetReplicationSite = 'Site changed'; RemoveReplicationSite = 'Site deleted'
+    NewReplicationSubnet = 'Subnet created'; SetReplicationSubnet = 'Subnet changed'; RemoveReplicationSubnet = 'Subnet deleted'
+    NewReplicationSiteLink = 'Site link created'; SetReplicationSiteLink = 'Site link changed'; RemoveReplicationSiteLink = 'Site link deleted'
+    NewReplicationSiteLinkBridge = 'Site link bridge created'; SetReplicationSiteLinkBridge = 'Site link bridge changed'; RemoveReplicationSiteLinkBridge = 'Site link bridge deleted'
+    MoveReplicationServer = 'Server moved to another site'; SetReplicationServer = 'Server changed'
+    NewReplicationConnection = 'Connection created'; SetReplicationConnection = 'Connection changed'; RemoveReplicationConnection = 'Connection deleted'
+    SetReplicationTransport = 'Inter-site transport changed'
+    NewDirectoryObject = 'Directory entry created'
 }
 
 # What an action is, in the language of the interface; the action itself when unknown.
@@ -112,6 +134,8 @@ function Export-PSGPOAuditLogCsv {
                 Tier = $item.Tier
                 GpoName = $item.GpoName
                 GpoId = if ($item.GpoId) { $item.GpoId.ToString() } else { '' }
+                ObjectClass = $item.ObjectClass
+                ObjectName = $item.ObjectName
                 Check = $item.Check
                 ImportedBy = $item.ImportedBy
                 Details =if ($item.Details -and $item.Details.Count) { ConvertTo-Json -InputObject $item.Details -Depth 5 -Compress } else { '' }
@@ -255,6 +279,9 @@ function Write-PSGPOAuditEntry {
         [Parameter(Mandatory)] [string]$Action,
         [Parameter(Mandatory)] [AllowEmptyString()] [string]$Target,
         [GPOToolsGpo]$Gpo,
+        # The class of the object changed (user, group, computer, organizationalUnit), and its name
+        [string]$ObjectClass,
+        [string]$ObjectName,
         [System.Collections.IDictionary]$Details = @{}
     )
 
@@ -272,6 +299,8 @@ function Write-PSGPOAuditEntry {
         Target = $Target
         GpoId = if ($Gpo) { $Gpo.Id.ToString() }
         GpoName = if ($Gpo) { $Gpo.DisplayName }
+        ObjectClass = if ($ObjectClass) { $ObjectClass }
+        ObjectName = if ($ObjectName) { $ObjectName }
         Tier = if ($Directory.AuditTier) { $Directory.AuditTier }
         # A copy: an add-on adds to it (its hook AuditEntry), not to the table of the caller.
         Details = [ordered]@{}
@@ -460,7 +489,7 @@ function Write-PSGPOAuditSystemLog {
 
     $id = $script:PSGPOAuditEventId["$($Entry.Action)"]
     if (-not $id) { $id = 1000 }
-    $on = @($Entry.GpoName, $Entry.Target | Where-Object { $_ }) -join ' - '
+    $on = @($Entry.GpoName, $Entry.ObjectName, $Entry.Target | Where-Object { $_ }) -join ' - '
     $text = "HGPM audit: $($Entry.Action) by $($Entry.Account) from $($Entry.Computer) on $($Entry.Domain): $on" + [Environment]::NewLine + (ConvertTo-Json -InputObject $Entry -Depth 5 -Compress)
     Write-PSGPOSystemLog -Level Information -EventId $id -Message $text
 }
@@ -750,6 +779,8 @@ function Read-PSGPOAuditFile {
                 Target = $read.Target
                 GpoId = if ($read.GpoId) { [guid]$read.GpoId }
                 GpoName = $read.GpoName
+                ObjectClass = $read.ObjectClass
+                ObjectName = $read.ObjectName
                 Tier = $read.Tier
                 Details = $read.Details
                 Check = $check

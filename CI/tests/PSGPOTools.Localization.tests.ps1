@@ -25,6 +25,39 @@ InModuleScope -ModuleName HGPM {
                 'Number', 'Boolean', 'Accounts', 'Audit', 'Text', 'Choice', 'MultiText', 'Bitmask', 'RegistryValue') {
                 [void]$Keys.Add($Key)
             }
+            # Those of the consoles of the objects: the actions, checks and
+            # tiers of the audit log, the classes of the objects.
+            foreach ($Key in $script:PSGPOAuditActionText.Values) { [void]$Keys.Add($Key) }
+            foreach ($Texts in $script:PSGPOAuditCheckText.Values) { foreach ($Key in $Texts) { [void]$Keys.Add($Key) } }
+            foreach ($Key in $script:PSGPOObjectClassText.Values) { [void]$Keys.Add($Key) }
+            [void]$Keys.Add('Unassigned')
+            # The DHCP: the columns of each kind of node, the states of a scope, the levels and
+            # names of the options.
+            foreach ($Kind in 'Root', 'Server', 'Scope', 'Pool', 'Leases', 'Reservations', 'Policies', 'Definitions', 'Classes', 'Options') { foreach ($Key in (Get-PSGPODhcpColumn -Kind $Kind)) { if ($Key) { [void]$Keys.Add($Key) } } }
+            foreach ($Key in 'Active', 'Inactive', 'Server', 'Scope', 'Reservation') { [void]$Keys.Add($Key) }
+            # The sites: the columns of each kind of node.
+            foreach ($Kind in 'Root', 'Sites', 'Transports', 'Transport', 'Subnets', 'Site', 'Servers', 'Server', 'NtdsSettings') { foreach ($Key in (Get-PSGPOSiteColumn -Kind $Kind)) { if ($Key) { [void]$Keys.Add($Key) } } }
+            foreach ($Definition in $script:PSGPODhcpOptionDefinition) { [void]$Keys.Add($Definition.Name) }
+            # The checks of the settings of a PSO, said in the language of the interface
+            # (Test-PSGPOPasswordPolicy -Localized).
+            $Checks = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..' '..' 'Code' 'Functions' 'Private' 'PSGPOPasswordPolicy.ps1')
+            foreach ($Match in [regex]::Matches($Checks, "\`$problems\.Add\('((?:[^']|'')+)'\)")) { [void]$Keys.Add($Match.Groups[1].Value.Replace("''", "'")) }
+            # The names of the pages of the properties and the labels of their fields, translated by
+            # the window, and the words of the values the pages give by a value.
+            foreach ($Class in 'user', 'contact', 'group', 'computer', 'organizationalUnit', 'container') {
+                $Attributes = [System.Collections.Generic.Dictionary[string, object[]]]::new([System.StringComparer]::OrdinalIgnoreCase)
+                $Attributes['objectClass'] = [object[]]@('top', $Class)
+                # A computer with LAPS: its page.
+                if ($Class -eq 'computer') { $Attributes['msLAPS-PasswordExpirationTime'] = [object[]]@('0') }
+                foreach ($Page in New-PSGPOPropertyPage -Attributes $Attributes -DomainName 'corp.contoso.com' -Protected $true) {
+                    [void]$Keys.Add($Page.Name)
+                    # The page Attributes shows the names of the attributes as they are.
+                    if ($Page.Name -ne 'Attributes') { foreach ($Field in $Page.Fields) { [void]$Keys.Add($Field.Label) } }
+                }
+            }
+            foreach ($Key in 'Attribute', 'Value', 'Attributes', 'Global', 'Domain Local', 'Universal', 'Security', 'Distribution', 'Workstation or server', 'Domain controller', 'Read-only domain controller') {
+                [void]$Keys.Add($Key)
+            }
         }
         AfterAll { $null = Set-PSGPOLanguage -Language 'en-US' }
 
@@ -47,7 +80,10 @@ InModuleScope -ModuleName HGPM {
 
         It 'Parses the windows once translated in <Language>' -ForEach $Languages {
             $null = Set-PSGPOLanguage -Language $Language
-            foreach ($Xaml in (Get-PSGPOManagerWindowXaml), (Get-PSGPOPasswordPolicyWindowXaml), (Get-PSGPOPasswordPolicyEditorXaml), (Get-PSGPOLauncherWindowXaml), (Get-PSGPOWmiFilterCreatorWindowXaml), (Get-PSGPOPolicyAnalyzerWindowXaml), (Get-PSGPOAuditLogWindowXaml)) {
+            # The function of each window that takes no parameter (Get-PSGPO...Xaml).
+            $Functions = @(Get-Command -Name 'Get-PSGPO*WindowXaml', 'Get-PSGPO*ConsoleXaml', 'Get-PSGPO*EditorXaml' -CommandType Function)
+            $Functions.Count | Should -BeGreaterThan 30
+            foreach ($Xaml in @($Functions | ForEach-Object { & $_ })) {
                 { [xml](ConvertTo-PSGPOLocalizedXaml -Xaml $Xaml) } | Should -Not -Throw
             }
         }
