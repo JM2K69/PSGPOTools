@@ -346,13 +346,26 @@ jobs:
         shell: pwsh
         run: ./CI/Install-CIModule.ps1 -Name Pester -RequiredVersion 6.2.0
 
-      - name: Install Kea, ISC dhcpd and the RPC client of Samba
+      - name: Install Kea, ISC dhcpd, the RPC client of Samba and msitools
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y kea-dhcp4-server kea-ctrl-agent isc-dhcp-server python3-samba
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y kea-dhcp4-server kea-ctrl-agent isc-dhcp-server python3-samba msitools
           sudo systemctl stop kea-ctrl-agent kea-dhcp4-server isc-dhcp-server 2>/dev/null || true
           kea-dhcp4 -V | head -n 1
           mkdir -p /tmp/hgpm-ci
+
+      - name: Cache the package of the ADMX files
+        # The package of Microsoft (an .msi): downloaded once for each package pinned.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/package
+          key: admx-${{ runner.os }}-${{ hashFiles('HGPM/Resources/PolicyDefinitions.json') }}
+
+      - name: Get the ADMX files of Windows
+        # Not in the repository (the files of Microsoft): installed from the package it pins,
+        # checked, as Install-PSGPOAdmx does for a user.
+        shell: pwsh
+        run: ./CI/Get-AdmxSource.ps1
 
       - name: Two dummy interfaces
         run: |
