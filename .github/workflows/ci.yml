@@ -214,7 +214,8 @@ jobs:
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get update
           # samba-ad-dc: the services of a domain controller, the KDC included (Ubuntu splits them out).
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y samba samba-ad-dc samba-dsdb-modules samba-vfs-modules smbclient python3-samba krb5-user libsasl2-modules-gssapi-mit ldb-tools msitools
+          # bind9-dnsutils: dig, the answers of the DNS server checked against what LDAP wrote.
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y samba samba-ad-dc samba-dsdb-modules samba-vfs-modules smbclient python3-samba krb5-user libsasl2-modules-gssapi-mit ldb-tools bind9-dnsutils msitools
           sudo systemctl disable --now smbd nmbd winbind samba-ad-dc 2>/dev/null || true
 
       - name: Cache the package of the ADMX files
@@ -240,9 +241,13 @@ jobs:
           # LDAP over SASL GSSAPI keeps the name of the server (no reverse lookup of its address).
           echo 'SASL_NOCANON on' | sudo tee -a /etc/ldap/ldap.conf
           sudo rm -f /etc/samba/smb.conf
-          sudo samba-tool domain provision --realm=CI.TEST --domain=CI --server-role=dc --dns-backend=NONE \
-            --host-name=dc --host-ip="$ip" --use-rfc2307 --adminpass="$CI_ADMIN_PASSWORD"
-          # No DNS on the runner: the KDC is named, not looked up.
+          # The DNS server of Samba (the zones of the domain in DomainDnsZones and ForestDnsZones,
+          # the tests of the DNS), on the address of the runner only: the resolver of the system
+          # keeps 127.0.0.53.
+          sudo samba-tool domain provision --realm=CI.TEST --domain=CI --server-role=dc --dns-backend=SAMBA_INTERNAL \
+            --host-name=dc --host-ip="$ip" --use-rfc2307 --adminpass="$CI_ADMIN_PASSWORD" \
+            --option="interfaces=$ip" --option="bind interfaces only=yes"
+          # The KDC named, not looked up in the DNS.
           sudo tee /etc/krb5.conf >/dev/null <<'KRB5'
           [libdefaults]
               default_realm = CI.TEST
@@ -279,6 +284,13 @@ jobs:
           kvno ldap/dc.ci.test
           klist
 
+      - name: Make the test OU
+        # OU=OADUC Tests, as on the labs: the tests of the objects make their units, groups and
+        # accounts below it. Made over LDAP by the administrator, so that its owner is Domain Admins.
+        run: |
+          samba-tool ou add 'OU=OADUC Tests' -H ldap://dc.ci.test --use-kerberos=required
+          dig +short SRV _ldap._tcp.ci.test @dc.ci.test
+
       - name: Read the domain once
         # What the tests need first: a clear error here rather than in each test.
         shell: pwsh
@@ -298,7 +310,7 @@ jobs:
       - name: Test against the domain
         # -Command, not -File: -File passes the list of test files as separate arguments.
         # What this job is for must run: a variable misnamed would skip it, green.
-        run: pwsh -NoProfile -Command "./CI/Invoke-Tests.ps1 -NoBuild -Path ./CI/tests/PSGPOTools.Ldap.tests.ps1, ./CI/tests/PSGPOTools.RegistryPol.tests.ps1 -OutputPath TestResults-samba.xml -RequireRun 'Get-PSGPODirectory against a domain controller', 'Scripts of the lab', 'Approval written to a domain controller', 'Changes written to a domain controller', 'Fine-grained password policies written to a domain controller'"
+        run: pwsh -NoProfile -Command "./CI/Invoke-Tests.ps1 -NoBuild -Path ./CI/tests/PSGPOTools.Ldap.tests.ps1, ./CI/tests/PSGPOTools.LdapObject.tests.ps1, ./CI/tests/PSGPOTools.RegistryPol.tests.ps1 -OutputPath TestResults-samba.xml -RequireRun 'Get-PSGPODirectory against a domain controller', 'Objects of the domain against a domain controller', 'Scripts of the lab', 'Approval written to a domain controller', 'Changes written to a domain controller', 'Fine-grained password policies written to a domain controller'"
 
       - name: Upload test results
         if: always()
@@ -306,3 +318,162 @@ jobs:
         with:
           name: test-results-samba-${{ matrix.image }}
           path: TestResults-samba.xml
+
+  test-dhcp:
+    # The tests against DHCP servers: Kea over the REST API of its control agent, ISC dhcpd over
+    # OMAPI and its files, on dummy interfaces of the runner (no client of a network asks them).
+    # The DHCP server of Windows is checked on the labs only.
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PSGPOTOOLS_TEST_KEA_URI: http://127.0.0.1:8000/
+      PSGPOTOOLS_TEST_KEA_PASSWORD_FILE: /tmp/hgpm-ci/kea-api-password
+      PSGPOTOOLS_TEST_ISC_HOST: 127.0.0.1
+      PSGPOTOOLS_TEST_ISC_KEY_FILE: /tmp/hgpm-ci/omapi-secret
+      PSGPOTOOLS_TEST_ISC_CONFIGURATION: /etc/dhcp/dhcpd.conf
+      PSGPOTOOLS_TEST_ISC_LEASES: /var/lib/dhcp/dhcpd.leases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the module
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module
+          path: HGPM
+
+      - name: Install Pester
+        shell: pwsh
+        run: ./CI/Install-CIModule.ps1 -Name Pester -RequiredVersion 6.2.0
+
+      - name: Install Kea, ISC dhcpd and the RPC client of Samba
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y kea-dhcp4-server kea-ctrl-agent isc-dhcp-server python3-samba
+          sudo systemctl stop kea-ctrl-agent kea-dhcp4-server isc-dhcp-server 2>/dev/null || true
+          kea-dhcp4 -V | head -n 1
+          mkdir -p /tmp/hgpm-ci
+
+      - name: Two dummy interfaces
+        run: |
+          sudo ip link add hgpm-kea0 type dummy
+          sudo ip addr add 192.168.250.1/24 dev hgpm-kea0
+          sudo ip link set hgpm-kea0 up
+          sudo ip link add hgpm-isc0 type dummy
+          sudo ip addr add 192.168.252.1/24 dev hgpm-isc0
+          sudo ip link set hgpm-isc0 up
+
+      - name: Configure and start Kea
+        # The scope of the tests of the labs: 192.168.250.0/24 named OADUC Tests, its router, the
+        # reservation 192.168.250.110, a lease added over the API (no client here). The password of
+        # the API in a file of its own; Kea writes its configuration back (config-write).
+        run: |
+          hook=$(find /usr/lib -name libdhcp_lease_cmds.so | head -n 1)
+          test -n "$hook" || { echo "The hook lease_cmds of Kea is not installed."; exit 1; }
+          owner=$(stat -c %U /var/lib/kea)
+          head -c 18 /dev/urandom | base64 | tr -d '\n' > /tmp/hgpm-ci/kea-api-password
+          sudo install -m 0640 -o root -g "$owner" /tmp/hgpm-ci/kea-api-password /etc/kea/kea-api-password
+          sudo tee /etc/kea/kea-dhcp4.conf >/dev/null <<EOF
+          {
+            "Dhcp4": {
+              "interfaces-config": { "interfaces": [ "hgpm-kea0" ] },
+              "control-socket": { "socket-type": "unix", "socket-name": "/run/kea/kea4-ctrl-socket" },
+              "lease-database": { "type": "memfile", "persist": true, "name": "/var/lib/kea/kea-leases4.csv" },
+              "hooks-libraries": [ { "library": "$hook" } ],
+              "valid-lifetime": 3600,
+              "subnet4": [ {
+                "id": 1,
+                "subnet": "192.168.250.0/24",
+                "pools": [ { "pool": "192.168.250.100 - 192.168.250.149" }, { "pool": "192.168.250.160 - 192.168.250.200" } ],
+                "user-context": { "name": "OADUC Tests" },
+                "option-data": [ { "name": "routers", "data": "192.168.250.1" } ],
+                "reservations": [ { "hw-address": "00:15:5d:00:fa:10", "ip-address": "192.168.250.110", "hostname": "oaduc-test-110" } ]
+              } ]
+            }
+          }
+          EOF
+          sudo tee /etc/kea/kea-ctrl-agent.conf >/dev/null <<'EOF'
+          {
+            "Control-agent": {
+              "http-host": "127.0.0.1",
+              "http-port": 8000,
+              "authentication": {
+                "type": "basic",
+                "realm": "kea-control-agent",
+                "clients": [ { "user": "kea-api", "password-file": "/etc/kea/kea-api-password" } ]
+              },
+              "control-sockets": { "dhcp4": { "socket-type": "unix", "socket-name": "/run/kea/kea4-ctrl-socket" } }
+            }
+          }
+          EOF
+          # config-write: Kea writes its configuration file as its own user. The profile of AppArmor
+          # of Ubuntu lets kea-dhcp4 read /etc/kea only: unloaded on this runner of the tests.
+          sudo chown "$owner" /etc/kea/kea-dhcp4.conf
+          sudo chmod g+w,o+rx /etc/kea
+          sudo chgrp "$owner" /etc/kea
+          for profile in usr.sbin.kea-dhcp4 usr.sbin.kea-ctrl-agent; do
+            if [ -f "/etc/apparmor.d/$profile" ]; then sudo apparmor_parser -R "/etc/apparmor.d/$profile" || true; fi
+          done
+          sudo systemctl start kea-dhcp4-server kea-ctrl-agent
+          for i in $(seq 1 30); do
+            if curl -sf -u "kea-api:$(cat /tmp/hgpm-ci/kea-api-password)" -H 'Content-Type: application/json' -d '{ "command": "version-get", "service": [ "dhcp4" ] }' http://127.0.0.1:8000/ >/dev/null; then break; fi
+            sleep 1
+          done
+          written=$(curl -s -u "kea-api:$(cat /tmp/hgpm-ci/kea-api-password)" -H 'Content-Type: application/json' \
+            -d '{ "command": "config-write", "service": [ "dhcp4" ] }' http://127.0.0.1:8000/)
+          echo "config-write: $written"
+          echo "$written" | grep -q '"result": 0' || { echo "Kea cannot write its configuration file."; exit 1; }
+          curl -s -u "kea-api:$(cat /tmp/hgpm-ci/kea-api-password)" -H 'Content-Type: application/json' \
+            -d '{ "command": "lease4-add", "service": [ "dhcp4" ], "arguments": { "ip-address": "192.168.250.120", "hw-address": "00:15:5d:00:fa:20", "hostname": "oaduc-test-lease" } }' \
+            http://127.0.0.1:8000/
+          echo
+          sudo systemctl --no-pager status kea-dhcp4-server kea-ctrl-agent | head -n 20
+
+      - name: Configure and start ISC dhcpd
+        # Its scope on the second dummy interface, OMAPI on 7911 with a key of its own (HMAC-MD5).
+        run: |
+          head -c 16 /dev/urandom | base64 | tr -d '\n' > /tmp/hgpm-ci/omapi-secret
+          sudo tee /etc/dhcp/dhcpd.conf >/dev/null <<EOF
+          # OADUC tests
+          authoritative;
+          default-lease-time 3600;
+          max-lease-time 86400;
+          omapi-port 7911;
+          key omapi_key { algorithm hmac-md5; secret "$(cat /tmp/hgpm-ci/omapi-secret)"; }
+          omapi-key omapi_key;
+
+          # OADUC Tests
+          subnet 192.168.252.0 netmask 255.255.255.0 {
+              range 192.168.252.100 192.168.252.149;
+              option routers 192.168.252.1;
+          }
+          EOF
+          if [ -f /etc/apparmor.d/usr.sbin.dhcpd ]; then sudo apparmor_parser -R /etc/apparmor.d/usr.sbin.dhcpd || true; fi
+          sudo mkdir -p /var/lib/dhcp && sudo touch /var/lib/dhcp/dhcpd.leases
+          # Kea holds the DHCP port 67 on this runner: dhcpd answers on 1067 (the tests use its OMAPI
+          # on 7911 and its files), started by itself, not by its service.
+          sudo dhcpd -4 -p 1067 -cf /etc/dhcp/dhcpd.conf -lf /var/lib/dhcp/dhcpd.leases -pf /run/dhcpd-hgpm.pid hgpm-isc0 || true
+          for i in $(seq 1 30); do
+            if sudo ss -ltn | grep -q ':7911 '; then break; fi
+            sleep 1
+          done
+          # Not started: what dhcpd says of its configuration, and its log.
+          if ! sudo ss -ltn | grep -q ':7911 '; then
+            sudo dhcpd -t -4 -cf /etc/dhcp/dhcpd.conf || true
+            sudo journalctl -t dhcpd --no-pager -n 60 || true
+            exit 1
+          fi
+          sudo chmod a+r /etc/dhcp/dhcpd.conf /var/lib/dhcp/dhcpd.leases
+          pgrep -a dhcpd
+
+      - name: Test against the DHCP servers
+        # -Command, not -File: -File passes the list of test files as separate arguments.
+        # What this job is for must run: a variable misnamed would skip it, green.
+        run: pwsh -NoProfile -Command "./CI/Invoke-Tests.ps1 -NoBuild -Path ./CI/tests/PSGPOTools.Dhcp.tests.ps1 -OutputPath TestResults-dhcp.xml -RequireRun 'Kea of the lab,ISC dhcpd of the lab'"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-dhcp
+          path: TestResults-dhcp.xml

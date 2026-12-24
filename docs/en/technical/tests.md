@@ -23,7 +23,12 @@ Invoke-Pester -Configuration $Config
 | `PSGPOTools.Delegation.tests.ps1` | the rights read from the directory |
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (mocked), and against a domain controller |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | the fine-grained password policies: the values of the directory, the checks, the PSO that applies and why, the commands |
-| `PSGPOTools.Gui.tests.ps1` | the real windows of both consoles (`-OnShown`), an error no handler caught |
+| `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | the users, groups, computers and containers: read, created, changed, moved, deleted, their accounts, passwords and members |
+| `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | the permissions of an object, the delegations and the roles, the LAPS passwords |
+| `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | the DNS zones and records, the DHCP servers, the sites of the forest, the entries of the naming contexts |
+| `PSGPOTools.Gui.tests.ps1` | the real windows of the GPO and PSO consoles, of the launcher and of the audit log (`-OnShown`), an error no handler caught |
+| `PSGPOTools.GuiConsole.tests.ps1` | the real windows of the other consoles: users and computers, delegation, DNS, DHCP, sites, directory editor, configuration |
+| `PSGPOTools.LdapObject.tests.ps1` | the objects, the DNS and the sites over LDAP, and against a domain controller |
 | `PSGPOTools.WindowCode.tests.ps1` | the code of the GPO console read as a syntax tree: each variable it reads is assigned or a control of its XAML |
 | `PSGPOTools.Health.tests.ps1` | the health of the GPOs and their replication between domain controllers (three simulated) |
 | `PSGPOTools.Posture.tests.ps1` | the security posture: the rights too wide in the directory and in SYSVOL, the Tier 0 and its groups, the findings to the log of the system |
@@ -75,6 +80,14 @@ The configuration of the domain is kept and written back byte for byte. On a lab
 `PSGPOTOOLS_TEST_TIER1_CCACHE` gives the ticket of a creator (`FILE:/tmp/krb5cc_tiers1`) instead of
 the password of the lab.
 
+The tests of the objects (`PSGPOTools.LdapObject.tests.ps1`) need the server only. They write in one
+organizational unit, `OU=OADUC Tests` of the domain, which must exist,
+in DNS zones and a site of their own named `oaduc-test-...`, and delete what they made. The tests of
+the DHCP need a server each: `PSGPOTOOLS_TEST_DHCP_WINDOWS` (Windows), `PSGPOTOOLS_TEST_KEA_URI` and
+`PSGPOTOOLS_TEST_KEA_PASSWORD_FILE` (Kea), `PSGPOTOOLS_TEST_ISC_HOST`,
+`PSGPOTOOLS_TEST_ISC_KEY_FILE`, `PSGPOTOOLS_TEST_ISC_CONFIGURATION` and `PSGPOTOOLS_TEST_ISC_LEASES`
+(ISC dhcpd); they write in the scope 192.168.250.0 of a lab only.
+
 ### What a job must run
 
 `CI/Invoke-Tests.ps1 -RequireRun` names the blocks (`Describe`, `Context`, wildcards) a run is
@@ -85,7 +98,7 @@ failed, skipped, not run) to the summary of its job on GitHub (`GITHUB_STEP_SUMM
 
 ## CI
 
-`.github/workflows/ci.yml` runs four jobs on each push to `master` and `main`, and on each pull request
+`.github/workflows/ci.yml` runs five jobs on each push to `master` and `main`, and on each pull request
 (with the rights to read the repository only; the actions pinned to a commit, Pester, PSScriptAnalyzer
 and the site generator to a version):
 
@@ -94,7 +107,8 @@ and the site generator to a version):
 | `build` | builds the module once (`CI/03_Build.ps1`), checks its manifest is the one of the repository, and gives it to the other jobs (the artifact `module`): they test this one, and the release publishes it |
 | `test` | builds the module again on Windows and checks it is the same bytes (the build is reproducible), PSScriptAnalyzer on `Code/` (`PSScriptAnalyzerSettings.psd1`: no error, no warning), then every test on `windows-latest`; the windows must run (`-RequireRun`) |
 | `test-linux` | every test on `ubuntu-latest` (Avalonia on Xvfb); the windows must run |
-| `test-samba` | the tests that write to a domain, against a Samba AD DC provisioned on the runner (`CI.TEST`), with a Kerberos ticket of its administrator; the reading of the domain, the scripts of the lab, the approval, the changes and the password policies must run |
+| `test-samba` | the tests that write to a domain, against a Samba AD DC provisioned on the runner (`CI.TEST`), with a Kerberos ticket of its administrator; the reading of the domain, the scripts of the lab, the approval, the changes, the password policies and the objects must run |
+| `test-dhcp` | the tests against DHCP servers installed on the runner: Kea over the REST API of its control agent, ISC dhcpd over OMAPI and its files; both must run (the DHCP server of Windows is checked on the labs only) |
 
 The page of each public command (`docs/<language>/reference/commands/`, and its entry in the menu) is
 written from its help by `CI/Update-CommandReference.ps1`, after `CI/03_Build.ps1`; the first `.LINK` of

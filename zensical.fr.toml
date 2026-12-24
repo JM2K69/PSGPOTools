@@ -3,7 +3,7 @@
 
 [project]
 site_name = "HGPM"
-site_description = "Console de gestion des stratégies de groupe pour Samba AD et Active Directory, sous Windows et Linux, en PowerShell 7 et Avalonia."
+site_description = "Consoles pour les stratégies de groupe, les utilisateurs et ordinateurs, le DNS et le DHCP de Samba AD et Active Directory, sous Windows et Linux, en PowerShell 7 et Avalonia."
 site_author = "JM2K69"
 site_url = "https://jm2k69.github.io/PSGPOTools/fr/"
 copyright = "&copy; JM2K69 and the HGPM contributors"
@@ -37,8 +37,22 @@ nav = [
       "features/delegation.md",
       "features/configuration.md",
     ] },
+    { "Utilisateurs et ordinateurs" = [
+      "features/users-and-computers.md",
+    ] },
     { "Paramètres de mot de passe" = [
       "features/password-policies.md",
+    ] },
+    { "Délégation et rôles" = [
+      "features/delegation-and-roles.md",
+    ] },
+    { "DNS et DHCP" = [
+      "features/dns.md",
+      "features/dhcp.md",
+    ] },
+    { "Sites et services, Éditeur de l'annuaire" = [
+      "features/sites-and-services.md",
+      "features/directory-editor.md",
     ] },
     # The tools of the launcher that are not consoles of the domain.
     { "Outils" = [

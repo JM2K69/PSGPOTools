@@ -34,6 +34,11 @@ The code that comes from it keeps that license and its notice:
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE.
 
+OADUC (Open Active Directory Users and Computers), a work derived from HGPM, Copyright
+2026 JM2K69, Apache License, Version 2.0 (https://github.com/JM2K69/OADUC), was merged
+into HGPM: the consoles and the commands of the users and computers, the delegation, the
+DNS, the DHCP, the sites and the directory entries come from it, renamed.
+
 Third-party components shipped with HGPM, under their own licenses:
 
 - Fluent UI System Icons (HGPM/Resources/Icons), Copyright (c) 2020 Microsoft

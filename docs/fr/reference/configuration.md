@@ -70,6 +70,23 @@ consoles antérieures à 0.1.14 ne le connaissent pas, et ignorent toute la conf
 | Réglage | Par défaut | |
 |---|---|---|
 | `View.ShowUnmanaged` | `$true` | chaque compte voit tout le domaine, comme GPMC : ce qu'il ne gère pas est grisé, en lecture seule ; `$false` : il ne voit que ce qu'il gère, et un compte sans délégation ne voit rien ([délégation](../features/delegation.md)) |
+| `View.HideUnmanagedFor` | vide | groupes dont les membres ne voient que ce qu'ils gèrent, le reste du domaine masqué, même quand les autres comptes le voient grisé (tiers 1, les groupes auxquels les rôles sont délégués), séparés par des virgules |
+
+La console des utilisateurs et des ordinateurs les lit pour un compte qui n'est pas administrateur
+du domaine : ce qu'il gère est lu dans les autorisations (voir
+[Ce que le compte gère](../features/users-and-computers.md#ce-que-le-compte-gere)). Le contrôleur
+de domaine refuse de toute façon ce que le compte ne peut pas modifier. Un compte qui voit le reste
+grisé peut le masquer lui-même, avec **Ce que je gère** dans l'en-tête de la console ; pour un
+membre d'un groupe de `View.HideUnmanagedFor`, ou chaque compte avec `View.ShowUnmanaged = $false`,
+il est enfoncé et ne peut pas être relâché. Les groupes sont des noms du domaine, comme ceux du
+journal d'audit ; un groupe que le domaine ne connaît pas est ignoré. Un administrateur du domaine
+voit toujours tout.
+
+```powershell
+View = @{
+    HideUnmanagedFor = 'AD-Tier1-Admins, GG-Paris-Helpdesk'
+}
+```
 
 ## Workflow
 
@@ -85,6 +102,64 @@ Le [workflow d'approbation](../workflows/approval.md).
 
 Les groupes sont des noms du domaine (`sAMAccountName`, avec ou sans `DOMAINE\`), ou des SID. Un
 nom inconnu du domaine bloque la création de GPO, plutôt que de donner de mauvais droits.
+
+## Password
+
+Les mots de passe que HGPM génère : `New-PSGPOPassword`, ainsi que la réinitialisation d'un mot de
+passe et les nouveaux comptes de la console. Chacun respecte la complexité d'un domaine et a au
+moins la longueur minimale de sa stratégie de mot de passe, quels que soient ces paramètres.
+
+| Paramètre | Défaut | |
+|---|---|---|
+| `Password.Kind` | `Password` | ce qui est généré : `Password`, des caractères aléatoires, ou `Passphrase`, des mots de la langue de l'interface (anglais ou français) avec une majuscule, séparés par des tirets, suivis d'un chiffre |
+| `Password.Length` | `16` | caractères d'un mot de passe, de 8 à 256 ; la longueur minimale du domaine quand elle est plus grande |
+| `Password.Words` | `6` | mots d'une phrase de passe, de 3 à 20, chacun pris dans une liste de 2048 (11 bits par mot) |
+| `Password.Symbols` | `$true` | un mot de passe contient des symboles (`!#%&*+-=?@_`), pas seulement des lettres et des chiffres |
+| `Password.ExcludeAmbiguous` | `$true` | les caractères qui se ressemblent sont exclus : `0` et `O`, `1`, `l` et `I` |
+
+## Delegation
+
+| Réglage | Par défaut | |
+|---|---|---|
+| `Delegation.Roles` | `@()` | les rôles du domaine : une table pour chacun, son `Name`, sa `Description`, ses `Tasks` (les noms de `Get-PSGPODelegationTask`) et ses `Permissions` (comme `Add-PSGPOObjectPermission` les décrit, sans `principal` : le compte est celui auquel le rôle est attribué) |
+
+La console [Délégation et rôles](../features/delegation-and-roles.md) et `New-`, `Set-` et
+`Remove-PSGPODelegationRole` les écrivent (un administrateur du domaine), les autres réglages tels
+qu'ils sont ; `Grant-PSGPODelegation -Role` les attribue. Un rôle a un nom qu'aucun autre rôle n'a,
+une tâche ou une autorisation au moins.
+
+```powershell
+Delegation = @{
+    Roles = @(
+        @{ Name = 'Support'; Description = 'Mots de passe et déverrouillage'; Tasks = @('ResetUserPasswords', 'UnlockUsers')
+           Permissions = @(@{ rights = 'ReadProperty', 'WriteProperty'; objectType = 'telephoneNumber'; appliesTo = 'Descendants'; inheritedObjectType = 'user' }) }
+        @{ Name = 'Techniciens postes'; Tasks = @('ManageComputers', 'ReadLapsPasswords', 'ExpireLapsPasswords') }
+    )
+}
+```
+
+## Dhcp
+
+| Paramètre | Par défaut | |
+|---|---|---|
+| `Dhcp.Servers` | `@()` | les serveurs DHCP Kea et ISC dhcpd du domaine, une table pour chacun : son `Name` (affiché par les consoles) et son `Kind`, `Kea` (son `Uri`, l'adresse de l'API REST de son agent de contrôle, et son `UserName` quand l'API en demande un) ou `Isc` (son `Host` et son `Port` pour OMAPI, 7911 par défaut, le `KeyName` de sa clé OMAPI, le `ConfigurationPath` de son `dhcpd.conf` et le `LeasesPath` de son `dhcpd.leases`, sur un partage que les consoles lisent) |
+
+Les serveurs DHCP de Windows n'y sont pas : ce sont ceux autorisés dans le domaine. Les secrets n'y
+sont jamais : la console du [DHCP](../features/dhcp.md) demande le mot de passe de l'API de Kea et le
+secret de la clé OMAPI, `Get-PSGPODhcpServer` les prend (`-KeaCredential`, `-OmapiKey`), gardés pour
+la session seulement ; un paramètre que HGPM ne connaît pas est refusé. `Register-PSGPODhcpServer` et
+`Unregister-PSGPODhcpServer` les écrivent (un administrateur du domaine), les autres paramètres tels
+qu'ils sont.
+
+```powershell
+Dhcp = @{
+    Servers = @(
+        @{ Name = 'Kea Lyon'; Kind = 'Kea'; Uri = 'http://kea1.corp.contoso.com:8000/'; UserName = 'kea-api' }
+        @{ Name = 'ISC Lille'; Kind = 'Isc'; Host = 'isc1.corp.contoso.com'; KeyName = 'omapi_key'
+           ConfigurationPath = '\\isc1\dhcp\dhcpd.conf'; LeasesPath = '\\isc1\dhcp\dhcpd.leases' }
+    )
+}
+```
 
 ## AddOns
 

@@ -49,6 +49,26 @@ tip says why), without a domain, and for a directory that cannot be written.
 
 ![The Settings window](../assets/screenshots/09-configuration-window.png)
 
+## A window of its own { #configuration-window }
+
+The tile **Configuration** of the [launcher](launcher.md), or `Show-ConfigurationAvalonia`, opens the
+same window without the console of the GPOs:
+
+```powershell
+Show-ConfigurationAvalonia -Server dc.hardenbox.labo
+```
+
+- **Add groups...** chooses groups of the domain for a setting that holds names of groups (the
+  approvers and the creators of the workflow, the tiers of the audit log, `View.HideUnmanagedFor`),
+  added to the names already there.
+- An account that is not an administrator of the domain sees the settings and saves nothing.
+- The roles (`Delegation.Roles`, defined by [Delegation and Roles](delegation-and-roles.md)), the
+  servers of [DHCP](dhcp.md) (`Dhcp.Servers`) and the settings of the add-ons are not listed, and are
+  kept as they are.
+
+The consoles open take the configuration saved when they read the domain again (**Refresh**).
+
+![The configuration of the domain](../assets/screenshots/134-configuration.png)
 
 ## When it is read
 

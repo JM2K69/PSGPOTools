@@ -25,113 +25,6 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'Samba and Kerberos configuration' {
-        It 'Reads the [global] parameters of smb.conf with normalized names' {
-            $File = Write-TestFile 'smb.conf' @'
-# Global parameters
-[global]
-	netbios name = DC
-	Server Role = active directory domain controller
-	realm = hardenbox.labo
-	; a comment
-	dns forwarder = 1.1.1.1 \
-	    1.0.0.1
-	idmap_ldb:use rfc2307 = yes
-
-[sysvol]
-	path = /var/lib/samba/sysvol
-	realm = not.global
-'@
-            $Config = Read-PSGPOSambaConfig -Path $File
-            $Config['serverrole'] | Should -Be 'active directory domain controller'
-            $Config['realm'] | Should -Be 'hardenbox.labo'
-            $Config['dnsforwarder'] | Should -Be '1.1.1.1 1.0.0.1'
-            $Config['netbiosname'] | Should -Be 'DC'
-            $Config.ContainsKey('path') | Should -BeFalse
-        }
-
-        It 'Returns nothing for a missing smb.conf' {
-            (Read-PSGPOSambaConfig -Path (Join-Path $TestDrive 'none.conf')).Count | Should -Be 0
-        }
-
-        It 'Reads the default realm of krb5.conf' {
-            $File = Write-TestFile 'krb5.conf' @'
-[realms]
-    default_realm = NOT.THIS
-[libdefaults]
-    default_realm = HARDENBOX.LABO
-    dns_lookup_kdc = true
-'@
-            Get-PSGPOKerberosDefaultRealm -Path $File | Should -Be 'HARDENBOX.LABO'
-            Get-PSGPOKerberosDefaultRealm -Path (Join-Path $TestDrive 'none.conf') | Should -BeNullOrEmpty
-        }
-
-        It 'Detects a Samba domain controller (<Role>)' -ForEach @(
-            @{ Role = 'active directory domain controller' }
-            @{ Role = 'Active Directory Domain Controller' }
-            @{ Role = 'dc' }
-        ) {
-            $Smb = Write-TestFile 'smb-dc.conf' "[global]`n server role = $Role`n realm = HARDENBOX.LABO"
-            $Result = Resolve-PSGPOUnixPlatform -SmbConfPath $Smb -Krb5ConfPath (Join-Path $TestDrive 'none.conf')
-            $Result.IsDomainController | Should -BeTrue
-            $Result.DomainControllerType | Should -Be 'Samba'
-            $Result.Realm | Should -Be 'HARDENBOX.LABO'
-            $Result.DomainName | Should -Be 'hardenbox.labo'
-        }
-
-        It 'Detects a domain member, its realm from smb.conf or else from krb5.conf' {
-            $Member = Write-TestFile 'smb-member.conf' "[global]`n security = ads`n realm = corp.contoso.com"
-            $Krb5 = Write-TestFile 'krb5-other.conf' "[libdefaults]`n default_realm = OTHER.LAN"
-            $Result = Resolve-PSGPOUnixPlatform -SmbConfPath $Member -Krb5ConfPath $Krb5
-            $Result.IsDomainController | Should -BeFalse
-            $Result.DomainName | Should -Be 'corp.contoso.com'
-
-            $Result = Resolve-PSGPOUnixPlatform -SmbConfPath (Join-Path $TestDrive 'none.conf') -Krb5ConfPath $Krb5
-            $Result.Realm | Should -Be 'OTHER.LAN'
-            $Result.DomainName | Should -Be 'other.lan'
-
-            $Result = Resolve-PSGPOUnixPlatform -SmbConfPath (Join-Path $TestDrive 'none.conf') -Krb5ConfPath (Join-Path $TestDrive 'none.conf')
-            $Result.DomainName | Should -BeNullOrEmpty
-        }
-    }
-
-    Describe 'Get-PSGPOPlatform' {
-        AfterAll { $script:PSGPOPlatform = $null }
-
-        It 'Detects the operating system of this computer and keeps the result in the module scope' {
-            $Platform = Get-PSGPOPlatform -Force
-            $Platform | Should -BeOfType ([GPOToolsPlatform])
-            $Platform.OperatingSystem | Should -Be $(if ($IsWindows) { 'Windows' } elseif ($IsMacOS) { 'MacOS' } else { 'Linux' })
-            $Platform.ComputerName | Should -Be ([Environment]::MachineName)
-            $script:PSGPOPlatform | Should -Be $Platform
-            Get-PSGPOPlatform | Should -Be $Platform -Because 'the platform is detected once'
-            Get-PSGPOPlatform -Force | Should -Not -Be $Platform
-        }
-
-        It 'Finds the LDAP library, or says what to install' {
-            $Platform = Get-PSGPOPlatform -Force
-            if ($Platform.LdapAvailable) { $Platform.LdapUnavailableReason | Should -BeNullOrEmpty }
-            else { $Platform.LdapUnavailableReason | Should -BeLike '*libldap*' }
-            if ($IsWindows) { $Platform.LdapAvailable | Should -BeTrue }
-        }
-
-        It 'Reads the system description and the addresses of this computer' {
-            $Platform = Get-PSGPOPlatform -Force
-            $Platform.OperatingSystemDescription | Should -Be ([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)
-            foreach ($Address in $Platform.IPAddresses) {
-                [System.Net.IPAddress]::Parse($Address) | Should -Not -BeNullOrEmpty
-                [System.Net.IPAddress]::IsLoopback([System.Net.IPAddress]::Parse($Address)) | Should -BeFalse
-                $Address | Should -Not -BeLike 'fe80:*'
-            }
-        }
-
-        It 'Describes the platform in one line' {
-            $Platform = [GPOToolsPlatform]@{ ComputerName = 'dc'; OperatingSystem = 'Linux'; DomainName = 'hardenbox.labo'; IsDomainController = $true; DomainControllerType = 'Samba' }
-            "$Platform" | Should -Be 'dc (Linux, Samba domain controller of hardenbox.labo)'
-            "$([GPOToolsPlatform]@{ ComputerName = 'pc'; OperatingSystem = 'Windows' })" | Should -Be 'pc (Windows, not in a domain)'
-        }
-    }
-
     Describe 'Directory read over LDAP' {
         BeforeAll {
             $Directory = New-TestLdapDirectory
@@ -275,17 +168,6 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'Directory service of the domain controller' {
-        It 'Is <Expected> for the vendor name "<Vendor>"' -ForEach @(
-            @{ Vendor = 'Samba Team (https://www.samba.org)'; Expected = 'Samba AD' }
-            @{ Vendor = ''; Expected = 'Active Directory' }
-            @{ Vendor = $null; Expected = 'Active Directory' }
-        ) {
-            [GPOToolsLdapDirectory]::GetServerType($Vendor) | Should -Be $Expected
-        }
-
-    }
-
     Describe 'Commands of the system' {
         BeforeAll {
             $Pwsh = (Get-Process -Id $PID).Path
@@ -323,24 +205,7 @@ InModuleScope -ModuleName HGPM {
 
     }
 
-    Describe 'LDAP errors' {
-        It 'Explains <Case>' -ForEach @(
-            @{ Case = 'wrong credentials'; Code = 49; Expected = '*user name or the password is wrong*' }
-            @{ Case = 'an unreachable server'; Code = 81; Expected = '*cannot be reached*dc.test*port 389*' }
-            @{ Case = 'a refused weak authentication'; Code = 8; Expected = '*stronger authentication*-UseSsl*' }
-        ) {
-            Add-Type -AssemblyName System.DirectoryServices.Protocols
-            $Exception = [System.DirectoryServices.Protocols.LdapException]::new($Code, 'server message')
-            Get-PSGPOLdapErrorMessage -Exception $Exception -Server 'dc.test' -Port 389 | Should -BeLike "LDAP connection to dc.test:389 failed: server message $Expected"
-        }
-
-        It 'Refuses to send a password over plain LDAP outside Windows' -Skip:$IsWindows {
-            $Credential = [pscredential]::new('administrator', (ConvertTo-SecureString 'not-used' -AsPlainText -Force))
-            { New-PSGPOLdapConnection -Server 'dc.test' -Credential $Credential } | Should -Throw -ExpectedMessage '*only sent over LDAPS*-UseSsl*kinit administrator*'
-        }
-    }
-
-    Describe 'Get-PSGPODirectory against a domain controller' -Skip:(-not $LdapServer) {
+    Describe 'Objects of the domain against a domain controller' -Skip:(-not $LdapServer) {
         BeforeAll {
             $Directory = Get-PSGPODirectory -SkipGpo -Server $env:PSGPOTOOLS_TEST_LDAP_SERVER
         }
@@ -853,7 +718,7 @@ InModuleScope -ModuleName HGPM {
                 $Group.Scope | Should -Be ([GPOToolsGroupScope]::DomainLocal)
                 $Group.IsSecurity | Should -BeFalse
                 $Computer = New-PSGPOComputer -Directory $Read -Path $Unit -Name 'oaduc-test-pc'
-                $Computer.SamAccountName | Should -Be 'HGPM-TEST-PC$'
+                $Computer.SamAccountName | Should -Be 'OADUC-TEST-PC$'
                 $Contact = New-PSGPOContact -Directory $Read -Path $Unit -Name 'HGPM Test Contact' -EmailAddress 'contact@example.com'
                 $Contact | Should -BeOfType ([GPOToolsContact])
                 @(Get-PSGPOObject -Directory $Read -Container $Unit).Count | Should -Be 4

@@ -2049,7 +2049,7 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             @($Windows | Get-PSGPODhcpOptionDefinition -Custom).Name | Should -Not -Contain 'HGPM Test Option'
         }
 
-        # What Windows wrote itself (.dev/lab-dhcp/win-dhcp-ref.ps1 -Mode Create on the server) read
+        # What Windows wrote itself (the reference scopes, made on the server with its own tools) read
         # by HGPM; the same written by HGPM as mirrors, that the script compares as Windows reads
         # them (-Mode Show), kept with PSGPOTOOLS_TEST_DHCP_KEEP_MIRROR.
         It 'Reads the policies, classes and definitions Windows wrote, and writes the same as mirrors' -Skip:(-not $env:PSGPOTOOLS_TEST_DHCP_REFERENCE) {

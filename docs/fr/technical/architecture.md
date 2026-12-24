@@ -16,7 +16,8 @@ HGPM/
   HGPM.psm1           construit : les classes, puis les fonctions privées et publiques (jamais modifié à la main)
   Resources/          Configuration.psd1, Preferences.json, AvaloniaPackages.json, Icons/
   Avalonia/           Get-AvaloniaBinaries.ps1, et bin/ (le runtime, non versionné)
-  Samples/            Directory.sample.json, PasswordPolicy.sample.json (les environnements de démonstration)
+  Samples/            Directory.sample.json (les GPO), UsersAndComputers.sample.json (les objets, le DNS,
+                      le DHCP, les sites), PasswordPolicy.sample.json : les environnements de démonstration
 docs/                 cette documentation (en, fr, assets)
 ```
 
@@ -74,10 +75,18 @@ Les stratégies de mot de passe affinées suivent le même modèle, sans les GPO
 `GPOToolsPasswordPolicyStore` contient les PSO (`GPOToolsPasswordPolicy`), la stratégie de mot de
 passe du domaine et, en mémoire, les utilisateurs et groupes (`GPOToolsPasswordAccount`) ; ses
 méthodes `NewPolicy`, `SetPolicy`, `RemovePolicy`, `AddSubject`, `RemoveSubject` vérifient, puis
-appellent `Save*`. `GPOToolsLdapPasswordPolicyStore` (`Connect-PSGPOPasswordPolicyStore`, utilisé
+appellent `Save*`. `GPOToolsLdapPasswordPolicyStore` (`Get-PSGPOPasswordPolicyStore`, utilisé
 par `Show-PSOManagerAvalonia` et les commandes) les écrit en LDAP. `Resolve-PSGPOPasswordPolicy`
 ordonne les PSO qui concernent un compte, avec les groupes que compte chaque contrôleur de domaine
 ([LDAP](ldap.md#strategies-de-mot-de-passe-affinees)).
+
+Les objets du domaine sont dans le même annuaire, dans `GPOToolsAdDirectory`, la classe dont hérite
+`GPOToolsDirectory` : les conteneurs (`GPOToolsContainer`), les utilisateurs, groupes, ordinateurs et
+contacts (`GPOToolsObject` et ses classes), leurs propriétés, autorisations, délégations et rôles, les
+zones DNS et les sites. `GPOToolsLdapDirectory` les écrit en LDAP. `Get-PSGPODirectory -SkipGpo` lit le
+domaine sans ses GPO : les consoles et les commandes des objets n'en ont pas besoin. Un serveur DHCP est
+un objet à part (`GPOToolsDhcpServer`), avec une classe par sorte de serveur : Windows (RPC), Kea (son
+API REST) et ISC dhcpd (OMAPI et ses fichiers).
 
 ### La plateforme
 
@@ -93,6 +102,9 @@ bibliothèque LDAP. Chaque opération prend ensuite le chemin de sa plateforme :
 | Créer et supprimer des GPO | `New-GPO`, `Remove-GPO` (RSAT) | `samba-tool gpo create / del` |
 | Liens, statut, filtrage de sécurité, workflow | LDAP | LDAP |
 | Stratégies de mot de passe affinées | LDAP | LDAP |
+| Objets, autorisations, zones DNS, sites | LDAP | LDAP |
+| Mots de passe Windows LAPS, chiffrés | DPAPI-NG du système | la clé du domaine, demandée en RPC (bindings Python de Samba) |
+| Le serveur DHCP de Windows | RPC (`dhcpsapi.dll`) | RPC (bindings Python de Samba) |
 
 ## Principes
 

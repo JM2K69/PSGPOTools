@@ -6,7 +6,7 @@
 
 [project]
 site_name = "HGPM"
-site_description = "Group Policy management console for Samba AD and Active Directory, on Windows and Linux, in PowerShell 7 and Avalonia."
+site_description = "Consoles for the Group Policies, the users and computers, the DNS and the DHCP of Samba AD and Active Directory, on Windows and Linux, in PowerShell 7 and Avalonia."
 site_author = "JM2K69"
 site_url = "https://jm2k69.github.io/PSGPOTools/en/"
 copyright = "&copy; JM2K69 and the HGPM contributors"
@@ -40,8 +40,22 @@ nav = [
       "features/delegation.md",
       "features/configuration.md",
     ] },
+    { "Users and Computers" = [
+      "features/users-and-computers.md",
+    ] },
     { "Password Settings" = [
       "features/password-policies.md",
+    ] },
+    { "Delegation and Roles" = [
+      "features/delegation-and-roles.md",
+    ] },
+    { "DNS and DHCP" = [
+      "features/dns.md",
+      "features/dhcp.md",
+    ] },
+    { "Sites and Services, Directory Editor" = [
+      "features/sites-and-services.md",
+      "features/directory-editor.md",
     ] },
     # The tools of the launcher that are not consoles of the domain.
     { "Tools" = [

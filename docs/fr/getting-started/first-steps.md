@@ -8,9 +8,9 @@ Start-HGPM
 ```
 
 [Le lanceur](../features/launcher.md) a une tuile pour chaque outil de HGPM : Gestion de stratégie
-de groupe, Paramètres de mot de passe, Créateur de filtres WMI, Policy Analyzer et Journal
-d'audit. Un clic ouvre
-l'outil sur le domaine de l'ordinateur, dans la langue choisie dans sa liste. Chaque outil est aussi
+de groupe, Utilisateurs et ordinateurs, Paramètres de mot de passe, Délégation et rôles, Gestionnaire
+DNS, DHCP, Sites et services, Éditeur de l'annuaire, Créateur de filtres WMI, Policy Analyzer, Journal
+d'audit et Configuration. Un clic ouvre l'outil sur le domaine de l'ordinateur, dans la langue choisie dans sa liste. Chaque outil est aussi
 une commande, qui prend les paramètres que la tuile ne donne pas, comme ci-dessous.
 
 ![Le lanceur](../assets/screenshots/56-launcher.fr.png)
@@ -81,7 +81,7 @@ l'arborescence, et son info-bulle donne le dossier d'où viennent les fichiers A
 
 ## La console des stratégies de mot de passe
 
-`Show-PSOManagerAvalonia` ouvre la deuxième console de HGPM, pour les stratégies de mot de passe
+`Show-PSOManagerAvalonia` ouvre la console de HGPM pour les stratégies de mot de passe
 affinées (PSO) du domaine, comme le Centre d'administration Active Directory : les mêmes `-Server`,
 `-Credential`, `-UseSsl` et `-Language`.
 

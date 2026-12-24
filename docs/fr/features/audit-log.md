@@ -29,7 +29,8 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
 | **Heure** | quand, à l'heure de l'ordinateur (le journal garde l'UTC) |
 | **Compte** | le compte de l'annuaire qui a fait la modification |
 | **Action** | quoi, par son nom : *GPO créée*, *Lien modifié*, *Paramètres d'une GPO enregistrés*, *GPO approuvée*... |
-| **GPO ou objet** | la GPO, sinon l'UO, le domaine ou la configuration |
+| **GPO ou objet** | la GPO, sinon l'objet (un utilisateur, un groupe, une UO, une zone DNS...), le domaine ou la configuration |
+| **Type** | GPO, ou la classe de l'objet : utilisateur, groupe, ordinateur, unité d'organisation... |
 | **Tier** | le dossier du journal central où elle est : Tier 0, 1, 2, Sans tier |
 | **Vérification** | si la modification est celle que son compte a écrite : *Vérifiée*, *Altérée*, *Tier différent*, *Propriétaire différent*, *Non chaînée* ([plus bas](#un-journal-fiable)) |
 | **Ordinateur**, **Domaine** | d'où, sur quel domaine |
@@ -47,6 +48,32 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
   approbation...).
 - **Exporter en CSV...** : les modifications affichées, telles qu'elles sont filtrées, l'heure en UTC
   (ISO 8601), les détails en JSON.
+
+### Les modifications des objets
+
+Les [utilisateurs et ordinateurs](users-and-computers.md), depuis la console ou ses commandes,
+écrivent :
+
+| Action | Affichée comme | Écrite par |
+|---|---|---|
+| `EnableAccount`, `DisableAccount` | Compte activé, Compte désactivé | Activer le compte, Désactiver le compte ; `Enable-PSGPOAccount`, `Disable-PSGPOAccount` |
+| `UnlockAccount` | Compte déverrouillé | Réinitialiser le mot de passe, le compte déverrouillé ; `Unlock-PSGPOAccount` |
+| `ResetPassword` | Mot de passe réinitialisé | Réinitialiser le mot de passe ; `Set-PSGPOAccountPassword` ; jamais le mot de passe |
+| `NewUser`, `NewGroup`, `NewComputer`, `NewContact`, `NewOrganizationalUnit` | Utilisateur créé, Groupe créé, Ordinateur créé, Contact créé, Unité d'organisation créée | Nouveau ; `New-PSGPOUser`, `New-PSGPOGroup`... |
+| `RenameObject`, `MoveObject`, `RemoveObject` | Objet renommé, Objet déplacé, Objet supprimé | Renommer, Déplacer, Supprimer ; `Rename-PSGPOObject`, `Move-PSGPOObject`, `Remove-PSGPOObject` |
+| `SetDeletionProtection` | Protection contre la suppression accidentelle modifiée | Supprimer un objet protégé ; `Set-PSGPOObject` |
+| `AddGroupMember`, `RemoveGroupMember` | Membres ajoutés à un groupe, Membres retirés d'un groupe | Ajouter à un groupe, Membres, Membre de ; `Add-PSGPOGroupMember`, `Remove-PSGPOGroupMember` |
+| `ReadLapsPassword`, `SetLapsPasswordExpiration` | Mot de passe LAPS lu, Expiration du mot de passe LAPS modifiée | `Get-PSGPOLapsPassword` (une lecture qui donne un mot de passe, jamais le mot de passe), `Set-PSGPOLapsPasswordExpiration` |
+| `AddPermission`, `RemovePermission`, `SetOwner`, `SetInheritance` | Autorisation ajoutée, Autorisation supprimée, Propriétaire modifié, Héritage des autorisations modifié | `Add-PSGPOObjectPermission`, `Remove-PSGPOObjectPermission` (le compte et l'entrée en SDDL), `Set-PSGPOObjectOwner` (le propriétaire avant et après), `Disable-PSGPOObjectInheritance`, `Enable-PSGPOObjectInheritance` |
+
+Le [DNS](dns.md) (`AddDnsRecord`, `NewDnsZone`...), le [DHCP](dhcp.md) (`NewDhcpScope`,
+`SetDhcpOption`...), les [sites](sites-and-services.md) (`NewReplicationSite`...) et
+l'[Éditeur de l'annuaire](directory-editor.md) (`NewDirectoryObject`) ont aussi leurs actions : chacune
+est dans la table des [identifiants d'événements](#le-journal-du-systeme-pour-un-siem).
+
+![Le journal d'audit, les modifications des GPO et des objets](../assets/screenshots/94-audit-log.fr.png)
+
+![Les détails d'une modification](../assets/screenshots/95-audit-log-details.fr.png)
 
 ## Où est le journal
 
@@ -286,23 +313,57 @@ HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 
 | ID | Action | ID | Action |
 |---|---|---|---|
-| 1001 | NewGpo | 1023 | SetBlockInheritance |
-| 1002 | RenameGpo | 1030 | SetGpoPermission |
-| 1003 | SetGpoStatus | 1031 | SetGpoSecurityFiltering |
-| 1004 | RemoveGpo | 1032 | NewFilteringGroups |
-| 1005 | RemoveDeletedGpoBackup | 1040 | SetWmiFilter |
-| 1006 | RestoreGpo | 1041 | NewWmiFilter |
-| 1007 | ImportGpo | 1042 | EditWmiFilter |
-| 1008 | SaveGpoFile | 1043 | RemoveWmiFilter |
-| 1009 | ImportPolicyRuleSet | 1044 | SetWmiFilterPermission |
-| 1010 | PendingGpo | 1050 | NewPasswordPolicy |
-| 1011 | ApproveGpo | 1051 | SetPasswordPolicy |
-| 1020 | NewLink | 1052 | RemovePasswordPolicy |
-| 1021 | SetLink | 1060 | SaveConfiguration |
-| 1022 | RemoveLink | 1061 | InstallAdmx |
-| 1062 | InitializeAuditShare | 1063 | InitializeBackupShare |
-| 1012 | SetGpoComment | 1064 | PurgeAuditLog |
-| 1013 | SaveStarterGpo | 1014 | RemoveStarterGpo |
+| 1001 | NewGpo | 1142 | SetLapsPasswordExpiration |
+| 1002 | RenameGpo | 1151 | AddPermission |
+| 1003 | SetGpoStatus | 1152 | RemovePermission |
+| 1004 | RemoveGpo | 1153 | SetOwner |
+| 1005 | RemoveDeletedGpoBackup | 1154 | SetInheritance |
+| 1006 | RestoreGpo | 1161 | AddDnsRecord |
+| 1007 | ImportGpo | 1162 | SetDnsRecord |
+| 1008 | SaveGpoFile | 1163 | RemoveDnsRecord |
+| 1009 | ImportPolicyRuleSet | 1164 | NewDnsZone |
+| 1010 | PendingGpo | 1165 | SetDnsZone |
+| 1011 | ApproveGpo | 1166 | RemoveDnsZone |
+| 1012 | SetGpoComment | 1171 | NewDhcpScope |
+| 1013 | SaveStarterGpo | 1172 | SetDhcpScope |
+| 1014 | RemoveStarterGpo | 1173 | RemoveDhcpScope |
+| 1020 | NewLink | 1174 | AddDhcpReservation |
+| 1021 | SetLink | 1175 | SetDhcpReservation |
+| 1022 | RemoveLink | 1176 | RemoveDhcpReservation |
+| 1023 | SetBlockInheritance | 1177 | RemoveDhcpLease |
+| 1030 | SetGpoPermission | 1178 | SetDhcpOption |
+| 1031 | SetGpoSecurityFiltering | 1179 | RemoveDhcpOption |
+| 1032 | NewFilteringGroups | 1180 | AuthorizeDhcpServer |
+| 1040 | SetWmiFilter | 1181 | UnauthorizeDhcpServer |
+| 1041 | NewWmiFilter | 1182 | AddDhcpOptionDefinition |
+| 1042 | EditWmiFilter | 1183 | SetDhcpOptionDefinition |
+| 1043 | RemoveWmiFilter | 1184 | RemoveDhcpOptionDefinition |
+| 1044 | SetWmiFilterPermission | 1185 | AddDhcpClass |
+| 1050 | NewPasswordPolicy | 1186 | SetDhcpClass |
+| 1051 | SetPasswordPolicy | 1187 | RemoveDhcpClass |
+| 1052 | RemovePasswordPolicy | 1188 | NewDhcpPolicy |
+| 1060 | SaveConfiguration | 1189 | SetDhcpPolicy |
+| 1061 | InstallAdmx | 1190 | RemoveDhcpPolicy |
+| 1062 | InitializeAuditShare | 1201 | NewReplicationSite |
+| 1063 | InitializeBackupShare | 1202 | SetReplicationSite |
+| 1064 | PurgeAuditLog | 1203 | RemoveReplicationSite |
+| 1101 | EnableAccount | 1204 | NewReplicationSubnet |
+| 1102 | DisableAccount | 1205 | SetReplicationSubnet |
+| 1103 | UnlockAccount | 1206 | RemoveReplicationSubnet |
+| 1104 | ResetPassword | 1207 | NewReplicationSiteLink |
+| 1111 | NewUser | 1208 | SetReplicationSiteLink |
+| 1112 | NewGroup | 1209 | RemoveReplicationSiteLink |
+| 1113 | NewComputer | 1210 | NewReplicationSiteLinkBridge |
+| 1114 | NewContact | 1211 | SetReplicationSiteLinkBridge |
+| 1115 | NewOrganizationalUnit | 1212 | RemoveReplicationSiteLinkBridge |
+| 1121 | RenameObject | 1213 | MoveReplicationServer |
+| 1122 | MoveObject | 1214 | SetReplicationServer |
+| 1123 | RemoveObject | 1215 | NewReplicationConnection |
+| 1124 | SetDeletionProtection | 1216 | SetReplicationConnection |
+| 1125 | SetAttributes | 1217 | RemoveReplicationConnection |
+| 1131 | AddGroupMember | 1218 | SetReplicationTransport |
+| 1132 | RemoveGroupMember | 1221 | NewDirectoryObject |
+| 1141 | ReadLapsPassword |  |  |
 | 2000, 3000 | un avertissement, une erreur | | |
 | 4000 | la posture : un résumé | 4001 | la posture : un constat *High* |
 

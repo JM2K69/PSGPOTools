@@ -32,6 +32,24 @@ Le compte connecté vient de l'opération étendue « Who am I? » (RFC 4532,
 `1.3.6.1.4.1.4203.1.11.3`) ; ses groupes, pour le workflow d'approbation, de `tokenGroups` (groupes
 imbriqués compris).
 
+## Les conteneurs
+
+Les conteneurs sont ceux qu'affiche Utilisateurs et ordinateurs Active Directory, avec le filtre
+`(|(objectClass=organizationalUnit)(objectClass=builtinDomain)(&(objectClass=container)(!(showInAdvancedViewOnly=TRUE))))` :
+les unités d'organisation, le domaine intégré (builtin), et les conteneurs qui ne sont pas réservés
+à la vue avancée (`CN=System` et ce qu'il contient ne sont pas lus).
+
+- L'arbre est construit les parents d'abord (par le nombre de leurs RDN), quel que soit l'ordre des
+  entrées ; un conteneur dont le parent n'est pas lu (sous `CN=System`) est écarté.
+- Le type d'un conteneur vient de son `objectClass` : `organizationalUnit` donne
+  `OrganizationalUnit`, `builtinDomain` donne `Builtin`, les autres `Container`. `IsAdvanced` est
+  son `showInAdvancedViewOnly`.
+- Son nom est `name`, sinon la valeur de son RDN ; les valeurs d'un RDN sont échappées comme le dit
+  la RFC 4514 (`EscapeRdnValue`), les valeurs dans un filtre comme le dit la RFC 4515
+  (`ConvertTo-PSGPOLdapFilterValue`).
+- Les conteneurs sont triés par nom sous chaque parent, comme les montre Utilisateurs et
+  ordinateurs Active Directory.
+
 ## gPLink
 
 Un `gPLink` est une liste de `[LDAP://<DN de la GPO>;<options>]`, **la dernière étant l'ordre de

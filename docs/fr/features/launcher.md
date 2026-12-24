@@ -19,10 +19,17 @@ Start-HGPM -Language en-US      # le lanceur et les outils en anglais
 | | Outil | Commande | Ce qu'il fait |
 |---|---|---|---|
 | ![](../assets/screenshots/57-tile-group-policy.fr.png){ width="150" } | [Gestion de stratégie de groupe](console.md) | `Show-GPOManagerAvalonia` | Les GPO du domaine, leurs liens, paramètres, délégation et sauvegardes, comme GPMC |
+| ![](../assets/screenshots/150-tile-users-and-computers.fr.png){ width="150" } | [Utilisateurs et ordinateurs](users-and-computers.md) | `Show-UsersAndComputersAvalonia` | Les utilisateurs, groupes, ordinateurs et unités d'organisation du domaine, leurs propriétés et leurs mots de passe LAPS, comme Utilisateurs et ordinateurs Active Directory |
 | ![](../assets/screenshots/58-tile-password-settings.fr.png){ width="150" } | [Paramètres de mot de passe](password-policies.md) | `Show-PSOManagerAvalonia` | Les stratégies de mot de passe affinées (PSO), et celle que reçoit un utilisateur ou un groupe |
+| ![](../assets/screenshots/151-tile-delegation.fr.png){ width="150" } | [Délégation et rôles](delegation-and-roles.md) | `Show-DelegationAvalonia` | Les rôles du domaine, qui les détient et où, les tâches déléguées et leur dérive |
+| ![](../assets/screenshots/152-tile-dns.fr.png){ width="150" } | [Gestionnaire DNS](dns.md) | `Show-DnsManagerAvalonia` | Les zones DNS du domaine intégrées à Active Directory et leurs enregistrements, comme le Gestionnaire DNS |
+| ![](../assets/screenshots/153-tile-dhcp.fr.png){ width="150" } | [DHCP](dhcp.md) | `Show-DhcpManagerAvalonia` | Les serveurs DHCP de Windows, Kea et ISC dhcpd : leurs étendues, baux, réservations, options et stratégies, comme la console DHCP |
+| ![](../assets/screenshots/154-tile-sites-and-services.fr.png){ width="150" } | [Sites et services](sites-and-services.md) | `Show-SitesAndServicesAvalonia` | Les sites de la forêt, leurs sous-réseaux, les liens de sites et la réplication des contrôleurs de domaine, comme Sites et services Active Directory |
+| ![](../assets/screenshots/155-tile-directory-editor.fr.png){ width="150" } | [Éditeur de l'annuaire](directory-editor.md) | `Show-DirectoryEditorAvalonia` | Chaque entrée de la forêt et ses attributs, dans chaque contexte de nommage, comme ADSI Edit |
 | ![](../assets/screenshots/59-tile-wmi-filter-creator.fr.png){ width="150" } | [Créateur de filtres WMI](wmi-filter-creator.md) | `Show-WmiFilterCreatorAvalonia` | Des filtres WMI construits à partir de requêtes prêtes à l'emploi, vérifiés, testés, exportés en `.mof` |
 | ![](../assets/screenshots/60-tile-policy-analyzer.fr.png){ width="150" } | [Policy Analyzer](policy-analyzer.md) | `Show-PolicyAnalyzerAvalonia` | Les GPO et les baselines de sécurité de Microsoft comparées paramètre par paramètre |
-| ![](../assets/screenshots/62-tile-audit-log.fr.png){ width="150" } | [Journal d'audit](audit-log.md) | `Show-AuditLogAvalonia` | Ce que les consoles et les commandes ont modifié dans le domaine : qui, quand, d'où, sur quelle GPO |
+| ![](../assets/screenshots/62-tile-audit-log.fr.png){ width="150" } | [Journal d'audit](audit-log.md) | `Show-AuditLogAvalonia` | Ce que les consoles et les commandes ont modifié dans le domaine : qui, quand, d'où, sur quelle GPO ou quel objet |
+| ![](../assets/screenshots/156-tile-configuration.fr.png){ width="150" } | [Configuration](configuration.md#fenetre-configuration) | `Show-ConfigurationAvalonia` | Les paramètres de HGPM pour le domaine : les nouvelles GPO, le workflow d'approbation, les sauvegardes, le journal d'audit, les mots de passe |
 
 Une tuile ouvre son outil avec ses paramètres par défaut : le domaine de l'ordinateur, les fichiers
 ADMX choisis la dernière fois. Pour donner des paramètres à un outil (`-Server`, `-Credential`,

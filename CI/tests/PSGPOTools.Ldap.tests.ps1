@@ -1747,6 +1747,8 @@ Import-Module '$Module'
             $Server = $env:PSGPOTOOLS_TEST_LDAP_SERVER
             $Stamp = Get-Date -Format 'MMddHHmmss'
             $Ldap = "ldap://$Server"
+            # The policies as the domain has them now.
+            function Get-TestPasswordStore { Get-PSGPOPasswordPolicyStore -Directory (Get-PSGPODirectory -SkipGpo -Server $Server) }
             # A user of the test, in a global and in a domain local security group of the test.
             $UserName = "psotest$Stamp"
             $GlobalName = "PSO test global $Stamp"
@@ -1764,7 +1766,7 @@ Import-Module '$Module'
 
         AfterAll {
             # Everything the tests created, whatever failed.
-            $Store = Connect-PSGPOPasswordPolicyStore -Server $Server
+            $Store = Get-TestPasswordStore
             foreach ($Name in $PolicyName, $RenamedName, $LocalPolicyName) {
                 $Policy = $Store.FindPolicy($Name)
                 if (-not $Policy) { continue }
@@ -1778,7 +1780,7 @@ Import-Module '$Module'
         }
 
         It 'Reads the password policy of the domain, and how its groups pass a PSO on' {
-            $Store = Connect-PSGPOPasswordPolicyStore -Server $Server
+            $Store = Get-TestPasswordStore
             $Store.DomainPolicy.IsDefault | Should -BeTrue
             $Store.DomainPolicy.PasswordHistoryCount | Should -BeGreaterOrEqual 0
             $Store.CanCreate | Should -BeTrue -Because 'the account of the tests administers the domain'
@@ -1814,7 +1816,7 @@ Import-Module '$Module'
             $Result.AppliedPolicy | Should -Be $RenamedName
             $Result.Candidates[0].AppliesThrough | Should -Contain 'Direct'
             # Read here, then changed by another console: the first one is refused.
-            $Store = Connect-PSGPOPasswordPolicyStore -Server $Server
+            $Store = Get-TestPasswordStore
             $Policy = $Store.FindPolicy($RenamedName)
             $null = Set-PSGPOFineGrainedPasswordPolicy -Server $Server -Name $RenamedName -MinPasswordLength 16 -Confirm:$false
             $Changed = $Policy.Clone(); $Changed.MinPasswordLength = 17
@@ -1827,7 +1829,7 @@ Import-Module '$Module'
             $null = Remove-PSGPOFineGrainedPasswordPolicySubject -Server $Server -Name $RenamedName -Subject $UserName -Confirm:$false
             $Result = Get-PSGPOResultantPasswordPolicy -Server $Server -Identity $UserName
             $Result.Differs | Should -BeFalse -Because 'Samba AD and Windows count their own groups, and the computation follows the domain controller'
-            $Expected = if ((Connect-PSGPOPasswordPolicyStore -Server $Server).ServerType -eq 'Samba AD') { $LocalPolicyName } else { $RenamedName }
+            $Expected = if ((Get-TestPasswordStore).ServerType -eq 'Samba AD') { $LocalPolicyName } else { $RenamedName }
             $Result.AppliedPolicy | Should -Be $Expected
         }
 

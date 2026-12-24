@@ -32,6 +32,23 @@ The account connected comes from the "Who am I?" extended operation (RFC 4532,
 `1.3.6.1.4.1.4203.1.11.3`); its groups, for the approval workflow, from `tokenGroups` (nested groups
 included).
 
+## The containers
+
+`Get-PSGPODirectory` also reads the containers of the consoles of the objects: those Active Directory Users and Computers shows, with the filter
+`(|(objectClass=organizationalUnit)(objectClass=builtinDomain)(&(objectClass=container)(!(showInAdvancedViewOnly=TRUE))))`:
+the organizational units, the builtin domain, and the containers not kept for the advanced view
+(`CN=System` and what is in it are not read).
+
+- The tree is built parents first (by the number of their RDNs), whatever the order of the
+  entries; a container whose parent is not read (below `CN=System`) is left out.
+- The kind of a container comes from its `objectClass`: `organizationalUnit` gives
+  `OrganizationalUnit`, `builtinDomain` gives `Builtin`, the others `Container`. `IsAdvanced` is
+  its `showInAdvancedViewOnly`.
+- Its name is `name`, else the value of its RDN; the values of an RDN are escaped as RFC 4514 says
+  (`EscapeRdnValue`), the values in a filter as RFC 4515 says (`ConvertTo-PSGPOLdapFilterValue`).
+- The containers are sorted by name below each parent, as Active Directory Users and Computers
+  shows them.
+
 ## gPLink
 
 A `gPLink` is a list of `[LDAP://<GPO DN>;<options>]`, the **last one being link order 1**;

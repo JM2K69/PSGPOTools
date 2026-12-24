@@ -30,7 +30,7 @@ CompanyName = 'JM2K69'
 Copyright = '(c) 2019-2026 JM2K69, NicolasBn. Apache License 2.0, see NOTICE.'
 
 # Description of the functionality provided by this module
-Description = 'A console like GPMC for Samba AD and Windows AD, on Windows and Linux (PowerShell 7 and Avalonia): the GPOs of a domain, their links, settings (administrative templates, security settings, preferences), security filtering, backups, recycle bin, templates, drift from their approved version, and an approval workflow built on the rights of the domain.'
+Description = 'Consoles like GPMC and Active Directory Users and Computers for Samba AD and Windows AD, on Windows and Linux (PowerShell 7 and Avalonia): the GPOs of a domain, their links, settings (administrative templates, security settings, preferences), security filtering, backups, recycle bin, templates, drift from their approved version, and an approval workflow built on the rights of the domain; its users, groups and computers, LAPS, password policies, delegation by roles, DNS, DHCP and sites.'
 
 # Minimum version of the PowerShell engine required by this module
 PowerShellVersion = '7.4'
@@ -184,7 +184,7 @@ PrivateData = @{
     PSData = @{
 
         # Tags applied to this module. These help with module discovery in online galleries.
-        Tags = 'PSEdition_Core','Windows','Linux','Avalonia','GPO','GroupPolicy','GPMC','Samba','ActiveDirectory','ADMX'
+        Tags = 'PSEdition_Core','Windows','Linux','Avalonia','GPO','GroupPolicy','GPMC','Samba','ActiveDirectory','ADMX','ADUC','LAPS','DNS','DHCP'
 
         # A URL to the license for this module.
         LicenseUri = 'https://github.com/JM2K69/PSGPOTools/blob/master/LICENSE'

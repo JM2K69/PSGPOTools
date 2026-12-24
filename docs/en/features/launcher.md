@@ -18,10 +18,17 @@ Start-HGPM -Language fr-FR      # the launcher and the tools in French
 | | Tool | Command | What it does |
 |---|---|---|---|
 | ![](../assets/screenshots/57-tile-group-policy.png){ width="150" } | [Group Policy Management](console.md) | `Show-GPOManagerAvalonia` | The GPOs of the domain, their links, settings, delegation and backups, as GPMC |
+| ![](../assets/screenshots/150-tile-users-and-computers.png){ width="150" } | [Users and Computers](users-and-computers.md) | `Show-UsersAndComputersAvalonia` | The users, groups, computers and organizational units of the domain, their properties and LAPS passwords, as Active Directory Users and Computers |
 | ![](../assets/screenshots/58-tile-password-settings.png){ width="150" } | [Password Settings](password-policies.md) | `Show-PSOManagerAvalonia` | The fine-grained password policies (PSO), and the one a user or a group gets |
+| ![](../assets/screenshots/151-tile-delegation.png){ width="150" } | [Delegation and Roles](delegation-and-roles.md) | `Show-DelegationAvalonia` | The roles of the domain, who holds them and where, the tasks delegated and their drift |
+| ![](../assets/screenshots/152-tile-dns.png){ width="150" } | [DNS Manager](dns.md) | `Show-DnsManagerAvalonia` | The DNS zones of the domain integrated in Active Directory and their records, as the DNS Manager |
+| ![](../assets/screenshots/153-tile-dhcp.png){ width="150" } | [DHCP](dhcp.md) | `Show-DhcpManagerAvalonia` | The DHCP servers of Windows, Kea and ISC dhcpd: their scopes, leases, reservations, options and policies, as the DHCP console |
+| ![](../assets/screenshots/154-tile-sites-and-services.png){ width="150" } | [Sites and Services](sites-and-services.md) | `Show-SitesAndServicesAvalonia` | The sites of the forest, their subnets, the site links and the replication of the domain controllers, as Active Directory Sites and Services |
+| ![](../assets/screenshots/155-tile-directory-editor.png){ width="150" } | [Directory Editor](directory-editor.md) | `Show-DirectoryEditorAvalonia` | Every entry of the forest and its attributes, in every naming context, as ADSI Edit |
 | ![](../assets/screenshots/59-tile-wmi-filter-creator.png){ width="150" } | [WMI Filter Creator](wmi-filter-creator.md) | `Show-WmiFilterCreatorAvalonia` | WMI filters built from ready-made queries, checked, tested, exported to `.mof` |
 | ![](../assets/screenshots/60-tile-policy-analyzer.png){ width="150" } | [Policy Analyzer](policy-analyzer.md) | `Show-PolicyAnalyzerAvalonia` | GPOs and the security baselines of Microsoft compared setting by setting |
-| ![](../assets/screenshots/62-tile-audit-log.png){ width="150" } | [Audit Log](audit-log.md) | `Show-AuditLogAvalonia` | What the consoles and the commands changed in the domain: who, when, from where, on which GPO |
+| ![](../assets/screenshots/62-tile-audit-log.png){ width="150" } | [Audit Log](audit-log.md) | `Show-AuditLogAvalonia` | What the consoles and the commands changed in the domain: who, when, from where, on which GPO or object |
+| ![](../assets/screenshots/156-tile-configuration.png){ width="150" } | [Configuration](configuration.md#configuration-window) | `Show-ConfigurationAvalonia` | The settings of HGPM for the domain: the new GPOs, the approval workflow, the backups, the audit log, the passwords |
 
 A tile opens its tool with its default parameters: the domain of the computer, the ADMX files last
 chosen. To give a tool parameters (`-Server`, `-Credential`, `-PolicyDefinitions`...), run its

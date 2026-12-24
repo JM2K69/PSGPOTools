@@ -69,6 +69,22 @@ out the whole configuration.
 | Setting | Default | |
 |---|---|---|
 | `View.ShowUnmanaged` | `$true` | every account sees the whole domain, as GPMC: what it does not manage is greyed, read only; `$false`: it sees only what it manages, and an account without delegation sees nothing ([delegation](../features/delegation.md)) |
+| `View.HideUnmanagedFor` | empty | groups whose members see only what they manage, the rest of the domain hidden, even when the other accounts see it greyed (Tier 1, the groups the roles are delegated to), separated by commas |
+
+The console of the users and computers reads them for an account that is not an administrator of
+the domain: what it manages is read from the permissions (see
+[What the account manages](../features/users-and-computers.md#what-the-account-manages)). The domain
+controller refuses anyway what the account may not change. An account that sees the rest greyed can
+hide it itself, with **What I manage** in the header of the console; for a member of a group of
+`View.HideUnmanagedFor`, or every account with `View.ShowUnmanaged = $false`, it is pressed and
+cannot be released. The groups are names of the domain, as those of the audit log; a group the
+domain does not know is left out. An administrator of the domain always sees it all.
+
+```powershell
+View = @{
+    HideUnmanagedFor = 'AD-Tier1-Admins, GG-Paris-Helpdesk'
+}
+```
 
 ## Workflow
 
@@ -84,6 +100,64 @@ The [approval workflow](../workflows/approval.md).
 
 The groups are names of the domain (`sAMAccountName`, with or without `DOMAIN\`), or SIDs. A name
 the domain does not know stops the creation of GPOs, rather than give the wrong rights.
+
+## Password
+
+The passwords HGPM generates: `New-PSGPOPassword`, and the reset of a password and the new accounts
+of the console. Each one meets the complexity of a domain and has at least the minimum length of its
+password policy, whatever these settings say.
+
+| Setting | Default | |
+|---|---|---|
+| `Password.Kind` | `Password` | what is generated: `Password`, random characters, or `Passphrase`, words of the language of the interface (English or French) capitalized, separated by dashes, with a digit at the end |
+| `Password.Length` | `16` | characters of a password, from 8 to 256; the minimum length of the domain when it asks more |
+| `Password.Words` | `6` | words of a passphrase, from 3 to 20, each of a list of 2048 (11 bits a word) |
+| `Password.Symbols` | `$true` | a password holds symbols (`!#%&*+-=?@_`), not only letters and digits |
+| `Password.ExcludeAmbiguous` | `$true` | the characters that look alike are left out: `0` and `O`, `1`, `l` and `I` |
+
+## Delegation
+
+| Setting | Default | |
+|---|---|---|
+| `Delegation.Roles` | `@()` | the roles of the domain: a table for each one, its `Name`, its `Description`, its `Tasks` (the names of `Get-PSGPODelegationTask`) and its `Permissions` (as `Add-PSGPOObjectPermission` describes them, without `principal`: the account is the one the role is granted to) |
+
+The console [Delegation and Roles](../features/delegation-and-roles.md) and `New-`, `Set-` and
+`Remove-PSGPODelegationRole` write them (an administrator of the domain), the other settings as they
+are; `Grant-PSGPODelegation -Role` grants them. A role has a name no other role has, a task or a
+permission at least.
+
+```powershell
+Delegation = @{
+    Roles = @(
+        @{ Name = 'Helpdesk'; Description = 'Passwords and unlocking'; Tasks = @('ResetUserPasswords', 'UnlockUsers')
+           Permissions = @(@{ rights = 'ReadProperty', 'WriteProperty'; objectType = 'telephoneNumber'; appliesTo = 'Descendants'; inheritedObjectType = 'user' }) }
+        @{ Name = 'Workstation technicians'; Tasks = @('ManageComputers', 'ReadLapsPasswords', 'ExpireLapsPasswords') }
+    )
+}
+```
+
+## Dhcp
+
+| Setting | Default | |
+|---|---|---|
+| `Dhcp.Servers` | `@()` | the DHCP servers of Kea and ISC dhcpd of the domain, a table for each one: its `Name` (shown by the consoles) and its `Kind`, `Kea` (its `Uri`, the address of the REST API of its control agent, and its `UserName` when the API asks one) or `Isc` (its `Host` and `Port` for OMAPI, 7911 by default, the `KeyName` of its key of OMAPI, the `ConfigurationPath` of its `dhcpd.conf` and the `LeasesPath` of its `dhcpd.leases`, on a share the consoles read) |
+
+The DHCP servers of Windows are not there: they are those authorized in the domain. The secrets never
+are: the console of the [DHCP](../features/dhcp.md) asks the password of the API of Kea and the secret
+of the key of OMAPI, `Get-PSGPODhcpServer` takes them (`-KeaCredential`, `-OmapiKey`), kept for the
+session only; a setting HGPM does not know is refused. `Register-PSGPODhcpServer` and
+`Unregister-PSGPODhcpServer` write them (an administrator of the domain), the other settings as they
+are.
+
+```powershell
+Dhcp = @{
+    Servers = @(
+        @{ Name = 'Kea Lyon'; Kind = 'Kea'; Uri = 'http://kea1.corp.contoso.com:8000/'; UserName = 'kea-api' }
+        @{ Name = 'ISC Lille'; Kind = 'Isc'; Host = 'isc1.corp.contoso.com'; KeyName = 'omapi_key'
+           ConfigurationPath = '\\isc1\dhcp\dhcpd.conf'; LeasesPath = '\\isc1\dhcp\dhcpd.leases' }
+    )
+}
+```
 
 ## AddOns
 
