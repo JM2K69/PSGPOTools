@@ -294,7 +294,8 @@ nav = [
 
 # Un clic sur un diagramme Mermaid l'ouvre en plein écran, avec zoom et déplacement (docs/assets).
 extra_javascript = ["assets/javascripts/mermaid-zoom.js"]
-extra_css = ["assets/stylesheets/mermaid-zoom.css"]
+# Les noms des outils dans le menu, distingués de leurs pages (docs/assets).
+extra_css = ["assets/stylesheets/mermaid-zoom.css", "assets/stylesheets/navigation.css"]
 
 # Un clic sur une capture d'écran l'ouvre en plein écran (GLightbox, inclus dans Zensical).
 [project.plugins.glightbox]
