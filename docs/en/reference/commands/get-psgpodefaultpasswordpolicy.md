@@ -7,7 +7,7 @@ _The help of the command, as `Get-Help Get-PSGPODefaultPasswordPolicy -Full` giv
 ## Syntax
 
 ```powershell
-Get-PSGPODefaultPasswordPolicy [-Server <string>] [-Credential <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPODefaultPasswordPolicy [[-Server] <string>] [[-Credential] <pscredential>] [-UseSsl] [<CommonParameters>]
 Get-PSGPODefaultPasswordPolicy -Directory <GPOToolsDirectory> [<CommonParameters>]
 ```
 
@@ -33,7 +33,7 @@ Domain controller to read the domain from: its DNS name. By default, the domain 
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | No | Named | None | No |
+| `String` | No | 1 | None | No |
 
 ### -Credential
 
@@ -41,7 +41,7 @@ Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `PSCredential` | No | Named | None | No |
+| `PSCredential` | No | 2 | None | No |
 
 ### -UseSsl
 

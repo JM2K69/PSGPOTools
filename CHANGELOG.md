@@ -32,6 +32,10 @@
 
 * HGPM does not read the configuration OADUC wrote (`SYSVOL\<domain>\OADUC\Configuration.psd1`) nor its audit log (`-oaduc.jsonl` files): copy the roles (`Delegation.Roles`) and the DHCP servers (`Dhcp.Servers`) to the configuration of HGPM to keep them
 
+### Fixed
+
+* Between two domains (`-Directory` of each one), a command of a pipeline uses the configuration of its own domain, not the one of the command before it; a change is written to the audit log of the domain changed, not to the one of the last domain read
+
 ## 0.3.2
 
 ### Added

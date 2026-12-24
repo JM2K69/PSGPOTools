@@ -66,9 +66,9 @@ function Set-PSGPOLapsPasswordExpiration {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $computer = $Directory.FindObject($Identity)
             if ($PSCmdlet.ShouldProcess($computer.DistinguishedName, "Expire the LAPS password on $($WhenEffective.ToString('g'))")) {

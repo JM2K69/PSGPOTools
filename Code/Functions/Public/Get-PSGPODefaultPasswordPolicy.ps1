@@ -36,10 +36,10 @@ function Get-PSGPODefaultPasswordPolicy {
         [Parameter(Mandatory, ParameterSetName = 'Directory')]
         [GPOToolsDirectory]$Directory,
 
-        [Parameter(ParameterSetName = 'Domain')]
+        [Parameter(Position = 0, ParameterSetName = 'Domain')]
         [string]$Server,
 
-        [Parameter(ParameterSetName = 'Domain')]
+        [Parameter(Position = 1, ParameterSetName = 'Domain')]
         [pscredential]$Credential,
 
         [Parameter(ParameterSetName = 'Domain')]

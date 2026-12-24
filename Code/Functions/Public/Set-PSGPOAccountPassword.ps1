@@ -90,9 +90,9 @@ function Set-PSGPOAccountPassword {
     begin {
         if ($Directory -and ($Server -or $Credential -or $UseSsl)) { throw 'Give the domain (-Directory), or where to read it (-Server, -Credential, -UseSsl), not both.' }
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $account = $Directory.FindAccount($Identity)
             if (-not $PSCmdlet.ShouldProcess($account.DistinguishedName, 'Reset the password')) { return }

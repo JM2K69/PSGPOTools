@@ -7,8 +7,8 @@ _The help of the command, as `Get-Help Show-PSOManagerAvalonia -Full` gives it._
 ## Syntax
 
 ```powershell
-Show-PSOManagerAvalonia [-Server <string>] [-Credential <pscredential>] [-UseSsl] [-View <string>] [-Identity <string>] [-Language <string>] [<CommonParameters>]
-Show-PSOManagerAvalonia -Directory <GPOToolsDirectory> [-View <string>] [-Identity <string>] [-Language <string>] [<CommonParameters>]
+Show-PSOManagerAvalonia [[-Server] <string>] [[-Credential] <pscredential>] [[-View] <string>] [[-Language] <string>] [-UseSsl] [-Identity <string>] [<CommonParameters>]
+Show-PSOManagerAvalonia [[-View] <string>] [[-Language] <string>] -Directory <GPOToolsDirectory> [-Identity <string>] [<CommonParameters>]
 ```
 
 ## Description
@@ -40,7 +40,7 @@ Domain controller to read the domain from and write to: its DNS name. By default
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | No | Named | None | No |
+| `String` | No | 1 | None | No |
 
 ### -Credential
 
@@ -48,7 +48,7 @@ Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `PSCredential` | No | Named | None | No |
+| `PSCredential` | No | 2 | None | No |
 
 ### -UseSsl
 
@@ -72,7 +72,7 @@ The view it opens on: Policies (Password Settings, by default) or Resultant (Res
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | No | Named | `Policies` | No |
+| `String` | No | 3 | `Policies` | No |
 
 ### -Identity
 
@@ -88,7 +88,7 @@ Language of the interface: en-US, or a language of Resources/Strings (fr-FR); by
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | No | Named | `[cultureinfo]::CurrentUICulture.Name` | No |
+| `String` | No | 4 | `[cultureinfo]::CurrentUICulture.Name` | No |
 
 ## Examples
 

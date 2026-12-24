@@ -62,9 +62,9 @@ function Get-PSGPOObjectPermission {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $item = $Directory.FindObject($Identity)
             $security = ConvertTo-PSGPOObjectSecurity -Directory $Directory -DistinguishedName $item.DistinguishedName -Source:(-not $Explicit)

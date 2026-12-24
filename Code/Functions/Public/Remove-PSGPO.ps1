@@ -56,6 +56,7 @@ function Remove-PSGPO {
         if (-not $BackupPath) { $BackupPath = Get-PSGPODefaultBackupPath }
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($pattern in $Name) {
             $found = @($Directory.Gpos | Where-Object { Test-PSGPONameMatch -Name $_.DisplayName -Pattern $pattern })
             if (-not $found) { Write-Error "No GPO named '$pattern' in $($Directory.DomainName)."; continue }

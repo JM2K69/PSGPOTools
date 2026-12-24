@@ -58,9 +58,9 @@ function Disable-PSGPOAccount {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $account = $Directory.FindAccount($Identity)
             if ($PSCmdlet.ShouldProcess($account.DistinguishedName, 'Disable the account')) {

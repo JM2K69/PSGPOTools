@@ -285,6 +285,8 @@ function Write-PSGPOAuditEntry {
         [System.Collections.IDictionary]$Details = @{}
     )
 
+    # The log of the domain changed, not that of the last domain read.
+    Use-PSGPODomainConfiguration -Directory $Directory
     if ((Get-PSGPOConfigurationData).Audit.Enabled -eq $false) { return }
     $now = [datetime]::UtcNow
     $entry = [ordered]@{

@@ -88,9 +88,9 @@ function Set-PSGPOObject {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $protection = $PSBoundParameters.ContainsKey('ProtectedFromAccidentalDeletion')
             $replaced = @{}

@@ -57,6 +57,25 @@ Describe 'Commands that write' {
     }
 }
 
+Describe 'Parameters of the commands' {
+    It 'Chooses the configuration of its domain where it works, not only before the command upstream' {
+        $Early = foreach ($Command in Get-Command -Module HGPM -CommandType Function) {
+            $Body = $Command.ScriptBlock.Ast.Body
+            $Calls = { param($Block) $Block -and $Block.Extent.Text -match 'Use-PSGPODomainConfiguration' }
+            if ((& $Calls $Body.BeginBlock) -and -not (& $Calls $Body.ProcessBlock) -and -not (& $Calls $Body.EndBlock)) { $Command.Name }
+        }
+        $Early | Should -BeNullOrEmpty
+    }
+
+    It 'Takes the domain controller and the account by position, as before -Directory: <Name>' -ForEach @(
+        @{ Name = 'Get-PSGPODefaultPasswordPolicy'; Parameters = 'Server', 'Credential' }
+        @{ Name = 'Show-PSOManagerAvalonia'; Parameters = 'Server', 'Credential', 'View', 'Language' }
+    ) {
+        $Domain = (Get-Command -Name $Name).ParameterSets | Where-Object Name -EQ 'Domain'
+        @($Domain.Parameters | Where-Object Position -GE 0 | Sort-Object Position).Name | Should -Be $Parameters
+    }
+}
+
 Describe 'Help of the commands' {
     BeforeAll {
         # Read from the file of each command, loaded in the module (its classes are there): Get-Help

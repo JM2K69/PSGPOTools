@@ -50,6 +50,8 @@ function Set-PSGPOConfigurationState {
 
 # Reads the configuration of the domain of $Directory, used from now on; nothing again for the
 # same directory unless -Force. Without a directory: the defaults of the module.
+# A command that takes the pipeline calls it in its process block (its end block when the work is
+# done there): the begin block runs before the command upstream, which may be of another domain.
 function Use-PSGPODomainConfiguration {
     [CmdletBinding()]
     param(

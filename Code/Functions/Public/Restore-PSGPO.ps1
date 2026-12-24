@@ -65,9 +65,9 @@ function Restore-PSGPO {
             if ($Server) { $read.Server = $Server }
             $Directory = Get-PSGPODirectory @read -ErrorAction Stop
         }
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         # Before anything: the GUIDs of the default GPOs are the same in every domain.
         if (-not [string]::Equals($Backup.Domain, $Directory.DomainName, [System.StringComparison]::OrdinalIgnoreCase)) {
             throw "The backup of '$($Backup.DisplayName)' is of a GPO of $($Backup.Domain), not of $($Directory.DomainName): it is not restored here. Use it as a template of a new GPO (New-PSGPO -Template)."

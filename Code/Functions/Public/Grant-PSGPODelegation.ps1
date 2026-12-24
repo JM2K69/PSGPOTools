@@ -86,9 +86,9 @@ function Grant-PSGPODelegation {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             if (-not $Task.Count -and -not $Role.Count) { throw 'Give the tasks (-Task) or the roles (-Role) to delegate.' }
             $item = Resolve-PSGPODelegationContainer -Directory $Directory -Identity $Identity

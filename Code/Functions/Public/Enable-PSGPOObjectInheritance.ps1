@@ -52,9 +52,9 @@ function Enable-PSGPOObjectInheritance {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $item = $Directory.FindObject($Identity)
             if ($PSCmdlet.ShouldProcess($item.DistinguishedName, 'Enable the inheritance of the permissions')) { $Directory.SetInheritance($item, $true, $false) }

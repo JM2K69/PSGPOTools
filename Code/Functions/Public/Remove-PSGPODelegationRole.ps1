@@ -47,9 +47,9 @@ function Remove-PSGPODelegationRole {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $role = Get-PSGPODelegationRoleByName -Name $Name
             if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Delete the role '$($role.Name)'")) {

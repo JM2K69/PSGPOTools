@@ -56,9 +56,9 @@ function Get-PSGPODelegation {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $item = $Directory.FindObject($Identity)
             foreach ($delegation in Find-PSGPODelegation -Directory $Directory -DistinguishedName $item.DistinguishedName) {

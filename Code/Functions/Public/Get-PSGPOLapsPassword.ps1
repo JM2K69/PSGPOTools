@@ -78,9 +78,9 @@ function Get-PSGPOLapsPassword {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $laps = $Directory.ReadLapsPassword($Directory.FindObject($Identity))
             if ($laps.DecryptionError) { throw "The LAPS password of $($laps.ComputerName) is encrypted and is not decrypted: $($laps.DecryptionError)" }

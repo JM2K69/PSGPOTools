@@ -94,9 +94,9 @@ function Remove-PSGPOObjectPermission {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         $target = if ($InputObject) { $InputObject.DistinguishedName } else { $Identity }
         try {
             if ($InputObject) {

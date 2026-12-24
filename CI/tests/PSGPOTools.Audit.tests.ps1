@@ -162,8 +162,11 @@ InModuleScope -ModuleName HGPM {
 
         It 'Is on by default, and writes nothing once Audit.Enabled is $false in the configuration of the domain' {
             (Get-PSGPOConfigurationData).Audit.Enabled | Should -BeTrue
-            $Before = $script:PSGPOConfigurationState.Override
+            $Before = $script:PSGPOConfigurationState
             try {
+                # The configuration of this domain: a change reads the one of the domain changed.
+                $script:PSGPOConfigurationState = $Before.Clone()
+                $script:PSGPOConfigurationState.Directory = $Directory
                 $script:PSGPOConfigurationState.Override = @{ Audit = @{ Enabled = $false } }
                 Mock Set-PSGPODomainBlockInheritance { $true }
                 $Directory.SetBlockInheritance($Ou, $true)
@@ -171,7 +174,7 @@ InModuleScope -ModuleName HGPM {
                 $Ou.BlockInheritance | Should -BeTrue -Because 'the change is made, only not logged'
                 (Get-PSGPOConfigurationSetting | Where-Object Key -EQ 'Audit.Enabled').Kind | Should -Be 'Bool' -Because 'the Settings window offers it'
             } finally {
-                $script:PSGPOConfigurationState.Override = $Before
+                $script:PSGPOConfigurationState = $Before
             }
         }
 
@@ -218,14 +221,16 @@ InModuleScope -ModuleName HGPM {
     Describe 'Central audit log, a folder per tier' {
         BeforeEach {
             $script:Central = Join-Path $TestDrive "central-$([guid]::NewGuid())"
-            $script:Before = $script:PSGPOConfigurationState.Override
+            $script:Before = $script:PSGPOConfigurationState
+            $script:PSGPOConfigurationState = $script:Before.Clone()
             $script:PSGPOConfigurationState.Override = @{ Audit = @{ Path = $script:Central; Tiers = @{ Tier1 = 'GPO-Tier1-Admins'; Tier2 = 'GPO-Tier2-Admins' }; Readers = 'GPO-Auditors' } }
             $Directory = [GPOToolsLdapDirectory]::new('contoso.com', 'DC=contoso,DC=com', 'dc1.contoso.com', 'Samba AD')
+            $script:PSGPOConfigurationState.Directory = $Directory
             $Directory.Account = 'CONTOSO\tiers1'
             $Directory.IsDomainAdministrator = $false
             $Ou = $Directory.AddOrganizationalUnit($Directory.Domain, 'Servers')
         }
-        AfterEach { $script:PSGPOConfigurationState.Override = $script:Before }
+        AfterEach { $script:PSGPOConfigurationState = $script:Before }
 
         It 'Finds the tier of the account in its groups: Tier 0 the administrators and the approvers, then Audit.Tiers' {
             Mock Get-PSGPOAccountGroupSid { , [string[]]@('S-1-5-21-1-2-3-1105', 'S-1-5-21-1-2-3-2001') }
@@ -259,6 +264,8 @@ InModuleScope -ModuleName HGPM {
             $Other.Account = 'CONTOSO\tiers2'
             $Other.AuditTier = 'Tier2'
             $OtherOu = $Other.AddOrganizationalUnit($Other.Domain, 'Workstations')
+            # The same domain read by another account: the same configuration.
+            $script:PSGPOConfigurationState.Directory = $Other
             $Other.SetBlockInheritance($OtherOu, $true)
 
             $Month = [datetime]::UtcNow.ToString('yyyy-MM')

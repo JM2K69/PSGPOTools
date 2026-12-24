@@ -60,9 +60,9 @@ function Remove-PSGPOObject {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $item = $Directory.FindObject($Identity)
             if ($PSCmdlet.ShouldProcess($item.DistinguishedName, $(if ($Recursive) { 'Delete with all of the objects it contains' } else { 'Delete' }))) {

@@ -66,10 +66,10 @@ function Show-PSOManagerAvalonia {
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(
-        [Parameter(ParameterSetName = 'Domain')]
+        [Parameter(Position = 0, ParameterSetName = 'Domain')]
         [string]$Server,
 
-        [Parameter(ParameterSetName = 'Domain')]
+        [Parameter(Position = 1, ParameterSetName = 'Domain')]
         [pscredential]$Credential,
 
         [Parameter(ParameterSetName = 'Domain')]
@@ -78,11 +78,13 @@ function Show-PSOManagerAvalonia {
         [Parameter(Mandatory, ParameterSetName = 'Directory')]
         [GPOToolsDirectory]$Directory,
 
+        [Parameter(Position = 2)]
         [ValidateSet('Policies', 'Resultant')]
         [string]$View = 'Policies',
 
         [string]$Identity,
 
+        [Parameter(Position = 3)]
         [string]$Language = [cultureinfo]::CurrentUICulture.Name
     )
 

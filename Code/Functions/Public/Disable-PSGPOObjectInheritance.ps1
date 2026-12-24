@@ -58,9 +58,9 @@ function Disable-PSGPOObjectInheritance {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $item = $Directory.FindObject($Identity)
             $what = if ($KeepInherited) { 'Disable the inheritance of the permissions, its inherited entries kept as its own' } else { 'Disable the inheritance of the permissions, its inherited entries removed' }

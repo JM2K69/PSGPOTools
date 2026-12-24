@@ -550,6 +550,21 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODelegationRole -Directory $Directory).Name | Should -Be @('Service desk')
         }
 
+        It 'Changes the roles of its own domain when they come from another one' {
+            $Source = Import-PSGPODirectory -Path $SamplePath
+            $Target = Import-PSGPODirectory -Path $SamplePath
+            foreach ($Name in 'Helpdesk', 'Readers', 'Only in the source') { New-PSGPODelegationRole -Directory $Source -Name $Name -Task UnlockUsers }
+            foreach ($Name in 'Helpdesk', 'Readers', 'Only in the target') { New-PSGPODelegationRole -Directory $Target -Name $Name -Task ReadUsers }
+
+            Get-PSGPODelegationRole -Directory $Source -Name 'Readers' | Set-PSGPODelegationRole -Directory $Target -Description 'Changed'
+            @(Get-PSGPODelegationRole -Directory $Target).Name | Should -Be @('Helpdesk', 'Readers', 'Only in the target')
+            (Get-PSGPODelegationRole -Directory $Target -Name 'Readers').Tasks | Should -Be @('ReadUsers') -Because 'the role changed is the one of the target'
+
+            Get-PSGPODelegationRole -Directory $Source -Name 'Helpdesk', 'Readers' | Remove-PSGPODelegationRole -Directory $Target
+            @(Get-PSGPODelegationRole -Directory $Target).Name | Should -Be @('Only in the target')
+            @(Get-PSGPODelegationRole -Directory $Source).Name | Should -Be @('Helpdesk', 'Readers', 'Only in the source')
+        }
+
         It 'Says why a role is refused' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             New-PSGPODelegationRole -Directory $Directory -Name 'Helpdesk' -Task UnlockUsers

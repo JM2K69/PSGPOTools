@@ -98,6 +98,7 @@ function Approve-PSGPO {
         $givenDeny = if ($DenyTo) { Resolve-PSGPOApplyTo -Directory $Directory -Name $DenyTo }
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($pattern in $Name) {
             $found = @($Directory.Gpos | Where-Object { Test-PSGPONameMatch -Name $_.DisplayName -Pattern $pattern })
             if (-not $found) { Write-Error "No GPO named '$pattern' in $($Directory.DomainName)."; continue }

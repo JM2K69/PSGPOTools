@@ -65,9 +65,9 @@ function Add-PSGPOGroupMember {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $group = $Directory.FindObject($Identity)
             $found = @(foreach ($name in $Members) { $Directory.FindObject($name) })

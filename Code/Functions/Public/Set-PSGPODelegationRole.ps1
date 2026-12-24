@@ -74,9 +74,9 @@ function Set-PSGPODelegationRole {
 
     begin {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         try {
             $roles = @(Get-PSGPODelegationRoleList)
             $role = Get-PSGPODelegationRoleByName -Name $Name
