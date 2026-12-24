@@ -1,9 +1,10 @@
 # HGPM
 
-**HGPM** est une console de gestion des stratégies de groupe, dans l'esprit de GPMC, écrite
-en PowerShell 7 avec une interface [Avalonia](https://avaloniaui.net/). Elle fonctionne sous
-**Windows et Linux**, et gère aussi bien les GPO des domaines **Samba AD** que ceux d'**Active
-Directory**.
+**HGPM** gère les stratégies de groupe et les objets d'un domaine, dans l'esprit de GPMC et
+d'Utilisateurs et ordinateurs Active Directory, écrit en PowerShell 7 avec une interface
+[Avalonia](https://avaloniaui.net/) : les GPO, les utilisateurs et ordinateurs, la délégation, les
+stratégies de mot de passe, le DNS, le DHCP et les sites. Il fonctionne sous **Windows et Linux**,
+aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 
 !!! info "Un produit de la communauté Hardenad"
     HGPM est un produit de la communauté [Hardenad](https://hardenad.net/). **À propos**, dans le
@@ -18,14 +19,14 @@ Directory**.
 
     ![La vue Group Policy Management sur un domaine Active Directory](assets/screenshots/65-console-active-directory.fr.png)
 
-## Ce qu'elle fait
+## Ce qu'il fait
 
 <div class="grid cards" markdown>
 
 - **Le lanceur**
 
-    `Start-HGPM` : une tuile pour chaque outil de HGPM, dans la langue et le thème choisis pour
-    tous.
+    `Start-HGPM` : les outils de HGPM par groupe, une recherche pour en ouvrir un en quelques lettres,
+    la langue et le thème choisis pour tous.
     [Le lanceur](features/launcher.md)
 
 - **Vue Group Policy Management**
@@ -33,6 +34,32 @@ Directory**.
     Le domaine, ses OU et leurs liens de GPO, les Group Policy Objects, comme GPMC les montre :
     créer, lier, supprimer et restaurer des GPO, appliquer (Enforced), désactiver et ordonner leurs liens, bloquer l'héritage, régler leur statut et leur filtrage de sécurité.
     [La console](features/console.md)
+
+- **Utilisateurs et ordinateurs**
+
+    L'arborescence du domaine, ses objets et leurs propriétés, comme Utilisateurs et ordinateurs
+    Active Directory : créer, déplacer, renommer, supprimer, les comptes et leurs mots de passe, les
+    membres des groupes, LAPS, les autorisations, la délégation de contrôle.
+    [Utilisateurs et ordinateurs](features/users-and-computers.md)
+
+- **Délégation et rôles**
+
+    Les rôles du domaine (des tâches et des autorisations sous un nom), qui les détient et où, et la
+    dérive de ce qui a été attribué ; des rôles prédéfinis, dont ceux d'une administration en tiers.
+    [Délégation et rôles](features/delegation-and-roles.md)
+
+- **DNS et DHCP**
+
+    Les zones intégrées à Active Directory et leurs enregistrements, en LDAP ; les serveurs DHCP de
+    Windows, Kea et ISC dhcpd : étendues, baux, réservations, options, classes et stratégies.
+    [DNS](features/dns.md) et [DHCP](features/dhcp.md)
+
+- **Sites et services, Éditeur de l'annuaire**
+
+    Les sites, les sous-réseaux, les liens de sites et la réplication de la forêt ; chaque entrée de
+    chaque contexte de nommage et ses attributs, comme ADSI Edit.
+    [Sites et services](features/sites-and-services.md) et
+    [Éditeur de l'annuaire](features/directory-editor.md)
 
 - **Éditeur de stratégies**
 
@@ -55,7 +82,7 @@ Directory**.
 
 - **Stratégies de mot de passe (PSO)**
 
-    Une deuxième console, `Show-PSOManagerAvalonia`, pour les stratégies de mot de passe affinées,
+    Une console à elles, `Show-PSOManagerAvalonia`, pour les stratégies de mot de passe affinées,
     comme le Centre d'administration Active Directory : les créer, les appliquer, et voir celle qui
     s'applique à un utilisateur ou à un groupe, et pourquoi.
     [Stratégies de mot de passe](features/password-policies.md)
@@ -76,7 +103,7 @@ Directory**.
 - **Journal d'audit**
 
     Ce que les consoles et les commandes ont modifié dans le domaine, activé par défaut : qui,
-    quand, d'où, sur quelle GPO, filtré et exporté en CSV.
+    quand, d'où, sur quelle GPO ou quel objet, filtré et exporté en CSV.
     [Journal d'audit](features/audit-log.md)
 
 </div>
@@ -89,6 +116,7 @@ Directory**.
 | **Domaines** | Samba AD (4.x) et Active Directory (contrôleurs de domaine Windows Server) |
 | **Annuaire** | LDAP (System.DirectoryServices.Protocols), Kerberos ; LDAPS avec un mot de passe |
 | **SYSVOL** | le chemin UNC sous Windows ; `smbclient` et les bindings Python de Samba sous Linux |
+| **DNS, DHCP** | les zones en LDAP ; le RPC du serveur DHCP de Windows, l'API REST de Kea, OMAPI et les fichiers d'ISC dhcpd |
 | **Création et suppression de GPO** | RSAT (`New-GPO`, `Remove-GPO`) sous Windows ; `samba-tool` sous Linux |
 | **Interface** | Avalonia 11, installé à la première ouverture de la fenêtre |
 

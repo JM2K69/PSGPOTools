@@ -40,6 +40,15 @@ InModuleScope -ModuleName HGPM {
             $Read.Configuration.NewGpo.Status | Should -Be 'Enabled'
         }
 
+        It 'Writes a change to the audit log of its own domain, whichever was read last' {
+            $Folders = foreach ($Name in 'read', 'changed') { (New-Item -ItemType Directory -Path (Join-Path $TestDrive "audit-$Name")).FullName }
+            $Read, $Changed = foreach ($Folder in $Folders) { Set-DomainConfiguration "@{ Audit = @{ Path = '$Folder' } }" }
+            Use-PSGPODomainConfiguration -Directory $Read
+            Write-PSGPOAuditEntry -Directory $Changed -Action 'SetObject' -Target 'CN=Alice,DC=corp,DC=contoso,DC=com'
+            @(Get-ChildItem -LiteralPath $Folders[0]).Count | Should -Be 0
+            @(Get-ChildItem -LiteralPath $Folders[1]).Count | Should -Be 1
+        }
+
         It 'Takes the keys of the configuration of the domain, the others keeping their default' {
             $Domain = Set-DomainConfiguration "@{ NewGpo = @{ Status = 'ComputerOnly'; SecurityFilteringGroups = @{ Create = `$true; ApplyPrefix = 'GPO-A-'; Scope = 'DomainLocal' } } }"
             $Read = Get-PSGPOConfiguration
@@ -261,6 +270,45 @@ InModuleScope -ModuleName HGPM {
             $Add.DistinguishedName | Should -Be 'CN=APPLY_Proxy,CN=Users,DC=contoso,DC=com'
             ($Add.Attributes | Where-Object Name -EQ 'groupType').GetValues([string]) | Should -Be '-2147483644'
             ($Add.Attributes | Where-Object Name -EQ 'description').GetValues([string]) | Should -Be 'Apply Proxy (Tier 1)'
+        }
+    }
+
+    Describe 'Settings of the consoles of the objects' {
+        BeforeAll {
+            # The domain of the consoles of the objects, with a configuration.
+            function Set-ObjectConfiguration {
+                param([string]$Text)
+                $Domain = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+                $Domain.WriteConfigurationFile([System.Text.Encoding]::UTF8.GetBytes($Text))
+                Use-PSGPODomainConfiguration -Directory $Domain -Force
+                $Domain
+            }
+        }
+        AfterAll { Use-PSGPODomainConfiguration -Directory $null }
+
+        It 'Hides what an account does not manage for the members of the groups the domain names, or for every account' {
+            $Domain = Set-ObjectConfiguration "@{ View = @{ HideUnmanagedFor = 'GG-Unknown, GG-Paris-Helpdesk' } }"
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeFalse -Because 'an administrator of the domain sees it all'
+            Test-PSGPOUnmanagedHidden -Directory $null | Should -BeFalse
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeTrue -Because 'the account is a member of GG-Paris-Helpdesk, the unknown group left out'
+            $Domain = Set-ObjectConfiguration "@{ View = @{ HideUnmanagedFor = 'GG-Tier0-Admins' } }"
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeFalse -Because 'the account is not a member of GG-Tier0-Admins'
+            $Domain = Set-ObjectConfiguration "@{ View = @{ ShowUnmanaged = `$false } }"
+            $Domain.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Domain -Principal 'GG-Paris-Helpdesk'
+            Test-PSGPOUnmanagedHidden -Directory $Domain | Should -BeTrue -Because 'every account sees only what it manages'
+        }
+
+        It 'Describes each setting as the window of the configuration edits it: its kind, its values, whether it holds groups' {
+            Use-PSGPODomainConfiguration -Directory $null
+            $Settings = @{}
+            foreach ($Setting in Get-PSGPOConfigurationSetting) { $Settings[$Setting.Key] = $Setting }
+            "$($Settings['Password.Kind'].Kind) $(@($Settings['Password.Kind'].Choices) -join ',')" | Should -Be 'Choice Password,Passphrase'
+            $Settings['View.ShowUnmanaged'].Kind | Should -Be 'Bool'
+            @($Settings.Values | Where-Object IsGroupList | ForEach-Object Key | Sort-Object) | Should -Be @(
+                'Audit.Purgers', 'Audit.Readers', 'Audit.TierReaders.Tier1', 'Audit.TierReaders.Tier2', 'Audit.Tiers.Tier1', 'Audit.Tiers.Tier2', 'View.HideUnmanagedFor', 'Workflow.Approvers', 'Workflow.Creators')
+            $Settings['View.HideUnmanagedFor'].Description | Should -BeLike 'Groups whose members see only what they manage in Users and Computers, *'
         }
     }
 }

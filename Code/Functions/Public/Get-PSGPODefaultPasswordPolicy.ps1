@@ -10,9 +10,11 @@ function Get-PSGPODefaultPasswordPolicy {
 
         A MaxPasswordAge of zero means that the passwords never expire, a LockoutDuration of zero
         that a locked out account stays locked until an administrator unlocks it.
+    .PARAMETER Directory
+        The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
     .PARAMETER Server
         Domain controller to read the domain from: its DNS name. By default, the domain of the
-        computer (see Get-PSGPODirectory).
+        computer.
     .PARAMETER Credential
         Account to read the domain with, instead of the current identity (Kerberos).
     .PARAMETER UseSsl
@@ -25,15 +27,30 @@ function Get-PSGPODefaultPasswordPolicy {
         https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodefaultpasswordpolicy/
     .LINK
         Get-PSGPOFineGrainedPasswordPolicy
+    .LINK
+        Get-PSGPOResultantPasswordPolicy
     #>
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Domain')]
     [OutputType('PSGPOTools.DefaultPasswordPolicy')]
     param(
+        [Parameter(Mandatory, ParameterSetName = 'Directory')]
+        [GPOToolsDirectory]$Directory,
+
+        [Parameter(Position = 0, ParameterSetName = 'Domain')]
         [string]$Server,
+
+        [Parameter(Position = 1, ParameterSetName = 'Domain')]
         [pscredential]$Credential,
+
+        [Parameter(ParameterSetName = 'Domain')]
         [switch]$UseSsl
     )
 
-    $store = Get-PSGPOPasswordPolicyStore -BoundParameters $PSBoundParameters
+    if (-not $Directory) {
+        $read = @{}
+        foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($PSBoundParameters.ContainsKey($name)) { $read[$name] = $PSBoundParameters[$name] } }
+        $Directory = Get-PSGPODirectory @read -SkipGpo -ErrorAction Stop
+    }
+    $store = Get-PSGPOPasswordPolicyStore -Directory $Directory
     ConvertTo-PSGPOPasswordPolicyOutput -Policy $store.DomainPolicy -Store $store
 }

@@ -46,6 +46,7 @@ function Import-PSGPOWmiFilter {
         $imported = @{ Count = 0 }
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($item in $Path) {
             $file = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($item)
             try {

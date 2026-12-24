@@ -1,5 +1,41 @@
 # HGPM Release History
 
+## Unreleased
+
+### Added
+
+* OADUC (Open Active Directory Users and Computers), the module derived from HGPM for the objects of a domain, is merged into HGPM: its consoles are in the launcher, its commands are named as those of HGPM (`Get-OADUCObject` is `Get-PSGPOObject`), and they share one directory, one configuration of the domain, one audit log and one kind of add-on. The names of the consoles: `Show-OADUCUsersAndComputers` is `Show-UsersAndComputersAvalonia`, `Show-OADUCDelegation` is `Show-DelegationAvalonia`, `Show-OADUCDnsManager` is `Show-DnsManagerAvalonia`, `Show-OADUCDhcpManager` is `Show-DhcpManagerAvalonia`, `Show-OADUCSitesAndServices` is `Show-SitesAndServicesAvalonia`, `Show-OADUCDirectoryEditor` is `Show-DirectoryEditorAvalonia`, `Show-OADUCConfiguration` is `Show-ConfigurationAvalonia`, `Show-OADUCPasswordSettings` is `Show-PSOManagerAvalonia`, `Show-OADUCAuditLog` is `Show-AuditLogAvalonia` and `Start-OADUC` is `Start-HGPM`
+
+* **Users and Computers** (`Show-UsersAndComputersAvalonia`), as Active Directory Users and Computers: the tree of the domain, its objects, the search, their properties read and changed, New, Move, Rename, Delete, the accounts and their passwords (generated as long as their PSO asks), the members of the groups, Windows LAPS and legacy LAPS (the encrypted passwords decrypted from Windows and Linux), the protection from accidental deletion, the permissions and the Delegation of Control, what the account does not manage greyed or hidden; each action is also a command (`Get-PSGPOObject`, `New-PSGPOUser`, `Set-PSGPOAccountPassword`, `Get-PSGPOLapsPassword`, `Add-PSGPOObjectPermission`...)
+
+* **Delegation and Roles** (`Show-DelegationAvalonia`): roles of the domain, tasks and permissions under a name (`Delegation.Roles` of the configuration), granted, revoked, who holds them and where, their drift; predefined roles, those of a tiered administration included; `New-PSGPODelegationRole`, `Grant-PSGPODelegation`, `Get-PSGPORoleAssignment`...
+
+* **DNS Manager** (`Show-DnsManagerAvalonia`): the zones integrated in Active Directory and their records, read and written over LDAP, their permissions and their delegation, for Windows and Samba AD domains; `Get-PSGPODnsZone`, `Add-PSGPODnsRecord`...
+
+* **DHCP** (`Show-DhcpManagerAvalonia`): the DHCP servers of Windows (over RPC, from Windows and Linux), Kea (its REST API) and ISC dhcpd (OMAPI and its files): scopes, leases, reservations, options and their definitions, classes, policies, the authorization in the domain; `Get-PSGPODhcpServer`, `New-PSGPODhcpScope`...
+
+* **Sites and Services** (`Show-SitesAndServicesAvalonia`): the sites of the forest, their subnets, the site links and their bridges, the servers, their connections and their schedules; `Get-PSGPOReplicationSite`, `New-PSGPOReplicationSiteLink`...
+
+* **Directory Editor** (`Show-DirectoryEditorAvalonia`), as ADSI Edit: every entry of every naming context and its attributes, read only until the changes are allowed; `Get-PSGPODirectoryEntry`
+
+* **Configuration** (`Show-ConfigurationAvalonia`): the window of the settings of the domain without the console of the GPOs; **Add groups...** chooses the groups of a setting in the domain. New settings: `View.HideUnmanagedFor`, `Password`, `Delegation.Roles`, `Dhcp.Servers`
+
+* `Get-PSGPODirectory -SkipGpo` reads the domain without its GPOs, for the commands of the objects. `Import-PSGPODirectory` also reads the description of the objects, the DNS, the DHCP and the sites (`Samples/UsersAndComputers.sample.json`)
+
+* The audit log says the type of the object of a change (user, group, computer, GPO...); the changes of the objects have their own actions and event IDs, 1101 to 1221
+
+### Changed
+
+* The launcher shows its twelve consoles by group (Group Policies, Directory, Network, Audit and settings), a line for each one instead of a tile, what a console does in its tooltip; a search finds one by its name, its acronym or what it does (`pso`, `laps`, `adsi`), Enter opens it; the language, the theme and About are small buttons of its header
+
+* The audit log window and the configuration window take the objects and the settings above
+
+* HGPM does not read the configuration OADUC wrote (`SYSVOL\<domain>\OADUC\Configuration.psd1`) nor its audit log (`-oaduc.jsonl` files): copy the roles (`Delegation.Roles`) and the DHCP servers (`Dhcp.Servers`) to the configuration of HGPM to keep them, as [Coming from OADUC](https://jm2k69.github.io/PSGPOTools/en/getting-started/from-oaduc/) says
+
+### Fixed
+
+* Between two domains (`-Directory` of each one), a command of a pipeline uses the configuration of its own domain, not the one of the command before it; a change is written to the audit log of the domain changed, not to the one of the last domain read
+
 ## 0.3.2
 
 ### Added

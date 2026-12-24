@@ -1,0 +1,605 @@
+{
+    "domain": "corp.contoso.com",
+    "netBiosName": "CORP",
+    "domainSid": "S-1-5-21-1004336348-1177238915-682003330",
+    "description": "The sample domain of HGPM: the tiers of HardenAD, two sites.",
+    "passwordPolicy": {
+        "minPasswordLength": 10, "passwordHistoryCount": 24, "complexityEnabled": true, "reversibleEncryptionEnabled": false,
+        "minPasswordAgeDays": 1, "maxPasswordAgeDays": 90,
+        "lockoutThreshold": 10, "lockoutDurationMinutes": 30, "lockoutObservationWindowMinutes": 30
+    },
+    "lapsSchema": [ "Windows", "Legacy" ],
+    "dns": {
+        "owner": "Domain Admins",
+        "permissions": [
+            { "principal": "NT AUTHORITY\\SYSTEM", "rights": ["GenericAll"], "appliesTo": "ThisAndDescendants" },
+            { "principal": "Domain Admins", "rights": ["GenericAll"], "appliesTo": "ThisAndDescendants" },
+            { "principal": "Enterprise Admins", "rights": ["GenericAll"], "appliesTo": "ThisAndDescendants" },
+            { "principal": "NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS", "rights": ["GenericAll"], "appliesTo": "ThisAndDescendants" },
+            { "principal": "Everyone", "rights": ["GenericRead"], "appliesTo": "ThisAndDescendants" }
+        ],
+        "zones": [
+            {
+                "name": "corp.contoso.com", "partition": "Domain", "dynamicUpdate": "Secure",
+                "aging": { "enabled": true, "noRefreshHours": 168, "refreshHours": 168 },
+                "permissions": [
+                    { "principal": "NT AUTHORITY\\Authenticated Users", "rights": ["CreateChild"] }
+                ],
+                "records": [
+                    { "name": "@", "type": "SOA", "serial": 214, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc02.corp.contoso.com", "ttl": 3600 },
+                    { "name": "@", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
+                    { "name": "@", "type": "A", "data": "10.0.0.11", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
+                    { "name": "@", "type": "MX", "data": "mail.contoso.com", "preference": 10 },
+                    { "name": "@", "type": "TXT", "data": "v=spf1 include:spf.protection.outlook.com -all" },
+                    { "name": "dc01", "type": "A", "data": "10.0.0.10" },
+                    { "name": "dc01", "type": "AAAA", "data": "fd00:10::10" },
+                    { "name": "dc02", "type": "A", "data": "10.0.0.11" },
+                    { "name": "fs01", "type": "A", "data": "10.0.0.20" },
+                    { "name": "intranet", "type": "CNAME", "data": "fs01.corp.contoso.com" },
+                    { "name": "par-ws-001", "type": "A", "data": "10.0.1.101", "ttl": 1200, "timestamp": "2026-11-25T07:00:00Z" },
+                    { "name": "par-ws-002", "type": "A", "data": "10.0.1.102", "ttl": 1200, "timestamp": "2026-10-28T07:00:00Z" },
+                    { "name": "DomainDnsZones", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
+                    { "name": "ForestDnsZones", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
+                    { "name": "_msdcs", "type": "NS", "data": "dc01.corp.contoso.com" },
+                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kerberos._udp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kpasswd._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 464, "ttl": 600 },
+                    { "name": "_gc._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
+                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 }
+                ]
+            },
+            {
+                "name": "_msdcs.corp.contoso.com", "partition": "Forest", "dynamicUpdate": "Secure",
+                "records": [
+                    { "name": "@", "type": "SOA", "serial": 87, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
+                    { "name": "gc", "type": "A", "data": "10.0.0.10", "ttl": 600 },
+                    { "name": "2f4c1e6a-3b8d-4d0e-9a71-5c2e8f0b4d13", "type": "CNAME", "data": "dc01.corp.contoso.com", "ttl": 600 },
+                    { "name": "7a0d9c52-81e4-4b6f-a3c9-0e5d2b7f1a86", "type": "CNAME", "data": "dc02.corp.contoso.com", "ttl": 600 },
+                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp.dc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_ldap._tcp.gc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
+                    { "name": "_ldap._tcp.pdc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 }
+                ]
+            },
+            {
+                "name": "0.10.in-addr.arpa", "partition": "Domain", "dynamicUpdate": "Secure",
+                "records": [
+                    { "name": "@", "type": "SOA", "serial": 41, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
+                    { "name": "10.0", "type": "PTR", "data": "dc01.corp.contoso.com" },
+                    { "name": "11.0", "type": "PTR", "data": "dc02.corp.contoso.com" },
+                    { "name": "20.0", "type": "PTR", "data": "fs01.corp.contoso.com" },
+                    { "name": "101.1", "type": "PTR", "data": "par-ws-001.corp.contoso.com", "ttl": 1200, "timestamp": "2026-11-25T07:00:00Z" },
+                    { "name": "102.1", "type": "PTR", "data": "par-ws-002.corp.contoso.com", "ttl": 1200, "timestamp": "2026-10-28T07:00:00Z" }
+                ]
+            }
+        ]
+    },
+    "dhcp": {
+        "authorized": [
+            { "dnsName": "dhcp01.corp.contoso.com", "ipAddress": "10.0.0.12" }
+        ],
+        "servers": [
+            {
+                "name": "dhcp01.corp.contoso.com",
+                "kind": "Windows",
+                "version": "Windows Server 2025 (10.0)",
+                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "corp.contoso.com" },
+                "scopes": [
+                    {
+                        "scopeId": "10.0.1.0", "subnetMask": "255.255.255.0", "name": "Paris - Workstations", "description": "Floors 1 to 3",
+                        "startRange": "10.0.1.50", "endRange": "10.0.1.250", "exclusions": [ [ "10.0.1.200", "10.0.1.219" ] ], "leaseDuration": "8.00:00:00",
+                        "options": { "3": "10.0.1.1" },
+                        "reservations": [
+                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "name": "par-prn-001", "description": "Printer, 2nd floor", "options": { "15": "print.corp.contoso.com" } },
+                            { "ipAddress": "10.0.1.61", "clientId": "00-15-5d-01-02-61", "name": "par-prn-002", "description": "Printer, 3rd floor" }
+                        ],
+                        "leases": [
+                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "hostName": "par-prn-001.corp.contoso.com", "expiresInDays": 7 },
+                            { "ipAddress": "10.0.1.101", "clientId": "00-15-5d-01-01-01", "hostName": "par-ws-001.corp.contoso.com", "expiresInDays": 6 },
+                            { "ipAddress": "10.0.1.102", "clientId": "00-15-5d-01-01-02", "hostName": "par-ws-002.corp.contoso.com", "expiresInDays": 3 },
+                            { "ipAddress": "10.0.1.103", "clientId": "00-15-5d-01-01-03", "hostName": "par-ws-003.corp.contoso.com", "expiresInDays": -2, "state": "Expired" },
+                            { "ipAddress": "10.0.1.104", "clientId": "00-15-5d-01-01-04", "state": "Declined", "expiresInDays": 1 }
+                        ]
+                    },
+                    {
+                        "scopeId": "10.0.2.0", "subnetMask": "255.255.255.0", "name": "Paris - Guests", "state": "Inactive",
+                        "startRange": "10.0.2.10", "endRange": "10.0.2.200", "leaseDuration": "04:00:00",
+                        "options": { "3": "10.0.2.1", "6": [ "9.9.9.9" ] }
+                    }
+                ]
+            },
+            {
+                "name": "http://kea01.corp.contoso.com:8000/",
+                "kind": "Kea",
+                "version": "Kea 2.6.3",
+                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "corp.contoso.com" },
+                "scopes": [
+                    {
+                        "scopeId": "10.0.3.0", "subnetMask": "255.255.255.0", "name": "Lyon - Workstations",
+                        "startRange": "10.0.3.100", "endRange": "10.0.3.200", "leaseDuration": "1.00:00:00",
+                        "options": { "3": "10.0.3.1" },
+                        "reservations": [ { "ipAddress": "10.0.3.110", "clientId": "00-15-5d-03-00-10", "name": "lyo-prn-001" } ],
+                        "leases": [
+                            { "ipAddress": "10.0.3.120", "clientId": "00-15-5d-03-00-20", "hostName": "lyo-ws-001", "expiresInDays": 1 }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "sites": {
+        "sites": [
+            {
+                "name": "Default-First-Site-Name", "description": "Paris - datacenter", "location": "FR/Paris/Datacenter",
+                "servers": [
+                    {
+                        "name": "DC01", "computer": "DC01", "globalCatalog": true, "bridgehead": [ "IP" ],
+                        "connections": [ { "from": "DC02", "generated": true } ]
+                    },
+                    {
+                        "name": "DC02", "computer": "DC02", "globalCatalog": true,
+                        "connections": [ { "name": "From DC01 (by hand)", "from": "DC01", "description": "Made by hand: replicates every 15 minutes", "schedule": 15 } ]
+                    }
+                ]
+            },
+            { "name": "Paris", "description": "Paris - offices", "location": "FR/Paris" },
+            { "name": "Lyon", "description": "Lyon - office", "location": "FR/Lyon", "universalGroupCaching": true }
+        ],
+        "subnets": [
+            { "name": "10.0.0.0/24", "site": "Default-First-Site-Name", "description": "Servers", "location": "FR/Paris/Datacenter" },
+            { "name": "10.0.1.0/24", "site": "Paris", "description": "Paris - Workstations", "location": "FR/Paris" },
+            { "name": "10.0.2.0/24", "site": "Paris", "description": "Paris - Guests", "location": "FR/Paris" },
+            { "name": "10.0.3.0/24", "site": "Lyon", "description": "Lyon - Workstations", "location": "FR/Lyon" },
+            { "name": "10.0.9.0/24", "description": "Lab: in no site yet" },
+            { "name": "fd00:10::/64", "site": "Default-First-Site-Name", "description": "Servers (IPv6)" }
+        ],
+        "transports": { "IP": { "bridgeAllSiteLinks": false } },
+        "siteLinks": [
+            { "name": "DEFAULTIPSITELINK", "sites": [ "Default-First-Site-Name", "Paris" ], "cost": 100, "replicationInterval": 180 },
+            {
+                "name": "Datacenter-Lyon", "sites": [ "Default-First-Site-Name", "Lyon" ], "cost": 200, "replicationInterval": 60,
+                "description": "Not during the office hours of Lyon",
+                "schedule": { "hours": [ { "days": [ 1, 2, 3, 4, 5 ], "from": 7, "to": 17, "value": 0 } ] }
+            }
+        ],
+        "siteLinkBridges": [
+            { "name": "Paris-Lyon", "siteLinks": [ "DEFAULTIPSITELINK", "Datacenter-Lyon" ], "description": "From the offices of Paris to Lyon" }
+        ]
+    },
+    "owner": "Domain Admins",
+    "permissions": [
+        { "principal": "NT AUTHORITY\\SYSTEM", "rights": [ "GenericAll" ] },
+        { "principal": "Domain Admins", "rights": [ "GenericAll" ] },
+        { "principal": "Enterprise Admins", "rights": [ "GenericAll" ], "appliesTo": "ThisAndDescendants" },
+        { "principal": "BUILTIN\\Administrators", "rights": [ "GenericRead", "GenericWrite", "CreateChild", "ControlAccess", "Delete", "WriteDacl", "WriteOwner" ], "appliesTo": "ThisAndDescendants" },
+        { "principal": "NT AUTHORITY\\Authenticated Users", "rights": [ "GenericRead" ] },
+        { "principal": "NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS", "rights": [ "ControlAccess" ], "objectType": "Replicating Directory Changes" },
+        { "principal": "BUILTIN\\Pre-Windows 2000 Compatible Access", "rights": [ "ListChildren" ], "appliesTo": "ThisAndDescendants" },
+        { "principal": "BUILTIN\\Pre-Windows 2000 Compatible Access", "rights": [ "GenericRead" ], "appliesTo": "Descendants", "inheritedObjectType": "user" },
+        { "principal": "BUILTIN\\Pre-Windows 2000 Compatible Access", "rights": [ "GenericRead" ], "appliesTo": "Descendants", "inheritedObjectType": "group" },
+        { "principal": "NT AUTHORITY\\SELF", "rights": [ "ReadProperty", "WriteProperty" ], "objectType": "Personal Information", "appliesTo": "Descendants", "inheritedObjectType": "user" }
+    ],
+    "passwordPolicies": [
+        {
+            "name": "PSO - Tier 0 Admins", "id": "6c1d8e2a-4f3b-4a5c-9d7e-0b1a2c3d4e01", "precedence": 10,
+            "minPasswordLength": 20, "passwordHistoryCount": 24, "complexityEnabled": true, "reversibleEncryptionEnabled": false,
+            "minPasswordAgeDays": 1, "maxPasswordAgeDays": 180,
+            "lockoutThreshold": 5, "lockoutDurationMinutes": 0, "lockoutObservationWindowMinutes": 30,
+            "description": "The administrators of Tier 0", "protectedFromAccidentalDeletion": true,
+            "appliesTo": [ "GG-Tier0-Admins" ]
+        }
+    ],
+    "containers": [
+        {
+            "name": "Builtin",
+            "kind": "Builtin",
+            "description": "Built-in domain",
+            "objects": [
+                {
+                    "class": "group",
+                    "name": "Administrators",
+                    "samAccountName": "Administrators",
+                    "sid": "S-1-5-32-544",
+                    "scope": "DomainLocal",
+                    "builtin": true,
+                    "description": "Administrators have complete and unrestricted access to the computer/domain"
+                },
+                {
+                    "class": "group",
+                    "name": "Users",
+                    "samAccountName": "Users",
+                    "sid": "S-1-5-32-545",
+                    "scope": "DomainLocal",
+                    "builtin": true,
+                    "description": "Users are prevented from making accidental or intentional system-wide changes"
+                }
+            ]
+        },
+        {
+            "name": "Computers",
+            "description": "Default container for upgraded computer accounts"
+        },
+        {
+            "name": "ForeignSecurityPrincipals",
+            "description": "Default container for security identifiers (SIDs) associated with objects from external, trusted domains"
+        },
+        {
+            "name": "Managed Service Accounts",
+            "description": "Default container for managed service accounts"
+        },
+        {
+            "name": "Users",
+            "description": "Default container for upgraded user accounts",
+            "objects": [
+                {
+                    "class": "user",
+                    "name": "Administrator",
+                    "samAccountName": "Administrator",
+                    "rid": 500,
+                    "description": "Built-in account for administering the computer/domain",
+                    "passwordNeverExpires": true
+                },
+                {
+                    "class": "user",
+                    "name": "Guest",
+                    "samAccountName": "Guest",
+                    "rid": 501,
+                    "description": "Built-in account for guest access to the computer/domain",
+                    "disabled": true
+                },
+                {
+                    "class": "user",
+                    "name": "krbtgt",
+                    "samAccountName": "krbtgt",
+                    "rid": 502,
+                    "description": "Key Distribution Center Service Account",
+                    "disabled": true
+                },
+                {
+                    "class": "group",
+                    "name": "Domain Admins",
+                    "samAccountName": "Domain Admins",
+                    "rid": 512,
+                    "scope": "Global",
+                    "description": "Designated administrators of the domain"
+                },
+                {
+                    "class": "group",
+                    "name": "Domain Users",
+                    "samAccountName": "Domain Users",
+                    "rid": 513,
+                    "scope": "Global",
+                    "description": "All domain users"
+                },
+                {
+                    "class": "group",
+                    "name": "Domain Computers",
+                    "samAccountName": "Domain Computers",
+                    "rid": 515,
+                    "scope": "Global",
+                    "description": "All workstations and servers joined to the domain"
+                },
+                {
+                    "class": "group",
+                    "name": "Enterprise Admins",
+                    "samAccountName": "Enterprise Admins",
+                    "rid": 519,
+                    "scope": "Universal",
+                    "description": "Designated administrators of the enterprise"
+                }
+            ]
+        },
+        {
+            "name": "System",
+            "description": "Builtin system settings",
+            "advanced": true
+        }
+    ],
+    "organizationalUnits": [
+        {
+            "name": "Domain Controllers",
+            "description": "Default container for domain controllers",
+            "objects": [
+                {
+                    "class": "computer",
+                    "name": "DC01",
+                    "samAccountName": "DC01$",
+                    "rid": 1000,
+                    "dnsHostName": "dc01.corp.contoso.com",
+                    "operatingSystem": "Windows Server 2025 Datacenter",
+                    "operatingSystemVersion": "10.0 (26100)",
+                    "domainController": true
+                },
+                {
+                    "class": "computer",
+                    "name": "DC02",
+                    "samAccountName": "DC02$",
+                    "rid": 1001,
+                    "dnsHostName": "dc02.corp.contoso.com",
+                    "operatingSystem": "Windows Server 2025 Datacenter",
+                    "operatingSystemVersion": "10.0 (26100)",
+                    "domainController": true
+                }
+            ]
+        },
+        {
+            "name": "Tier 0",
+            "description": "The administrators of the domain, their workstations and the accounts of the services of Tier 0",
+            "inheritanceDisabled": true,
+            "permissions": [
+                { "principal": "NT AUTHORITY\\SYSTEM", "rights": [ "GenericAll" ], "appliesTo": "ThisAndDescendants" },
+                { "principal": "Domain Admins", "rights": [ "GenericAll" ], "appliesTo": "ThisAndDescendants" },
+                { "principal": "Enterprise Admins", "rights": [ "GenericAll" ], "appliesTo": "ThisAndDescendants" },
+                { "principal": "NT AUTHORITY\\Authenticated Users", "rights": [ "GenericRead" ], "appliesTo": "ThisAndDescendants" }
+            ],
+            "organizationalUnits": [
+                {
+                    "name": "Admin Accounts",
+                    "objects": [
+                        {
+                            "class": "user",
+                            "name": "Alice Martin (T0)",
+                            "samAccountName": "adm-t0-amartin",
+                            "rid": 1101,
+                            "givenName": "Alice",
+                            "surname": "Martin",
+                            "description": "Administrator of Tier 0",
+                            "memberOf": [
+                                "CN=GG-Tier0-Admins,OU=Groups,OU=Tier 0,DC=corp,DC=contoso,DC=com"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Service Accounts"
+                },
+                {
+                    "name": "Groups",
+                    "objects": [
+                        {
+                            "class": "group",
+                            "name": "GG-Tier0-Admins",
+                            "samAccountName": "GG-Tier0-Admins",
+                            "rid": 1102,
+                            "scope": "Global",
+                            "description": "The administrators of Tier 0"
+                        }
+                    ]
+                },
+                {
+                    "name": "PAW",
+                    "description": "Privileged access workstations"
+                }
+            ]
+        },
+        {
+            "name": "Servers",
+            "description": "The servers of Tier 1",
+            "organizationalUnits": [
+                {
+                    "name": "File Servers",
+                    "objects": [
+                        {
+                            "class": "computer",
+                            "name": "FS01",
+                            "samAccountName": "FS01$",
+                            "rid": 1201,
+                            "dnsHostName": "fs01.corp.contoso.com",
+                            "operatingSystem": "Windows Server 2022 Standard",
+                            "operatingSystemVersion": "10.0 (20348)",
+                            "description": "File server of Paris",
+                            "laps": {
+                                "account": "Administrator", "password": "Wd3@nF7#qL5!xT9$", "updated": "2026-11-20T03:12:44Z", "expiration": "2026-12-20T03:12:44Z", "encrypted": true,
+                                "history": [ { "password": "Bm6%kR2&vZ8@pQ4#", "updated": "2026-10-21T03:10:02Z" }, { "password": "Jy9!cH4$wN1^sE7*", "updated": "2026-09-21T03:09:51Z" } ]
+                            }
+                        }
+                    ]
+                },
+                {
+                    "name": "Application Servers"
+                },
+                {
+                    "name": "RDS"
+                },
+                {
+                    "name": "SQL Servers"
+                }
+            ]
+        },
+        {
+            "name": "Sites",
+            "description": "The users and workstations of Tier 2, by site",
+            "organizationalUnits": [
+                {
+                    "name": "Paris",
+                    "organizationalUnits": [
+                        {
+                            "name": "Workstations",
+                            "permissions": [
+                                { "principal": "GG-Paris-Helpdesk", "rights": [ "CreateChild", "DeleteChild" ], "objectType": "computer", "appliesTo": "ThisAndDescendants" }
+                            ],
+                            "organizationalUnits": [
+                                {
+                                    "name": "Laptops"
+                                },
+                                {
+                                    "name": "Pilot"
+                                },
+                                {
+                                    "name": "Kiosks"
+                                }
+                            ],
+                            "objects": [
+                                {
+                                    "class": "computer",
+                                    "name": "PAR-WS-001",
+                                    "samAccountName": "PAR-WS-001$",
+                                    "rid": 1321,
+                                    "dnsHostName": "par-ws-001.corp.contoso.com",
+                                    "operatingSystem": "Windows 11 Enterprise",
+                                    "operatingSystemVersion": "10.0 (26100)",
+                                    "laps": { "account": "Administrator", "password": "Tq4#wR8!kM2@vZ6x", "updated": "2026-11-18T07:45:10Z", "expiration": "2026-12-18T07:45:10Z" }
+                                },
+                                {
+                                    "class": "computer",
+                                    "name": "PAR-WS-002",
+                                    "samAccountName": "PAR-WS-002$",
+                                    "rid": 1322,
+                                    "dnsHostName": "par-ws-002.corp.contoso.com",
+                                    "operatingSystem": "Windows 11 Enterprise",
+                                    "operatingSystemVersion": "10.0 (26100)",
+                                    "disabled": true,
+                                    "laps": { "kind": "Legacy", "password": "Hn7$pB3%cX9&", "expiration": "2026-10-02T21:30:00Z" },
+                                    "description": "Broken screen"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Users",
+                            "permissions": [
+                                { "principal": "GG-Paris-Helpdesk", "rights": [ "ControlAccess" ], "objectType": "Reset Password", "appliesTo": "Descendants", "inheritedObjectType": "user" },
+                                { "principal": "GG-Paris-Helpdesk", "rights": [ "ReadProperty", "WriteProperty" ], "objectType": "pwdLastSet", "appliesTo": "Descendants", "inheritedObjectType": "user" },
+                                { "principal": "GG-Paris-Helpdesk", "rights": [ "ReadProperty", "WriteProperty" ], "objectType": "lockoutTime", "appliesTo": "Descendants", "inheritedObjectType": "user" }
+                            ],
+                            "objects": [
+                                {
+                                    "class": "user",
+                                    "name": "Alice Martin",
+                                    "samAccountName": "amartin",
+                                    "rid": 1301,
+                                    "givenName": "Alice",
+                                    "surname": "Martin",
+                                    "displayName": "Alice Martin",
+                                    "mail": "alice.martin@contoso.com",
+                                    "userPrincipalName": "amartin@corp.contoso.com",
+                                    "description": "Accounting",
+                                    "memberOf": [
+                                        "CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com"
+                                    ]
+                                },
+                                {
+                                    "class": "user",
+                                    "name": "Bob Durand",
+                                    "samAccountName": "bdurand",
+                                    "rid": 1302,
+                                    "givenName": "Bob",
+                                    "surname": "Durand",
+                                    "displayName": "Bob Durand",
+                                    "mail": "bob.durand@contoso.com",
+                                    "userPrincipalName": "bdurand@corp.contoso.com",
+                                    "description": "Sales",
+                                    "locked": true
+                                },
+                                {
+                                    "class": "user",
+                                    "name": "Claire Petit",
+                                    "samAccountName": "cpetit",
+                                    "rid": 1303,
+                                    "givenName": "Claire",
+                                    "surname": "Petit",
+                                    "displayName": "Claire Petit",
+                                    "userPrincipalName": "cpetit@corp.contoso.com",
+                                    "description": "Left the company",
+                                    "disabled": true
+                                },
+                                {
+                                    "class": "contact",
+                                    "name": "Paul Lambert (supplier)",
+                                    "givenName": "Paul",
+                                    "surname": "Lambert",
+                                    "displayName": "Paul Lambert",
+                                    "mail": "paul.lambert@supplier.example",
+                                    "description": "Maintenance of the printers"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Groups",
+                            "objects": [
+                                {
+                                    "class": "group",
+                                    "name": "GL-Paris-Share-RW",
+                                    "samAccountName": "GL-Paris-Share-RW",
+                                    "rid": 1311,
+                                    "scope": "DomainLocal",
+                                    "description": "Read and write on the share of Paris"
+                                },
+                                {
+                                    "class": "group",
+                                    "name": "GG-Paris-Helpdesk",
+                                    "samAccountName": "GG-Paris-Helpdesk",
+                                    "rid": 1313,
+                                    "scope": "Global",
+                                    "description": "The helpdesk of Paris: passwords of the users, workstations"
+                                },
+                                {
+                                    "class": "group",
+                                    "name": "Paris - All",
+                                    "samAccountName": "Paris-All",
+                                    "rid": 1312,
+                                    "scope": "Universal",
+                                    "security": false,
+                                    "mail": "paris@contoso.com",
+                                    "description": "Everyone in Paris"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "Lyon",
+                    "organizationalUnits": [
+                        {
+                            "name": "Workstations",
+                            "organizationalUnits": [
+                                {
+                                    "name": "Laptops"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Users"
+                        },
+                        {
+                            "name": "Groups"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Staging",
+            "description": "New computers, before they are moved",
+            "objects": [
+                {
+                    "class": "computer",
+                    "name": "NEW-WS-1234",
+                    "samAccountName": "NEW-WS-1234$",
+                    "rid": 1401,
+                    "operatingSystem": "Windows 11 Enterprise"
+                }
+            ]
+        },
+        {
+            "name": "Disabled Objects",
+            "organizationalUnits": [
+                {
+                    "name": "Computers"
+                },
+                {
+                    "name": "Users"
+                }
+            ]
+        }
+    ]
+}

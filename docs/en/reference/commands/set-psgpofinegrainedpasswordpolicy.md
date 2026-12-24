@@ -8,11 +8,14 @@ _The help of the command, as `Get-Help Set-PSGPOFineGrainedPasswordPolicy -Full`
 
 ```powershell
 Set-PSGPOFineGrainedPasswordPolicy [-Name] <string[]> [-NewName <string>] [-Precedence <int>] [-MinPasswordLength <int>] [-PasswordHistoryCount <int>] [-ComplexityEnabled <bool>] [-ReversibleEncryptionEnabled <bool>] [-MinPasswordAge <timespan>] [-MaxPasswordAge <timespan>] [-LockoutThreshold <int>] [-LockoutDuration <timespan>] [-LockoutObservationWindow <timespan>] [-Description <string>] [-ProtectedFromAccidentalDeletion <bool>] [-Server <string>] [-Credential <pscredential>] [-UseSsl] [-WhatIf] [-Confirm] [<CommonParameters>]
+Set-PSGPOFineGrainedPasswordPolicy [-Name] <string[]> -Directory <GPOToolsDirectory> [-NewName <string>] [-Precedence <int>] [-MinPasswordLength <int>] [-PasswordHistoryCount <int>] [-ComplexityEnabled <bool>] [-ReversibleEncryptionEnabled <bool>] [-MinPasswordAge <timespan>] [-MaxPasswordAge <timespan>] [-LockoutThreshold <int>] [-LockoutDuration <timespan>] [-LockoutObservationWindow <timespan>] [-Description <string>] [-ProtectedFromAccidentalDeletion <bool>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## Description
 
 As the properties of a PSO in the Active Directory Administrative Center: only the settings given change. A value is changed only if the domain still has the one read: a PSO another console changed meanwhile is refused (run the command again). The users and groups it applies to change with Add- and Remove-PSGPOFineGrainedPasswordPolicySubject.
+
+Each change is written to the domain controller the domain is read from, then to the audit log (SetPasswordPolicy: what changed); an add-on may refuse it.
 
 ## Parameters
 
@@ -128,9 +131,17 @@ Denies everyone to delete the PSO; $false lets it be deleted.
 |---|---|---|---|---|
 | `Boolean` | No | Named | None | No |
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
 ### -Server
 
-Domain controller to write to: its DNS name. By default, the domain of the computer.
+Domain controller to read the domain from and write to: its DNS name. By default, the domain of the computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -138,7 +149,7 @@ Domain controller to write to: its DNS name. By default, the domain of the compu
 
 ### -Credential
 
-Account to write with, instead of the current identity (Kerberos).
+Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -186,4 +197,5 @@ Remove-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old'
 ## Related
 
 - [Get-PSGPOFineGrainedPasswordPolicy](get-psgpofinegrainedpasswordpolicy.md)
+- [New-PSGPOFineGrainedPasswordPolicy](new-psgpofinegrainedpasswordpolicy.md)
 - [All the commands](../commands.md)

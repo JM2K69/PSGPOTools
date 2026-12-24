@@ -1,7 +1,7 @@
 function Get-PSGPODirectory {
     <#
     .SYNOPSIS
-        Reads the domain, its OUs, GPOs and GPO links from Active Directory over LDAP.
+        Reads the domain from Active Directory over LDAP: its OUs, GPOs and GPO links, and its objects.
     .DESCRIPTION
         Reads the domain as GPMC shows it: the domain and its organizational units with their GPO
         links (gPLink, by link order, enforced and disabled links) and blocked inheritance
@@ -17,6 +17,12 @@ function Get-PSGPODirectory {
         the changes go, unless -Server gives another domain controller: a warning then says it,
         as the other domain controllers replicate the GPOs from the PDC emulator (and Samba does
         not replicate SYSVOL).
+
+        The other objects of the domain (users, groups, computers, contacts and their containers, DNS
+        zones, DHCP servers, sites, delegation) are read when a console or a command asks for them:
+        the same directory serves Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia,
+        Get-PSGPOObject... With -SkipGpo, the GPOs, their links and the WMI filters are not read, for
+        the consoles and the commands that do not need them.
 
         Its changes are written to the domain: NewGpo creates a GPO with New-GPO of RSAT on
         Windows (the GroupPolicy module), with samba-tool on Linux (Kerberos), NewLink links a GPO
@@ -39,8 +45,15 @@ function Get-PSGPODirectory {
         LDAPS (port 636). The certificate of the server must be trusted by the system.
     .PARAMETER Port
         LDAP port, when not 389 (636 with -UseSsl).
+    .PARAMETER SkipGpo
+        Does not read the GPOs, their links, the WMI filters, the links of the sites and the
+        approval workflow: the domain and its objects only, as the consoles of the users, the DNS,
+        the DHCP, the sites and the delegation read it.
     .EXAMPLE
         Show-GPOManagerAvalonia -Directory (Get-PSGPODirectory)
+    .EXAMPLE
+        $Directory = Get-PSGPODirectory -SkipGpo
+        Get-PSGPOObject -Directory $Directory -Identity 'Alice Martin'
     .EXAMPLE
         # Linux, Samba AD: Kerberos ticket first
         kinit administrator@HARDENBOX.LABO
@@ -60,7 +73,9 @@ function Get-PSGPODirectory {
         [switch]$UseSsl,
 
         [ValidateRange(1, 65535)]
-        [int]$Port
+        [int]$Port,
+
+        [switch]$SkipGpo
     )
 
     # Without -Server, as GPMC: the PDC emulator of the domain, once a domain controller says which.
@@ -83,40 +98,57 @@ function Get-PSGPODirectory {
         # Found by another domain controller: read from it (below).
         if (-not $chosen -and $pdc -and -not [string]::Equals($pdc, $reached, [System.StringComparison]::OrdinalIgnoreCase)) { $retarget = $pdc }
         if (-not $retarget) {
-            $organizationalUnits = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $domainDN -Scope Subtree `
-                    -Filter '(objectClass=organizationalUnit)' -Attribute 'name', 'ou', 'gPLink', 'gPOptions', 'allowedAttributesEffective')
-            $gpos = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Policies,CN=System,$domainDN" -Scope OneLevel `
-                    -Filter '(objectClass=groupPolicyContainer)' -Attribute 'cn', 'displayName', 'versionNumber', 'flags', 'gPCFileSysPath', 'whenChanged', 'gPCMachineExtensionNames', 'gPCUserExtensionNames', 'gPCWQLFilter', 'allowedAttributesEffective')
-            $policies = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Policies,CN=System,$domainDN" -Scope Base -Attribute 'allowedChildClassesEffective'
+            $read = @{}
+            if (-not $SkipGpo) {
+                $read.OrganizationalUnitEntry = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $domainDN -Scope Subtree `
+                        -Filter '(objectClass=organizationalUnit)' -Attribute 'name', 'ou', 'gPLink', 'gPOptions', 'allowedAttributesEffective')
+                $read.GpoEntry = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Policies,CN=System,$domainDN" -Scope OneLevel `
+                        -Filter '(objectClass=groupPolicyContainer)' -Attribute 'cn', 'displayName', 'versionNumber', 'flags', 'gPCFileSysPath', 'whenChanged', 'gPCMachineExtensionNames', 'gPCUserExtensionNames', 'gPCWQLFilter', 'allowedAttributesEffective')
+                $read.PoliciesEntry = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Policies,CN=System,$domainDN" -Scope Base -Attribute 'allowedChildClassesEffective'
+            }
             $account = Get-PSGPOLdapAccount -Connection $connection
 
-            $directory = ConvertTo-PSGPOLdapDirectory -Server $(if ($dnsHostName) { $dnsHostName } else { $Server }) -VendorName (Get-PSGPOLdapValue $rootDse 'vendorName') -DomainEntry $domain `
-                -OrganizationalUnitEntry $organizationalUnits -GpoEntry $gpos -PoliciesEntry $policies -EffectiveRights
+            $directory = ConvertTo-PSGPOLdapDirectory -Server $(if ($dnsHostName) { $dnsHostName } else { $Server }) -VendorName (Get-PSGPOLdapValue $rootDse 'vendorName') -DomainEntry $domain @read -EffectiveRights
+            $directory.IsGpoSkipped = [bool]$SkipGpo
             $directory.Account = $account
             # The version of Samba: the ACL of a SYSVOL folder it checks depends on it (Get-PSGPOSysvolAclRule).
             $directory.ServerVersion = "$(Get-PSGPOLdapValue $rootDse 'vendorVersion')"
             # The configuration of HGPM for the domain is changed by its administrators only.
             $directory.IsDomainAdministrator = Test-PSGPODomainAdministrator -Connection $connection -DomainDistinguishedName $domainDN -Account $account
-            # Security filtering of the GPOs, as GPMC shows it: not a reason to fail the reading.
-            try {
-                Read-PSGPODomainSecurityFiltering -Connection $connection -Directory $directory
-            } catch {
-                Write-Warning "The security filtering of the GPOs cannot be read: $($_.Exception.GetBaseException().Message)"
-                foreach ($gpo in $directory.Gpos) { $gpo.SecurityFiltering = $null; $gpo.DeniedTo = $null }
-            }
-            # The WMI filters: not a reason to fail the reading either.
-            try {
-                Read-PSGPODomainWmiFilter -Connection $connection -Directory $directory
-            } catch {
-                Write-Warning "The WMI filters of the domain cannot be read: $($_.Exception.GetBaseException().Message)"
-            }
-            # The sites of the forest and their links, read only: neither.
             $configuration = Get-PSGPOLdapValue $rootDse 'configurationNamingContext'
+            # The NetBIOS name of the domain (CORP): not a reason to fail the reading.
             if ($configuration) {
                 try {
-                    Read-PSGPODomainSite -Connection $connection -Directory $directory -ConfigurationNamingContext $configuration
+                    $crossRef = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Partitions,$configuration" -Scope OneLevel `
+                            -Filter "(&(objectClass=crossRef)(nCName=$(ConvertTo-PSGPOLdapFilterValue $domainDN)))" -Attribute 'nETBIOSName') | Select-Object -First 1
+                    if ($crossRef) { $directory.NetBiosName = Get-PSGPOLdapValue $crossRef 'nETBIOSName' }
                 } catch {
-                    Write-Warning "The sites of the forest cannot be read: $($_.Exception.GetBaseException().Message)"
+                    Write-Verbose "The NetBIOS name of the domain is not read: $($_.Exception.GetBaseException().Message)"
+                }
+            }
+            # The consoles of the objects show the containers at once; the others when they are asked for.
+            if ($SkipGpo) { Read-PSGPODirectoryContainer -Directory $directory -Connection $connection }
+            if (-not $SkipGpo) {
+                # Security filtering of the GPOs, as GPMC shows it: not a reason to fail the reading.
+                try {
+                    Read-PSGPODomainSecurityFiltering -Connection $connection -Directory $directory
+                } catch {
+                    Write-Warning "The security filtering of the GPOs cannot be read: $($_.Exception.GetBaseException().Message)"
+                    foreach ($gpo in $directory.Gpos) { $gpo.SecurityFiltering = $null; $gpo.DeniedTo = $null }
+                }
+                # The WMI filters: not a reason to fail the reading either.
+                try {
+                    Read-PSGPODomainWmiFilter -Connection $connection -Directory $directory
+                } catch {
+                    Write-Warning "The WMI filters of the domain cannot be read: $($_.Exception.GetBaseException().Message)"
+                }
+                # The sites of the forest and their links, read only: neither.
+                if ($configuration) {
+                    try {
+                        Read-PSGPODomainSite -Connection $connection -Directory $directory -ConfigurationNamingContext $configuration
+                    } catch {
+                        Write-Warning "The sites of the forest cannot be read: $($_.Exception.GetBaseException().Message)"
+                    }
                 }
             }
         }
@@ -128,7 +160,7 @@ function Get-PSGPODirectory {
     }
     if ($retarget) {
         $again = @{}
-        foreach ($name in 'Credential', 'UseSsl', 'Port') { if ($PSBoundParameters.ContainsKey($name)) { $again[$name] = $PSBoundParameters[$name] } }
+        foreach ($name in 'Credential', 'UseSsl', 'Port', 'SkipGpo') { if ($PSBoundParameters.ContainsKey($name)) { $again[$name] = $PSBoundParameters[$name] } }
         try {
             return Get-PSGPODirectory -Server $retarget @again
         } catch {
@@ -139,7 +171,7 @@ function Get-PSGPODirectory {
     # A domain controller given that is not the PDC emulator: GPMC changes the GPOs on the PDC
     # emulator, which the other domain controllers replicate from.
     $directory.PdcEmulator = $pdc
-    if ($pdc -and -not $directory.IsPdcEmulator()) {
+    if ($pdc -and -not $SkipGpo -and -not $directory.IsPdcEmulator()) {
         Write-Warning "$reached is not the PDC emulator of $($directory.DomainName) ($pdc): GPMC changes the GPOs on the PDC emulator, which the other domain controllers replicate from (Samba does not replicate SYSVOL). Give -Server $pdc, or no -Server."
     }
     # The changes connect again as the directory was read.
@@ -153,11 +185,11 @@ function Get-PSGPODirectory {
     # The configuration of HGPM for this domain, from its SYSVOL, and its approval workflow.
     Use-PSGPODomainConfiguration -Directory $directory
     # And the tier of the account in the central audit log and backups.
-    $workflow = (Get-PSGPOWorkflowSetting).Enabled
+    $workflow = -not $SkipGpo -and (Get-PSGPOWorkflowSetting).Enabled
     # Without a configuration of the domain it can use, the workflow may be unknown: checked for
     # the accounts that are not administrators (Get-PSGPOUnknownWorkflowProblem).
     $state = $script:PSGPOConfigurationState
-    if (-not $directory.IsDomainAdministrator -and ($state.Problem -or -not $state.Exists)) { $workflow = $true }
+    if (-not $SkipGpo -and -not $directory.IsDomainAdministrator -and ($state.Problem -or -not $state.Exists)) { $workflow = $true }
     $configuration = Get-PSGPOConfigurationData
     $central = [bool]("$($configuration.Audit.Path)".Trim() -or "$($configuration.Backup.Path)".Trim())
     if ($workflow -or $central) {

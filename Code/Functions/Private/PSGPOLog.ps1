@@ -27,6 +27,34 @@ $script:PSGPOAuditEventId = @{
     SetWmiFilter = 1040; NewWmiFilter = 1041; EditWmiFilter = 1042; RemoveWmiFilter = 1043; SetWmiFilterPermission = 1044
     NewPasswordPolicy = 1050; SetPasswordPolicy = 1051; RemovePasswordPolicy = 1052
     SaveConfiguration = 1060; InstallAdmx = 1061; InitializeAuditShare = 1062; InitializeBackupShare = 1063; PurgeAuditLog = 1064
+    # The users and computers, from 1100.
+    EnableAccount = 1101; DisableAccount = 1102; UnlockAccount = 1103; ResetPassword = 1104
+    NewUser = 1111; NewGroup = 1112; NewComputer = 1113; NewContact = 1114; NewOrganizationalUnit = 1115
+    RenameObject = 1121; MoveObject = 1122; RemoveObject = 1123; SetDeletionProtection = 1124; SetAttributes = 1125
+    AddGroupMember = 1131; RemoveGroupMember = 1132
+    # LAPS: a password read, its expiration changed.
+    ReadLapsPassword = 1141; SetLapsPasswordExpiration = 1142
+    # The permissions of an object: an entry added or removed, its owner, its inheritance.
+    AddPermission = 1151; RemovePermission = 1152; SetOwner = 1153; SetInheritance = 1154
+    # The DNS: a record added, changed, deleted; a zone created, changed, deleted.
+    AddDnsRecord = 1161; SetDnsRecord = 1162; RemoveDnsRecord = 1163; NewDnsZone = 1164; SetDnsZone = 1165; RemoveDnsZone = 1166
+    # The DHCP: a scope created, changed, deleted; a reservation added, changed, deleted; a lease
+    # deleted; an option set, deleted; a server authorized in the domain, or no longer; an option
+    # defined, its definition changed, deleted; a class added, changed, deleted; a policy created,
+    # changed, deleted.
+    NewDhcpScope = 1171; SetDhcpScope = 1172; RemoveDhcpScope = 1173; AddDhcpReservation = 1174; SetDhcpReservation = 1175; RemoveDhcpReservation = 1176
+    RemoveDhcpLease = 1177; SetDhcpOption = 1178; RemoveDhcpOption = 1179; AuthorizeDhcpServer = 1180; UnauthorizeDhcpServer = 1181
+    AddDhcpOptionDefinition = 1182; SetDhcpOptionDefinition = 1183; RemoveDhcpOptionDefinition = 1184; AddDhcpClass = 1185; SetDhcpClass = 1186; RemoveDhcpClass = 1187
+    NewDhcpPolicy = 1188; SetDhcpPolicy = 1189; RemoveDhcpPolicy = 1190
+    # The sites: a site, a subnet, a site link, a site link bridge created, changed, deleted; a
+    # server moved to another site, changed; a connection created, changed, deleted; an inter-site
+    # transport changed.
+    NewReplicationSite = 1201; SetReplicationSite = 1202; RemoveReplicationSite = 1203; NewReplicationSubnet = 1204; SetReplicationSubnet = 1205; RemoveReplicationSubnet = 1206
+    NewReplicationSiteLink = 1207; SetReplicationSiteLink = 1208; RemoveReplicationSiteLink = 1209
+    NewReplicationSiteLinkBridge = 1210; SetReplicationSiteLinkBridge = 1211; RemoveReplicationSiteLinkBridge = 1212; MoveReplicationServer = 1213; SetReplicationServer = 1214
+    NewReplicationConnection = 1215; SetReplicationConnection = 1216; RemoveReplicationConnection = 1217; SetReplicationTransport = 1218
+    # The Directory Editor: an entry created (renamed, moved, deleted: as the objects, 1121-1123).
+    NewDirectoryObject = 1221
 }
 
 # The folder of the technical log: PSGPOTOOLS_LOG_PATH, else the data of the user.

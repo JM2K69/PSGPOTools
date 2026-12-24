@@ -88,6 +88,7 @@ function Backup-PSGPO {
         foreach ($item in $Name) { $names.Add($item) }
     }
     end {
+        Use-PSGPODomainConfiguration -Directory $Directory
         $gpos = if ($names.Count) {
             Find-PSGPOByName -Directory $Directory -Name $names
         } else {

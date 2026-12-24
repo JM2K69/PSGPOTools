@@ -51,6 +51,7 @@ function New-PSGPOLink {
         $som = Resolve-PSGPOSom -Directory $Directory -Target $Target
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($gpo in @(Find-PSGPOByName -Directory $Directory -Name $Name)) {
             if (-not $PSCmdlet.ShouldProcess("GPO '$($gpo.DisplayName)'", "Link it to $($som.DistinguishedName)")) { continue }
             try {

@@ -42,7 +42,16 @@ function Get-PSGPOStatusBarItem {
     New-StatusItem 'globe' $domain
 
     # The domain controller the directory comes from, and the account it was read with.
-    if ($Directory -is [GPOToolsLdapDirectory]) {
+    if ($Directory -is [GPOToolsLdapDirectory] -and $Directory.IsGpoSkipped) {
+        # The consoles of the objects: what the account may change is said on each object.
+        New-StatusItem 'server' "DC $($Directory.Server) ($($Directory.ServerType))" (Get-PSGPOText 'Directory {0}' $Directory.Source)
+        if ($Directory.Account) {
+            New-StatusItem 'person' (Get-PSGPOText $(if ($Directory.IsReadOnly) { 'Connected as {0} (read only)' } else { 'Connected as {0}' }) $Directory.Account) $(
+                if ($Directory.IsReadOnly) { Get-PSGPOText 'The directory is read as {0}: nothing can be changed.' $Directory.Account }
+                elseif ($Directory.IsDomainAdministrator) { Get-PSGPOText 'The directory is read as {0}, an administrator of the domain.' $Directory.Account }
+                else { Get-PSGPOText 'The directory is read as {0}: it changes what its rights in the domain allow.' $Directory.Account })
+        }
+    } elseif ($Directory -is [GPOToolsLdapDirectory]) {
         # Whether it is the PDC emulator, where GPMC changes the GPOs.
         $role = if (-not $Directory.PdcEmulator) { '' } elseif ($Directory.IsPdcEmulator()) { Get-PSGPOText ', PDC emulator' } else { Get-PSGPOText ', not the PDC emulator ({0})' $Directory.PdcEmulator }
         $roleTip = if ($Directory.PdcEmulator -and -not $Directory.IsPdcEmulator()) { ' ' + (Get-PSGPOText 'GPMC changes the GPOs on the PDC emulator, {0}: Change Domain Controller... in the context menu of the domain.' $Directory.PdcEmulator) } else { '' }

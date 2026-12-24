@@ -8,6 +8,7 @@ _The help of the command, as `Get-Help New-PSGPOFineGrainedPasswordPolicy -Full`
 
 ```powershell
 New-PSGPOFineGrainedPasswordPolicy [-Name] <string> -Precedence <int> [-MinPasswordLength <int>] [-PasswordHistoryCount <int>] [-ComplexityEnabled <bool>] [-ReversibleEncryptionEnabled <bool>] [-MinPasswordAge <timespan>] [-MaxPasswordAge <timespan>] [-LockoutThreshold <int>] [-LockoutDuration <timespan>] [-LockoutObservationWindow <timespan>] [-Description <string>] [-ProtectedFromAccidentalDeletion <bool>] [-AppliesTo <string[]>] [-Server <string>] [-Credential <pscredential>] [-UseSsl] [-WhatIf] [-Confirm] [<CommonParameters>]
+New-PSGPOFineGrainedPasswordPolicy [-Name] <string> -Precedence <int> -Directory <GPOToolsDirectory> [-MinPasswordLength <int>] [-PasswordHistoryCount <int>] [-ComplexityEnabled <bool>] [-ReversibleEncryptionEnabled <bool>] [-MinPasswordAge <timespan>] [-MaxPasswordAge <timespan>] [-LockoutThreshold <int>] [-LockoutDuration <timespan>] [-LockoutObservationWindow <timespan>] [-Description <string>] [-ProtectedFromAccidentalDeletion <bool>] [-AppliesTo <string[]>] [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## Description
@@ -15,6 +16,8 @@ New-PSGPOFineGrainedPasswordPolicy [-Name] <string> -Precedence <int> [-MinPassw
 As "New > Password Settings" of the Active Directory Administrative Center: a msDS-PasswordSettings object in the Password Settings Container, with its precedence, its password and lockout settings, and the users and groups it directly applies to. The settings not given are those of a new PSO in the Administrative Center: 7 characters, 24 passwords remembered, complexity, 1 day minimum and 42 days maximum age, no lockout (30 minutes when a threshold is given), protected from accidental deletion.
 
 A PSO applies to the users it names, and to the members of the groups it names: on Windows domain controllers through the global security groups only, on Samba AD through every security group but the built-in ones. Of several PSOs, the lowest precedence wins; one applied directly to a user wins over those of its groups (Get-PSGPOResultantPasswordPolicy).
+
+The PSO is written to the domain controller the domain is read from, then to the audit log (NewPasswordPolicy); an add-on may refuse it. By default, only the administrators of the domain create PSOs.
 
 ## Parameters
 
@@ -130,9 +133,17 @@ Users and groups the PSO applies to: account names (DOMAIN\name too), names or d
 |---|---|---|---|---|
 | `String[]` | No | Named | None | No |
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
 ### -Server
 
-Domain controller to write to: its DNS name. By default, the domain of the computer.
+Domain controller to read the domain from and write to: its DNS name. By default, the domain of the computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -140,7 +151,7 @@ Domain controller to write to: its DNS name. By default, the domain of the compu
 
 ### -Credential
 
-Account to write with, instead of the current identity (Kerberos).
+Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -171,14 +182,14 @@ LDAPS (port 636): the certificate of the server must be trusted by the system.
 ### Example 1
 
 ```powershell
-New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Tier 1 Admins' -Precedence 20 -MinPasswordLength 16 -MaxPasswordAge 180.00:00:00 -LockoutThreshold 10 -AppliesTo 'GPO-Tier1-Admins'
+New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Tier 1 Admins' -Precedence 20 -MinPasswordLength 16 -MaxPasswordAge 180.00:00:00 -LockoutThreshold 10 -AppliesTo 'GG-Tier1-Admins'
 ```
 
 ### Example 2
 
 ```powershell
 # Service accounts: long passwords that never expire, never locked out
-New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Service Accounts' -Precedence 40 -MinPasswordLength 30 -MinPasswordAge 0 -MaxPasswordAge 0 -AppliesTo 'SVC-Accounts'
+New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Service Accounts' -Precedence 40 -MinPasswordLength 30 -MinPasswordAge 0 -MaxPasswordAge 0 -AppliesTo 'GG-Service-Accounts'
 ```
 
 ## Outputs

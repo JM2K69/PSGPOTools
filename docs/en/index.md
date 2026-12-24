@@ -1,8 +1,10 @@
 # HGPM
 
-**HGPM** is a Group Policy management console, in the spirit of GPMC, written in
-PowerShell 7 with an [Avalonia](https://avaloniaui.net/) interface. It runs on **Windows and
-Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** domains alike.
+**HGPM** manages the Group Policies and the objects of a domain, in the spirit of GPMC and of Active
+Directory Users and Computers, written in PowerShell 7 with an [Avalonia](https://avaloniaui.net/)
+interface: the GPOs, the users and computers, the delegation, the password policies, the DNS, the
+DHCP and the sites. It runs on **Windows and Linux**, with **Samba AD** and **Windows Active
+Directory** domains alike.
 
 !!! info "A product of the Hardenad community"
     HGPM is a product of the [Hardenad](https://hardenad.net/) community. **About**, in the
@@ -23,8 +25,8 @@ Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** d
 
 - **The launcher**
 
-    `Start-HGPM`: a tile for each tool of HGPM, in the language and the theme chosen for all of
-    them.
+    `Start-HGPM`: the tools of HGPM by group, a search to open one in a few letters, the language and
+    the theme chosen for all of them.
     [The launcher](features/launcher.md)
 
 - **Group Policy Management view**
@@ -32,6 +34,32 @@ Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** d
     The domain, its OUs and their GPO links, the Group Policy Objects, as GPMC shows them; create,
     link, delete and restore GPOs, enforce, disable and order their links, block the inheritance, set their status and security filtering.
     [The console](features/console.md)
+
+- **Users and Computers**
+
+    The tree of the domain, its objects and their properties, as Active Directory Users and Computers:
+    create, move, rename, delete, the accounts and their passwords, the members of the groups, LAPS,
+    the permissions, the delegation of control.
+    [Users and Computers](features/users-and-computers.md)
+
+- **Delegation and Roles**
+
+    The roles of the domain (tasks and permissions under a name), who holds them and where, and the
+    drift of what was granted; predefined roles, those of a tiered administration included.
+    [Delegation and Roles](features/delegation-and-roles.md)
+
+- **DNS and DHCP**
+
+    The zones integrated in Active Directory and their records, over LDAP; the DHCP servers of
+    Windows, Kea and ISC dhcpd: scopes, leases, reservations, options, classes and policies.
+    [DNS](features/dns.md) and [DHCP](features/dhcp.md)
+
+- **Sites and Services, Directory Editor**
+
+    The sites, the subnets, the site links and the replication of the forest; every entry of every
+    naming context and its attributes, as ADSI Edit.
+    [Sites and Services](features/sites-and-services.md) and
+    [Directory Editor](features/directory-editor.md)
 
 - **Policy editor**
 
@@ -53,7 +81,7 @@ Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** d
 
 - **Password policies (PSO)**
 
-    A second console, `Show-PSOManagerAvalonia`, for the fine-grained password policies, as the
+    A console of their own, `Show-PSOManagerAvalonia`, for the fine-grained password policies, as the
     Active Directory Administrative Center: create and apply them, and see which one applies to a
     user or a group, and why.
     [Password policies](features/password-policies.md)
@@ -73,7 +101,7 @@ Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** d
 - **Audit log**
 
     What the consoles and the commands changed in the domain, on by default: who, when, from
-    where, on which GPO, filtered and exported to CSV.
+    where, on which GPO or object, filtered and exported to CSV.
     [Audit log](features/audit-log.md)
 
 </div>
@@ -86,6 +114,7 @@ Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** d
 | **Domains** | Samba AD (4.x) and Active Directory (Windows Server domain controllers) |
 | **Directory** | LDAP (System.DirectoryServices.Protocols), Kerberos; LDAPS with a password |
 | **SYSVOL** | The UNC path on Windows; `smbclient` and the Samba Python bindings on Linux |
+| **DNS, DHCP** | the zones in LDAP; the RPC of the DHCP server of Windows, the REST API of Kea, OMAPI and the files of ISC dhcpd |
 | **GPO creation and deletion** | RSAT (`New-GPO`, `Remove-GPO`) on Windows; `samba-tool` on Linux |
 | **Interface** | Avalonia 11, installed on the first opening of the window |
 

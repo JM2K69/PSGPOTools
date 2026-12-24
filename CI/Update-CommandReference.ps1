@@ -51,10 +51,22 @@ function ConvertTo-HelpMarkdown {
     ($paragraphs | Where-Object { $_ }) -join "`n`n"
 }
 
+# The help and the syntax of each command, read once from its own file, loaded in the module (its
+# classes are there): Get-Help parses the whole file of a command, a second for one of HGPM.psm1.
+$commandHelp = & $module {
+    param([string]$Folder, [string[]]$Names)
+    $found = @{}
+    foreach ($name in $Names) {
+        . (Join-Path $Folder "$name.ps1")
+        $found[$name] = @{ Help = Get-Help -Name $name -Full; Syntax = Get-Command -Name $name -Syntax }
+    }
+    $found
+} (Join-Path $root 'Code' 'Functions' 'Public') $names
+
 function ConvertTo-CommandPage {
     param([string]$Name, [string]$Language)
     $t = $text[$Language]
-    $help = Get-Help -Name $Name -Full
+    $help = $commandHelp[$Name].Help
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add("# $Name")
     $lines.Add('')
@@ -65,7 +77,7 @@ function ConvertTo-CommandPage {
     $lines.Add("## $($t.Syntax)")
     $lines.Add('')
     $lines.Add('```powershell')
-    foreach ($syntax in @((Get-Command -Name $Name -Syntax) -split '\r?\n' | Where-Object { $_.Trim() })) { $lines.Add($syntax.Trim()) }
+    foreach ($syntax in @($commandHelp[$Name].Syntax -split '\r?\n' | Where-Object { $_.Trim() })) { $lines.Add($syntax.Trim()) }
     $lines.Add('```')
     $description = ConvertTo-HelpMarkdown (@($help.description | ForEach-Object Text) -join "`n`n")
     if ($description) {

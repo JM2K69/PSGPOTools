@@ -17,6 +17,8 @@ $PSGPOAccountCompleter = {
 }
 foreach ($parameter in 'ApplyTo', 'DenyTo') { Register-ArgumentCompleter -CommandName 'Approve-PSGPO' -ParameterName $parameter -ScriptBlock $PSGPOAccountCompleter }
 Register-ArgumentCompleter -CommandName 'Set-PSGPOPermission', 'Set-PSGPOWmiFilterPermission' -ParameterName 'Account' -ScriptBlock $PSGPOAccountCompleter
+Register-ArgumentCompleter -CommandName 'Add-PSGPOObjectPermission', 'Get-PSGPOObjectPermission', 'Remove-PSGPOObjectPermission', 'Get-PSGPODelegation', 'Grant-PSGPODelegation', 'Revoke-PSGPODelegation', 'Get-PSGPORoleAssignment' -ParameterName 'Principal' -ScriptBlock $PSGPOAccountCompleter
+Register-ArgumentCompleter -CommandName 'Set-PSGPOObjectOwner' -ParameterName 'Owner' -ScriptBlock $PSGPOAccountCompleter
 
 # The products whose ADMX files the module pins (Resources/AdmxProducts.json): Office, Firefox...
 Register-ArgumentCompleter -CommandName 'Install-PSGPOProductAdmx', 'Get-PSGPOProductAdmx' -ParameterName 'Name' -ScriptBlock {

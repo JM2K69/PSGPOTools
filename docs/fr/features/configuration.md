@@ -53,6 +53,27 @@ info-bulle dit pourquoi), sans domaine, et pour un annuaire qu'on ne peut pas é
 
 ![La fenêtre Settings](../assets/screenshots/09-configuration-window.fr.png)
 
+## Une fenêtre à elle { #fenetre-configuration }
+
+**Configuration** dans le [lanceur](launcher.md), ou `Show-ConfigurationAvalonia`, ouvre la même
+fenêtre sans la console des GPO :
+
+```powershell
+Show-ConfigurationAvalonia -Server dc.hardenbox.labo
+```
+
+- **Ajouter des groupes...** choisit des groupes du domaine pour un réglage qui contient des noms de
+  groupes (les approbateurs et les créateurs du workflow, les tiers du journal d'audit,
+  `View.HideUnmanagedFor`), ajoutés aux noms déjà là.
+- Un compte qui n'est pas administrateur du domaine voit les réglages et n'enregistre rien.
+- Les rôles (`Delegation.Roles`, définis par [Délégation et rôles](delegation-and-roles.md)), les
+  serveurs [DHCP](dhcp.md) (`Dhcp.Servers`) et les réglages des add-ons ne sont pas listés, et sont
+  gardés tels quels.
+
+Les consoles ouvertes prennent la configuration enregistrée quand elles relisent le domaine
+(**Actualiser**).
+
+![La configuration du domaine](../assets/screenshots/134-configuration.fr.png)
 
 ## Quand elle est lue
 

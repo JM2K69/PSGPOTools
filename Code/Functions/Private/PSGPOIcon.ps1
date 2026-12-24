@@ -36,6 +36,15 @@ $script:PSGPOIconBrush = @{
     'toolbox'           = '#038387'
     'wrench'            = '#038387'
     'folder-preference' = '#038387'
+    # Users and Computers, the sites and the Directory Editor: the organizational units, the domain
+    # controllers and the servers, a site, a schedule, the settings, the tree of a zone
+    'organization'      = '#E8A93A'
+    'server'            = '#5C2E91'
+    'location'          = '#0F6CBD'
+    'arrow-sync'        = '#5C2E91'
+    'arrow-import'      = '#107C10'
+    'settings'          = '#8A8886'
+    'tree'              = '#107C10'
     # Administrative Templates read from the central store of the domain (New-PSGPOPolicyTree)
     'folder-central-store' = '#0F6CBD'
 }

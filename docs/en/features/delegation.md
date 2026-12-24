@@ -4,6 +4,10 @@ Every account sees the whole domain, as in GPMC; the console offers each one onl
 manages, from the **delegations of the domain** and the Kerberos ticket it uses: role-based access
 built on the permissions that already exist, with nothing to configure in the console.
 
+This page is about the console of the GPOs. The delegations themselves are given and followed with
+[Delegation and Roles](delegation-and-roles.md); what an account manages in the console of the
+objects is in [Users and Computers](users-and-computers.md#what-the-account-manages).
+
 ## How the rights are read
 
 The directory computes them for the account connected:

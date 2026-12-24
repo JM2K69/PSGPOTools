@@ -14,6 +14,7 @@ avec Tab.
 | [`Import-PSGPODirectory`](commands/import-psgpodirectory.md) `-Path` | lit un domaine depuis une description JSON (hors ligne, démonstrations, tests) |
 | [`Show-GPOManagerAvalonia`](commands/show-gpomanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-NoDirectory] [-PolicyDefinitions] [-UICulture] [-Language]` | ouvre la console |
 | [`Get-PSGPOConfiguration`](commands/get-psgpoconfiguration.md) `[-Directory] [-Server]` | la configuration utilisée, et d'où elle vient |
+| [`Show-ConfigurationAvalonia`](commands/show-configurationavalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Language]` | ouvre la fenêtre de la configuration du domaine : chaque paramètre, sa valeur et sa valeur par défaut, modifiés et enregistrés dans SYSVOL par un administrateur du domaine |
 | [`Test-PSGPOHealth`](commands/test-psgpohealth.md) `[-Name] [-Directory] [-Server] [-DomainController]` | vérifie les GPO comme GPMC et gpotool : leur dossier et leurs versions dans SYSVOL, leurs extensions côté client, les dossiers sans GPO, les liaisons, et leur réplication sur chaque contrôleur de domaine |
 | [`Test-PSGPOSecurityPosture`](commands/test-psgposecurityposture.md) `[-Directory] [-Server] [-SystemLog]` | vérifie qui peut créer, modifier et lier des GPO hors du Tier 0 et du workflow, et à qui sont les dossiers de SYSVOL que lisent les ordinateurs et les consoles ; les constats High dans le journal du système |
 | [`Get-PSGPOReplicationStatus`](commands/get-psgporeplicationstatus.md) `[-Name] [-Directory] [-Server] [-DomainController]` | compare les GPO de chaque contrôleur de domaine, dans son annuaire et son SYSVOL, à la référence, comme l'onglet État de GPMC |
@@ -133,30 +134,421 @@ Get-PSGPOPolicy -Scope Machine | Where-Object DisplayName -Like '*biom*' | Selec
 
 | Commande | Fait |
 |---|---|
-| [`Start-HGPM`](commands/start-hgpm.md) `[-Language]` | ouvre le lanceur : une tuile par outil de HGPM |
+| [`Start-HGPM`](commands/start-hgpm.md) `[-Language]` | ouvre le lanceur : les outils de HGPM par groupe, et une recherche |
 | [`Test-PSGPOUpdate`](commands/test-psgpoupdate.md) `[-Prerelease] [-Quiet] [-Repository]` | dit si une version plus récente de HGPM, ou de ses add-ons, est sur la PowerShell Gallery, et la commande qui l'installe |
 | [`Register-PSGPOAddOn`](commands/register-psgpoaddon.md) `-Name -Contract [-Version] [-Edition] [-WindowLogo] [-ReportHtml]` | pour un add-on ([add-ons](../technical/add-ons.md)) : l'enregistre quand il est importé, avec ses points d'accroche |
 | [`Get-PSGPOAddOnConfiguration`](commands/get-psgpoaddonconfiguration.md) `-Name [-Directory]` | pour un add-on : une copie de ses réglages pour le domaine (`AddOns.<nom>`) |
 | [`Save-PSGPOAddOnConfiguration`](commands/save-psgpoaddonconfiguration.md) `-Directory -Name -Settings` | pour un add-on : écrit ses réglages pour le domaine, les autres tels quels (un administrateur du domaine) |
 | [`Get-PSGPOInterfaceLanguage`](commands/get-psgpointerfacelanguage.md) `[-ListAvailable]` | la langue de l'interface des consoles, pour les textes d'un add-on |
 
-## Stratégies de mot de passe
+## Utilisateurs et ordinateurs
 
 | Commande | Fait |
 |---|---|
-| [`Show-PSOManagerAvalonia`](commands/show-psomanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-View Policies\|Resultant] [-Language]` | ouvre la console des stratégies de mot de passe affinées (PSO) |
-| [`Get-PSGPOFineGrainedPasswordPolicy`](commands/get-psgpofinegrainedpasswordpolicy.md) `[-Name]` | les PSO du domaine, par ordre de priorité, avec les utilisateurs et groupes auxquels ils s'appliquent |
-| [`Get-PSGPODefaultPasswordPolicy`](commands/get-psgpodefaultpasswordpolicy.md) | la stratégie de mot de passe du domaine, pour les comptes qu'aucun PSO ne concerne |
-| [`New-PSGPOFineGrainedPasswordPolicy`](commands/new-psgpofinegrainedpasswordpolicy.md) `-Name -Precedence [-MinPasswordLength] [-MaxPasswordAge] [-LockoutThreshold] [-AppliesTo]...` | crée un PSO, avec par défaut les paramètres du Centre d'administration |
-| [`Set-PSGPOFineGrainedPasswordPolicy`](commands/set-psgpofinegrainedpasswordpolicy.md) `-Name [-NewName] [-Precedence] [-ProtectedFromAccidentalDeletion]...` | modifie, renomme, protège des PSO |
-| [`Remove-PSGPOFineGrainedPasswordPolicy`](commands/remove-psgpofinegrainedpasswordpolicy.md) `-Name` | supprime des PSO non protégés contre la suppression accidentelle |
-| [`Add-PSGPOFineGrainedPasswordPolicySubject`](commands/add-psgpofinegrainedpasswordpolicysubject.md) `-Name -Subject` | applique des PSO à des utilisateurs et des groupes |
-| [`Remove-PSGPOFineGrainedPasswordPolicySubject`](commands/remove-psgpofinegrainedpasswordpolicysubject.md) `-Name -Subject` | cesse de les appliquer |
-| [`Get-PSGPOResultantPasswordPolicy`](commands/get-psgporesultantpasswordpolicy.md) `-Identity` | le PSO qui s'applique à un utilisateur ou un groupe, et pourquoi pas les autres |
+| [`Show-UsersAndComputersAvalonia`](commands/show-usersandcomputersavalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Language]` | ouvre la console des utilisateurs et des ordinateurs, comme Utilisateurs et ordinateurs Active Directory : l'arborescence du domaine, les conteneurs et les objets du conteneur sélectionné, les fonctionnalités avancées, Actualiser |
+| [`Get-PSGPOObject`](commands/get-psgpoobject.md) `[-Container] [-Type] [-Advanced] [-Directory] [-Server] [-Credential] [-UseSsl]` | donne les objets d'un conteneur, comme la liste d'Utilisateurs et ordinateurs Active Directory : ses utilisateurs, groupes, ordinateurs, contacts et autres objets, sur un niveau, lus quand la commande s'exécute |
+| [`Find-PSGPOObject`](commands/find-psgpoobject.md) `[[-Name]] [-SearchBase] [-Type] [-Advanced] [-First] [-Directory] [-Server] [-Credential] [-UseSsl]` | recherche les utilisateurs, groupes, ordinateurs et contacts d'un conteneur et en dessous dont le nom commence par le texte, comme Rechercher d'Utilisateurs et ordinateurs Active Directory (résolution de nom ambiguë), les 1000 premiers par défaut |
+| [`Get-PSGPOObjectProperty`](commands/get-psgpoobjectproperty.md) `[-DistinguishedName] [-Advanced] [-Directory] [-Server] [-Credential] [-UseSsl]` | donne les propriétés d'un objet, comme ses pages de propriétés dans Utilisateurs et ordinateurs Active Directory : Général, Compte, Membre de, Membres, Objet... selon son type, et avec `-Advanced` tous ses attributs |
+
+Sans `-Server`, le domaine est lu sur son émulateur PDC, là où la configuration du domaine est
+écrite. Sous Linux, prenez d'abord un ticket Kerberos (`kinit`).
 
 ```powershell
-New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Tier 1 Admins' -Precedence 10 -MinPasswordLength 16 -AppliesTo 'GPO-Tier1-Admins'
-(Get-PSGPOResultantPasswordPolicy -Identity tiers1).Candidates | Format-Table Order, Name, Precedence, AppliesThrough, Status
+$Directory = Get-PSGPODirectory -Server dc.hardenbox.labo -SkipGpo
+$Directory.GetRootContainer().Children | Format-Table Name, Kind, DistinguishedName
+Get-PSGPOObject -Directory $Directory -Container "CN=Users,$($Directory.Domain.DistinguishedName)"
+$Directory.GetContainers() | Get-PSGPOObject -Directory $Directory -Type Computer | Format-Table Name, OperatingSystem, IsDisabled
+```
+
+## Nouveaux objets
+
+Les objets que Nouveau d'Utilisateurs et ordinateurs Active Directory crée, dans un conteneur
+(`-Path`, son nom unique), écrits sur le contrôleur de domaine d'où le domaine est lu, puis dans le
+journal d'audit ; un add-on peut les refuser. Un nom déjà présent, un nom de compte déjà utilisé, un
+caractère qu'un nom de compte ne peut pas contenir sont refusés avant toute écriture.
+
+| Commande | Fait |
+|---|---|
+| [`New-PSGPOUser`](commands/new-psgpouser.md) `-Name -Path [-GivenName] [-Surname] [-DisplayName] [-SamAccountName] [-UserPrincipalName] [-AccountPassword \| -GeneratePassword [-Kind]] [-ChangePasswordAtLogon] [-PasswordNeverExpires] [-Disabled]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée un utilisateur : ses noms d'ouverture de session faits de ses noms par défaut, son mot de passe tapé ou généré (donné une fois), activé quand il en a un ; un mot de passe que la stratégie refuse ne laisse rien |
+| [`New-PSGPOGroup`](commands/new-psgpogroup.md) `-Name -Path [-SamAccountName] [-GroupScope] [-GroupCategory]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée un groupe : Global et Sécurité par défaut |
+| [`New-PSGPOComputer`](commands/new-psgpocomputer.md) `-Name -Path [-SamAccountName]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée le compte d'un ordinateur avant qu'il rejoigne le domaine |
+| [`New-PSGPOContact`](commands/new-psgpocontact.md) `-Name -Path [-GivenName] [-Surname] [-DisplayName] [-EmailAddress]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée un contact : une personne sans compte |
+| [`New-PSGPOOrganizationalUnit`](commands/new-psgpoorganizationalunit.md) `-Name -Path [-Description] [-ProtectedFromAccidentalDeletion]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée une unité d'organisation, protégée contre la suppression accidentelle par défaut |
+
+```powershell
+$users = "OU=Users,OU=Paris,$($Directory.Domain.DistinguishedName)"
+New-PSGPOUser -Directory $Directory -Path $users -Name 'Zoe Martin' -GivenName Zoe -Surname Martin -SamAccountName zmartin -GeneratePassword -ChangePasswordAtLogon
+New-PSGPOGroup -Directory $Directory -Path $users -Name 'GL-Paris-Print' -GroupScope DomainLocal
+```
+
+## Renommer, déplacer, supprimer
+
+Renommer, Déplacer et Supprimer d'Utilisateurs et ordinateurs Active Directory, pour un objet ou un
+conteneur (`-Identity` : un nom unique, un nom de compte ou un nom, ou les objets du pipeline),
+écrits sur le contrôleur de domaine d'où le domaine est lu, puis dans le journal d'audit ; un add-on
+peut les refuser. Le contrôleur de domaine garde les liens : les groupes suivent un objet renommé ou
+déplacé.
+
+| Commande | Fait |
+|---|---|
+| [`Rename-PSGPOObject`](commands/rename-psgpoobject.md) `-Identity -NewName [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | renomme un objet ou un conteneur (son CN ou son OU) |
+| [`Move-PSGPOObject`](commands/move-psgpoobject.md) `-Identity -TargetPath [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | déplace un objet ou un conteneur vers un conteneur de l'arborescence, pas un conteneur sous lui-même |
+| [`Remove-PSGPOObject`](commands/remove-psgpoobject.md) `-Identity [-Recursive]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | supprime un objet ou un conteneur (avec ce qu'il contient : `-Recursive`) ; un objet protégé contre la suppression accidentelle est refusé ; demande confirmation |
+| [`Set-PSGPOObject`](commands/set-psgpoobject.md) `-Identity [-Replace] [-Add] [-Remove] [-Clear] [-ProtectedFromAccidentalDeletion] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | modifie les attributs d'un objet (valeurs remplacées, ajoutées, retirées, effacées), comme ses propriétés et l'Éditeur d'attributs ; le protège contre la suppression accidentelle, ou plus |
+
+```powershell
+Move-PSGPOObject -Directory $Directory -Identity amartin -TargetPath "OU=Disabled Objects,$($Directory.Domain.DistinguishedName)"
+Set-PSGPOObject -Directory $Directory -Identity "OU=Staging,$($Directory.Domain.DistinguishedName)" -ProtectedFromAccidentalDeletion $false
+Set-PSGPOObject -Directory $Directory -Identity amartin -Replace @{ title = 'Comptable'; department = 'Finance' } -Add @{ otherTelephone = '05 49 00 00 02' } -Clear pager
+Remove-PSGPOObject -Directory $Directory -Identity "OU=Staging,$($Directory.Domain.DistinguishedName)" -Recursive
+```
+
+## Les membres des groupes
+
+Les membres d'un groupe, comme Ajouter à un groupe et les pages Membres et Membre de d'Utilisateurs
+et ordinateurs Active Directory les modifient ; les membres (`-Members`) par nom unique, nom de
+compte ou nom. Un groupe contient ce que son étendue lui permet : un groupe global des utilisateurs,
+des ordinateurs et des groupes globaux ; un groupe universel aussi des groupes globaux et universels ;
+un groupe de domaine local tous. Ceux déjà membres, ou plus membres, sont laissés ; un compte n'est
+pas retiré de son groupe principal.
+
+| Commande | Fait |
+|---|---|
+| [`Add-PSGPOGroupMember`](commands/add-psgpogroupmember.md) `-Identity -Members [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | ajoute des utilisateurs, groupes, ordinateurs ou contacts à un groupe |
+| [`Remove-PSGPOGroupMember`](commands/remove-psgpogroupmember.md) `-Identity -Members [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | retire des membres d'un groupe ; demande confirmation |
+
+```powershell
+Add-PSGPOGroupMember -Directory $Directory -Identity 'GL-Paris-Share-RW' -Members amartin, bdurand
+Remove-PSGPOGroupMember -Directory $Directory -Identity 'GL-Paris-Share-RW' -Members bdurand -Confirm:$false
+```
+
+## Les comptes
+
+Les actions d'Utilisateurs et ordinateurs Active Directory sur un compte, écrites sur le contrôleur
+de domaine d'où le domaine est lu, puis dans le journal d'audit ; un add-on peut les refuser.
+`-Identity` est un nom unique, un nom de compte (`DOMAINE\nom` aussi), un nom d'utilisateur principal
+ou un nom, ou les objets de `Get-PSGPOObject` et `Find-PSGPOObject`, par le pipeline.
+
+| Commande | Fait |
+|---|---|
+| [`Disable-PSGPOAccount`](commands/disable-psgpoaccount.md) `-Identity [-PassThru] [-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | désactive un utilisateur ou un ordinateur, comme Désactiver le compte |
+| [`Enable-PSGPOAccount`](commands/enable-psgpoaccount.md) `-Identity [-PassThru] [-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | active un utilisateur ou un ordinateur, comme Activer le compte |
+| [`Unlock-PSGPOAccount`](commands/unlock-psgpoaccount.md) `-Identity [-PassThru] [-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | déverrouille un utilisateur verrouillé par ses échecs d'ouverture de session |
+| [`Set-PSGPOAccountPassword`](commands/set-psgpoaccountpassword.md) `-Identity -NewPassword \| -Generate [-Kind] [-ChangePasswordAtLogon] [-Unlock] [-PassThru] [-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | réinitialise le mot de passe d'un utilisateur, comme Réinitialiser le mot de passe : tapé, ou généré aussi long que sa stratégie (son PSO) le demande et donné une fois ; à changer à la prochaine ouverture de session, le compte déverrouillé |
+
+```powershell
+Disable-PSGPOAccount -Directory $Directory -Identity amartin
+Set-PSGPOAccountPassword -Directory $Directory -Identity amartin -Generate -ChangePasswordAtLogon -Unlock
+```
+
+## Les mots de passe
+
+| Commande | Fait |
+|---|---|
+| [`New-PSGPOPassword`](commands/new-psgpopassword.md) `[-Kind] [-Length] [-WordCount] [-NoSymbol] [-AccountName] [-Language] [-Count] [-AsSecureString] [-Directory]` | génère un mot de passe de caractères aléatoires ou une phrase de passe de mots (anglais ou français), qui respecte la complexité d'un domaine et la longueur minimale de sa stratégie de mot de passe, sans les noms du compte |
+| [`Get-PSGPODefaultPasswordPolicy`](commands/get-psgpodefaultpasswordpolicy.md) `[-Directory] [-Server] [-Credential] [-UseSsl]` | la stratégie de mot de passe du domaine (son objet domaine) : ce qui s'applique aux comptes auxquels aucun PSO ne s'applique |
+| [`Get-PSGPOResultantPasswordPolicy`](commands/get-psgporesultantpasswordpolicy.md) `-Identity [-Directory] [-Server] [-Credential] [-UseSsl]` | quel PSO s'applique à un utilisateur, et pourquoi pas les autres, comme « Afficher les paramètres de mot de passe résultants » du Centre d'administration Active Directory ; le contrôleur de domaine a le dernier mot (msDS-ResultantPSO) |
+
+Avec `-Identity`, `New-PSGPOPassword` donne un mot de passe au moins aussi long que le PSO du compte
+le demande : le générateur de la console fait de même pour une réinitialisation ou un nouveau compte.
+
+```powershell
+Get-PSGPOResultantPasswordPolicy -Directory $Directory -Identity amartin
+New-PSGPOPassword -Directory $Directory -Identity amartin
+```
+
+## Les stratégies de mot de passe affinées
+
+Les objets de paramètres de mot de passe (PSO) du domaine, comme le Centre d'administration Active
+Directory les gère : des objets msDS-PasswordSettings de `CN=Password Settings Container,CN=System`,
+sur des contrôleurs de domaine Windows comme Samba AD (4.9 et ultérieur). Une modification est écrite
+sur le contrôleur de domaine depuis lequel le domaine est lu, puis dans le journal d'audit ; un
+add-on peut la refuser. Une valeur n'est modifiée que si le domaine a toujours celle qui a été lue :
+un PSO qu'une autre console a modifié entre-temps est refusé. Par défaut, seuls les administrateurs
+du domaine lisent et modifient les PSO.
+
+| Commande | Fait |
+|---|---|
+| [`Show-PSOManagerAvalonia`](commands/show-psomanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-View] [-Identity] [-Language]` | ouvre la console des PSO, comme le Centre d'administration Active Directory : Paramètres de mot de passe (les PSO, Nouveau, Propriétés, Supprimer dans le menu d'un clic droit) et Paramètres de mot de passe résultants |
+| [`Get-PSGPOFineGrainedPasswordPolicy`](commands/get-psgpofinegrainedpasswordpolicy.md) `[[-Name]] [-Directory] [-Server] [-Credential] [-UseSsl]` | les PSO, par ordre de priorité, avec leurs paramètres et les utilisateurs et groupes auxquels ils s'appliquent directement |
+| [`New-PSGPOFineGrainedPasswordPolicy`](commands/new-psgpofinegrainedpasswordpolicy.md) `-Name -Precedence [-MinPasswordLength] [-PasswordHistoryCount] [-ComplexityEnabled] [-ReversibleEncryptionEnabled] [-MinPasswordAge] [-MaxPasswordAge] [-LockoutThreshold] [-LockoutDuration] [-LockoutObservationWindow] [-Description] [-ProtectedFromAccidentalDeletion] [-AppliesTo]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | crée un PSO, avec les paramètres du Centre d'administration par défaut (protégé contre la suppression accidentelle) |
+| [`Set-PSGPOFineGrainedPasswordPolicy`](commands/set-psgpofinegrainedpasswordpolicy.md) `-Name [-NewName] [-Precedence] [-MinPasswordLength] [-PasswordHistoryCount] [-ComplexityEnabled] [-ReversibleEncryptionEnabled] [-MinPasswordAge] [-MaxPasswordAge] [-LockoutThreshold] [-LockoutDuration] [-LockoutObservationWindow] [-Description] [-ProtectedFromAccidentalDeletion]` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | modifie, renomme, protège un PSO : seulement les paramètres donnés |
+| [`Remove-PSGPOFineGrainedPasswordPolicy`](commands/remove-psgpofinegrainedpasswordpolicy.md) `-Name` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | supprime un PSO ; un PSO protégé contre la suppression accidentelle est gardé ; demande confirmation |
+| [`Add-PSGPOFineGrainedPasswordPolicySubject`](commands/add-psgpofinegrainedpasswordpolicysubject.md) `-Name -Subject` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | applique un PSO à des utilisateurs et des groupes (S'applique directement à) |
+| [`Remove-PSGPOFineGrainedPasswordPolicySubject`](commands/remove-psgpofinegrainedpasswordpolicysubject.md) `-Name -Subject` `[-Directory] [-Server] [-Credential] [-UseSsl] [-WhatIf] [-Confirm]` | cesse de l'appliquer |
+
+Une durée est un `TimeSpan` (`180.00:00:00` vaut 180 jours) ; un `MaxPasswordAge` de zéro signifie
+que les mots de passe n'expirent jamais, un `LockoutDuration` de zéro que le compte reste verrouillé
+jusqu'à ce qu'un administrateur le déverrouille.
+
+```powershell
+New-PSGPOFineGrainedPasswordPolicy -Directory $Directory -Name 'PSO - Tier 1 Admins' -Precedence 20 -MinPasswordLength 16 -MaxPasswordAge 180.00:00:00 -LockoutThreshold 10 -AppliesTo 'GG-Tier1-Admins'
+Set-PSGPOFineGrainedPasswordPolicy -Directory $Directory -Name 'PSO - Tier 1 Admins' -MinPasswordLength 18
+Add-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - Tier 1 Admins' -Subject 'adm-t1-bdurand'
+```
+
+## LAPS
+
+Le mot de passe de l'administrateur local des ordinateurs, tel que LAPS le garde dans l'annuaire :
+Windows LAPS (`msLAPS-Password`, chiffré dans `msLAPS-EncryptedPassword`) et l'ancien LAPS de
+Microsoft (`ms-Mcs-AdmPwd`). Les mots de passe sont des attributs confidentiels : seuls les comptes
+qui en ont le droit les lisent, et chaque lecture qui donne un mot de passe va dans le journal
+d'audit, jamais le mot de passe. L'expiration d'un ordinateur est lue avec lui (`LapsKind`,
+`LapsExpirationTime` de `Get-PSGPOObject`).
+
+Un mot de passe chiffré est déchiffré quand le compte fait partie des lecteurs que nomme la stratégie
+de Windows LAPS : sous Windows par le système, sous Linux par HGPM avec la clé que donne le contrôleur
+de domaine (le service de distribution des clés de groupe, appelé avec les bindings Python de Samba,
+`python3-samba`, et le ticket Kerberos de la session). Seuls les contrôleurs de domaine Windows
+servent cette clé : un domaine Samba AD n'a pas de mot de passe chiffré.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPOLapsPassword`](commands/get-psgpolapspassword.md) `-Identity [-AsPlainText] [-IncludeHistory]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | le mot de passe LAPS d'ordinateurs : son compte, quand il a été posé, quand il expire, le mot de passe en SecureString (un texte avec `-AsPlainText`), un mot de passe chiffré déchiffré (ou une erreur qui dit pourquoi il ne l'est pas) ; avec `-IncludeHistory` les mots de passe gardés avant lui aussi (Windows LAPS chiffré) |
+| [`Set-PSGPOLapsPasswordExpiration`](commands/set-psgpolapspasswordexpiration.md) `-Identity [-WhenEffective] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | quand le mot de passe LAPS d'ordinateurs expire : maintenant par défaut, pour que l'ordinateur en pose un nouveau à son prochain cycle |
+
+```powershell
+Get-PSGPOLapsPassword -Directory $Directory -Identity PAR-WS-001 -AsPlainText
+Set-PSGPOLapsPasswordExpiration -Directory $Directory -Identity PAR-WS-001
+```
+
+## Les autorisations
+
+Qui peut faire quoi sur un objet, comme l'onglet Sécurité d'Utilisateurs et ordinateurs Active
+Directory le montre (Paramètres de sécurité avancés) : son propriétaire, s'il hérite des
+autorisations de son conteneur, et chaque entrée de sa DACL en mots. Les noms des classes,
+attributs, jeux de propriétés, droits étendus et écritures validées sont lus une fois dans le schéma
+et les droits étendus de la forêt, comme Utilisateurs et ordinateurs Active Directory les nomme ;
+une entrée héritée indique le conteneur d'où elle vient.
+
+Les modifications sont celles des Paramètres de sécurité avancés : une entrée posée sur l'objet
+(celles qui refusent d'abord, le contrôleur de domaine recalculant celles dont ses descendants
+héritent), un autre propriétaire, l'héritage des autorisations de son conteneur désactivé ou
+réactivé. Chacune est d'abord soumise aux add-ons, puis écrite dans le journal d'audit (ID
+d'événement 1151-1154), l'entrée en SDDL.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPOObjectSecurity`](commands/get-psgpoobjectsecurity.md) `-Identity` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les autorisations d'objets : leur propriétaire, s'ils héritent, leurs entrées (`Permissions`) : le compte, Autoriser ou Refuser, l'accès (Contrôle total, Lecture, Réinitialiser le mot de passe, Créer des objets Utilisateur...), ce à quoi elle s'applique, d'où vient une entrée héritée |
+| [`Get-PSGPOObjectPermission`](commands/get-psgpoobjectpermission.md) `-Identity [-Principal] [-Explicit]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les entrées des autorisations d'objets : celles de certains comptes (`-Principal`, caractères génériques), celles posées sur l'objet lui-même (`-Explicit`) |
+| [`Add-PSGPOObjectPermission`](commands/add-psgpoobjectpermission.md) `-Identity -Principal -Rights [-Type] [-ObjectType] [-AppliesTo] [-InheritedObjectType] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | une entrée posée sur des objets : un compte autorisé ou refusé des droits, pour une classe, un attribut, un jeu de propriétés, un droit étendu ou une écriture validée, sur l'objet, ses descendants ou ceux d'une classe |
+| [`Remove-PSGPOObjectPermission`](commands/remove-psgpoobjectpermission.md) `-InputObject` ou `-Identity -Principal [-Rights] [-Type] [-ObjectType] [-AppliesTo] [-InheritedObjectType]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | des entrées posées sur des objets supprimées : celles passées par `Get-PSGPOObjectPermission`, ou celles d'un compte qui correspondent ; jamais une entrée héritée |
+| [`Set-PSGPOObjectOwner`](commands/set-psgpoobjectowner.md) `-Identity -Owner [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | un autre propriétaire pour des objets |
+| [`Disable-PSGPOObjectInheritance`](commands/disable-psgpoobjectinheritance.md) `-Identity [-KeepInherited]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | les autorisations de leur conteneur ne s'appliquent plus à des objets : celles dont ils héritent gardées comme les leurs (`-KeepInherited`) ou supprimées |
+| [`Enable-PSGPOObjectInheritance`](commands/enable-psgpoobjectinheritance.md) `-Identity` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | les autorisations de leur conteneur s'appliquent de nouveau à des objets |
+
+```powershell
+(Get-PSGPOObjectSecurity -Directory $Directory -Identity 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com').Permissions |
+    Format-Table Type, Principal, Access, AppliesTo, InheritedFrom
+Get-PSGPOObjectPermission -Directory $Directory -Identity amartin -Principal 'GG-Paris-Helpdesk'
+Add-PSGPOObjectPermission -Directory $Directory -Identity 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Paris-Helpdesk' `
+    -Rights ControlAccess -ObjectType 'Reset Password' -AppliesTo Descendants -InheritedObjectType user
+Get-PSGPOObjectPermission -Directory $Directory -Identity 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Paris-Helpdesk' -Explicit |
+    Remove-PSGPOObjectPermission -Directory $Directory -WhatIf
+```
+
+## La délégation de contrôle
+
+Le contrôle d'un conteneur délégué à des utilisateurs ou groupes pour des tâches courantes, comme
+l'Assistant Délégation de contrôle d'Utilisateurs et ordinateurs Active Directory : chaque tâche
+pose sur le conteneur les entrées que pose l'assistant de Windows ; les tâches de LAPS celles des
+attributs de LAPS que le schéma a.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPODelegationTask`](commands/get-psgpodelegationtask.md) | les tâches : leur nom pour les commandes, leur texte, si elles sont de LAPS ou pour SELF |
+| [`Grant-PSGPODelegation`](commands/grant-psgpodelegation.md) `-Identity -Principal [-Task] [-Role] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | le contrôle de conteneurs délégué à des comptes pour des tâches ou des rôles |
+| [`Revoke-PSGPODelegation`](commands/revoke-psgpodelegation.md) `-Identity -Principal [-Task] [-Role]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | les entrées de tâches ou de rôles reprises à des comptes |
+| [`Get-PSGPODelegation`](commands/get-psgpodelegation.md) `-Identity [-Principal]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les tâches qu'un conteneur délègue, et à qui : accordées, ou partielles |
+| [`Show-DelegationAvalonia`](commands/show-delegationavalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-View] [-Language]` | ouvre la console de la délégation : les rôles du domaine (Nouveau rôle, Modifier le rôle, Supprimer le rôle, Déléguer ce rôle) et qui détient quoi (Attribuer de nouveau les entrées manquantes, Retirer, Délégation de contrôle) |
+
+```powershell
+Grant-PSGPODelegation -Directory $Directory -Identity 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Paris-Helpdesk' -Task ResetUserPasswords, UnlockUsers
+Get-PSGPODelegation -Directory $Directory -Identity 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+```
+
+### Les rôles
+
+Un rôle, ce sont des tâches de l'assistant et des autorisations propres sous un nom, défini une fois
+pour le domaine dans sa configuration (`Delegation.Roles`, la même pour chaque console), puis
+attribué à des comptes sur des conteneurs. Les rôles que donnent les conteneurs sont relus dans
+leurs entrées : un rôle dont toutes les entrées sont là est attribué ; un rôle dont une partie
+seulement est là est partiel, c'est la dérive par rapport au rôle (modifié depuis qu'il a été
+attribué, ou une entrée supprimée à la main).
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPODelegationRole`](commands/get-psgpodelegationrole.md) `[-Name]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les rôles du domaine : leur nom, leur description, leurs tâches et leurs autorisations propres |
+| [`New-PSGPODelegationRole`](commands/new-psgpodelegationrole.md) `-Name [-Description] [-Task] [-Permission] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | un rôle défini dans la configuration du domaine |
+| [`Set-PSGPODelegationRole`](commands/set-psgpodelegationrole.md) `-Name [-NewName] [-Description] [-Task] [-Permission] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | un rôle modifié ou renommé |
+| [`Remove-PSGPODelegationRole`](commands/remove-psgpodelegationrole.md) `-Name` `[-Directory] [-Server] [-Credential] [-UseSsl]` `[-WhatIf] [-Confirm]` | un rôle supprimé de la configuration ; les conteneurs gardent ses entrées |
+| [`Get-PSGPORoleAssignment`](commands/get-psgporoleassignment.md) `[-Role] [-Principal] [-SearchBase]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | qui détient quel rôle, sur quel conteneur : attribué, ou partiel et combien d'entrées manquent |
+
+```powershell
+New-PSGPODelegationRole -Name 'Support' -Description 'Mots de passe et déverrouillage' -Task ResetUserPasswords, UnlockUsers
+Grant-PSGPODelegation -Identity 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Lyon-Helpdesk' -Role 'Support'
+Get-PSGPORoleAssignment | Where-Object State -EQ 'Partial'
+```
+
+## DNS
+
+Les zones intégrées à Active Directory et leurs enregistrements, lus en LDAP pour les domaines
+Windows et Samba AD de la même façon : les zones des partitions DomainDnsZones et ForestDnsZones et
+de `CN=MicrosoftDNS,CN=System`, les valeurs de `dnsRecord` de leurs nœuds ([MS-DNSP]). Écrits en LDAP
+comme le serveur DNS les écrit : le numéro de série de la zone incrémenté à chaque changement, le nœud
+d'un dernier enregistrement supprimé marqué supprimé (tombstone). Le serveur DNS de Samba AD répond
+aussitôt ; celui de Windows quand il relit l'annuaire (toutes les 3 minutes par défaut) : un
+avertissement le dit.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPODnsZone`](commands/get-psgpodnszone.md) `[-Name] [-All]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les zones : directes et inverses, où elles sont, leur type, leurs mises à jour dynamiques, le vieillissement de leurs enregistrements ; les indications de racine et les points d'approbation avec `-All` |
+| [`Get-PSGPODnsRecord`](commands/get-psgpodnsrecord.md) `-Zone [-Name] [-Type]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les enregistrements d'une zone : leur nom, leur type, leurs données comme les montre la console DNS, leur TTL, leur horodatage (aucun : statique) |
+| [`Add-PSGPODnsRecord`](commands/add-psgpodnsrecord.md) `-Zone -Name -Type -Data [-Preference] [-Priority] [-Weight] [-Port] [-TimeToLive] [-AgeRecord] [-CreatePtr] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | ajoute un enregistrement : hôte (A, AAAA) et son pointeur, alias (CNAME), serveur de messagerie (MX), emplacement de service (SRV), texte (TXT), pointeur (PTR), serveur de noms (NS) ; un enregistrement déjà là, ou un alias qui partagerait son nom, refusé |
+| [`Set-PSGPODnsRecord`](commands/set-psgpodnsrecord.md) `-Record [-Data] [-Preference] [-Priority] [-Weight] [-Port] [-TimeToLive] [-AgeRecord] [-UpdatePtr] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | modifie un enregistrement d'un coup : seul ce qui est donné change ; le pointeur d'un hôte suit son adresse |
+| [`Remove-PSGPODnsRecord`](commands/remove-psgpodnsrecord.md) `-Record [-RemovePtr]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | supprime un enregistrement, et le pointeur d'un hôte |
+| [`New-PSGPODnsZone`](commands/new-psgpodnszone.md) `[-Name] [-NetworkId] [-Partition] [-DynamicUpdate] [-PrimaryServer] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | crée une zone principale intégrée à Active Directory, directe ou inverse (par son réseau), avec son SOA et son NS |
+| [`Set-PSGPODnsZone`](commands/set-psgpodnszone.md) `-Zone [-DynamicUpdate] [-AgingEnabled] [-NoRefreshInterval] [-RefreshInterval] [-PrimaryServer] [-ResponsiblePerson] [-Refresh] [-Retry] [-Expire] [-MinimumTimeToLive] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | modifie les propriétés d'une zone : ses mises à jour dynamiques, le vieillissement de ses enregistrements, son SOA |
+| [`Remove-PSGPODnsZone`](commands/remove-psgpodnszone.md) `-Zone [-Force]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | supprime une zone avec ses enregistrements ; la zone du domaine et `_msdcs` seulement avec `-Force` |
+| [`Show-DnsManagerAvalonia`](commands/show-dnsmanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Zone] [-Language]` | ouvre la console du DNS, comme le Gestionnaire DNS : l'arborescence des zones et de leurs dossiers, les enregistrements du nœud sélectionné |
+
+```powershell
+Get-PSGPODnsZone | Format-Table Name, Kind, Partition, DynamicUpdate, AgingEnabled
+Get-PSGPODnsRecord -Zone corp.contoso.com -Type A, AAAA | Format-Table HostName, Data, TimeStamp
+Add-PSGPODnsRecord -Zone corp.contoso.com -Name www -Type A -Data 10.0.1.80 -CreatePtr
+Get-PSGPODnsRecord -Zone corp.contoso.com -Name www | Set-PSGPODnsRecord -Data 10.0.1.81 -UpdatePtr
+New-PSGPODnsZone -NetworkId 10.0.2.0/24
+Set-PSGPODnsZone -Zone corp.contoso.com -AgingEnabled $true -NoRefreshInterval 168 -RefreshInterval 168
+```
+
+## Sites et services
+
+La topologie de la réplication de la forêt, comme Sites et services Active Directory la montre, lue
+en LDAP dans `CN=Sites` de la partition de configuration, pour les forêts Windows et Samba AD de la
+même façon : les sites et leurs sous-réseaux, les transports intersites, les liens de sites et leurs
+ponts, les serveurs des sites avec leurs NTDS Settings, et les connexions des contrôleurs de domaine.
+Les plannings sont en UTC, comme l'annuaire les garde.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPOReplicationSite`](commands/get-psgporeplicationsite.md) `[-Name]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les sites : leur description et leur emplacement, leurs sous-réseaux, serveurs et liens de sites, la mise en cache des groupes universels de leurs NTDS Site Settings |
+| [`Get-PSGPOReplicationSubnet`](commands/get-psgporeplicationsubnet.md) `[-Name] [-Site]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les sous-réseaux et leur site, IPv4 d'abord, par adresse |
+| [`Get-PSGPOReplicationTransport`](commands/get-psgporeplicationtransport.md) `[-Name]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les transports intersites IP et SMTP : s'ils relient tous leurs liens de sites, s'ils ignorent les plannings |
+| [`Get-PSGPOReplicationSiteLink`](commands/get-psgporeplicationsitelink.md) `[-Name] [-Site] [-Transport]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les liens de sites : leurs sites, coût, intervalle de réplication, planning (UTC), notification des modifications |
+| [`Get-PSGPOReplicationSiteLinkBridge`](commands/get-psgporeplicationsitelinkbridge.md) `[-Name] [-Transport]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les ponts de liens de sites et leurs liens |
+| [`Get-PSGPOReplicationServer`](commands/get-psgporeplicationserver.md) `[-Name] [-Site]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les serveurs des sites : leur ordinateur, s'ils sont contrôleurs de domaine, catalogues globaux, en lecture seule, serveurs têtes de pont préférés |
+| [`Get-PSGPOReplicationConnection`](commands/get-psgporeplicationconnection.md) `[-Name] [-ReplicatingServer] [-FromServer]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les connexions des contrôleurs de domaine : depuis lequel chacun réplique, son transport, créée par le KCC ou à la main, activée, son planning |
+| [`Show-SitesAndServicesAvalonia`](commands/show-sitesandservicesavalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Site] [-Language]` | ouvre la console des sites, comme Sites et services Active Directory : l'arbre des sites, transports, sous-réseaux et serveurs, ce que contient le nœud sélectionné |
+| [`New-PSGPOReplicationSite`](commands/new-psgporeplicationsite.md) `-Name [-SiteLink] [-Description] [-Location]` | crée un site avec ses NTDS Site Settings et son conteneur Servers, dans les liens de sites donnés |
+| [`Set-PSGPOReplicationSite`](commands/set-psgporeplicationsite.md) `-Identity [-NewName] [-Description] [-Location] [-UniversalGroupCaching] [-PassThru]` | modifie un site ; renommé, ses sous-réseaux, liens de sites et serveurs le suivent |
+| [`Remove-PSGPOReplicationSite`](commands/remove-psgporeplicationsite.md) `-Identity` | supprime un site, retiré de ses liens de sites, ses sous-réseaux dans aucun site ; refusé tant qu'il a des contrôleurs de domaine |
+| [`New-PSGPOReplicationSubnet`](commands/new-psgporeplicationsubnet.md) `-Name [-Site] [-Description] [-Location]` | crée un sous-réseau (IPv4 ou IPv6), dans un site ou dans aucun |
+| [`Set-PSGPOReplicationSubnet`](commands/set-psgporeplicationsubnet.md) `-Identity [-Site] [-Description] [-Location] [-PassThru]` | modifie le site, la description, l'emplacement d'un sous-réseau |
+| [`Remove-PSGPOReplicationSubnet`](commands/remove-psgporeplicationsubnet.md) `-Identity` | supprime un sous-réseau |
+| [`New-PSGPOReplicationSiteLink`](commands/new-psgporeplicationsitelink.md) `-Name -Site [-Transport] [-Cost] [-ReplicationInterval] [-ChangeNotification] [-Schedule] [-Description]` | crée un lien entre deux sites au moins, son planning en UTC |
+| [`Set-PSGPOReplicationSiteLink`](commands/set-psgporeplicationsitelink.md) `-Identity [-NewName] [-Site] [-Cost] [-ReplicationInterval] [-ChangeNotification] [-Schedule] [-Description] [-PassThru]` | modifie un lien de sites : ses sites, son coût, son intervalle, son planning, sa notification, son nom |
+| [`Remove-PSGPOReplicationSiteLink`](commands/remove-psgporeplicationsitelink.md) `-Identity` | supprime un lien de sites, retiré de ses ponts |
+| [`New-PSGPOReplicationSiteLinkBridge`](commands/new-psgporeplicationsitelinkbridge.md) `-Name -SiteLink [-Transport] [-Description]` | crée un pont entre deux liens de sites d'un transport au moins |
+| [`Set-PSGPOReplicationSiteLinkBridge`](commands/set-psgporeplicationsitelinkbridge.md) `-Identity [-NewName] [-SiteLink] [-Description] [-PassThru]` | modifie les liens de sites, la description, le nom d'un pont |
+| [`Remove-PSGPOReplicationSiteLinkBridge`](commands/remove-psgporeplicationsitelinkbridge.md) `-Identity` | supprime un pont, ses liens de sites gardés |
+| [`Set-PSGPOReplicationTransport`](commands/set-psgporeplicationtransport.md) `-Identity [-BridgeAllSiteLinks] [-IgnoreSchedules] [-PassThru]` | indique si un transport relie tous ses liens de sites, s'il ignore leurs plannings |
+| [`Set-PSGPOReplicationServer`](commands/set-psgporeplicationserver.md) `-Identity [-Description] [-GlobalCatalog] [-BridgeheadTransport] [-PassThru]` | fait d'un contrôleur de domaine un catalogue global ou non, un serveur tête de pont préféré |
+| [`Move-PSGPOReplicationServer`](commands/move-psgporeplicationserver.md) `-Identity -Site [-PassThru]` | déplace un serveur vers un autre site, avec ses NTDS Settings et ses connexions |
+| [`New-PSGPOReplicationConnection`](commands/new-psgporeplicationconnection.md) `-ReplicatingServer -FromServer [-Name] [-Enabled] [-Schedule] [-Description]` | crée une connexion à la main : un contrôleur de domaine réplique depuis un autre |
+| [`Set-PSGPOReplicationConnection`](commands/set-psgporeplicationconnection.md) `-Identity [-ReplicatingServer] [-NewName] [-FromServer] [-Enabled] [-Schedule] [-Description] [-PassThru]` | modifie une connexion ; une connexion du KCC devient une connexion créée à la main |
+| [`Remove-PSGPOReplicationConnection`](commands/remove-psgporeplicationconnection.md) `-Identity [-ReplicatingServer]` | supprime une connexion |
+
+```powershell
+Get-PSGPOReplicationSite | Format-Table Name, Description, Subnets, Servers, SiteLinks
+Get-PSGPOReplicationSubnet -Site Paris
+Get-PSGPOReplicationSiteLink | Format-Table Name, Sites, Cost, ReplicationInterval, Schedule
+Get-PSGPOReplicationConnection | Format-Table Server, FromServer, FromSite, Transport, IsGenerated
+```
+
+Les modifications sont d'abord soumises aux modules complémentaires, puis écrites dans le journal
+d'audit (ID d'événement 1201-1218), et atteignent les autres contrôleurs de domaine par la
+réplication de la partition de configuration :
+
+```powershell
+New-PSGPOReplicationSite -Name Marseille -SiteLink DEFAULTIPSITELINK
+New-PSGPOReplicationSubnet -Name 10.0.4.0/24 -Site Marseille
+New-PSGPOReplicationSiteLink -Name Lyon-Marseille -Site Lyon, Marseille -Cost 200 -ReplicationInterval 60 `
+    -Schedule @{ hours = @(@{ days = 1..5; from = 7; to = 17; value = 0 }) }   # pas pendant les heures de travail (UTC)
+Set-PSGPOReplicationServer -Identity DC02 -GlobalCatalog $true
+```
+
+## Éditeur de l'annuaire
+
+Chaque entrée de la forêt, dans chaque contexte de nommage, comme ADSI Edit (adsiedit.msc) les
+montre, en LDAP, pour les forêts Windows et Samba AD de la même façon : le domaine, Configuration,
+Schéma et les partitions d'application (DomainDnsZones, ForestDnsZones). La console s'ouvre en
+lecture seule ; Autoriser les modifications, dans son en-tête, la déverrouille pour la session, et le
+schéma n'est jamais écrit.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPODirectoryEntry`](commands/get-psgpodirectoryentry.md) `-SearchBase [-Scope] [-Filter] [-Property]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | recherche les entrées de n'importe quel contexte de nommage (Default, Configuration, Schema, ou un DN) : leur nom, leur classe et leurs attributs, les octets en tableaux d'octets |
+| [`Show-DirectoryEditorAvalonia`](commands/show-directoryeditoravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Path] [-Language]` | ouvre l'Éditeur de l'annuaire, comme ADSI Edit : l'arborescence des contextes de nommage, les enfants de l'entrée sélectionnée, l'Éditeur d'attributs et la Sécurité d'une entrée |
+
+```powershell
+Get-PSGPODirectoryEntry -SearchBase Configuration -Scope OneLevel | Format-Table Name, ObjectClass
+Get-PSGPODirectoryEntry -SearchBase Schema -Scope OneLevel -Filter '(lDAPDisplayName=ms-Mcs-AdmPwd*)' -Property lDAPDisplayName, schemaIDGUID
+Show-DirectoryEditorAvalonia -Path 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+```
+
+## DHCP
+
+Les serveurs DHCP du domaine et de son réseau, comme la console DHCP de Windows les montre : leurs
+étendues, la plage et les exclusions de chacune, ses réservations, ses baux, et les options du
+serveur, d'une étendue, d'une réservation. Trois serveurs : le serveur DHCP de Windows Server par son
+propre RPC ([MS-DHCPM] : dhcpsapi.dll sous Windows, le client RPC de Samba sous Linux, avec
+l'identité de l'utilisateur), Kea par l'API REST de son agent de contrôle, ISC dhcpd par OMAPI et ses
+fichiers (ses étendues et options lues dans `dhcpd.conf`, jamais écrit). Les serveurs Windows sont
+ceux autorisés dans le domaine ; Kea et ISC dhcpd ceux que sa configuration nomme (`Dhcp.Servers`),
+sans leurs secrets. Chaque changement est demandé aux add-ons du domaine et écrit dans son journal
+d'audit.
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPODhcpServer`](commands/get-psgpodhcpserver.md) `[-Name] [-ComputerName] [-KeaUri] [-KeaCredential] [-OmapiHost] [-OmapiPort] [-OmapiKey] [-ConfigurationPath] [-LeasesPath]` `[-Domain] [-Directory] [-Credential] [-UseSsl]` | les serveurs DHCP du domaine, ou un serveur par son adresse : Windows Server, Kea, ISC dhcpd |
+| [`Get-PSGPODhcpScope`](commands/get-psgpodhcpscope.md) `-DhcpServer [-ScopeId]` | les étendues d'un serveur : réseau, masque, nom, état, plage, exclusions, durée du bail |
+| [`New-PSGPODhcpScope`](commands/new-psgpodhcpscope.md) `-DhcpServer -ScopeId -SubnetMask -PrefixLength -StartRange -EndRange [-Name] [-Description] [-Exclusion] [-LeaseDuration] [-Inactive]` | crée une étendue, vérifiée d'abord (sa plage dans son réseau, ses exclusions dans sa plage) |
+| [`Set-PSGPODhcpScope`](commands/set-psgpodhcpscope.md) `-Scope [-Name] [-Description] [-State] [-StartRange] [-EndRange] [-Exclusion] [-LeaseDuration] [-PassThru]` | modifie une étendue : seul ce qui est donné change ; son réseau et son masque restent |
+| [`Remove-PSGPODhcpScope`](commands/remove-psgpodhcpscope.md) `-Scope` | supprime une étendue avec ses réservations, baux et options |
+| [`Get-PSGPODhcpReservation`](commands/get-psgpodhcpreservation.md) `-Scope [-IPAddress]` | les réservations d'une étendue : adresse, adresse MAC, nom, description |
+| [`Add-PSGPODhcpReservation`](commands/add-psgpodhcpreservation.md) `-Scope -IPAddress -ClientId -Lease [-Name] [-Description] [-Type]` | réserve une adresse pour un client, ou fait d'un bail une réservation |
+| [`Set-PSGPODhcpReservation`](commands/set-psgpodhcpreservation.md) `-Reservation [-IPAddress] [-ClientId] [-Name] [-Description] [-Type] [-PassThru]` | modifie une réservation |
+| [`Remove-PSGPODhcpReservation`](commands/remove-psgpodhcpreservation.md) `-Reservation` | supprime une réservation |
+| [`Get-PSGPODhcpLease`](commands/get-psgpodhcplease.md) `-Scope [-State]` | les baux d'une étendue : adresse, client, état, fin ; les réservations qu'aucun client ne tient |
+| [`Remove-PSGPODhcpLease`](commands/remove-psgpodhcplease.md) `-Lease` | supprime un bail : son adresse peut aller à un autre client |
+| [`Get-PSGPODhcpOption`](commands/get-psgpodhcpoption.md) `-DhcpServer -Scope -Reservation -Policy [-OptionId] [-PolicyName] [-VendorClass] [-UserClass]` | les options du serveur, d'une étendue, d'une réservation ou d'une stratégie ; celles d'une classe utilisateur ou fournisseur (Windows) |
+| [`Set-PSGPODhcpOption`](commands/set-psgpodhcpoption.md) `-DhcpServer -Scope -Reservation -Policy -OptionId -Value [-VendorClass] [-UserClass] [-PassThru]` | définit une option, ses valeurs vérifiées comme sa définition les veut ; d'une stratégie, d'une classe utilisateur ou fournisseur (Windows) |
+| [`Remove-PSGPODhcpOption`](commands/remove-psgpodhcpoption.md) `-Option` | supprime une option : les clients la reçoivent du niveau au-dessus |
+| [`Get-PSGPODhcpOptionDefinition`](commands/get-psgpodhcpoptiondefinition.md) `-DhcpServer [-OptionId] [-VendorClass] [-Custom]` | les définitions des options d'un serveur : les standard, celles de son administrateur, celles de ses classes fournisseur |
+| [`Add-PSGPODhcpOptionDefinition`](commands/add-psgpodhcpoptiondefinition.md) `-DhcpServer -OptionId -Name -Type [-Multiple] [-Description] [-VendorClass] [-RecordType] [-DefaultValue] [-PassThru]` | définit une option, comme Définir les options prédéfinies de la console DHCP de Windows ou `option-def` de Kea |
+| [`Set-PSGPODhcpOptionDefinition`](commands/set-psgpodhcpoptiondefinition.md) `-Definition [-Name] [-Description] [-DefaultValue] [-PassThru]` | modifie le nom, la description et la valeur par défaut d'une définition ; son code et son type restent |
+| [`Remove-PSGPODhcpOptionDefinition`](commands/remove-psgpodhcpoptiondefinition.md) `-Definition` | supprime la définition d'une option avec ses valeurs ; pas celle d'une option standard |
+| [`Get-PSGPODhcpClass`](commands/get-psgpodhcpclass.md) `-DhcpServer [-Name] [-Type]` | les classes utilisateur et fournisseur d'un serveur DHCP de Windows |
+| [`Add-PSGPODhcpClass`](commands/add-psgpodhcpclass.md) `-DhcpServer -Name -Type [-Data] [-DataHex] [-Description] [-PassThru]` | ajoute une classe utilisateur ou fournisseur : ce que ses clients envoient (option 77, option 60) |
+| [`Set-PSGPODhcpClass`](commands/set-psgpodhcpclass.md) `-Class [-Description] [-Data] [-DataHex] [-PassThru]` | modifie la description et les données d'une classe |
+| [`Remove-PSGPODhcpClass`](commands/remove-psgpodhcpclass.md) `-Class` | supprime une classe, pas une que nomme une stratégie |
+| [`Get-PSGPODhcpPolicy`](commands/get-psgpodhcppolicy.md) `-DhcpServer -Scope [-Name]` | les stratégies d'un serveur ou d'une étendue par leur rang ; les classes de clients de Kea, les classes d'ISC dhcpd |
+| [`New-PSGPODhcpPolicy`](commands/new-psgpodhcppolicy.md) `-DhcpServer -Scope -Name [-Condition] [-VendorClass] [-UserClass] [-MacAddress] [-ClientId] [-Fqdn] [-RelayAgent] [-CircuitId] [-RemoteId] [-SubscriberId] [-Description] [-Disabled] [-ProcessingOrder] [-Range] [-LeaseDuration] [-PassThru]` | crée une stratégie : ses conditions, ses plages dans son étendue, sa durée de bail |
+| [`Set-PSGPODhcpPolicy`](commands/set-psgpodhcppolicy.md) `-Policy [-NewName] [-Description] [-Enabled] [-ProcessingOrder] [-Condition] [-VendorClass] [-UserClass] [-MacAddress] [-ClientId] [-Fqdn] [-RelayAgent] [-CircuitId] [-RemoteId] [-SubscriberId] [-Range] [-LeaseDuration] [-PassThru]` | modifie une stratégie : une condition donnée remplace celle de son type |
+| [`Remove-PSGPODhcpPolicy`](commands/remove-psgpodhcppolicy.md) `-Policy` | supprime une stratégie avec ses options |
+| [`Get-PSGPODhcpAuthorizedServer`](commands/get-psgpodhcpauthorizedserver.md) `[-DnsName]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | les serveurs DHCP autorisés dans le domaine (`CN=NetServices` de la configuration de la forêt) |
+| [`Add-PSGPODhcpAuthorizedServer`](commands/add-psgpodhcpauthorizedserver.md) `-DnsName -IPAddress [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | autorise un serveur DHCP, comme `Add-DhcpServerInDC` |
+| [`Remove-PSGPODhcpAuthorizedServer`](commands/remove-psgpodhcpauthorizedserver.md) `-AuthorizedServer [-DnsName] [-IPAddress]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | retire l'autorisation d'un serveur DHCP |
+| [`Register-PSGPODhcpServer`](commands/register-psgpodhcpserver.md) `-Name -KeaUri [-UserName] -OmapiHost [-OmapiPort] [-KeyName] -ConfigurationPath [-LeasesPath]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | ajoute un serveur Kea ou ISC dhcpd à la configuration du domaine, pour chaque console |
+| [`Unregister-PSGPODhcpServer`](commands/unregister-psgpodhcpserver.md) `-Name` `[-Directory] [-Server] [-Credential] [-UseSsl]` | l'en retire |
+| [`Show-DhcpManagerAvalonia`](commands/show-dhcpmanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-DhcpServer] [-Language]` | ouvre la console du DHCP, comme la console DHCP de Windows : l'arborescence des serveurs, de leurs étendues et de leurs dossiers, ce que contient le nœud sélectionné |
+
+```powershell
+$dhcp = Get-PSGPODhcpServer -ComputerName dhcp1.corp.contoso.com
+$scope = $dhcp | New-PSGPODhcpScope -ScopeId 10.0.4.0 -PrefixLength 24 -StartRange 10.0.4.50 -EndRange 10.0.4.250 -Name 'Lyon - Postes'
+$scope | Set-PSGPODhcpOption -OptionId 3 -Value 10.0.4.1
+$scope | Get-PSGPODhcpLease | Where-Object HostName -Like 'lyo-prn-*' | Add-PSGPODhcpReservation
+Get-PSGPODhcpServer -KeaUri http://kea01.corp.contoso.com:8000/ -KeaCredential (Get-Credential kea-api) | Get-PSGPODhcpScope
 ```
 
 ## Ce qu'elles renvoient
@@ -182,3 +574,21 @@ New-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Tier 1 Admins' -Precedence 10 -M
 | `PSGPOTools.AuditEntry` | `Get-PSGPOAuditLog` | `Time`, `Account`, `Computer`, `Server`, `Action`, `Target`, `GpoName`, `GpoId`, `Details` |
 | `PSGPOTools.WmiFilter` | `Get-PSGPOWmiFilter`, `New-PSGPOWmiFilter`, `Set-PSGPOWmiFilter` | `Name`, `Id`, `Description`, `Queries`, `Gpos`, `DistinguishedName` |
 | `PSGPOTools.Approval` | `Approve-PSGPO` | `DisplayName`, `Owner`, `CreatedBy`, `CreatorRights`, `AppliedBy`, `DeniedTo`, `GroupsCreated`, `RemovedPermissions`, `Backup` |
+| `GPOToolsLdapDirectory` | `Get-PSGPODirectory` | celles de `GPOToolsDirectory`, et `Server`, `ServerType`, `ServerVersion`, `PdcEmulator` |
+| `GPOToolsContainer` | `.GetRootContainer()`, `.Children` | `Name`, `DistinguishedName`, `Kind`, `Description`, `IsAdvanced`, `CreatableClasses`, `Children`, `Parent` |
+| `GPOToolsObject` | `Get-PSGPOObject`, `.GetObjects()` | `Name`, `DistinguishedName`, `ObjectClass`, `Description`, `ObjectGuid`, `ObjectSid`, `WhenCreated`, `WhenChanged`, `IsAdvanced` |
+| `GPOToolsUser` | `Get-PSGPOObject` | celles de `GPOToolsObject`, et `SamAccountName`, `UserPrincipalName`, `DisplayName`, `GivenName`, `Surname`, `Mail`, `IsDisabled`, `PasswordNeverExpires`, `LockoutTime`, `LastLogon`, `PasswordLastSet`, `AccountExpires`, `MemberOf` |
+| `GPOToolsGroup` | `Get-PSGPOObject` | celles de `GPOToolsObject`, et `SamAccountName`, `Scope` (`DomainLocal`, `Global`, `Universal`), `IsSecurity`, `IsBuiltin`, `Mail`, `ManagedBy`, `MemberOf` |
+| `GPOToolsComputer` | `Get-PSGPOObject` | celles de `GPOToolsObject`, et `SamAccountName`, `DnsHostName`, `OperatingSystem`, `OperatingSystemVersion`, `IsDisabled`, `IsDomainController`, `IsReadOnlyDomainController`, `LastLogon`, `MemberOf` |
+| `GPOToolsContact` | `Get-PSGPOObject` | celles de `GPOToolsObject`, et `DisplayName`, `GivenName`, `Surname`, `Mail`, `MemberOf` |
+| `PSGPOTools.AuditShareFolder` | `Initialize-PSGPOAuditShare` | `Path`, `Writers`, `Readers`, `Sddl` |
+| `PSGPOTools.AuditImport` | `Import-PSGPOAuditLog` | `File`, `Tier`, `Account`, `Computer`, `Changes` |
+| `PSGPOTools.AuditRetention` | `Invoke-PSGPOAuditRetention` | `Month`, `Files`, `Archive` |
+| `PSGPOTools.AddOn` | `Register-PSGPOAddOn` | `Name`, `Edition`, `Version`, `Contract`, `State`, `Reason`, `Path` |
+| `PSGPOTools.Update` | `Test-PSGPOUpdate` | `Name`, `InstalledVersion`, `LatestVersion`, `UpdateAvailable`, `Published`, `UpdateCommand`, `AddOns`, `Package` |
+| `PSGPOTools.EventSource` | `Register-PSGPOEventSource` | `Source`, `Log`, `Created` |
+| `GPOToolsDnsZone` | `Get-PSGPODnsZone` | `Name`, `DistinguishedName`, `Partition` (`Domain`, `Forest`, `Legacy`), `Kind` (`Forward`, `Reverse`, `RootHints`, `TrustAnchors`), `ZoneType`, `DynamicUpdate`, `AgingEnabled`, `NoRefreshInterval`, `RefreshInterval`, `ScavengingServers` |
+| `GPOToolsDnsRecord` | `Get-PSGPODnsRecord` | `Zone`, `Name`, `HostName`, `Type`, `Data`, `TimeToLive`, `TimeStamp`, `Address`, `Target`, `Preference`, `Priority`, `Weight`, `Port`, `Text`, et pour le SOA `SerialNumber`, `PrimaryServer`, `ResponsiblePerson`, `Refresh`, `Retry`, `Expire`, `MinimumTimeToLive` |
+| `GPOToolsDelegationRole` | `Get-PSGPODelegationRole` | `Name`, `Description`, `Tasks`, `Permissions` |
+| `GPOToolsRoleAssignment` | `Get-PSGPORoleAssignment`, `Grant-PSGPODelegation -Role -PassThru` | `Role`, `Principal`, `Sid`, `DistinguishedName`, `State` (`Granted`, `Partial`), `Missing` |
+| `PSCustomObject` | `Get-PSGPOConfiguration` | `DefaultPath`, `Domain`, `DomainPath`, `DomainFileExists`, `Problem`, `Configuration` |

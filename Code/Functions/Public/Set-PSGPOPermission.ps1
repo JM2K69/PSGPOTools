@@ -60,6 +60,7 @@ function Set-PSGPOPermission {
         $principal = Resolve-PSGPOApplyTo -Directory $Directory -Name $Account
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($gpo in @(Find-PSGPOByName -Directory $Directory -Name $Name)) {
             $what = if ($PSCmdlet.ParameterSetName -eq 'Filtering') { "$(if ($SecurityFiltering -eq 'Add') { 'add' } else { 'remove' }) $($principal.Name) $(if ($SecurityFiltering -eq 'Add') { 'to' } else { 'from' }) its security filtering" }
                 elseif ($Permission -eq 'None') { "remove the permissions of $($principal.Name)" }

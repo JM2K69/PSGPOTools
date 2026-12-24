@@ -8,11 +8,14 @@ _The help of the command, as `Get-Help Add-PSGPOFineGrainedPasswordPolicySubject
 
 ```powershell
 Add-PSGPOFineGrainedPasswordPolicySubject [-Name] <string[]> [-Subject] <string[]> [-Server <string>] [-Credential <pscredential>] [-UseSsl] [-WhatIf] [-Confirm] [<CommonParameters>]
+Add-PSGPOFineGrainedPasswordPolicySubject [-Name] <string[]> [-Subject] <string[]> -Directory <GPOToolsDirectory> [-WhatIf] [-Confirm] [<CommonParameters>]
 ```
 
 ## Description
 
-Adds the users and groups to the "Directly Applies To" list of the PSO (msDS-PSOAppliesTo), as the Active Directory Administrative Center does. A PSO applied to a group reaches its members: on Windows domain controllers through global security groups only, on Samba AD through every security group but the built-in ones. Get-PSGPOResultantPasswordPolicy tells which PSO applies to a user.
+Adds the users and groups to the "Directly Applies To" list of the PSO (msDS-PSOAppliesTo), as the Active Directory Administrative Center does. A PSO applied to a group reaches its members: on Windows domain controllers through global security groups only, on Samba AD through every security group but the built-in ones. Get-PSGPOResultantPasswordPolicy tells which PSO applies to a user. Those it already applies to are left.
+
+The change is written to the domain controller the domain is read from, then to the audit log (SetPasswordPolicy: the subjects added); an add-on may refuse it.
 
 ## Parameters
 
@@ -32,9 +35,17 @@ Users and groups: account names (DOMAIN\name too), names or distinguished names.
 |---|---|---|---|---|
 | `String[]` | Yes | 2 | None | No |
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
 ### -Server
 
-Domain controller to write to: its DNS name. By default, the domain of the computer.
+Domain controller to read the domain from and write to: its DNS name. By default, the domain of the computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -42,7 +53,7 @@ Domain controller to write to: its DNS name. By default, the domain of the compu
 
 ### -Credential
 
-Account to write with, instead of the current identity (Kerberos).
+Account to read the domain with, instead of the current identity (Kerberos).
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -73,7 +84,7 @@ LDAPS (port 636): the certificate of the server must be trusted by the system.
 ### Example 1
 
 ```powershell
-Add-PSGPOFineGrainedPasswordPolicySubject -Name 'PSO - Tier 1 Admins' -Subject 'GPO-Tier1-Admins', 'tiers1'
+Add-PSGPOFineGrainedPasswordPolicySubject -Name 'PSO - Tier 1 Admins' -Subject 'GG-Tier1-Admins', 'adm-t1-bdurand'
 ```
 
 ## Outputs
@@ -83,4 +94,5 @@ Add-PSGPOFineGrainedPasswordPolicySubject -Name 'PSO - Tier 1 Admins' -Subject '
 ## Related
 
 - [Remove-PSGPOFineGrainedPasswordPolicySubject](remove-psgpofinegrainedpasswordpolicysubject.md)
+- [Get-PSGPOResultantPasswordPolicy](get-psgporesultantpasswordpolicy.md)
 - [All the commands](../commands.md)

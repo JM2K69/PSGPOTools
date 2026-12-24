@@ -4,8 +4,9 @@
 
 ```text
 Code/
-  Classes/            PowerShell classes: the model (GPOs, links, OUs, directory), ADMX,
-                      Registry.pol, GptTmpl.inf, preferences, security descriptors, platform
+  Classes/            PowerShell classes: the model (GPOs, links, OUs, directory, objects, DNS,
+                      DHCP, sites), ADMX, Registry.pol, GptTmpl.inf, preferences, security
+                      descriptors, platform
   Functions/Private/  the implementation: LDAP, SYSVOL, backups, workflow, window, trees...
   Functions/Public/   the commands of the module
 CI/
@@ -16,7 +17,8 @@ HGPM/
   HGPM.psm1           built: the classes, then the private and public functions (never edited)
   Resources/          Configuration.psd1, Preferences.json, AvaloniaPackages.json, Icons/
   Avalonia/           Get-AvaloniaBinaries.ps1, and bin/ (the runtime, not committed)
-  Samples/            Directory.sample.json, PasswordPolicy.sample.json (the demonstration environments)
+  Samples/            Directory.sample.json (the GPOs), UsersAndComputers.sample.json (the objects, the
+                      DNS, the DHCP, the sites), PasswordPolicy.sample.json: the demonstration environments
 docs/                 this documentation (en, fr, assets)
 ```
 
@@ -73,10 +75,18 @@ The fine-grained password policies follow the same pattern, without the GPOs:
 `GPOToolsPasswordPolicyStore` holds the PSOs (`GPOToolsPasswordPolicy`), the password policy of the
 domain and, in memory, the users and groups (`GPOToolsPasswordAccount`); its methods `NewPolicy`,
 `SetPolicy`, `RemovePolicy`, `AddSubject`, `RemoveSubject` check, then call `Save*`.
-`GPOToolsLdapPasswordPolicyStore` (`Connect-PSGPOPasswordPolicyStore`, used by
+`GPOToolsLdapPasswordPolicyStore` (`Get-PSGPOPasswordPolicyStore`, used by
 `Show-PSOManagerAvalonia` and the commands) writes them over LDAP. `Resolve-PSGPOPasswordPolicy`
 orders the PSOs that concern an account, with the groups each domain controller counts
 ([LDAP](ldap.md#fine-grained-password-policies)).
+
+The objects of the domain are in the same directory, in `GPOToolsAdDirectory`, the class
+`GPOToolsDirectory` inherits: the containers (`GPOToolsContainer`), the users, groups, computers and
+contacts (`GPOToolsObject` and its classes), their properties, permissions, delegations and roles, the
+DNS zones and the sites. `GPOToolsLdapDirectory` writes them over LDAP. `Get-PSGPODirectory -SkipGpo`
+reads the domain without its GPOs: the consoles and the commands of the objects need none. A DHCP
+server is an object of its own (`GPOToolsDhcpServer`), with a class for each kind of server: Windows
+(RPC), Kea (its REST API) and ISC dhcpd (OMAPI and its files).
 
 ### The platform
 
@@ -92,6 +102,9 @@ Each operation then takes the way of its platform:
 | Create and delete GPOs | `New-GPO`, `Remove-GPO` (RSAT) | `samba-tool gpo create / del` |
 | Links, status, security filtering, workflow | LDAP | LDAP |
 | Fine-grained password policies | LDAP | LDAP |
+| Objects, permissions, DNS zones, sites | LDAP | LDAP |
+| Windows LAPS passwords, encrypted | DPAPI-NG of the system | the key of the domain, asked over RPC (Samba Python bindings) |
+| The DHCP server of Windows | RPC (`dhcpsapi.dll`) | RPC (Samba Python bindings) |
 
 ## Principles
 

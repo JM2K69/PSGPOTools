@@ -104,6 +104,8 @@ cancellation, a second operation refused).
 ## Tests of the window
 
 `Start-PSGPOManagerWindow -OnShown { param($Ui) ... }` (and `Start-PSGPOPasswordPolicyWindow` for
-the PSO console, its window of a PSO in `$Ui.Editor`) opens the real window and runs the block
+the PSO console, its window of a PSO in `$Ui.Editor`; `Start-PSGPOUsersWindow`,
+`Start-PSGPODelegationConsole`, `Start-PSGPODnsManagerWindow`, `Start-PSGPODhcpManagerWindow`,
+`Start-PSGPOSitesWindow`, `Start-PSGPODirectoryEditorWindow`...) opens the real window and runs the block
 once it is shown, with its controls by name: the GUI tests click, type and check what the window
 shows, then the window closes. They run on Windows and in the X session of a Linux computer.

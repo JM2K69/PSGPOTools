@@ -84,7 +84,7 @@ function Start-PSGPOAuditLogWindow {
             $gridColumn.Header = $column.Header
             $gridColumn.Binding = [Avalonia.Data.Binding]::new($column.Slot)
             $gridColumn.Width = [Avalonia.Controls.DataGridLength]::new([double]$added[$i].Width)
-            $ui.auditGrid.Columns.Insert(4 + $i, $gridColumn)
+            $ui.auditGrid.Columns.Insert(5 + $i, $gridColumn)
             if ($added[$i].Filter) {
                 $comboBox = [Avalonia.Controls.ComboBox]::new()
                 $comboBox.MinWidth = 170
@@ -155,13 +155,14 @@ function Start-PSGPOAuditLogWindow {
                 $row.Time = $entry.Time.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture)
                 $row.Account = $entry.Account
                 $row.Action = Get-PSGPOAuditActionText -Action "$($entry.Action)"
-                $row.Object = if ($entry.GpoName) { $entry.GpoName } else { $entry.Target }
+                $row.Object = if ($entry.GpoName) { $entry.GpoName } elseif ($entry.ObjectName) { $entry.ObjectName } else { $entry.Target }
+                $row.ObjectClass = if ($entry.GpoName) { Get-PSGPOText 'GPO' } else { Get-PSGPOObjectClassText -ObjectClass "$($entry.ObjectClass)" }
                 $row.Computer = $entry.Computer
                 $row.Domain = $entry.Domain
                 $row.Tier = Get-PSGPOAuditTierText -Tier "$($entry.Tier)"
                 $row.Check = Get-PSGPOAuditCheckText -Check "$($entry.Check)"
                 $row.Entry = $entry
-                $row.SearchText = (@($entry.Account, $entry.Computer, $entry.Server, $entry.Action, $row.Action, $entry.Target, $entry.GpoName, "$($entry.GpoId)", (Format-PSGPOAuditDetail -Details $entry.Details)) -join ' ').ToLowerInvariant()
+                $row.SearchText = (@($entry.Account, $entry.Computer, $entry.Server, $entry.Action, $row.Action, $entry.Target, $entry.GpoName, "$($entry.GpoId)", $entry.ObjectName, $entry.ObjectClass, $row.ObjectClass, (Format-PSGPOAuditDetail -Details $entry.Details)) -join ' ').ToLowerInvariant()
                 foreach ($column in $audit.Columns) {
                     if ($column.Failed) { continue }
                     try {
@@ -244,6 +245,8 @@ function Start-PSGPOAuditLogWindow {
         $ui.auditDetailsWhoTextBlock.Text = Get-PSGPOText '{0} by {1} from {2}, on {3} ({4})' $row.Time $entry.Account $entry.Computer $(if ($entry.Server) { $entry.Server } else { '-' }) $entry.Domain
         $target = @(
             if ($entry.GpoName) { Get-PSGPOText 'GPO: {0} {1}' $entry.GpoName $(if ($entry.GpoId) { "{$($entry.GpoId.ToString().ToUpperInvariant())}" }) }
+            elseif ($entry.ObjectName -and $entry.ObjectClass) { Get-PSGPOText 'Object: {0} ({1})' $entry.ObjectName $row.ObjectClass }
+            elseif ($entry.ObjectName) { Get-PSGPOText 'Object: {0}' $entry.ObjectName }
             if ($entry.Target) { Get-PSGPOText 'Target: {0}' $entry.Target }
             Get-PSGPOText 'Action: {0}' $entry.Action
             if ($entry.Check) { Get-PSGPOText 'Check: {0}. {1}' $row.Check (Get-PSGPOAuditCheckText -Check $entry.Check -Reason) }

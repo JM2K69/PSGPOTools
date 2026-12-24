@@ -25,6 +25,11 @@ Invoke-Pester -Configuration $Config
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (simulés), et face à un contrôleur de domaine |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | les stratégies de mot de passe affinées : les valeurs de l'annuaire, les vérifications, le PSO qui s'applique et pourquoi, les commandes |
 | `PSGPOTools.Gui.tests.ps1` | les vraies fenêtres des deux consoles (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
+| `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | les utilisateurs, groupes, ordinateurs et conteneurs : lus, créés, modifiés, déplacés, supprimés, leurs comptes, mots de passe et membres |
+| `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | les autorisations d'un objet, les délégations et les rôles, les mots de passe LAPS |
+| `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | les zones et enregistrements DNS, les serveurs DHCP, les sites de la forêt, les entrées des contextes de nommage |
+| `PSGPOTools.GuiConsole.tests.ps1` | les vraies fenêtres des autres consoles : utilisateurs et ordinateurs, délégation, DNS, DHCP, sites, éditeur de l'annuaire, configuration |
+| `PSGPOTools.LdapObject.tests.ps1` | les objets, le DNS et les sites en LDAP, et face à un contrôleur de domaine |
 | `PSGPOTools.WindowCode.tests.ps1` | le code de la console GPO lu comme arbre syntaxique : chaque variable lue est affectée ou un contrôle de son XAML |
 | `PSGPOTools.Health.tests.ps1` | la santé des GPO et leur réplication entre contrôleurs de domaine (trois simulés) |
 | `PSGPOTools.Posture.tests.ps1` | la posture de sécurité : les droits trop larges dans l'annuaire et dans SYSVOL, le Tier 0 et ses groupes, les constats dans le journal du système |
@@ -79,6 +84,14 @@ La configuration du domaine est gardée et réécrite octet pour octet. Sur un l
 `PSGPOTOOLS_TEST_TIER1_CCACHE` donne le ticket d'un créateur (`FILE:/tmp/krb5cc_tiers1`) à la place
 du mot de passe du lab.
 
+Les tests des objets (`PSGPOTools.LdapObject.tests.ps1`) n'ont besoin que du serveur. Ils écrivent dans
+une seule unité d'organisation, `OU=OADUC Tests` du domaine, qui doit exister,
+dans des zones DNS et un site à eux nommés `oaduc-test-...`, et suppriment ce qu'ils ont créé.
+Les tests du DHCP ont chacun besoin d'un serveur : `PSGPOTOOLS_TEST_DHCP_WINDOWS` (Windows),
+`PSGPOTOOLS_TEST_KEA_URI` et `PSGPOTOOLS_TEST_KEA_PASSWORD_FILE` (Kea), `PSGPOTOOLS_TEST_ISC_HOST`,
+`PSGPOTOOLS_TEST_ISC_KEY_FILE`, `PSGPOTOOLS_TEST_ISC_CONFIGURATION` et `PSGPOTOOLS_TEST_ISC_LEASES`
+(ISC dhcpd) ; ils n'écrivent que dans l'étendue 192.168.250.0 d'un labo.
+
 ### Ce qu'un job doit lancer
 
 `CI/Invoke-Tests.ps1 -RequireRun` nomme les blocs (`Describe`, `Context`, jokers) pour lesquels un
@@ -90,7 +103,7 @@ GitHub (`GITHUB_STEP_SUMMARY`).
 
 ## CI
 
-`.github/workflows/ci.yml` lance quatre jobs à chaque push sur `master` et `main`, et à chaque pull
+`.github/workflows/ci.yml` lance cinq jobs à chaque push sur `master` et `main`, et à chaque pull
 request (avec le seul droit de lire le dépôt ; les actions épinglées à un commit, Pester,
 PSScriptAnalyzer et le générateur du site à une version) :
 
@@ -99,7 +112,8 @@ PSScriptAnalyzer et le générateur du site à une version) :
 | `build` | construit le module une fois (`CI/03_Build.ps1`), vérifie que son manifeste est celui du dépôt, et le donne aux autres jobs (l'artefact `module`) : ils testent celui-là, et la release le publie |
 | `test` | reconstruit le module sous Windows et vérifie qu'il a les mêmes octets (la construction est reproductible), PSScriptAnalyzer sur `Code/` (`PSScriptAnalyzerSettings.psd1` : aucune erreur, aucun avertissement), puis tous les tests sur `windows-latest` ; les fenêtres doivent tourner (`-RequireRun`) |
 | `test-linux` | tous les tests sur `ubuntu-latest` (Avalonia sur Xvfb) ; les fenêtres doivent tourner |
-| `test-samba` | les tests qui écrivent dans un domaine, contre un contrôleur Samba AD provisionné sur la machine de la CI (`CI.TEST`), avec un ticket Kerberos de son administrateur ; la lecture du domaine, les scripts du lab, l'approbation, les modifications et les stratégies de mot de passe doivent tourner |
+| `test-samba` | les tests qui écrivent dans un domaine, contre un contrôleur Samba AD provisionné sur la machine de la CI (`CI.TEST`), avec un ticket Kerberos de son administrateur ; la lecture du domaine, les scripts du lab, l'approbation, les modifications, les stratégies de mot de passe et les objets doivent tourner |
+| `test-dhcp` | les tests contre des serveurs DHCP installés sur la machine de la CI : Kea par l'API REST de son agent de contrôle, ISC dhcpd par OMAPI et ses fichiers ; les deux doivent tourner (le serveur DHCP de Windows n'est vérifié que sur les labos) |
 
 La page de chaque commande publique (`docs/<langue>/reference/commands/`, et son entrée dans le menu) est
 écrite à partir de son aide par `CI/Update-CommandReference.ps1`, après `CI/03_Build.ps1` ; le premier

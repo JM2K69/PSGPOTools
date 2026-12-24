@@ -111,3 +111,22 @@ function ConvertTo-PSGPOLocalizedXaml {
             "$($Match.Groups[1].Value)='$([System.Security.SecurityElement]::Escape((Get-PSGPOText $text)))'"
         })
 }
+
+# The class of an object of the directory as the windows show it (User, Group, Computer...), in the
+# language of the interface; the class itself when unknown, empty without one.
+$script:PSGPOObjectClassText = [ordered]@{
+    user = 'User'; inetOrgPerson = 'User'; group = 'Group'; computer = 'Computer'; contact = 'Contact'
+    organizationalUnit = 'Organizational unit'; container = 'Container'; domainDNS = 'Domain'
+    'msDS-ManagedServiceAccount' = 'Managed service account'; 'msDS-GroupManagedServiceAccount' = 'Group managed service account'
+    'msDS-PasswordSettings' = 'Password settings'; printQueue = 'Printer'; volume = 'Shared folder'
+}
+
+function Get-PSGPOObjectClassText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([AllowEmptyString()] [string]$ObjectClass)
+
+    if (-not $ObjectClass) { return '' }
+    if ($script:PSGPOObjectClassText.Contains($ObjectClass)) { return Get-PSGPOText $script:PSGPOObjectClassText[$ObjectClass] }
+    $ObjectClass
+}

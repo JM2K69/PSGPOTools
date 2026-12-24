@@ -4,6 +4,10 @@ Chaque compte voit tout le domaine, comme dans GPMC ; la console ne propose à c
 gère, d'après les **délégations du domaine** et le ticket Kerberos qu'il utilise : un contrôle
 d'accès par rôle bâti sur les droits qui existent déjà, sans rien à configurer dans la console.
 
+Cette page parle de la console des GPO. Les délégations elles-mêmes se donnent et se suivent avec
+[Délégation et rôles](delegation-and-roles.md) ; ce qu'un compte gère dans la console des objets est
+dans [Utilisateurs et ordinateurs](users-and-computers.md#ce-que-le-compte-gere).
+
 ## Comment les droits sont lus
 
 L'annuaire les calcule pour le compte connecté :

@@ -5,9 +5,11 @@
 [![CI](https://github.com/JM2K69/PSGPOTools/actions/workflows/ci.yml/badge.svg)](https://github.com/JM2K69/PSGPOTools/actions/workflows/ci.yml)
 [![Documentation](https://github.com/JM2K69/PSGPOTools/actions/workflows/docs.yml/badge.svg)](https://jm2k69.github.io/PSGPOTools/)
 
-**HGPM** is a Group Policy management console, in the spirit of GPMC, written in
-PowerShell 7 with an [Avalonia](https://avaloniaui.net/) interface. It runs on **Windows and
-Linux**, and manages the GPOs of **Samba AD** and **Windows Active Directory** domains alike.
+**HGPM** manages the Group Policies and the objects of a domain, in the spirit of GPMC and of Active
+Directory Users and Computers, written in PowerShell 7 with an [Avalonia](https://avaloniaui.net/)
+interface: the GPOs, the users and computers, the delegation, the password policies, the DNS, the
+DHCP and the sites. It runs on **Windows and Linux**, with **Samba AD** and **Windows Active
+Directory** domains alike.
 It was named PSGPOTools: the module is published on the PowerShell Gallery as `HGPM`.
 
 **Documentation: <https://jm2k69.github.io/PSGPOTools/>** ([français](https://jm2k69.github.io/PSGPOTools/fr/))
@@ -28,12 +30,24 @@ It was named PSGPOTools: the module is published on the PowerShell Gallery as `H
 - **Delegation**: each technician sees and changes only what the domain lets their account
   manage.
 - **Central configuration**: one file in the SYSVOL of the domain, the same for every console.
-- **Password policies (PSO)**: a second console, `Show-PSOManagerAvalonia`, for the fine-grained
-  password policies as the Active Directory Administrative Center, and the one that applies to a
-  user or a group, and why.
+- **Users and Computers**: the tree of the domain, its objects and their properties, the accounts
+  and their passwords, the members of the groups, LAPS, the permissions and the delegation of
+  control, as Active Directory Users and Computers.
+- **Password policies (PSO)**: the fine-grained password policies as the Active Directory
+  Administrative Center, and the one that applies to a user or a group, and why.
+- **Delegation and Roles**: the roles of the domain, who holds them and where, and their drift.
+- **DNS and DHCP**: the zones integrated in Active Directory and their records; the DHCP servers of
+  Windows, Kea and ISC dhcpd, their scopes, leases, reservations, options and policies.
+- **Sites and Services, Directory Editor**: the sites and the replication of the forest; every entry
+  of the directory and its attributes, as ADSI Edit.
+- **Audit log**: what the consoles and the commands changed in the domain, who, when and from where.
+
+`Start-HGPM` opens the launcher: the consoles by group, and a search.
+
+![The launcher](docs/assets/screenshots/56-launcher.png)
 
 Everything the console does is also a PowerShell command (`Get-PSGPODirectory`, `New-PSGPO`,
-`Backup-PSGPO`, `Approve-PSGPO`...): see the
+`Backup-PSGPO`, `Approve-PSGPO`, `New-PSGPOUser`, `Get-PSGPODnsRecord`...): see the
 [command reference](https://jm2k69.github.io/PSGPOTools/en/reference/commands/).
 
 ## Quick start
@@ -42,6 +56,7 @@ PowerShell **7.4 or later**, on Windows or Linux. From the PowerShell Gallery:
 
 ```powershell
 Install-PSResource -Name HGPM -Scope CurrentUser
+Start-HGPM                          # the launcher: every console, by group
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 
@@ -52,6 +67,7 @@ git clone https://github.com/JM2K69/PSGPOTools.git
 cd PSGPOTools
 pwsh -File CI/03_Build.ps1          # builds HGPM/HGPM.psm1 from Code/
 Import-Module ./HGPM/HGPM.psd1
+Start-HGPM                          # the launcher: every console, by group
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 
@@ -71,7 +87,7 @@ pwsh -File CI/Invoke-Tests.ps1
 ```
 
 The CI runs them on Windows and Linux (the window included, on Xvfb on Linux), and the tests that
-write to a domain against a Samba AD DC. The architecture and the formats are described in the
+write to a domain against a Samba AD DC, Kea and ISC dhcpd. The architecture and the formats are described in the
 [technical documentation](https://jm2k69.github.io/PSGPOTools/en/technical/architecture/); see
 [contributing.md](contributing.md) to contribute, and [SECURITY.md](SECURITY.md) to report a
 vulnerability.
@@ -81,5 +97,7 @@ vulnerability.
 [Apache License 2.0](LICENSE), with its [NOTICE](NOTICE): a redistribution of HGPM, or a work
 derived from it (a fork included), keeps the NOTICE and its credit, and says what it changed.
 Started by NicolasBn as a reader of ADMX and ADML files (MIT License, its notice kept in
-[NOTICE](NOTICE)), the console is developed by JM2K69. The versions up to 0.1.15-alpha were
+[NOTICE](NOTICE)), the console is developed by JM2K69. OADUC, the module derived from HGPM for the
+users and computers of a domain, was merged into it ([Coming from
+OADUC](https://jm2k69.github.io/PSGPOTools/en/getting-started/from-oaduc/)). The versions up to 0.1.15-alpha were
 released under the MIT License.

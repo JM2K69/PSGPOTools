@@ -1,88 +1,111 @@
 function Show-PSOManagerAvalonia {
     <#
     .SYNOPSIS
-        Cross-platform (Windows/Linux/macOS) graphical console for the fine-grained password policies (PSO).
+        Opens the console of the fine-grained password policies (PSO) of a domain, as the Active
+        Directory Administrative Center manages them, on Windows and Linux.
     .DESCRIPTION
-        The password settings of the Active Directory Administrative Center, for Windows and Samba AD
-        domains, from Windows or Linux. Two views:
+        Two views, as the Administrative Center:
 
-        - Password Settings: the PSOs of the Password Settings Container by order of priority, with
-          their settings and the users and groups each one directly applies to; New, Properties and
-          Delete as in the Administrative Center (precedence, minimum length, history, complexity,
-          reversible encryption, minimum and maximum age, lockout, protection from accidental
-          deletion, description, "Directly Applies To"). The password policy of the domain is shown
-          under the list: it applies to the accounts no PSO applies to.
-        - Resultant Password Settings: search a user or a group, select it, and see every PSO that
-          concerns it (directly, or through which groups, nested ones included) by order of
-          priority, the one that applies and why the others do not. For a user, the domain
-          controller gives the PSO it applies (msDS-ResultantPSO).
+        - Password Settings: the PSOs of the domain by order of priority (the lowest precedence
+          first), each with its settings in short, the number of users and groups it directly
+          applies to, and a padlock when it is protected from accidental deletion; the details of
+          the selected one; the password policy of the domain under them. A right-click on the list
+          opens its menu: New Password Settings, Properties (or a double-click), Delete (once
+          confirmed; a PSO protected from accidental deletion is kept). The window of a PSO has the
+          fields of "Create Password Settings": its name and precedence, the password and lockout
+          settings, the protection, the description, the users and groups it directly applies to.
+        - Resultant Password Settings: a user or a group searched, every PSO that concerns it by
+          order of priority, how it reaches the account (directly, through which groups), the one
+          that applies and why the others do not; for a user, the domain controller has the last
+          word (msDS-ResultantPSO).
 
-        Without -Server, the domain of the computer is read; when no domain is discovered, the window
-        shows sample policies (Samples/PasswordPolicy.sample.json) under a "demonstration environment"
-        banner, and their changes stay in memory. The changes of a domain are written over LDAP, and
-        to the audit log of HGPM (Get-PSGPOAuditLog).
+        Refresh (F5) reads the domain again. Each change is written to the domain controller the
+        domain is read from, then to the audit log; an add-on may refuse it. Windows and Samba AD
+        (4.9 and later) domains alike; by default, only the administrators of the domain read and
+        change the PSOs. When the computer is in no domain and no -Server is given, sample
+        policies are shown (Samples/PasswordPolicy.sample.json), as a demonstration: their changes
+        stay in memory.
 
-        Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until
-        the window is closed.
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        window is closed.
     .PARAMETER Server
-        Domain controller to read the domain from: its DNS name. By default, the domain of the
-        computer (see Get-PSGPODirectory).
+        Domain controller to read the domain from and write to: its DNS name. By default, the domain
+        of the computer.
     .PARAMETER Credential
-        Account to read and change the domain with, instead of the current identity (Kerberos).
+        Account to read the domain with, instead of the current identity (Kerberos).
     .PARAMETER UseSsl
         LDAPS (port 636): the certificate of the server must be trusted by the system.
+    .PARAMETER Directory
+        The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
     .PARAMETER View
-        View shown at launch: Policies (Password Settings), or Resultant (Resultant Password Settings).
+        The view it opens on: Policies (Password Settings, by default) or Resultant (Resultant
+        Password Settings).
+    .PARAMETER Identity
+        A user or a group whose resultant password settings are shown: an account name, a name or a
+        distinguished name. The window opens on the Resultant Password Settings view.
     .PARAMETER Language
         Language of the interface: en-US, or a language of Resources/Strings (fr-FR); by default the
         language of the session, English when the module has no translation for it.
     .EXAMPLE
         Show-PSOManagerAvalonia
     .EXAMPLE
-        # Linux, Samba AD: Kerberos ticket first
+        # Linux, Samba AD: a Kerberos ticket first
         kinit administrator@HARDENBOX.LABO
-        Show-PSOManagerAvalonia -Server dc.hardenbox.labo -Language fr-FR
+        Show-PSOManagerAvalonia -Server dc.hardenbox.labo
     .EXAMPLE
-        Show-PSOManagerAvalonia -View Resultant
+        # What applies to an account, and why
+        Show-PSOManagerAvalonia -Identity adm-t0-amartin -Language fr-FR
     .LINK
         https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-psomanageravalonia/
     .LINK
         Get-PSGPOFineGrainedPasswordPolicy
     .LINK
         Get-PSGPOResultantPasswordPolicy
+    .LINK
+        Start-HGPM
     #>
-    [CmdletBinding()]
+    [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(
+        [Parameter(Position = 0, ParameterSetName = 'Domain')]
         [string]$Server,
+
+        [Parameter(Position = 1, ParameterSetName = 'Domain')]
         [pscredential]$Credential,
+
+        [Parameter(ParameterSetName = 'Domain')]
         [switch]$UseSsl,
+
+        [Parameter(Mandatory, ParameterSetName = 'Directory')]
+        [GPOToolsDirectory]$Directory,
+
+        [Parameter(Position = 2)]
         [ValidateSet('Policies', 'Resultant')]
         [string]$View = 'Policies',
+
+        [string]$Identity,
+
+        [Parameter(Position = 3)]
         [string]$Language = [cultureinfo]::CurrentUICulture.Name
     )
 
     $Language = Set-PSGPOLanguage -Language $Language
-    $store = $null
-    $storeError = $null
-    $platform = Get-PSGPOPlatform
-    if ($Server -or $platform.DomainName) {
+    $parameters = @{}
+    foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($PSBoundParameters.ContainsKey($name)) { $parameters[$name] = $PSBoundParameters[$name] } }
+    $window = @{ Language = $Language; DomainParameters = $parameters; StartView = $View }
+    if ($Identity) { $window.Identity = $Identity }
+    if ($Directory) {
+        $window.Directory = $Directory
+    } elseif ($Server -or (Get-PSGPOPlatform).DomainName) {
         try {
-            $store = Get-PSGPOPasswordPolicyStore -BoundParameters $PSBoundParameters
-            Write-Verbose "Password policies read: $($store.Source)"
+            $window.Directory = Get-PSGPODirectory @parameters -SkipGpo -ErrorAction Stop
         } catch {
-            $storeError = $_.Exception.GetBaseException().Message
-            Write-Warning "The domain could not be read: $storeError"
+            $window.DirectoryError = $_.Exception.GetBaseException().Message
         }
     } else {
-        # Nothing to read: the sample policies, flagged as a demonstration.
-        $sample = Join-Path $PSScriptRoot 'Samples' 'PasswordPolicy.sample.json'
-        Write-Verbose "$platform`: no domain discovered, demonstration policies $sample."
-        try {
-            $store = Import-PSGPOPasswordPolicyStore -Path $sample
-            $store.IsDemonstration = $true
-        } catch {
-            Write-Warning "No domain discovered and the demonstration policies cannot be read: $($_.Exception.Message)"
-        }
+        # No domain: the sample policies, as a demonstration.
+        $sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot 'Samples' 'PasswordPolicy.sample.json')
+        $sample.IsDemonstration = $true
+        $window.Directory = $sample
     }
-    Start-PSGPOPasswordPolicyWindow -Store $store -StoreError $storeError -StartView $View -Language $Language
+    Start-PSGPOPasswordPolicyWindow @window
 }

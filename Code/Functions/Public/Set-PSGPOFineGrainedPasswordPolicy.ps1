@@ -7,6 +7,9 @@ function Set-PSGPOFineGrainedPasswordPolicy {
         given change. A value is changed only if the domain still has the one read: a PSO another
         console changed meanwhile is refused (run the command again). The users and groups it
         applies to change with Add- and Remove-PSGPOFineGrainedPasswordPolicySubject.
+
+        Each change is written to the domain controller the domain is read from, then to the audit
+        log (SetPasswordPolicy: what changed); an add-on may refuse it.
     .PARAMETER Name
         Names of the PSOs (* and ? make a pattern).
     .PARAMETER NewName
@@ -35,10 +38,13 @@ function Set-PSGPOFineGrainedPasswordPolicy {
         What the PSO is for.
     .PARAMETER ProtectedFromAccidentalDeletion
         Denies everyone to delete the PSO; $false lets it be deleted.
+    .PARAMETER Directory
+        The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
     .PARAMETER Server
-        Domain controller to write to: its DNS name. By default, the domain of the computer.
+        Domain controller to read the domain from and write to: its DNS name. By default, the domain
+        of the computer.
     .PARAMETER Credential
-        Account to write with, instead of the current identity (Kerberos).
+        Account to read the domain with, instead of the current identity (Kerberos).
     .PARAMETER UseSsl
         LDAPS (port 636): the certificate of the server must be trusted by the system.
     .EXAMPLE
@@ -52,30 +58,58 @@ function Set-PSGPOFineGrainedPasswordPolicy {
         https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpofinegrainedpasswordpolicy/
     .LINK
         Get-PSGPOFineGrainedPasswordPolicy
+    .LINK
+        New-PSGPOFineGrainedPasswordPolicy
     #>
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Domain')]
     [OutputType('PSGPOTools.FineGrainedPasswordPolicy')]
     param(
-        [Parameter(Mandatory, Position = 0)] [string[]]$Name,
+        [Parameter(Mandatory, Position = 0)]
+        [string[]]$Name,
+
         [string]$NewName,
-        [ValidateRange(1, [int]::MaxValue)] [int]$Precedence,
+
+        [ValidateRange(1, [int]::MaxValue)]
+        [int]$Precedence,
+
         [int]$MinPasswordLength,
+
         [int]$PasswordHistoryCount,
+
         [bool]$ComplexityEnabled,
+
         [bool]$ReversibleEncryptionEnabled,
+
         [TimeSpan]$MinPasswordAge,
+
         [TimeSpan]$MaxPasswordAge,
+
         [int]$LockoutThreshold,
+
         [TimeSpan]$LockoutDuration,
+
         [TimeSpan]$LockoutObservationWindow,
+
         [string]$Description,
+
         [bool]$ProtectedFromAccidentalDeletion,
+
+        [Parameter(Mandatory, ParameterSetName = 'Directory')]
+        [GPOToolsDirectory]$Directory,
+
+        [Parameter(ParameterSetName = 'Domain')]
         [string]$Server,
+
+        [Parameter(ParameterSetName = 'Domain')]
         [pscredential]$Credential,
+
+        [Parameter(ParameterSetName = 'Domain')]
         [switch]$UseSsl
     )
 
-    $store = Get-PSGPOPasswordPolicyStore -BoundParameters $PSBoundParameters
+    $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
+    Use-PSGPODomainConfiguration -Directory $Directory
+    $store = Get-PSGPOPasswordPolicyStore -Directory $Directory
     $policies = @(Find-PSGPOPasswordPolicy -Store $store -Name $Name)
     if ($NewName -and $policies.Count -gt 1) { throw "-NewName renames one password settings object, not $($policies.Count)." }
     foreach ($policy in $policies) {
@@ -87,7 +121,7 @@ function Set-PSGPOFineGrainedPasswordPolicy {
             $null = $store.SetPolicy($policy, $changed)
             ConvertTo-PSGPOPasswordPolicyOutput -Policy $policy -Store $store
         } catch {
-            Write-Error "The password settings object '$($policy.Name)' is not changed: $($_.Exception.GetBaseException().Message)"
+            $PSCmdlet.WriteError([System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new("The password settings object '$($policy.Name)' is not changed: $($_.Exception.GetBaseException().Message)", $_.Exception), 'PSGPOSetFineGrainedPasswordPolicy', 'WriteError', $policy.Name))
         }
     }
 }

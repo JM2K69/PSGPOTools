@@ -48,6 +48,7 @@ function Remove-PSGPOBackup {
         $done = [System.Collections.Generic.HashSet[guid]]::new()
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         if ($done.Contains($Backup.Id)) { return }
         # The root folder of the backups: <root>/<GPO name> {GUID}/<date>.
         $root = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetDirectoryName($Backup.Path))

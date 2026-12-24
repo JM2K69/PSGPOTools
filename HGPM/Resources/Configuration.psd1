@@ -56,7 +56,7 @@
     }
 
     # Audit log: each change the consoles and the commands make in the domain, one line (when, who,
-    # from which computer, what, on which GPO or container), appended only and chained to the
+    # from which computer, what, on which GPO, object or container), appended only and chained to the
     # previous one; Get-PSGPOAuditLog reads and checks it.
     Audit = @{
         # Whether the changes are written to the audit log: yes by default.
@@ -117,12 +117,55 @@
         MinimumVersion = ''
     }
 
-    # The Group Policy Management view of the console.
+    # The view of the domain in the consoles.
     View = @{
-        # Every account sees the whole domain, as GPMC: what it does not manage (its
-        # delegations) is greyed, read only. $false: it sees only what it manages, and an account
-        # without delegation sees nothing.
+        # Every account sees the whole domain, as GPMC and Active Directory Users and Computers:
+        # what it does not manage (its delegations) is greyed, read only. $false: it sees only what
+        # it manages, and an account without delegation sees nothing.
         ShowUnmanaged = $true
+        # Groups whose members see only what they manage in Users and Computers, the rest of the
+        # domain hidden, even when the other accounts see it greyed (Tier 1, the groups the roles
+        # are delegated to), separated by commas. The administrators of the domain always see it all.
+        HideUnmanagedFor = ''
+    }
+
+    # The passwords HGPM generates (New-PSGPOPassword, the reset of a password, a new account): a
+    # password of random characters or a passphrase of words, always meeting the complexity of a
+    # domain, at least as long as its password policy asks.
+    Password = @{
+        # What is generated: Password (random characters) or Passphrase (words of the language of
+        # the interface, separated by dashes, with a digit).
+        Kind = 'Password'
+        # Characters of a password; the minimum length of the domain when it asks more.
+        Length = 16
+        # Words of a passphrase, each of a list of 2048 (11 bits a word).
+        Words = 6
+        # A password holds symbols (!#%&*+-=?@_), not only letters and digits.
+        Symbols = $true
+        # The characters that look alike are left out: 0 and O, 1, l and I.
+        ExcludeAmbiguous = $true
+    }
+
+    # The delegation of control of the containers (Delegate Control..., Grant-PSGPODelegation).
+    Delegation = @{
+        # The roles of the domain: what a helpdesk, a team or a service is given on the containers
+        # it manages, under a name. Each one a table: Name, Description, Tasks (the tasks of
+        # Get-PSGPODelegationTask), Permissions (entries of its own: @{ rights = 'ReadProperty',
+        # 'WriteProperty'; objectType = 'telephoneNumber'; appliesTo = 'Descendants';
+        # inheritedObjectType = 'user' }, as Add-PSGPOObjectPermission takes them). The console of
+        # the users and computers and New-PSGPODelegationRole write them.
+        Roles = @()
+    }
+
+    # The DHCP servers of the domain Active Directory does not list (those of Windows are the
+    # servers authorized in the domain): Kea and ISC dhcpd, for the console DHCP and
+    # Get-PSGPODhcpServer. Register-PSGPODhcpServer writes them. Never a secret: the password of the
+    # API of Kea and the key of OMAPI are asked to the user.
+    Dhcp = @{
+        # Each one a table: Kind = 'Kea', Uri (http://dhcp1.contoso.com:8000/), UserName of its API
+        # when it has one; or Kind = 'Isc', Host, Port (7911), KeyName (of OMAPI), ConfigurationPath
+        # and LeasesPath (dhcpd.conf and dhcpd.leases, on a share); and a Name to show.
+        Servers = @()
     }
 
     # Approval workflow: the GPOs the creators make wait for the approval of an approver. The

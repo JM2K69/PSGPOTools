@@ -7,10 +7,12 @@ Import-Module HGPM
 Start-HGPM
 ```
 
-[The launcher](../features/launcher.md) has a tile for each tool of HGPM: Group Policy Management,
-Password Settings, WMI Filter Creator, Policy Analyzer and Audit Log. A click opens the tool on the domain of
-the computer, in the language chosen in its list. Each tool is also a command, which takes the
-parameters the tile does not give, as below.
+[The launcher](../features/launcher.md) has the tools of HGPM by group: the Group Policies (Group
+Policy Management, Policy Analyzer, WMI Filter Creator), the directory (Users and Computers,
+Delegation and Roles, Password Settings, Directory Editor), the network (DNS Manager, DHCP, Sites and
+Services), the Audit Log and the Configuration. A click opens the tool on the domain of the computer,
+in the language of the launcher; its search finds a tool in a few letters. Each tool is also a
+command, which takes the parameters the launcher does not give, as below.
 
 ![The launcher](../assets/screenshots/56-launcher.png)
 
@@ -77,7 +79,7 @@ then, and its tooltip gives the folder the ADMX files come from.
 
 ## The console of the password policies
 
-`Show-PSOManagerAvalonia` opens the second console of HGPM, for the fine-grained password policies
+`Show-PSOManagerAvalonia` opens the console of HGPM for the fine-grained password policies
 (PSO) of the domain, as the Active Directory Administrative Center: the same `-Server`, `-Credential`,
 `-UseSsl` and `-Language`.
 

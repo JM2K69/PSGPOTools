@@ -8,6 +8,7 @@ _L'aide de la commande, telle que `Get-Help Get-PSGPODefaultPasswordPolicy -Full
 
 ```powershell
 Get-PSGPODefaultPasswordPolicy [[-Server] <string>] [[-Credential] <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPODefaultPasswordPolicy -Directory <GPOToolsDirectory> [<CommonParameters>]
 ```
 
 ## Description
@@ -18,9 +19,17 @@ A MaxPasswordAge of zero means that the passwords never expire, a LockoutDuratio
 
 ## Paramètres
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Oui | Nommé | Aucune | Non |
+
 ### -Server
 
-Domain controller to read the domain from: its DNS name. By default, the domain of the computer (see Get-PSGPODirectory).
+Domain controller to read the domain from: its DNS name. By default, the domain of the computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -57,4 +66,5 @@ Get-PSGPODefaultPasswordPolicy
 ## Voir aussi
 
 - [Get-PSGPOFineGrainedPasswordPolicy](get-psgpofinegrainedpasswordpolicy.md)
+- [Get-PSGPOResultantPasswordPolicy](get-psgporesultantpasswordpolicy.md)
 - [Toutes les commandes](../commands.md)

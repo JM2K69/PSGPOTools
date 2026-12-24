@@ -57,6 +57,7 @@ function Set-PSGPOLink {
         $som = Resolve-PSGPOSom -Directory $Directory -Target $Target
     }
     process {
+        Use-PSGPODomainConfiguration -Directory $Directory
         foreach ($gpo in @(Find-PSGPOByName -Directory $Directory -Name $Name)) {
             try {
                 $link = Get-PSGPOSomLink -Som $som -Gpo $gpo

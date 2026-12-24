@@ -8,11 +8,12 @@ _The help of the command, as `Get-Help Get-PSGPOFineGrainedPasswordPolicy -Full`
 
 ```powershell
 Get-PSGPOFineGrainedPasswordPolicy [[-Name] <string[]>] [-Server <string>] [-Credential <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPOFineGrainedPasswordPolicy [[-Name] <string[]>] -Directory <GPOToolsDirectory> [<CommonParameters>]
 ```
 
 ## Description
 
-As the Password Settings Container of the Active Directory Administrative Center: the msDS-PasswordSettings objects of CN=Password Settings Container,CN=System of the domain, by order of priority (the lowest precedence first), with their settings and the users and groups each one directly applies to. Windows and Samba AD (4.9 and later) domains, read over LDAP from Windows or Linux.
+As the Password Settings Container of the Active Directory Administrative Center: the msDS-PasswordSettings objects of CN=Password Settings Container,CN=System of the domain, by order of priority (the lowest precedence first), with their settings and the users and groups each one directly applies to. Windows and Samba AD (4.9 and later) domains, read over LDAP from Windows or Linux. New-, Set- and Remove-PSGPOFineGrainedPasswordPolicy change them, Add- and Remove-PSGPOFineGrainedPasswordPolicySubject the users and groups they apply to; Show-PSOManagerAvalonia shows them in a window.
 
 By default, only the administrators of the domain read the PSOs: another account gets none. A MaxPasswordAge of zero means that the passwords never expire, a LockoutDuration of zero that a locked out account stays locked until an administrator unlocks it.
 
@@ -26,9 +27,17 @@ Names of the PSOs (* and ? make a pattern); all of them by default.
 |---|---|---|---|---|
 | `String[]` | No | 1 | `*` | No |
 
+### -Directory
+
+The domain (Get-PSGPODirectory, Import-PSGPODirectory), already read.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `GPOToolsDirectory` | Yes | Named | None | No |
+
 ### -Server
 
-Domain controller to read the domain from: its DNS name. By default, the domain of the computer (see Get-PSGPODirectory).
+Domain controller to read the domain from: its DNS name. By default, the domain of the computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -73,5 +82,5 @@ Get-PSGPOFineGrainedPasswordPolicy -Server dc.hardenbox.labo -Name 'PSO - Tier*'
 ## Related
 
 - [Get-PSGPOResultantPasswordPolicy](get-psgporesultantpasswordpolicy.md)
-- [Show-PSOManagerAvalonia](show-psomanageravalonia.md)
+- [Get-PSGPODefaultPasswordPolicy](get-psgpodefaultpasswordpolicy.md)
 - [All the commands](../commands.md)

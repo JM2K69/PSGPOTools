@@ -111,7 +111,9 @@ erreur, une annulation, une seconde opération refusée).
 ## Tests de la fenêtre
 
 `Start-PSGPOManagerWindow -OnShown { param($Ui) ... }` (et `Start-PSGPOPasswordPolicyWindow` pour
-la console des PSO, sa fenêtre d'un PSO dans `$Ui.Editor`) ouvre la vraie fenêtre et exécute le bloc
+la console des PSO, sa fenêtre d'un PSO dans `$Ui.Editor` ; `Start-PSGPOUsersWindow`,
+`Start-PSGPODelegationConsole`, `Start-PSGPODnsManagerWindow`, `Start-PSGPODhcpManagerWindow`,
+`Start-PSGPOSitesWindow`, `Start-PSGPODirectoryEditorWindow`...) ouvre la vraie fenêtre et exécute le bloc
 une fois qu'elle est affichée, avec ses contrôles par nom : les tests de l'interface cliquent,
 saisissent et vérifient ce que montre la fenêtre, puis la fenêtre se ferme. Ils tournent sous
 Windows et dans la session X d'un ordinateur Linux.

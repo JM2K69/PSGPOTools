@@ -107,6 +107,8 @@ function Show-GPOManagerAvalonia {
     # The language of the interface, for the ADMX window too.
     $Language = Set-PSGPOLanguage -Language $Language
 
+    if ($Directory -and $Directory.IsGpoSkipped) { throw 'The domain was read without its GPOs (Get-PSGPODirectory -SkipGpo): read it without this switch.' }
+
     # The ADMX files given: loaded before the console opens.
     if ($PolicyDefinitions -or $UICulture) {
         $admx = @{}

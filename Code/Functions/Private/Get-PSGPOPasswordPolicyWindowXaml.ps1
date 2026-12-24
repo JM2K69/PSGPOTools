@@ -1,7 +1,9 @@
 <#
-    XAML of the Show-PSOManagerAvalonia window (Start-PSGPOPasswordPolicyWindow): the fine-grained
-    password policies of the domain (Password Settings view), and the ones a user or a group gets
-    (Resultant Password Settings view).
+    XAML of the console of the fine-grained password policies (Start-PSGPOPasswordPolicyWindow), as
+    the Active Directory Administrative Center shows them: the PSOs of the domain (the Password
+    Settings view: the list, its menu New, Properties, Delete, the details of the selected one), and
+    the ones a user or a group gets (the Resultant Password Settings view). The header has the views,
+    Refresh and the theme; the status bar the computer, the domain and the domain controller read.
 #>
 
 function Get-PSGPOPasswordPolicyWindowXaml {
@@ -12,9 +14,9 @@ function Get-PSGPOPasswordPolicyWindowXaml {
     @"
 <Window xmlns='https://github.com/avaloniaui'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Title='PSO Manager'
-        Width='1200' Height='720'
-        MinWidth='800' MinHeight='500'
+        Title='Password Settings'
+        Width='1200' Height='740'
+        MinWidth='820' MinHeight='520'
         WindowStartupLocation='CenterScreen'
         Background='{DynamicResource BackgroundBrush}'
         Name='PasswordPolicyWindow'>
@@ -23,22 +25,19 @@ $(Get-PSGPOWindowResourceXaml)
 
     <Grid RowDefinitions='Auto,*,Auto'>
 
-        <!-- Header: logo, title, views, refresh, theme -->
+        <!-- Header: logo, title, the domain, the views, Refresh, theme -->
         <Border Grid.Row='0' Background='{DynamicResource BackgroundBrush}' BorderThickness='0,0,0,1'
                 BorderBrush='{DynamicResource BorderBrush}' Padding='20,16'>
-            <Grid ColumnDefinitions='*,Auto'>
-                <Grid Grid.Column='0' ColumnDefinitions='Auto,*' VerticalAlignment='Center' Margin='0,0,16,0'>
-                    <Image Grid.Column='0' Name='logoImage' Width='44' Height='44' VerticalAlignment='Center' Margin='0,0,12,0'
-                           RenderOptions.BitmapInterpolationMode='HighQuality'/>
-                    <StackPanel Grid.Column='1' VerticalAlignment='Center'>
-                        <TextBlock Text='PSO Manager' FontSize='22' FontWeight='Bold' TextTrimming='CharacterEllipsis'
-                                   Foreground='{DynamicResource TextBrush}'/>
-                        <TextBlock Name='subtitleTextBlock' Text='Fine-grained password policies' FontSize='12'
-                                   TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Text, RelativeSource={RelativeSource Self}}'
-                                   Foreground='{DynamicResource SecondaryTextBrush}' Margin='0,2,0,0'/>
-                    </StackPanel>
-                </Grid>
-                <StackPanel Grid.Column='1' Orientation='Horizontal' HorizontalAlignment='Right' VerticalAlignment='Center' Spacing='12'>
+            <Grid ColumnDefinitions='Auto,*,Auto'>
+                <Image Grid.Column='0' Name='logoImage' Width='44' Height='44' VerticalAlignment='Center' Margin='0,0,12,0'
+                       RenderOptions.BitmapInterpolationMode='HighQuality'/>
+                <StackPanel Grid.Column='1' VerticalAlignment='Center' Margin='0,0,16,0'>
+                    <TextBlock Text='Password Settings' FontSize='22' FontWeight='Bold' TextTrimming='CharacterEllipsis' Foreground='{DynamicResource TextBrush}'/>
+                    <TextBlock Name='subtitleTextBlock' FontSize='12' TextTrimming='CharacterEllipsis'
+                               ToolTip.Tip='{Binding Text, RelativeSource={RelativeSource Self}}'
+                               Foreground='{DynamicResource SecondaryTextBrush}' Margin='0,2,0,0'/>
+                </StackPanel>
+                <StackPanel Grid.Column='2' Orientation='Horizontal' VerticalAlignment='Center' Spacing='8'>
                     <Button Name='policiesButton' Height='36'>
                         <StackPanel Orientation='Horizontal' Spacing='8'>
                             <PathIcon Data='{StaticResource Icon.key}'/>
@@ -68,20 +67,12 @@ $(Get-PSGPOWindowResourceXaml)
         </Border>
 
         <Grid Grid.Row='1' RowDefinitions='Auto,Auto,*'>
-            <!-- Shown when no domain was discovered and the sample policies are displayed -->
-            <Border Grid.Row='0' Name='demoBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8'
-                    CornerRadius='6' Background='#FFF4CE' BorderThickness='1' BorderBrush='#F2C94C'>
-                <StackPanel Orientation='Horizontal' Spacing='8'>
-                    <PathIcon Data='{StaticResource Icon.info}' Foreground='#8A6100'/>
-                    <StackPanel>
-                        <TextBlock FontWeight='SemiBold' TextWrapping='Wrap' Foreground='#3D2C00'
-                                   Text='Demonstration environment: no Active Directory or Samba AD domain discovered'/>
-                        <TextBlock FontSize='11' TextWrapping='Wrap' Foreground='#3D2C00'
-                                   Text='The password settings shown are sample data and their changes stay in memory. Read a domain with Show-PSOManagerAvalonia -Server, or from a computer of the domain.'/>
-                    </StackPanel>
-                </StackPanel>
+            <!-- No domain read: the sample of HGPM is shown -->
+            <Border Grid.Row='0' Name='demoBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8' CornerRadius='6' Background='#FFF4CE'>
+                <TextBlock TextWrapping='Wrap' Foreground='#1F1F1F' FontSize='12'
+                           Text='No domain was found: the password settings shown are those of the sample of HGPM, and their changes stay in memory.'/>
             </Border>
-            <!-- Why the domain could not be read -->
+            <!-- Why the domain or its password settings could not be read -->
             <Border Grid.Row='1' Name='errorBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8'
                     CornerRadius='6' BorderThickness='1' BorderBrush='#D13438' Background='{DynamicResource SecondaryBackgroundBrush}'>
                 <TextBlock Name='errorBannerTextBlock' TextWrapping='Wrap' Foreground='#D13438'/>
@@ -91,7 +82,7 @@ $(Get-PSGPOWindowResourceXaml)
             <Grid Grid.Row='2' Name='policiesView' ColumnDefinitions='3*,Auto,2*'>
                 <Border Grid.Column='0' Background='{DynamicResource BackgroundBrush}' Margin='16,16,8,16' CornerRadius='8'
                         BorderThickness='1' BorderBrush='{DynamicResource BorderBrush}' BoxShadow='0 2 10 0 #1A000000'>
-                    <Grid RowDefinitions='Auto,Auto,*,Auto'>
+                    <Grid RowDefinitions='Auto,*,Auto,Auto'>
                         <Border Grid.Row='0' Background='{DynamicResource HeaderBackgroundBrush}' Padding='16,12' CornerRadius='8,8,0,0'>
                             <StackPanel>
                                 <StackPanel Orientation='Horizontal' Spacing='8'>
@@ -102,35 +93,28 @@ $(Get-PSGPOWindowResourceXaml)
                                            Foreground='{DynamicResource SecondaryTextBrush}'/>
                             </StackPanel>
                         </Border>
-                        <StackPanel Grid.Row='1' Orientation='Horizontal' Spacing='8' Margin='12,10,12,4'>
-                            <Button Name='newPolicyButton'>
-                                <StackPanel Orientation='Horizontal' Spacing='8'>
-                                    <PathIcon Data='{StaticResource Icon.add}'/>
-                                    <TextBlock Text='New...' VerticalAlignment='Center'/>
-                                </StackPanel>
-                            </Button>
-                            <Button Name='editPolicyButton'>
-                                <StackPanel Orientation='Horizontal' Spacing='8'>
-                                    <PathIcon Data='{StaticResource Icon.edit}'/>
-                                    <TextBlock Text='Properties...' VerticalAlignment='Center'/>
-                                </StackPanel>
-                            </Button>
-                            <Button Name='deletePolicyButton'>
-                                <StackPanel Orientation='Horizontal' Spacing='8'>
-                                    <PathIcon Data='{StaticResource Icon.delete}'/>
-                                    <TextBlock Text='Delete' VerticalAlignment='Center'/>
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                        <Panel Grid.Row='2'>
-                            <ListBox Name='policiesList' Margin='8,4,8,8' Background='Transparent'>
+                        <Panel Grid.Row='1'>
+                            <!-- The menu of a right-click: New anywhere, Properties and Delete of the PSO clicked -->
+                            <ListBox Name='policiesList' Margin='8' Background='Transparent'>
+                                <ListBox.ContextMenu>
+                                    <ContextMenu Name='policyContextMenu'>
+                                        <MenuItem Name='policyNewMenuItem' Header='New Password Settings...'>
+                                            <MenuItem.Icon><PathIcon Data='{StaticResource Icon.add}' Width='14' Height='14'/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <Separator Name='policyNewSeparator'/>
+                                        <MenuItem Name='policyPropertiesMenuItem' Header='Properties'>
+                                            <MenuItem.Icon><PathIcon Data='{StaticResource Icon.edit}' Width='14' Height='14'/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Name='policyDeleteMenuItem' Header='Delete'>
+                                            <MenuItem.Icon><PathIcon Data='{StaticResource Icon.delete}' Width='14' Height='14'/></MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </ListBox.ContextMenu>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <Grid ColumnDefinitions='56,*,Auto' Margin='0,4'>
-                                            <StackPanel Grid.Column='0' VerticalAlignment='Center'>
-                                                <TextBlock Text='{Binding Precedence}' FontSize='18' FontWeight='SemiBold' HorizontalAlignment='Center'
-                                                           Foreground='{DynamicResource PrimaryBrush}'/>
-                                            </StackPanel>
+                                            <TextBlock Grid.Column='0' Text='{Binding Precedence}' FontSize='18' FontWeight='SemiBold' HorizontalAlignment='Center'
+                                                       VerticalAlignment='Center' Foreground='{DynamicResource PrimaryBrush}'/>
                                             <StackPanel Grid.Column='1' Spacing='2'>
                                                 <TextBlock Text='{Binding Name}' FontWeight='SemiBold' TextTrimming='CharacterEllipsis'/>
                                                 <TextBlock Text='{Binding Summary}' FontSize='12' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
@@ -146,9 +130,10 @@ $(Get-PSGPOWindowResourceXaml)
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
-                            <TextBlock Name='policiesEmptyTextBlock' IsVisible='False' TextWrapping='Wrap' Margin='20' VerticalAlignment='Top'
+                            <TextBlock Name='policiesEmptyTextBlock' IsVisible='False' IsHitTestVisible='False' TextWrapping='Wrap' Margin='20' VerticalAlignment='Top'
                                        Foreground='{DynamicResource SecondaryTextBrush}'/>
                         </Panel>
+                        <TextBlock Grid.Row='2' Name='policyStatusTextBlock' Margin='16,0,16,8' FontSize='12' TextWrapping='Wrap' IsVisible='False'/>
                         <!-- The password policy of the domain: what applies without PSO -->
                         <Border Grid.Row='3' Margin='12,0,12,12' Padding='12,8' CornerRadius='6' Background='{DynamicResource SecondaryBackgroundBrush}'>
                             <StackPanel Spacing='2'>
@@ -170,19 +155,6 @@ $(Get-PSGPOWindowResourceXaml)
                         <StackPanel Margin='20,16' Spacing='4'>
                             <TextBlock Name='policyTitleTextBlock' FontSize='18' FontWeight='SemiBold' TextWrapping='Wrap'/>
                             <TextBlock Name='policyDescriptionTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                            <TextBlock Name='policyResultTextBlock' TextWrapping='Wrap' Margin='0,8,0,0' IsVisible='False'/>
-
-                            <Border Name='deletePolicyPanel' IsVisible='False' Margin='0,8,0,8' Padding='12' CornerRadius='4'
-                                    BorderThickness='1' BorderBrush='#D13438' Background='{DynamicResource SecondaryBackgroundBrush}'>
-                                <StackPanel Spacing='8'>
-                                    <TextBlock Name='deletePolicyTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
-                                    <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                        <Button Name='deletePolicyConfirmButton' Content='Delete' Width='120'/>
-                                        <Button Name='deletePolicyCancelButton' Content='Cancel' Width='100'/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-
                             <TextBlock Name='policyEmptyTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'
                                        Text='Select a password settings object to see its settings and the users and groups it applies to.'/>
                             <ItemsControl Name='policySettingsList' Margin='0,8,0,0'>
@@ -267,62 +239,7 @@ $(Get-PSGPOWindowResourceXaml)
                             <TextBlock Name='resultEmptyTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'
                                        Text='Search a user or a group, then select it: the password settings objects that concern it show by order of priority, and the one that applies.'/>
                             <StackPanel Name='resultPanel' IsVisible='False' Spacing='4'>
-                                <TextBlock Name='resultTitleTextBlock' FontSize='18' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                <SelectableTextBlock Name='resultSubtitleTextBlock' FontSize='12' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
-
-                                <!-- What applies -->
-                                <Border Margin='0,12,0,4' Padding='14,10' CornerRadius='6' BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}'
-                                        Background='{DynamicResource SecondaryBackgroundBrush}'>
-                                    <StackPanel Spacing='2'>
-                                        <TextBlock Name='appliedCaptionTextBlock' Text='Resultant password settings' FontSize='12' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                        <StackPanel Orientation='Horizontal' Spacing='8'>
-                                            <PathIcon Data='{StaticResource Icon.key}' Foreground='{DynamicResource PrimaryBrush}'/>
-                                            <TextBlock Name='appliedNameTextBlock' FontSize='16' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                        </StackPanel>
-                                        <TextBlock Name='appliedSourceTextBlock' FontSize='12' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                        <TextBlock Name='differsTextBlock' FontSize='12' TextWrapping='Wrap' Foreground='#CA5010' IsVisible='False'/>
-                                    </StackPanel>
-                                </Border>
-                                <!-- Every PSO that concerns it, by order of priority -->
-                                <TextBlock Text='Password settings by order of priority' FontSize='12' FontWeight='SemiBold' Margin='0,16,0,4'
-                                           Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                <ItemsControl Name='candidatesList'>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border BorderThickness='0,0,0,1' BorderBrush='{DynamicResource BorderBrush}' Padding='0,8'>
-                                                <Grid ColumnDefinitions='32,*,Auto'>
-                                                    <TextBlock Grid.Column='0' Text='{Binding Order}' FontWeight='SemiBold' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                                    <StackPanel Grid.Column='1' Spacing='2'>
-                                                        <StackPanel Orientation='Horizontal' Spacing='10'>
-                                                            <TextBlock Text='{Binding Name}' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                                            <TextBlock Text='{Binding Precedence}' FontSize='12' VerticalAlignment='Center' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                                        </StackPanel>
-                                                        <TextBlock Text='{Binding Through}' FontSize='12' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                                        <TextBlock Text='{Binding Reason}' FontSize='12' TextWrapping='Wrap'/>
-                                                    </StackPanel>
-                                                    <Border Grid.Column='2' Background='{Binding StatusBrush}' CornerRadius='3' Padding='8,2' VerticalAlignment='Top' Margin='12,0,0,0'>
-                                                        <TextBlock Text='{Binding Status}' Foreground='White' FontSize='11' FontWeight='SemiBold'/>
-                                                    </Border>
-                                                </Grid>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <!-- The settings that apply -->
-                                <TextBlock Name='resultSettingsHeaderTextBlock' Text='Settings that apply' FontSize='12' FontWeight='SemiBold' Margin='0,16,0,4'
-                                           Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                <ItemsControl Name='resultSettingsList' >
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid ColumnDefinitions='220,*' Margin='0,2'>
-                                                <TextBlock Grid.Column='0' Text='{Binding Key}' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}' Margin='0,0,12,0'/>
-                                                <SelectableTextBlock Grid.Column='1' Text='{Binding Value}' TextWrapping='Wrap'/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <TextBlock Name='groupRuleTextBlock' FontSize='11' TextWrapping='Wrap' Margin='0,8,0,0' Foreground='{DynamicResource SecondaryTextBrush}'/>
+$(Get-PSGPOResultantPasswordPanelXaml)
                             </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
@@ -330,7 +247,7 @@ $(Get-PSGPOWindowResourceXaml)
             </Grid>
         </Grid>
 
-        <!-- Status bar: this computer, its addresses, the domain and the domain controller read -->
+        <!-- Status bar: this computer, its addresses, the domain, the domain controller read, the account, the version -->
         <Border Grid.Row='2' Name='statusBar' Background='{DynamicResource HeaderBackgroundBrush}'
                 BorderThickness='0,1,0,0' BorderBrush='{DynamicResource BorderBrush}' Padding='16,6'>
             <ItemsControl Name='statusBarList'>
