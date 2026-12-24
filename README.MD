@@ -98,5 +98,6 @@ vulnerability.
 derived from it (a fork included), keeps the NOTICE and its credit, and says what it changed.
 Started by NicolasBn as a reader of ADMX and ADML files (MIT License, its notice kept in
 [NOTICE](NOTICE)), the console is developed by JM2K69. OADUC, the module derived from HGPM for the
-users and computers of a domain, was merged into it. The versions up to 0.1.15-alpha were
+users and computers of a domain, was merged into it ([Coming from
+OADUC](https://jm2k69.github.io/PSGPOTools/en/getting-started/from-oaduc/)). The versions up to 0.1.15-alpha were
 released under the MIT License.

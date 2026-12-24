@@ -30,7 +30,7 @@
 
 * The audit log window and the configuration window take the objects and the settings above
 
-* HGPM does not read the configuration OADUC wrote (`SYSVOL\<domain>\OADUC\Configuration.psd1`) nor its audit log (`-oaduc.jsonl` files): copy the roles (`Delegation.Roles`) and the DHCP servers (`Dhcp.Servers`) to the configuration of HGPM to keep them
+* HGPM does not read the configuration OADUC wrote (`SYSVOL\<domain>\OADUC\Configuration.psd1`) nor its audit log (`-oaduc.jsonl` files): copy the roles (`Delegation.Roles`) and the DHCP servers (`Dhcp.Servers`) to the configuration of HGPM to keep them, as [Coming from OADUC](https://jm2k69.github.io/PSGPOTools/en/getting-started/from-oaduc/) says
 
 ### Fixed
 

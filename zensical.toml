@@ -25,6 +25,7 @@ nav = [
     "getting-started/first-steps.md",
     "getting-started/lab.md",
     "getting-started/production.md",
+    "getting-started/from-oaduc.md",
   ] },
   { "Features" = [
     "features/launcher.md",
