@@ -207,15 +207,17 @@ InModuleScope -ModuleName HGPM {
 
         It 'Skips it in the worker of a window, whose import is not the one of the user' {
             $env:PSGPOTOOLS_SKIP_UPDATE_CHECK = $null
-            $ci = $env:CI
+            # What says that this is a CI, each of them: this test runs in one too.
+            $ci = @{}
+            foreach ($name in 'CI', 'GITHUB_ACTIONS', 'TF_BUILD') { $ci[$name] = [Environment]::GetEnvironmentVariable($name) }
             try {
-                $env:CI = $null
+                foreach ($name in $ci.Keys) { [Environment]::SetEnvironmentVariable($name, [NullString]::Value) }
                 Test-PSGPOUpdateCheckSkipped | Should -BeFalse
                 $global:PSGPOWorker = $true
                 Test-PSGPOUpdateCheckSkipped | Should -BeTrue
                 $env:PSGPOTOOLS_SKIP_UPDATE_CHECK | Should -BeNullOrEmpty -Because 'the environment is the one of the console'
             } finally {
-                $env:CI = $ci
+                foreach ($name in $ci.Keys) { [Environment]::SetEnvironmentVariable($name, ($ci[$name] ?? [NullString]::Value)) }
                 Remove-Variable -Name PSGPOWorker -Scope Global -ErrorAction Ignore
             }
         }

@@ -44,6 +44,8 @@
 
 * On Linux, an operation started in a window that another one opened could stay without an end: the timers of Avalonia were silent there
 
+* On a small screen, the Linked GPOs and Inheritance tabs scroll, instead of a name of a GPO cut to a few letters
+
 * A button of the GPO console grows with its text: in French, `Delete GPO` was cut
 
 * The dot of the version in the status bar stays green or orange once the console of the GPOs was opened: it turned grey

@@ -1363,6 +1363,13 @@ InModuleScope -ModuleName HGPM {
                 # The GPOs that apply there, by precedence: the enforced links first, from the domain down.
                 $Ui.directoryTabs.SelectedItem = $Ui.inheritanceTab
                 Get-NameWidth $Ui.inheritanceList | Should -BeGreaterThan 80
+                # On a small screen too: the list scrolls, instead of a name of one letter a line.
+                $Ui.directoryTabs.Width = 380
+                Get-NameWidth $Ui.inheritanceList | Should -BeGreaterThan 80
+                $Ui.directoryTabs.SelectedItem = $Ui.linkedGposTab
+                Get-NameWidth $Ui.linkedGposList | Should -BeGreaterThan 80
+                $Ui.directoryTabs.Width = [double]::NaN
+                $Ui.directoryTabs.SelectedItem = $Ui.inheritanceTab
                 @($Ui.inheritanceList.ItemsSource | ForEach-Object { "$($_.Precedence) $($_.Name) | $($_.Location) | $($_.Enforced)" }) | Should -Be @(
                     '1 C - All - LAPS | corp.contoso.com | Yes'
                     '2 C - Workstations - Security Baseline Windows 11 | Workstations | Yes'

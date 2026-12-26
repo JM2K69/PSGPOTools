@@ -853,31 +853,36 @@ $(Get-PSGPOWindowResourceXaml)
                                     <Button Name='linkedGposDownButton' Content='Move down' Margin='0,0,8,4' IsEnabled='False'/>
                                     <Button Name='linkedGposBottomButton' Content='Move to bottom' Margin='0,0,8,4' IsEnabled='False'/>
                                 </WrapPanel>
-                                <Grid Grid.Row='2' ColumnDefinitions='56,3*,80,72,2*,84' Margin='12,8,12,2'>
-                                    <TextBlock Grid.Column='0' Text='Order' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='2' Text='Enforced' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='3' Text='Enabled' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='4' Text='Status' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='5' Text='WMI Filter' FontWeight='SemiBold'/>
-                                </Grid>
-                                <Grid Grid.Row='3'>
-                                    <ListBox Name='linkedGposList'>
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid ColumnDefinitions='56,3*,80,72,2*,84'>
-                                                    <TextBlock Grid.Column='0' Text='{Binding Order}' FontWeight='SemiBold'/>
-                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
-                                                    <TextBlock Grid.Column='2' Text='{Binding Enforced}'/>
-                                                    <TextBlock Grid.Column='3' Text='{Binding LinkEnabled}'/>
-                                                    <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
-                                                    <TextBlock Grid.Column='5' Text='{Binding WmiFilter}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding WmiFilter}'/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
-                                    <TextBlock Name='linkedGposEmptyTextBlock' TextWrapping='Wrap' Margin='12,8' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                </Grid>
+                                <!-- In a narrow pane the names keep their room: the list scrolls instead -->
+                                <ScrollViewer Grid.Row='2' Grid.RowSpan='2' Name='linkedGposScroll' HorizontalScrollBarVisibility='Auto' VerticalScrollBarVisibility='Disabled'>
+                                    <Grid RowDefinitions='Auto,*' MinWidth='560' MaxWidth='{Binding #linkedGposScroll.Bounds.Width}'>
+                                        <Grid Grid.Row='0' ColumnDefinitions='56,3*,80,72,2*,84' Margin='12,8,12,2'>
+                                            <TextBlock Grid.Column='0' Text='Order' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='2' Text='Enforced' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='3' Text='Enabled' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='4' Text='Status' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='5' Text='WMI Filter' FontWeight='SemiBold'/>
+                                        </Grid>
+                                        <Grid Grid.Row='1'>
+                                            <ListBox Name='linkedGposList'>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid ColumnDefinitions='56,3*,80,72,2*,84'>
+                                                            <TextBlock Grid.Column='0' Text='{Binding Order}' FontWeight='SemiBold'/>
+                                                            <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
+                                                            <TextBlock Grid.Column='2' Text='{Binding Enforced}'/>
+                                                            <TextBlock Grid.Column='3' Text='{Binding LinkEnabled}'/>
+                                                            <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
+                                                            <TextBlock Grid.Column='5' Text='{Binding WmiFilter}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding WmiFilter}'/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <TextBlock Name='linkedGposEmptyTextBlock' TextWrapping='Wrap' Margin='12,8' Foreground='{DynamicResource SecondaryTextBrush}'/>
+                                        </Grid>
+                                    </Grid>
+                                </ScrollViewer>
                                 <TextBlock Grid.Row='4' Name='linkedGposStatusTextBlock' TextWrapping='Wrap' Margin='0,6,0,0'/>
                             </Grid>
                         </TabItem>
@@ -890,31 +895,36 @@ $(Get-PSGPOWindowResourceXaml)
                                         BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}' Background='{DynamicResource SecondaryBackgroundBrush}'>
                                     <TextBlock Name='inheritanceBlockedTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                 </Border>
-                                <Grid Grid.Row='2' ColumnDefinitions='88,3*,2*,80,2*,84' Margin='12,8,12,2'>
-                                    <TextBlock Grid.Column='0' Text='Precedence' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='2' Text='Location' FontWeight='SemiBold' TextTrimming='CharacterEllipsis' Margin='0,0,8,0'/>
-                                    <TextBlock Grid.Column='3' Text='Enforced' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='4' Text='Status' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='5' Text='WMI Filter' FontWeight='SemiBold'/>
-                                </Grid>
-                                <Grid Grid.Row='3'>
-                                    <ListBox Name='inheritanceList'>
-                                        <ListBox.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid ColumnDefinitions='88,3*,2*,80,2*,84'>
-                                                    <TextBlock Grid.Column='0' Text='{Binding Precedence}' FontWeight='SemiBold'/>
-                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
-                                                    <TextBlock Grid.Column='2' Text='{Binding Location}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Location}' Margin='0,0,8,0'/>
-                                                    <TextBlock Grid.Column='3' Text='{Binding Enforced}'/>
-                                                    <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
-                                                    <TextBlock Grid.Column='5' Text='{Binding WmiFilter}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding WmiFilter}'/>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ListBox.ItemTemplate>
-                                    </ListBox>
-                                    <TextBlock Name='inheritanceEmptyTextBlock' TextWrapping='Wrap' Margin='12,8' Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                </Grid>
+                                <!-- In a narrow pane the names keep their room: the list scrolls instead -->
+                                <ScrollViewer Grid.Row='2' Grid.RowSpan='2' Name='inheritanceScroll' HorizontalScrollBarVisibility='Auto' VerticalScrollBarVisibility='Disabled'>
+                                    <Grid RowDefinitions='Auto,*' MinWidth='620' MaxWidth='{Binding #inheritanceScroll.Bounds.Width}'>
+                                        <Grid Grid.Row='0' ColumnDefinitions='88,3*,2*,80,2*,84' Margin='12,8,12,2'>
+                                            <TextBlock Grid.Column='0' Text='Precedence' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='2' Text='Location' FontWeight='SemiBold' TextTrimming='CharacterEllipsis' Margin='0,0,8,0'/>
+                                            <TextBlock Grid.Column='3' Text='Enforced' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='4' Text='Status' FontWeight='SemiBold'/>
+                                            <TextBlock Grid.Column='5' Text='WMI Filter' FontWeight='SemiBold'/>
+                                        </Grid>
+                                        <Grid Grid.Row='1'>
+                                            <ListBox Name='inheritanceList'>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid ColumnDefinitions='88,3*,2*,80,2*,84'>
+                                                            <TextBlock Grid.Column='0' Text='{Binding Precedence}' FontWeight='SemiBold'/>
+                                                            <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
+                                                            <TextBlock Grid.Column='2' Text='{Binding Location}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Location}' Margin='0,0,8,0'/>
+                                                            <TextBlock Grid.Column='3' Text='{Binding Enforced}'/>
+                                                            <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
+                                                            <TextBlock Grid.Column='5' Text='{Binding WmiFilter}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding WmiFilter}'/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                            <TextBlock Name='inheritanceEmptyTextBlock' TextWrapping='Wrap' Margin='12,8' Foreground='{DynamicResource SecondaryTextBrush}'/>
+                                        </Grid>
+                                    </Grid>
+                                </ScrollViewer>
                             </Grid>
                         </TabItem>
                         <TabItem Name='settingsTab' Header='Settings' IsVisible='False'>
