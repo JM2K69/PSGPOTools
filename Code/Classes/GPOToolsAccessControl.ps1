@@ -134,6 +134,8 @@ class GPOToolsSecurityDescriptor {
 
     # Rights of the directory ([MS-ADTS] 5.1.3.2) and the extended right "Apply Group Policy".
     static [uint32] $ReadMask = 0x00020094   # READ_CONTROL | LIST_CHILDREN | READ_PROPERTY | LIST_OBJECT
+    # What reads a GPO: Set-GPPermission of Microsoft gives no LIST_OBJECT.
+    static [uint32] $ReadMinimum = 0x00020014
     static [uint32] $ControlAccess = 0x00000100
     static [guid] $ApplyGroupPolicy = 'edacfd8f-ffb3-11d1-b41d-00a0c968f939'
     static [string] $AuthenticatedUsers = 'S-1-5-11'

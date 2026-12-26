@@ -50,7 +50,7 @@ chacune avec sa raison.
 
 | Commande | Commande de HGPM derrière | Différences |
 | --- | --- | --- |
-| `Get-ADUser` | `Get-PSGPOObject` | Ne renvoie jamais les ordinateurs. Dans un filtre, `LockedOut` est lu dans lockoutTime, qui reste jusqu'à la prochaine ouverture de session : `Search-ADAccount -LockedOut` donne les comptes verrouillés maintenant. |
+| `Get-ADUser` | `Get-PSGPOObject` | Ne renvoie jamais les ordinateurs. Dans un filtre, `LockedOut` est lu dans lockoutTime, qui reste jusqu'à la prochaine ouverture de session : `Search-ADAccount -LockedOut` donne les comptes verrouillés maintenant. `AccountExpirationDate -notlike "*"` trouve les comptes qui n'expirent jamais ; le module de Microsoft peut n'en trouver aucun. |
 | `New-ADUser` | `New-PSGPOUser` | Quand un attribut ou le mot de passe est refusé, il ne reste rien ; le module de Microsoft laisse un utilisateur désactivé. Un utilisateur activé sans mot de passe est refusé, sauf avec `-PasswordNotRequired $true`. |
 | `Set-ADUser` | `Set-PSGPOObject` | Une valeur vide d'un paramètre vide son attribut. |
 | `Remove-ADUser` | `Remove-PSGPOObject` | Aucune connue. |

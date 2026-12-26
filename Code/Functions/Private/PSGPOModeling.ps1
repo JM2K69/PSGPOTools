@@ -143,7 +143,7 @@ function Test-PSGPOModelingSecurity {
 
     $rows = @($Permission | Where-Object { $Sids.Contains("$($_.Sid)") -or $Sids.Contains("$($_.Name)") })
     if (@($rows | Where-Object Denied).Count) { return 'Denied' }
-    $read = [uint32]0x00020094
+    $read = [GPOToolsSecurityDescriptor]::ReadMinimum
     $reads = @($rows | Where-Object { $_.Permission -in 'GpoRead', 'GpoApply', 'GpoEdit', 'GpoEditDeleteModifySecurity' -or (([uint32]$_.Mask -band $read) -eq $read) }).Count -gt 0
     if ($ReadOnly) { return $(if ($reads) { 'Applied' } else { 'NoRead' }) }
     if ($reads -and @($rows | Where-Object Applies).Count) { return 'Applied' }

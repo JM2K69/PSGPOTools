@@ -9,8 +9,9 @@
       GpoEditDeleteModifySecurity  Edit settings, delete, modify security  (A;CI;0xF00FF)
       GpoCustom                    Custom: anything else, or a deny ACE
 
-    The masks are those GPMC and Samba write (samba-tool gpo create, Set-GPPermission). The ACEs
-    of CREATOR OWNER (inherit only) are not an account of the GPO, and the inherited ACEs come from
+    The masks are those a new GPO has (GPMC, samba-tool gpo create). Set-GPPermission of Microsoft
+    writes them without LIST_OBJECT, 0x20014 for Read: a level is what its rights allow, whether or
+    not the validated writes, DELETE_TREE and LIST_OBJECT are in it. The ACEs of CREATOR OWNER (inherit only) are not an account of the GPO, and the inherited ACEs come from
     CN=Policies: they are shown, not changed. The SYSVOL folder of the GPO takes the ACL of its
     container (Set-PSGPOGpoFolderAcl).
 #>
@@ -20,8 +21,10 @@ $script:PSGPOPermissionMask = @{
     GpoEdit = [uint32]0x000200BF
     GpoEditDeleteModifySecurity = [uint32]0x000F00FF
 }
-# Edit settings as the approval workflow writes it (without the validated writes): still Edit settings.
-$script:PSGPOEditSettingsMinimum = [uint32]0x000200B7
+# The rights that make a level: Edit settings as the approval workflow writes it (without the
+# validated writes) and as Microsoft's module (without LIST_OBJECT) is still Edit settings.
+$script:PSGPOEditSettingsMinimum = [uint32]0x00020037
+$script:PSGPOFullMinimum = [uint32]0x000F0037
 
 # The text of a level, as GPMC shows it.
 function Get-PSGPOPermissionText {
@@ -45,12 +48,11 @@ function Get-PSGPOPermissionLevel {
     [OutputType([string])]
     param([uint32]$Mask, [bool]$Applies, [bool]$Denied)
 
-    $read = $script:PSGPOPermissionMask.GpoRead
-    $full = $script:PSGPOPermissionMask.GpoEditDeleteModifySecurity
+    $read = [GPOToolsSecurityDescriptor]::ReadMinimum
     if ($Denied) { return 'GpoCustom' }
-    if (($Mask -band $full) -eq $full) { return 'GpoEditDeleteModifySecurity' }
+    if (($Mask -band $script:PSGPOFullMinimum) -eq $script:PSGPOFullMinimum) { return 'GpoEditDeleteModifySecurity' }
     if (($Mask -band $script:PSGPOEditSettingsMinimum) -eq $script:PSGPOEditSettingsMinimum) { return 'GpoEdit' }
-    $rest = $Mask -band (-bnot ($read -bor [GPOToolsSecurityDescriptor]::ControlAccess))
+    $rest = $Mask -band (-bnot ([GPOToolsSecurityDescriptor]::ReadMask -bor [GPOToolsSecurityDescriptor]::ControlAccess))
     if (($Mask -band $read) -eq $read -and -not $rest) { return $(if ($Applies) { 'GpoApply' } else { 'GpoRead' }) }
     'GpoCustom'
 }
@@ -153,7 +155,7 @@ function Set-PSGPOFilteringAce {
         if (-not $before -or $before.Permission -eq 'GpoRead') { Set-PSGPOPermissionAce -Descriptor $Descriptor -Sid $Sid -Permission 'GpoApply'; return }
         if ($before.Applies) { return }
         # An editor, or other rights: they stay, the account reads and applies the GPO too.
-        if (($before.Mask -band $script:PSGPOPermissionMask.GpoRead) -ne $script:PSGPOPermissionMask.GpoRead) {
+        if (($before.Mask -band [GPOToolsSecurityDescriptor]::ReadMinimum) -ne [GPOToolsSecurityDescriptor]::ReadMinimum) {
             $Descriptor.AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessAllowed, $inherit, $script:PSGPOPermissionMask.GpoRead, $Sid, [guid]::Empty))
         }
         $Descriptor.AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessAllowedObject, $inherit, [GPOToolsSecurityDescriptor]::ControlAccess, $Sid, [GPOToolsSecurityDescriptor]::ApplyGroupPolicy))

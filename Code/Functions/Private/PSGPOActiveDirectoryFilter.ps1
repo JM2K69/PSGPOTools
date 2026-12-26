@@ -377,8 +377,10 @@ function ConvertTo-PSGPOLdapComparison {
     $attribute = if ($definition) { $definition.Attribute } else { $name }
     $kind = if ($definition) { $definition.Kind } else { Get-PSGPOActiveDirectoryAttributeKind -Name $name }
     $text = ConvertTo-PSGPOFilterText -Value $Node.Value
-    # Named by a friendly name, a date that is not one (0, never) is no date.
-    $isDate = $kind -eq 'FileTime' -and $definition
+    # Named by its friendly name, an expiration that is not a date (0, never) is none. The other
+    # dates are compared as the directory has them, as Microsoft's module does: an account that must
+    # change its password (pwdLastSet at 0) has one, before all the others.
+    $isExpiration = $kind -eq 'FileTime' -and $definition -and $attribute -eq 'accountExpires'
     $negative = $operator -in 'ne', 'notlike'
 
     # What a site has in its NTDS Site Settings, or an object by where it is
@@ -388,7 +390,7 @@ function ConvertTo-PSGPOLdapComparison {
     # A value, or none: -like "*", -notlike "*", -eq $null, -ne $null (and -ne ''). -eq '' is refused
     # below: the empty cell of a file would find every object without a value.
     if (($operator -in 'like', 'notlike' -and $text -match '^\*+$') -or ($operator -eq 'eq' -and $null -eq $Node.Value) -or ($operator -eq 'ne' -and $text -eq '')) {
-        $present = if ($isDate) { if ($attribute -eq 'accountExpires') { "(&(accountExpires>=1)(!(accountExpires=$script:PSGPOFileTimeNever)))" } else { "($attribute>=1)" } } else { "($attribute=*)" }
+        $present = if ($isExpiration) { "(&(accountExpires>=1)(!(accountExpires=$script:PSGPOFileTimeNever)))" } else { "($attribute=*)" }
         if (($operator -in 'like', 'ne')) { return $present }
         return "(!$present)"
     }
@@ -457,11 +459,9 @@ function ConvertTo-PSGPOLdapComparison {
             ConvertTo-PSGPOAdLdapFilterValue -Text $text -IsLiteral:$Node.IsLiteral -Wildcard:($operator -in 'like', 'notlike')
         }
     }
-    # An account that must change its password (0) is before any date, as Microsoft's module has it.
-    $floor = if ($isDate -and -not ($attribute -eq 'pwdLastSet' -and $operator -in 'lt', 'le')) { '1' } else { '' }
-    $comparison = Format-PSGPOLdapComparison -Attribute $attribute -Operator $operator -Value $value -Floor $floor
+    $comparison = Format-PSGPOLdapComparison -Attribute $attribute -Operator $operator -Value $value -Floor $(if ($isExpiration) { '1' } else { '' })
     # An account that never expires does not expire after a date.
-    if ($isDate -and $attribute -eq 'accountExpires' -and $operator -in 'ge', 'gt', 'ne', 'notlike') { return "(&$comparison(!(accountExpires=$script:PSGPOFileTimeNever)))" }
+    if ($isExpiration -and $operator -in 'ge', 'gt', 'ne', 'notlike') { return "(&$comparison(!(accountExpires=$script:PSGPOFileTimeNever)))" }
     $comparison
 }
 

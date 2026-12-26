@@ -31,7 +31,7 @@ different.
 
 | Command | HGPM command | Differences |
 | --- | --- | --- |
-| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | The methods `Import`, `CopyTo` and `SetSecurityInfo` do not exist: use `Import-GPO`, `Copy-GPO` and `Set-GPPermission`. `SysvolVersion` is 65535 when the folder cannot be read. Read in the winter, a time of the summer is an hour off with Microsoft's module, not with HGPM. |
+| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | The methods `Import`, `CopyTo` and `SetSecurityInfo` do not exist: use `Import-GPO`, `Copy-GPO` and `Set-GPPermission`. `SysvolVersion` is 65535 when the folder cannot be read. Read in the winter with `-All`, a time of the summer may be an hour off with Microsoft's module, not with HGPM. |
 | `New-GPO` | `New-PSGPO` | None known. |
 | `Remove-GPO` | `Remove-PSGPO` | The Default Domain Policy and the Default Domain Controllers Policy are never deleted. |
 | `Rename-GPO` | `Set-PSGPO -NewName` | A name that another GPO has is refused. |
@@ -52,7 +52,7 @@ different.
 | `Remove-GPLink` | `Remove-PSGPOLink` | Same as `New-GPLink`. |
 | `Get-GPInheritance` | `Get-PSGPOInheritance` | A site is accepted too. `GpoInheritanceBlocked` is true or false. As with Microsoft's module, `InheritedGpoLinks` is sorted by precedence, and `Order` is the link order of each GPO where it is linked: `Get-PSGPOInheritance` gives the precedence. |
 | `Set-GPInheritance` | `Set-PSGPOInheritance` | None known. |
-| `Get-GPPermission` | `Get-PSGPOPermission` | An account of another domain is given by its SID. `Trustee.Sid` is a text that has a property `Value`. |
+| `Get-GPPermission` | `Get-PSGPOPermission` | An account of another domain is given by its SID. `Trustee.Sid` is a text that has a property `Value`. `Denied` is true for an account that is denied the GPO; Microsoft's module says false, and `GpoCustom` as HGPM does. |
 | `Set-GPPermission` | `Set-PSGPOPermission` | An account of another domain is given by its SID. An account with custom or denied rights is changed with `-Replace` only. HGPM warns when the computers can no longer read the GPO. |
 
 `Get-GPPermissions` and `Set-GPPermissions` are aliases of the last two, as in Microsoft's module.
@@ -104,5 +104,7 @@ scripts and the preferences.
 
 ## What was not tested
 
-These commands were tested on a Samba domain, from Linux. Creating and deleting a GPO through RSAT, the
-reports of `gpresult`, and the reading of the backups of HGPM by GPMC were not tested on Windows.
+These commands were tested on a Samba domain, from Linux, and compared with those of Microsoft on a
+Windows domain: the GPOs, the links, the permissions and the reports read by both, and a GPO made, changed,
+linked, renamed and deleted by HGPM. The reports of `gpresult`, and the reading of the backups of HGPM by
+GPMC, were not tested on Windows.

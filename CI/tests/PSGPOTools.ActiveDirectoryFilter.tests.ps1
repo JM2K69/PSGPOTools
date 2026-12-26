@@ -202,14 +202,17 @@ InModuleScope -ModuleName HGPM {
     }
 
     Describe 'Dates, SIDs and GUIDs of a filter' {
-        It 'Compares a date with a file time, but for the accounts without one' {
+        It 'Compares a date with a file time as the directory has it, but for an account that never expires' {
             $Date = [datetime]::new(2026, 1, 2, 3, 4, 5, [System.DateTimeKind]::Local)
             $Time = $Date.ToFileTime()
             ConvertTo-TestFilter 'LastLogonDate -ge $Date' | Should -BeExactly "(lastLogonTimestamp>=$Time)"
-            ConvertTo-TestFilter 'LastLogonDate -lt $Date' | Should -BeExactly "(&(lastLogonTimestamp>=1)(!(lastLogonTimestamp>=$Time)))"
-            ConvertTo-TestFilter 'PasswordLastSet -lt $Date' | Should -BeExactly "(&(pwdLastSet=*)(!(pwdLastSet>=$Time)))" -Because 'Microsoft''s module finds the accounts that must change their password too'
+            ConvertTo-TestFilter 'LastLogonDate -lt $Date' | Should -BeExactly "(&(lastLogonTimestamp=*)(!(lastLogonTimestamp>=$Time)))"
+            # Microsoft's module finds the accounts that must change their password too (0).
+            ConvertTo-TestFilter 'PasswordLastSet -lt $Date' | Should -BeExactly "(&(pwdLastSet=*)(!(pwdLastSet>=$Time)))"
             ConvertTo-TestFilter 'PasswordLastSet -le $Date' | Should -BeExactly "(pwdLastSet<=$Time)"
-            ConvertTo-TestFilter 'PasswordLastSet -gt $Date' | Should -BeExactly "(&(pwdLastSet>=1)(!(pwdLastSet<=$Time)))"
+            ConvertTo-TestFilter 'PasswordLastSet -ne $Date' | Should -BeExactly "(&(pwdLastSet=*)(!(pwdLastSet=$Time)))"
+            ConvertTo-TestFilter 'PasswordLastSet -like "*"' | Should -BeExactly '(pwdLastSet=*)'
+            ConvertTo-TestFilter 'LastBadPasswordAttempt -notlike "*"' | Should -BeExactly '(!(badPasswordTime=*))'
             ConvertTo-TestFilter 'AccountExpirationDate -lt $Date' | Should -BeExactly "(&(accountExpires>=1)(!(accountExpires>=$Time)))"
         }
 

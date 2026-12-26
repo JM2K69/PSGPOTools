@@ -35,7 +35,7 @@ diffère.
 
 | Commande | Commande de HGPM | Différences |
 | --- | --- | --- |
-| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | Les méthodes `Import`, `CopyTo` et `SetSecurityInfo` n'existent pas : utilisez `Import-GPO`, `Copy-GPO` et `Set-GPPermission`. `SysvolVersion` vaut 65535 quand le dossier est illisible. Lue en hiver, une heure de l'été a une heure d'écart avec le module de Microsoft, pas avec HGPM. |
+| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | Les méthodes `Import`, `CopyTo` et `SetSecurityInfo` n'existent pas : utilisez `Import-GPO`, `Copy-GPO` et `Set-GPPermission`. `SysvolVersion` vaut 65535 quand le dossier est illisible. Lue en hiver avec `-All`, une heure de l'été peut avoir une heure d'écart avec le module de Microsoft, pas avec HGPM. |
 | `New-GPO` | `New-PSGPO` | Aucune connue. |
 | `Remove-GPO` | `Remove-PSGPO` | Default Domain Policy et Default Domain Controllers Policy ne sont jamais supprimées. |
 | `Rename-GPO` | `Set-PSGPO -NewName` | Un nom que porte une autre GPO est refusé. |
@@ -56,7 +56,7 @@ diffère.
 | `Remove-GPLink` | `Remove-PSGPOLink` | Comme `New-GPLink`. |
 | `Get-GPInheritance` | `Get-PSGPOInheritance` | Un site est accepté aussi. `GpoInheritanceBlocked` vaut vrai ou faux. Comme avec le module de Microsoft, `InheritedGpoLinks` est trié par priorité, et `Order` est l'ordre du lien de chaque GPO là où elle est liée : `Get-PSGPOInheritance` donne la priorité. |
 | `Set-GPInheritance` | `Set-PSGPOInheritance` | Aucune connue. |
-| `Get-GPPermission` | `Get-PSGPOPermission` | Un compte d'un autre domaine se donne par son SID. `Trustee.Sid` est un texte qui a une propriété `Value`. |
+| `Get-GPPermission` | `Get-PSGPOPermission` | Un compte d'un autre domaine se donne par son SID. `Trustee.Sid` est un texte qui a une propriété `Value`. `Denied` est vrai pour un compte à qui la GPO est refusée ; le module de Microsoft dit faux, et `GpoCustom` comme HGPM. |
 | `Set-GPPermission` | `Set-PSGPOPermission` | Un compte d'un autre domaine se donne par son SID. Un compte aux droits personnalisés ou refusés ne change qu'avec `-Replace`. HGPM avertit quand les ordinateurs ne peuvent plus lire la GPO. |
 
 `Get-GPPermissions` et `Set-GPPermissions` sont des alias des deux dernières, comme dans le module de
@@ -109,6 +109,7 @@ avancée, les scripts et les préférences.
 
 ## Ce qui n'a pas été testé
 
-Ces commandes ont été testées sur un domaine Samba, depuis Linux. La création et la suppression d'une GPO
-par RSAT, les rapports de `gpresult` et la lecture des sauvegardes de HGPM par GPMC n'ont pas été testées
-sous Windows.
+Ces commandes ont été testées sur un domaine Samba, depuis Linux, et comparées à celles de Microsoft sur un
+domaine Windows : les GPO, les liens, les permissions et les rapports lus par les deux, et une GPO créée,
+modifiée, liée, renommée et supprimée par HGPM. Les rapports de `gpresult` et la lecture des sauvegardes de
+HGPM par GPMC n'ont pas été testés sous Windows.

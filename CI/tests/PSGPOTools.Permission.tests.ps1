@@ -58,6 +58,22 @@ InModuleScope -ModuleName HGPM {
             Get-PSGPOPermissionLevel -Mask 0x20194 -Applies $true | Should -Be 'GpoApply' -Because 'every extended right in one ACE applies the GPO too'
         }
 
+        It 'Reads the levels as Set-GPPermission of Microsoft writes them, without LIST_OBJECT' {
+            Get-PSGPOPermissionLevel -Mask 0x20014 | Should -Be 'GpoRead'
+            Get-PSGPOPermissionLevel -Mask 0x20014 -Applies $true | Should -Be 'GpoApply'
+            Get-PSGPOPermissionLevel -Mask 0x20037 | Should -Be 'GpoEdit'
+            Get-PSGPOPermissionLevel -Mask 0xF0037 | Should -Be 'GpoEditDeleteModifySecurity'
+            Get-PSGPOPermissionLevel -Mask 0x20010 | Should -Be 'GpoCustom' -Because 'it does not list the settings'
+            Get-PSGPOPermissionLevel -Mask 0x30014 | Should -Be 'GpoCustom' -Because 'it deletes the GPO without editing it'
+            # The computers read such a GPO (MS16-072), and it applies in the modeling.
+            $Rows = @([pscustomobject]@{ Sid = 'S-1-5-11'; Name = 'Authenticated Users'; Permission = Get-PSGPOPermissionLevel -Mask 0x20014; Mask = [uint32]0x20014; Applies = $false; Denied = $false })
+            Test-PSGPOComputerReadable -Permission $Rows | Should -BeTrue
+            $Sids = [System.Collections.Generic.HashSet[string]]::new([string[]]@('S-1-5-11'))
+            Test-PSGPOModelingSecurity -Permission $Rows -Sids $Sids -ReadOnly | Should -Be 'Applied'
+            $Rows[0].Permission = 'GpoCustom'
+            Test-PSGPOModelingSecurity -Permission $Rows -Sids $Sids -ReadOnly | Should -Be 'Applied' -Because 'its rights read it'
+        }
+
         It 'Lists the inherited permissions apart, after the explicit ones' {
             $Descriptor = New-SambaDescriptor
             $Descriptor.Dacl.Add([GPOToolsAce]::new(0, ($CI -bor [GPOToolsAce]::Inherited), 0xF01FF, "$Domain-519", [guid]::Empty))

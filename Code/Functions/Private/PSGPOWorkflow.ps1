@@ -467,7 +467,7 @@ function ConvertTo-PSGPOApprovedDescriptor {
     if ($Container) {
         Remove-PSGPOApplyRight -Descriptor $approved
         $read = @($approved.Dacl | Where-Object { $_.IsKnown() -and -not $_.IsDeny() -and -not $_.IsObjectAce() -and $_.Sid -eq [GPOToolsSecurityDescriptor]::AuthenticatedUsers -and
-                ($_.Mask -band [GPOToolsSecurityDescriptor]::ReadMask) -eq [GPOToolsSecurityDescriptor]::ReadMask }).Count
+                ($_.Mask -band [GPOToolsSecurityDescriptor]::ReadMinimum) -eq [GPOToolsSecurityDescriptor]::ReadMinimum }).Count
         if (-not $read) {
             $approved.AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessAllowed, [GPOToolsAce]::ContainerInherit, [GPOToolsSecurityDescriptor]::ReadMask, [GPOToolsSecurityDescriptor]::AuthenticatedUsers, [guid]::Empty))
         }

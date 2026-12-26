@@ -52,7 +52,9 @@
 
 * `Get-GPInheritance` gives in `InheritedGpoLinks` the link order of each GPO where it is linked, as the module of Microsoft, and no longer its precedence: the list is sorted by it, and `Get-PSGPOInheritance` gives it
 
-* `Get-ADUser -Filter 'PasswordLastSet -lt $Date'` finds the accounts that must change their password at the next logon too, as the module of Microsoft
+* The dates in a filter of `Get-ADUser` find the same accounts as with the module of Microsoft: `PasswordLastSet -lt $Date` finds those that must change their password at the next logon too
+
+* A GPO whose permissions were set by `Set-GPPermission` of Microsoft is read right: Read and Read and apply were shown as Custom, the GPO as one no computer reads (MS16-072), and the modeling did not apply it
 
 * An account that cannot change its password no longer keeps the right to change it beside the denial
 
