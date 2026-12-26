@@ -269,7 +269,8 @@ function Write-PSGPOGpoReportSetting {
     }
     if ($Scope -eq 'Machine') {
         $template = & $read ([GPOToolsDirectory]::SecurityTemplatePath) { param($Bytes) [GPOToolsSecurityTemplate]::Parse($Bytes) }
-        if ($template) { Write-PSGPOGpoReportSecurityTemplate -Writer $Writer -Directory $Directory -Template $template }
+        # A template with nothing but its header is not a setting: GPMC does not report it.
+        if ($template -and @($template.GetSectionNames() | Where-Object { $_ -notin 'Unicode', 'Version' -and @($template.GetEntries($_)).Count }).Count) { Write-PSGPOGpoReportSecurityTemplate -Writer $Writer -Directory $Directory -Template $template }
         $audit = & $read ([GPOToolsDirectory]::AuditPolicyPath) { param($Bytes) [GPOToolsAuditPolicyFile]::Parse($Bytes) }
         $lines = @(if ($audit) { $audit.Lines | Where-Object { $_ -isnot [string] } })
         if ($lines.Count) {

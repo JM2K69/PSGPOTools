@@ -450,6 +450,10 @@ InModuleScope -ModuleName HGPM {
             $Computer.Enabled | Should -BeTrue
             (Get-ADComputer -Identity SRV9 -Properties ServicePrincipalNames).ServicePrincipalNames | Should -Be @('HTTP/a', 'HTTP/b')
             (New-ADComputer -Name SRV10 -Enabled $false -PassThru).Enabled | Should -BeFalse
+            (Get-ADComputer -Identity SRV9 -Properties userAccountControl).userAccountControl | Should -Be 4096 -Because 'the account needs a password, as with Microsoft''s module'
+            (Get-ADComputer -Identity SRV10 -Properties userAccountControl).userAccountControl | Should -Be 4098
+            $null = New-ADComputer -Name SRV11 -PasswordNotRequired $true
+            (Get-ADComputer -Identity SRV11 -Properties PasswordNotRequired).PasswordNotRequired | Should -BeTrue -Because 'it was asked for'
         }
 
         It 'Protects a new organizational unit unless it is told not to, and deletes it only then' {
@@ -584,9 +588,10 @@ InModuleScope -ModuleName HGPM {
             Set-ADUser -Identity amartin -ServicePrincipalNames @{ Remove = 'HTTP/a' }
             $User = Get-ADUser -Identity amartin -Properties ServicePrincipalNames, KerberosEncryptionType, CompoundIdentitySupported
             $User.ServicePrincipalNames | Should -Be 'HTTP/b'
-            $User.KerberosEncryptionType | Should -Be @('AES128', 'AES256')
+            $User.KerberosEncryptionType | Should -BeExactly 'AES128, AES256' -Because 'Microsoft''s module gives one value'
             Set-ADUser -Identity amartin -KerberosEncryptionType 'RC4, AES256'
-            (Get-ADUser -Identity amartin -Properties KerberosEncryptionType).KerberosEncryptionType | Should -Be @('RC4', 'AES256') -Because 'the module of Microsoft reads them in one text too'
+            (Get-ADUser -Identity amartin -Properties KerberosEncryptionType).KerberosEncryptionType | Should -BeExactly 'RC4, AES256' -Because 'the module of Microsoft reads them in one text too'
+            (Get-ADUser -Identity bdurand -Properties CompoundIdentitySupported).CompoundIdentitySupported | Should -BeNullOrEmpty -Because 'nothing says it'
             { Set-ADUser -Identity amartin -KerberosEncryptionType 'AES128, AES512' } | Should -Throw '*AES512*'
             Set-ADUser -Identity amartin -KerberosEncryptionType AES128, AES256
             $User.CompoundIdentitySupported | Should -BeTrue
@@ -617,6 +622,7 @@ InModuleScope -ModuleName HGPM {
             (Search-ADAccount -AccountExpiring).SamAccountName | Should -Be 'amartin'
             Search-ADAccount -AccountExpiring -TimeSpan 2.00:00:00 | Should -BeNullOrEmpty
             Clear-ADAccountExpiration -Identity amartin
+            (Get-ADUser -Identity amartin -Properties accountExpires).accountExpires | Should -Be ([long]::MaxValue) -Because 'Microsoft''s module writes it, not 0'
             (Get-ADUser -Identity amartin -Properties AccountExpirationDate).AccountExpirationDate | Should -BeNullOrEmpty
         }
 
@@ -792,6 +798,18 @@ InModuleScope -ModuleName HGPM {
             $Search.Filter | Should -Be '(&(objectClass=user)(!(objectClass=computer)))'
             $Search.Attribute | Should -Not -Contain 'nTSecurityDescriptor'
             $Search.Attribute | Should -Not -Contain '*'
+            $null = Get-ADUser -Filter * -Properties *
+            $Search = @($Fake.Searches | Where-Object Filter -EQ '(&(objectClass=user)(!(objectClass=computer)))')[-1]
+            foreach ($Name in '*', 'createTimeStamp', 'modifyTimeStamp', 'sDRightsEffective') { $Search.Attribute | Should -Contain $Name -Because 'the domain controller does not give it with *' }
+        }
+
+        It 'Gives a security descriptor as the class of .NET on Windows, where a script reads its Access and its Owner' {
+            $Descriptor = (Get-ADUser -Identity amartin -Properties nTSecurityDescriptor).nTSecurityDescriptor
+            if ($IsWindows) {
+                $Descriptor | Should -BeOfType ([System.DirectoryServices.ActiveDirectorySecurity])
+                @($Descriptor.Access).Count | Should -BeGreaterThan 0
+                $Descriptor.GetOwner([System.Security.Principal.SecurityIdentifier]).Value | Should -BeLike 'S-1-*'
+            } else { $Descriptor | Should -BeOfType ([GPOToolsSecurityDescriptor]) }
         }
 
         It 'Asks for the objects of a class named in ObjectCategory as the script names it' {
@@ -822,6 +840,14 @@ InModuleScope -ModuleName HGPM {
             $Fake.Requests[1].Attribute.userAccountControl | Should -Be '512'
             $Fake.Requests[2].Attribute.department | Should -Be 'IT'
             Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewUser' -and (ConvertTo-Json $Details -Compress) -notmatch 'Kp7' }
+        }
+
+        It 'Makes a computer with a random password, then an account that needs one' {
+            New-ADComputer -Name SRV9 -Path $Paris
+            @($Fake.Requests.Kind) | Should -Be @('Add', 'Modify', 'Modify')
+            $Fake.Requests[0].Attribute.userAccountControl | Should -Be '4128'
+            $Fake.Requests[1].Attribute.unicodePwd[0].Length | Should -BeGreaterThan 60
+            $Fake.Requests[2].Attribute.userAccountControl | Should -Be '4096'
         }
 
         It 'Deletes the object again when one of its attributes is refused' {

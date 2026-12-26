@@ -437,7 +437,8 @@ function New-PSGPOActiveDirectoryPlan {
         }
     }
     $attributes = [System.Collections.Generic.HashSet[string]]::new([string[]]@('objectClass', 'name', 'objectGUID'), [System.StringComparer]::OrdinalIgnoreCase)
-    if ($all) { $null = $attributes.Add('*') }
+    # What the domain controller gives only when it is named, and Microsoft's module returns with '*'.
+    if ($all) { foreach ($each in '*', 'createTimeStamp', 'modifyTimeStamp', 'sDRightsEffective') { $null = $attributes.Add($each) } }
     foreach ($definition in $definitions.Values) {
         if ($definition.Attribute -in $script:PSGPOLapsSecretAttribute) { continue }
         # What is not an attribute of the entry: read apart (Get-PSGPOReplicationValue).
@@ -746,7 +747,14 @@ function ConvertFrom-PSGPOActiveDirectoryAttribute {
 
     $name = $Schema.Name
     if (-not $Entry.Has($name) -or $name -in $script:PSGPOLapsSecretAttribute) { return $null }
-    if ($Schema.Syntax -eq '2.5.5.15' -and $name -eq 'nTSecurityDescriptor') { return (Get-PSGPOActiveDirectoryDescriptor -Entry $Entry -Directory $Directory) }
+    if ($Schema.Syntax -eq '2.5.5.15' -and $name -eq 'nTSecurityDescriptor') {
+        $descriptor = Get-PSGPOActiveDirectoryDescriptor -Entry $Entry -Directory $Directory
+        if (-not $IsWindows -or -not $descriptor) { return $descriptor }
+        # The class of .NET a script knows (Access, Owner, GetAccessRules): only Windows has it.
+        $security = [System.DirectoryServices.ActiveDirectorySecurity]::new()
+        $security.SetSecurityDescriptorBinaryForm($descriptor.ToBytes())
+        return $security
+    }
     $values = [System.Collections.Generic.List[object]]::new()
     if ($Schema.Syntax -in '2.5.5.10', '2.5.5.15', '2.5.5.17') {
         foreach ($raw in $Entry.GetRaw($name)) {
@@ -865,9 +873,10 @@ function Get-PSGPOActiveDirectoryValue {
             $text = $Entry.GetFirst($attribute)
             if ($null -eq $text) { return , [string[]]@() }
             $names = [string[]]@($script:PSGPOKerberosEncryption.Keys | Where-Object { [long]$text -band $script:PSGPOKerberosEncryption[$_] })
-            return , $(if ($names.Count) { $names } else { [string[]]@('None') })
+            # One value, as the enumeration of Microsoft's module writes it: 'AES128, AES256'
+            return $(if ($names.Count) { $names -join ', ' } else { 'None' })
         }
-        'CompoundIdentitySupported' { return ([long]"0$($Entry.GetFirst($attribute))" -band 0x20000) -ne 0 }
+        'CompoundIdentitySupported' { $text = $Entry.GetFirst($attribute); if ($null -ne $text) { return ([long]$text -band 0x20000) -ne 0 }; return $null }
         { $_ -in 'PrincipalsAllowedToDelegateToAccount', 'PrincipalsAllowedToRetrieveManagedPassword' } {
             $raw = $Entry.GetRaw($attribute)
             if (-not $raw.Count -or $raw[0] -isnot [byte[]]) { return , [string[]]@() }

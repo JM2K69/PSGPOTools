@@ -849,6 +849,11 @@ InModuleScope -ModuleName HGPM {
                 $Directory.WriteSecurityTemplate($Source, (Get-TestTemplate))
             }
 
+            It 'Does not report a security template with nothing but its header' {
+                $Directory.WriteSecurityTemplate($Source, [byte[]]($Unicode.GetPreamble() + $Unicode.GetBytes("[Unicode]`r`nUnicode=yes`r`n[Version]`r`nsignature=`"`$CHICAGO`$`"`r`nRevision=1`r`n[System Access]`r`n")))
+                @(([xml](Get-GPOReport -Name $Source.DisplayName -ReportType Xml)).GPO.Computer.ExtensionData.Name) | Should -Be 'Registry'
+            }
+
             It 'Gives the elements scripts read' {
                 $Filter = $Directory.NewWmiFilter('Servers', 'All servers', @([pscustomobject]@{ Namespace = 'root\CIMv2'; Query = 'SELECT * FROM Win32_ComputerSystem' }))
                 $Directory.SetWmiFilter($Source, $Filter)

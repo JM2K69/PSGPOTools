@@ -263,7 +263,8 @@ function Add-PSGPOActiveDirectoryPropertyChange {
         'CannotChangePassword' { if (-not $isEmpty) { $Change.CannotChangePassword = [bool]$Value }; return }
         # 0: at the next logon; -1: the domain controller writes the time it is.
         'ChangePasswordAtLogon' { if (-not $isEmpty) { $Change.Replace['pwdLastSet'] = [object[]]@($(if ($Value) { '0' } else { '-1' })) }; return }
-        'AccountExpirationDate' { $Change.Replace['accountExpires'] = [object[]]@($(if ($isEmpty) { '0' } else { "$(([datetime]$Value).ToFileTime())" })); return }
+        # Never: the value Microsoft's module writes, not 0, which means it too.
+        'AccountExpirationDate' { $Change.Replace['accountExpires'] = [object[]]@($(if ($isEmpty) { "$script:PSGPOFileTimeNever" } else { "$(([datetime]$Value).ToFileTime())" })); return }
         'SamAccountName' {
             if ($isEmpty) { throw [System.ArgumentException]::new('The account name (SamAccountName) cannot be empty.', $Name) }
             $Change.Replace['sAMAccountName'] = [object[]]@($(if ($Type -eq 'Computer' -and -not "$Value".EndsWith('$')) { "$Value$" } else { "$Value" }))
@@ -678,7 +679,16 @@ function New-PSGPOActiveDirectoryObject {
         $made = $true
         $entry = Resolve-PSGPOActiveDirectoryIdentity -Directory $directory -Identity $Target.DistinguishedName -Attribute 'objectClass', 'name', 'objectGUID', 'userAccountControl'
         $done = New-PSGPOActiveDirectoryTarget -Directory $directory -Entry $entry -Type $Target.Type
-        if ($kind -eq 'Computer' -and $hasPassword) { Set-PSGPOActiveDirectoryPassword -Target $done -NewPassword $Password }
+        # As Microsoft's module makes a computer: a random password when none is given, and an account
+        # that needs one. HGPM makes it as dsa.msc does, with PASSWD_NOTREQD.
+        if ($kind -eq 'Computer' -and ($hasPassword -or -not ($change.SetFlag -band 0x20))) {
+            if (-not $hasPassword) {
+                $Password = [securestring]::new()
+                foreach ($character in (New-PSGPORandomPassword -Length 64).ToCharArray()) { $Password.AppendChar($character) }
+            }
+            Set-PSGPOActiveDirectoryPassword -Target $done -NewPassword $Password
+            if (-not ($change.SetFlag -band 0x20)) { $change.ClearFlag = $change.ClearFlag -bor 0x20 }
+        }
         # A computer is made enabled, as Microsoft's module makes it.
         if ($kind -eq 'Computer' -and $change.Enabled) { $change.Enabled = $null }
         Set-PSGPOActiveDirectoryEntry -Target $done -Change $change

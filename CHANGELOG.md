@@ -44,6 +44,12 @@
 
 * On Linux, an operation started in a window that another one opened could stay without an end: the timers of Avalonia were silent there
 
+* `New-ADComputer` gives the computer a random password, and an account that needs one, as the module of Microsoft: the account could have none
+
+* The objects of the commands of the ActiveDirectory module were compared with those of Microsoft on a Windows domain: `-Properties *` returns `createTimeStamp`, `modifyTimeStamp` and `sDRightsEffective` too, `nTSecurityDescriptor` is the class of .NET on Windows, `KerberosEncryptionType` is one value, and an account that no longer expires has the value of Microsoft
+
+* `Get-GPOReport` no longer reports the security settings of a GPO whose template is empty
+
 * On a small screen, the Linked GPOs and Inheritance tabs scroll, instead of a name of a GPO cut to a few letters
 
 * A button of the GPO console grows with its text: in French, `Delete GPO` was cut
