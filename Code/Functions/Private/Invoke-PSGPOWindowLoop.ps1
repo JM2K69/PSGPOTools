@@ -46,6 +46,7 @@ function Invoke-PSGPOWindowLoop {
     $loop = @{ Window = $Window; KeepOpen = [bool]$KeepOpenOnError; Notifications = $null; Last = $null; LastTime = [datetime]::MinValue }
     $script:PSGPOWindowLoops.Add($loop)
     try {
+        Restore-PSGPOWindowTimer
         [Avalonia.Threading.Dispatcher]::UIThread.MainLoop($cts.Token)
     } catch [System.OperationCanceledException] {
         Write-Verbose 'The window is closed.'
@@ -57,6 +58,20 @@ function Invoke-PSGPOWindowLoop {
     } finally {
         $null = $script:PSGPOWindowLoops.Remove($loop)
     }
+}
+
+# Before a loop inside another one (a window opened by what a timer runs, once an operation is done).
+# On Linux, when an event of the X server is waiting, Avalonia 11.2 runs the jobs of low priority from
+# its timer of the system, and sets that timer again only once they are done: a loop run by such a job
+# had no timer any more, so an operation started in the window it opened never ended. The timer is set
+# again here, for the first DispatcherTimer due. The method is private: with another Avalonia that does
+# not have it, nothing is done.
+function Restore-PSGPOWindowTimer {
+    [CmdletBinding()]
+    param()
+
+    $method = [Avalonia.Threading.Dispatcher].GetMethod('UpdateOSTimer', [System.Reflection.BindingFlags]'NonPublic, Instance', $null, [type]::EmptyTypes, $null)
+    if ($method) { $null = $method.Invoke([Avalonia.Threading.Dispatcher]::UIThread, $null) }
 }
 
 # An error no handler of a window caught (Dispatcher.UnhandledException): the window of the

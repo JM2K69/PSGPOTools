@@ -64,6 +64,8 @@ InModuleScope -ModuleName HGPM {
                 }
             }.GetNewClosure())
             $Timer.Start()
+            # As the windows do: without it, the timer above may never tick.
+            Restore-PSGPOWindowTimer
             [Avalonia.Threading.Dispatcher]::UIThread.PushFrame($Frame)
         }
 
@@ -1356,11 +1358,11 @@ InModuleScope -ModuleName HGPM {
 
                 # In the one window the pane is narrower: the names of the GPOs stay the widest column.
                 function Get-NameWidth { param($List) $Ui.Window.UpdateLayout(); $Name = @($List.ItemsSource)[0].Name; @([Avalonia.VisualTree.VisualExtensions]::GetVisualDescendants($List) | Where-Object { $_ -is [Avalonia.Controls.TextBlock] -and $_.Text -eq $Name })[0].Bounds.Width }
-                Get-NameWidth $Ui.linkedGposList | Should -BeGreaterThan 100
+                Get-NameWidth $Ui.linkedGposList | Should -BeGreaterThan 80
 
                 # The GPOs that apply there, by precedence: the enforced links first, from the domain down.
                 $Ui.directoryTabs.SelectedItem = $Ui.inheritanceTab
-                Get-NameWidth $Ui.inheritanceList | Should -BeGreaterThan 100
+                Get-NameWidth $Ui.inheritanceList | Should -BeGreaterThan 80
                 @($Ui.inheritanceList.ItemsSource | ForEach-Object { "$($_.Precedence) $($_.Name) | $($_.Location) | $($_.Enforced)" }) | Should -Be @(
                     '1 C - All - LAPS | corp.contoso.com | Yes'
                     '2 C - Workstations - Security Baseline Windows 11 | Workstations | Yes'

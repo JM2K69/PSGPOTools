@@ -36,6 +36,8 @@ InModuleScope -ModuleName HGPM {
                 }
             }.GetNewClosure())
             $Timer.Start()
+            # As the windows do: without it, the timer above may never tick.
+            Restore-PSGPOWindowTimer
             [Avalonia.Threading.Dispatcher]::UIThread.PushFrame($Frame)
         }
 

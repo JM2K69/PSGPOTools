@@ -42,6 +42,8 @@
 
 * The window of the GPO console stays open until a backup, a copy of a GPO or a change of a Starter GPO is done: closed, it stopped them half-way
 
+* On Linux, an operation started in a window that another one opened could stay without an end: the timers of Avalonia were silent there
+
 * A button of the GPO console grows with its text: in French, `Delete GPO` was cut
 
 * The dot of the version in the status bar stays green or orange once the console of the GPOs was opened: it turned grey

@@ -175,6 +175,8 @@ InModuleScope -ModuleName HGPM {
                         if ((& $Until) -or [DateTime]::UtcNow -gt $Deadline) { $Timer.Stop(); $Frame.Continue = $false }
                     }.GetNewClosure())
                 $Timer.Start()
+                # As the windows do: without it, the timer above may never tick.
+                Restore-PSGPOWindowTimer
                 [Avalonia.Threading.Dispatcher]::UIThread.PushFrame($Frame)
             }
             function Invoke-Click {

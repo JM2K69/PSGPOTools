@@ -28,6 +28,8 @@ InModuleScope -ModuleName HGPM {
                     }
                 }.GetNewClosure())
             $Timer.Start()
+            # As the windows do: without it, the timer above may never tick.
+            Restore-PSGPOWindowTimer
             [Avalonia.Threading.Dispatcher]::UIThread.PushFrame($Frame)
         }
 
@@ -426,6 +428,18 @@ InModuleScope -ModuleName HGPM {
                 @($Items | Where-Object { $_.Content.Children[1].IsVisible }).Count | Should -Be 10
                 [Avalonia.Controls.ToolTip]::GetTip($Items[1]) | Should -Not -BeLike 'Users and computers*'
                 (Get-PSGPOUserSetting).NavigationIconOnly | Should -BeFalse
+            }
+        }
+
+        It 'Sets the timer of Avalonia again before a loop inside another one, whose timers were silent on Linux' {
+            Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                $Dispatcher = [Avalonia.Threading.Dispatcher]::UIThread
+                $Private = [System.Reflection.BindingFlags]'NonPublic, Instance'
+                $SetTo = [Avalonia.Threading.Dispatcher].GetField('_osTimerSetTo', $Private)
+                # As Avalonia leaves it while it runs a job from its timer.
+                $SetTo.SetValue($Dispatcher, $null)
+                Restore-PSGPOWindowTimer
+                $SetTo.GetValue($Dispatcher) | Should -Not -BeNullOrEmpty -Because 'another version of Avalonia has to be looked at when this fails'
             }
         }
 
