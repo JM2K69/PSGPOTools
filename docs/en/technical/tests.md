@@ -11,6 +11,10 @@ $Config.Output.Verbosity = 'Detailed'
 Invoke-Pester -Configuration $Config
 ```
 
+`CI/Invoke-Tests.ps1` builds the module and runs them with settings, logs and backups of their own, not
+those of the user: `-Path` takes some files, `-Name` some tests (`-Name 'DHCP window*'`), `-Suite Windows`
+the files that open the windows, `-Suite Commands` all the others.
+
 | File | Covers |
 |---|---|
 | `PSGPOTools.Model.tests.ps1`, `GPOToolsUtility.tests.ps1` | ADMX, ADML, categories, policies |
@@ -26,9 +30,14 @@ Invoke-Pester -Configuration $Config
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | the users, groups, computers and containers: read, created, changed, moved, deleted, their accounts, passwords and members |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | the permissions of an object, the delegations and the roles, the LAPS passwords |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | the DNS zones and records, the DHCP servers, the sites of the forest, the entries of the naming contexts |
-| `PSGPOTools.Gui.tests.ps1` | the real windows of the GPO and PSO consoles, of the launcher and of the audit log (`-OnShown`), an error no handler caught |
+| `PSGPOTools.Gui.tests.ps1` | the window of HGPM on the Group Policy, the password policies and the audit log (`-OnShown`), an error no handler caught |
 | `PSGPOTools.GuiConsole.tests.ps1` | the real windows of the other consoles: users and computers, delegation, DNS, DHCP, sites, directory editor, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | the objects, the DNS and the sites over LDAP, and against a domain controller |
+| `PSGPOTools.GuiMain.tests.ps1` | the one window (`Start-HGPM`): each tool in it with its own variables, left as it was, a tool that cannot open, the theme and the language of every tool, the command of each tool, About |
+| `PSGPOTools.CentralStore.tests.ps1` | the central store: when the console proposes it, its window, a product that fails, the menu of the domain |
+| `PSGPOTools.GroupPolicy.tests.ps1`, `GroupPolicyLink`, `GroupPolicyRegistry`, `GroupPolicyResult`, `GroupPolicyModule` | the commands of the GroupPolicy module: their parameters, their objects, what they do on a directory in memory, their backups read by GPMC |
+| `PSGPOTools.ActiveDirectory.tests.ps1`, `ActiveDirectoryFilter`, `ActiveDirectoryPolicy`, `ActiveDirectorySite` | the commands of the ActiveDirectory module: the language of `-Filter`, their parameters compared with those of Microsoft, their objects, the requests sent to a domain controller |
+| `PSGPOTools.GroupPolicyLdap.tests.ps1` | the commands of both modules, called as the scripts written for them call them, against a domain controller only |
 | `PSGPOTools.WindowCode.tests.ps1` | the code of the GPO console read as a syntax tree: each variable it reads is assigned or a control of its XAML |
 | `PSGPOTools.Health.tests.ps1` | the health of the GPOs and their replication between domain controllers (three simulated) |
 | `PSGPOTools.Posture.tests.ps1` | the security posture: the rights too wide in the directory and in SYSVOL, the Tier 0 and its groups, the findings to the log of the system |
@@ -105,9 +114,9 @@ and the site generator to a version):
 | Job | Runs |
 |---|---|
 | `build` | builds the module once (`CI/03_Build.ps1`), checks its manifest is the one of the repository, and gives it to the other jobs (the artifact `module`): they test this one, and the release publishes it |
-| `test` | builds the module again on Windows and checks it is the same bytes (the build is reproducible), PSScriptAnalyzer on `Code/` (`PSScriptAnalyzerSettings.psd1`: no error, no warning), then every test on `windows-latest`; the windows must run (`-RequireRun`) |
+| `test` | builds the module again on Windows and checks it is the same bytes (the build is reproducible), PSScriptAnalyzer on `Code/` (`PSScriptAnalyzerSettings.psd1`: no error, no warning), then every test on `windows-latest`, those of the windows and all the others at the same time; the windows must run (`-RequireRun`) |
 | `test-linux` | every test on `ubuntu-latest` (Avalonia on Xvfb); the windows must run |
-| `test-samba` | the tests that write to a domain, against a Samba AD DC provisioned on the runner (`CI.TEST`), with a Kerberos ticket of its administrator; the reading of the domain, the scripts of the lab, the approval, the changes, the password policies and the objects must run |
+| `test-samba` | the tests that write to a domain, against a Samba AD DC provisioned on the runner (`CI.TEST`), with a Kerberos ticket of its administrator; the reading of the domain, the scripts of the lab, the approval, the changes, the password policies, the objects and the commands of GroupPolicy and ActiveDirectory must run |
 | `test-dhcp` | the tests against DHCP servers installed on the runner: Kea over the REST API of its control agent, ISC dhcpd over OMAPI and its files; both must run (the DHCP server of Windows is checked on the labs only) |
 
 The page of each public command (`docs/<language>/reference/commands/`, and its entry in the menu) is

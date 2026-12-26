@@ -12,6 +12,11 @@ $Config.Output.Verbosity = 'Detailed'
 Invoke-Pester -Configuration $Config
 ```
 
+`CI/Invoke-Tests.ps1` construit le module et les lance avec des paramètres, des journaux et des
+sauvegardes à eux, pas ceux de l'utilisateur : `-Path` prend des fichiers, `-Name` des tests
+(`-Name 'DHCP window*'`), `-Suite Windows` les fichiers qui ouvrent les fenêtres, `-Suite Commands`
+tous les autres.
+
 | Fichier | Couvre |
 |---|---|
 | `PSGPOTools.Model.tests.ps1`, `GPOToolsUtility.tests.ps1` | ADMX, ADML, catégories, stratégies |
@@ -24,12 +29,17 @@ Invoke-Pester -Configuration $Config
 | `PSGPOTools.Delegation.tests.ps1` | les droits lus dans l'annuaire |
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (simulés), et face à un contrôleur de domaine |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | les stratégies de mot de passe affinées : les valeurs de l'annuaire, les vérifications, le PSO qui s'applique et pourquoi, les commandes |
-| `PSGPOTools.Gui.tests.ps1` | les vraies fenêtres des deux consoles (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
+| `PSGPOTools.Gui.tests.ps1` | la fenêtre HGPM sur les stratégies de groupe, les stratégies de mot de passe et le journal d'audit (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | les utilisateurs, groupes, ordinateurs et conteneurs : lus, créés, modifiés, déplacés, supprimés, leurs comptes, mots de passe et membres |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | les autorisations d'un objet, les délégations et les rôles, les mots de passe LAPS |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | les zones et enregistrements DNS, les serveurs DHCP, les sites de la forêt, les entrées des contextes de nommage |
 | `PSGPOTools.GuiConsole.tests.ps1` | les vraies fenêtres des autres consoles : utilisateurs et ordinateurs, délégation, DNS, DHCP, sites, éditeur de l'annuaire, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | les objets, le DNS et les sites en LDAP, et face à un contrôleur de domaine |
+| `PSGPOTools.GuiMain.tests.ps1` | la fenêtre unique (`Start-HGPM`) : chaque outil avec ses propres variables, laissé comme il était, un outil qui ne s'ouvre pas, le thème et la langue de tous les outils, la commande de chaque outil, À propos |
+| `PSGPOTools.CentralStore.tests.ps1` | le magasin central : quand la console le propose, sa fenêtre, un produit en échec, le menu du domaine |
+| `PSGPOTools.GroupPolicy.tests.ps1`, `GroupPolicyLink`, `GroupPolicyRegistry`, `GroupPolicyResult`, `GroupPolicyModule` | les commandes du module GroupPolicy : leurs paramètres, leurs objets, ce qu'elles font sur un annuaire en mémoire, leurs sauvegardes lues par GPMC |
+| `PSGPOTools.ActiveDirectory.tests.ps1`, `ActiveDirectoryFilter`, `ActiveDirectoryPolicy`, `ActiveDirectorySite` | les commandes du module ActiveDirectory : le langage de `-Filter`, leurs paramètres comparés à ceux de Microsoft, leurs objets, les requêtes envoyées à un contrôleur de domaine |
+| `PSGPOTools.GroupPolicyLdap.tests.ps1` | les commandes des deux modules, appelées comme les appellent les scripts écrits pour eux, contre un contrôleur de domaine seulement |
 | `PSGPOTools.WindowCode.tests.ps1` | le code de la console GPO lu comme arbre syntaxique : chaque variable lue est affectée ou un contrôle de son XAML |
 | `PSGPOTools.Health.tests.ps1` | la santé des GPO et leur réplication entre contrôleurs de domaine (trois simulés) |
 | `PSGPOTools.Posture.tests.ps1` | la posture de sécurité : les droits trop larges dans l'annuaire et dans SYSVOL, le Tier 0 et ses groupes, les constats dans le journal du système |
@@ -110,9 +120,9 @@ PSScriptAnalyzer et le générateur du site à une version) :
 | Job | Lance |
 |---|---|
 | `build` | construit le module une fois (`CI/03_Build.ps1`), vérifie que son manifeste est celui du dépôt, et le donne aux autres jobs (l'artefact `module`) : ils testent celui-là, et la release le publie |
-| `test` | reconstruit le module sous Windows et vérifie qu'il a les mêmes octets (la construction est reproductible), PSScriptAnalyzer sur `Code/` (`PSScriptAnalyzerSettings.psd1` : aucune erreur, aucun avertissement), puis tous les tests sur `windows-latest` ; les fenêtres doivent tourner (`-RequireRun`) |
+| `test` | reconstruit le module sous Windows et vérifie qu'il a les mêmes octets (la construction est reproductible), PSScriptAnalyzer sur `Code/` (`PSScriptAnalyzerSettings.psd1` : aucune erreur, aucun avertissement), puis tous les tests sur `windows-latest`, ceux des fenêtres et tous les autres en même temps ; les fenêtres doivent tourner (`-RequireRun`) |
 | `test-linux` | tous les tests sur `ubuntu-latest` (Avalonia sur Xvfb) ; les fenêtres doivent tourner |
-| `test-samba` | les tests qui écrivent dans un domaine, contre un contrôleur Samba AD provisionné sur la machine de la CI (`CI.TEST`), avec un ticket Kerberos de son administrateur ; la lecture du domaine, les scripts du lab, l'approbation, les modifications, les stratégies de mot de passe et les objets doivent tourner |
+| `test-samba` | les tests qui écrivent dans un domaine, contre un contrôleur Samba AD provisionné sur la machine de la CI (`CI.TEST`), avec un ticket Kerberos de son administrateur ; la lecture du domaine, les scripts du lab, l'approbation, les modifications, les stratégies de mot de passe, les objets et les commandes de GroupPolicy et d'ActiveDirectory doivent tourner |
 | `test-dhcp` | les tests contre des serveurs DHCP installés sur la machine de la CI : Kea par l'API REST de son agent de contrôle, ISC dhcpd par OMAPI et ses fichiers ; les deux doivent tourner (le serveur DHCP de Windows n'est vérifié que sur les labos) |
 
 La page de chaque commande publique (`docs/<langue>/reference/commands/`, et son entrée dans le menu) est

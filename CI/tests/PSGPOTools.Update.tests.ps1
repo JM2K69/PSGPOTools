@@ -204,5 +204,20 @@ InModuleScope -ModuleName HGPM {
             $ci = $env:CI
             try { $env:CI = 'true'; Test-PSGPOUpdateCheckSkipped | Should -BeTrue } finally { $env:CI = $ci }
         }
+
+        It 'Skips it in the worker of a window, whose import is not the one of the user' {
+            $env:PSGPOTOOLS_SKIP_UPDATE_CHECK = $null
+            $ci = $env:CI
+            try {
+                $env:CI = $null
+                Test-PSGPOUpdateCheckSkipped | Should -BeFalse
+                $global:PSGPOWorker = $true
+                Test-PSGPOUpdateCheckSkipped | Should -BeTrue
+                $env:PSGPOTOOLS_SKIP_UPDATE_CHECK | Should -BeNullOrEmpty -Because 'the environment is the one of the console'
+            } finally {
+                $env:CI = $ci
+                Remove-Variable -Name PSGPOWorker -Scope Global -ErrorAction Ignore
+            }
+        }
     }
 }

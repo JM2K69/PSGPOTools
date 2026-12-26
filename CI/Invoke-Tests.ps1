@@ -7,6 +7,9 @@
     Optional NUnit XML result file, used by the CI to publish the results.
 .PARAMETER Path
     Test files to run; every file of CI/tests by default.
+.PARAMETER Suite
+    Windows: the files whose tests open the windows. Commands: all the others. The CI runs both at the
+    same time; by default, every file of -Path.
 .PARAMETER Name
     The tests to run, by their full name (the blocks and the test, 'DHCP window.*'), wildcards
     allowed; every test of the files by default.
@@ -24,6 +27,8 @@ param(
     [string]$OutputPath,
 
     [string[]]$Path = @(Join-Path $PSScriptRoot 'tests'),
+
+    [ValidateSet('All', 'Windows', 'Commands')] [string]$Suite = 'All',
 
     [string[]]$Name = @(),
 
@@ -58,6 +63,10 @@ if (-not (Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '..' 'sources' 'Po
 Import-Module Pester -MinimumVersion 5.5.0
 
 $Configuration = New-PesterConfiguration
+$WindowFiles = 'PSGPOTools.Gui*.tests.ps1', 'PSGPOTools.CentralStore.tests.ps1'
+if ($Suite -ne 'All') {
+    $Path = @(Get-ChildItem -Path $Path -File -Recurse -Filter '*.tests.ps1' | Where-Object { $File = $_.Name; [bool]@($WindowFiles | Where-Object { $File -like $_ }) -eq ($Suite -eq 'Windows') } | ForEach-Object FullName)
+}
 $Configuration.Run.Path = $Path
 $Configuration.Run.PassThru = $true
 if ($Name) { $Configuration.Filter.FullName = $Name }
