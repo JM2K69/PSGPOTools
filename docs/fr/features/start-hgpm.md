@@ -42,6 +42,10 @@ Start-HGPM -Server dc.hardenbox.labo -Language en-US
   recherche, ce qui est saisi et pas enregistré.
 - **Un outil qui ne s'ouvre pas** dit pourquoi dans sa page, avec **Réessayer** ; les autres
   continuent.
+- **Le champ d'un add-on** (un ticket de changement, par exemple), quand un add-on installé en donne un,
+  est dans l'en-tête, après le domaine : ce qui y est saisi, envoyé avec Entrée ou quand le champ est
+  quitté, vaut pour tous les outils
+  ([add-ons](../technical/add-ons.md#une-valeur-de-la-console-avant-chaque-modification)).
 - F5 relit le domaine dans **Gestion de stratégie de groupe** et dans les outils de l'annuaire, sauf
   **Journal d'audit** et **Configuration** ; Ctrl+F cherche dans **Gestion de stratégie de groupe** et
   dans **Utilisateurs et ordinateurs**.

@@ -69,7 +69,7 @@ laisse ce que fait HGPM tel quel.
 | `ReportFormat` (HGPM 0.3.2) | son `Save` : le HTML d'un rapport (`ReportHtml` appliqué) et un chemin | le fichier écrit | les types de fichier de **Enregistrer le rapport...**, après HTML et XML ; `Get-PSGPOReport -ReportType Html -Path` avec son extension |
 | `BeforeChange` (HGPM 0.3.2) | l'annuaire du domaine | rien ; **une erreur refuse la modification** | avant chaque modification du domaine : GPO, liens, filtres WMI, permissions, paramètres, configuration |
 | `AuditEntry` (HGPM 0.3.2) | la ligne du journal d'audit, avant son écriture | rien : il ajoute à `$Entry.Details` | chaque ligne du [journal d'audit](../features/audit-log.md), et du journal du système |
-| `ConsoleField` (HGPM 0.3.2) | son `Get` et son `Set` | la valeur, gardée par l'add-on | un champ de la barre d'outils de la console GPO |
+| `ConsoleField` (HGPM 0.3.2) | son `Get` et son `Set` | la valeur, gardée par l'add-on | un champ de l'en-tête de la [fenêtre HGPM](../features/start-hgpm.md), pour tous les outils (avant la 0.5.1 : de la barre d'outils de la console GPO) |
 | `AuditColumn` (HGPM 0.3.2) | son `Get` : une ligne du journal d'audit | sa valeur pour cette ligne | une colonne de la fenêtre du journal d'audit, et une liste de ses valeurs qui filtre les lignes |
 | `ApprovalNote` (HGPM 0.3.2) | l'annuaire et la GPO en attente | des lignes de texte | le formulaire d'approbation d'une GPO en attente, sous ce qu'approuve l'approbateur |
 | `BeforeApproval` (HGPM 0.3.2) | l'annuaire et la GPO en attente | rien ; **une erreur refuse l'approbation** | avant l'approbation d'une GPO en attente, par la console et `Approve-PSGPO` |
@@ -109,17 +109,19 @@ l'enregistrement : l'add-on n'est pas chargé, et le journal technique dit pourq
 
 ### Une valeur de la console, avant chaque modification
 
-Un add-on peut demander une valeur dans la console GPO (`ConsoleField`), l'écrire dans chaque ligne
+Un add-on peut demander une valeur dans la fenêtre HGPM (`ConsoleField`), l'écrire dans chaque ligne
 du journal d'audit (`AuditEntry`) et refuser une modification sans elle (`BeforeChange`) : un
-ticket de changement, par exemple. Un champ est une table de hachage :
+ticket de changement, par exemple. Le champ est dans l'en-tête de la fenêtre, après le domaine : tous
+les outils le montrent, et la valeur saisie vaut pour tous, comme `BeforeChange` est appelé pour les
+modifications de tous. Un champ est une table de hachage :
 
 | Clé | Quoi |
 |---|---|
 | `Name` | son nom, lettres et chiffres |
 | `Label`, `ToolTip`, `Placeholder` | ses textes : un texte, ou un texte par langue |
-| `Width` | sa largeur, de 80 à 400 pixels (160) |
+| `Width` | sa largeur, de 80 à 400 pixels (160) ; moins quand la fenêtre a moins de place |
 | `Get` | sa valeur, telle que l'add-on la garde |
-| `Set` | `param($Value)` : la valeur saisie (Entrée, ou le champ quitté) ; son erreur est dite dans la console, en rouge, et le champ montre la valeur que l'add-on garde |
+| `Set` | `param($Value)` : la valeur saisie (Entrée, ou le champ quitté) ; son erreur est dite sous l'en-tête, en rouge, et le champ montre la valeur que l'add-on garde |
 
 ```powershell
 Register-PSGPOAddOn -Name 'HGPM.Contoso' -Contract 1 -ConsoleField @{
@@ -135,6 +137,11 @@ Register-PSGPOAddOn -Name 'HGPM.Contoso' -Contract 1 -ConsoleField @{
     $Entry.Details['Ticket'] = $env:CONTOSO_TICKET
 }
 ```
+
+![Le champ d'un add-on dans l'en-tête de la fenêtre HGPM, sur les utilisateurs et ordinateurs](../assets/screenshots/166-window-add-on-field.fr.png)
+
+Deux ou trois champs, ou un long nom de domaine, prennent une deuxième ligne de l'en-tête quand la
+fenêtre est étroite. Sans add-on qui donne un champ, l'en-tête reste tel quel.
 
 `BeforeChange` n'est appelé que pour le domaine, pas pour un annuaire en mémoire (un exemple, un
 fichier lu). Contrairement aux autres points d'accroche, son erreur est le refus : la modification

@@ -41,6 +41,9 @@ Start-HGPM -Server dc.hardenbox.labo -Language fr-FR
   stays as it was left when another one is shown: the selection, a search, what is typed and not
   saved.
 - **A tool that cannot open** says why in its page, with **Retry**; the others go on.
+- **The field of an add-on** (a ticket of change, for instance), when one is installed that gives it, is
+  in the header, after the domain: what is typed in it, sent with Enter or when the field is left, holds
+  for every tool ([add-ons](../technical/add-ons.md#a-value-of-the-console-before-each-change)).
 - F5 reads the domain again in **Group Policy Management** and in the tools of the directory, except
   **Audit Log** and **Configuration**; Ctrl+F searches in **Group Policy Management** and in **Users
   and computers**.

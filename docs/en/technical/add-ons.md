@@ -67,7 +67,7 @@ as it is.
 | `ReportFormat` (HGPM 0.3.2) | its `Save`: the HTML of a report (`ReportHtml` applied) and a path | the file written | the types of file of **Save report...**, after HTML and XML; `Get-PSGPOReport -ReportType Html -Path` with its extension |
 | `BeforeChange` (HGPM 0.3.2) | the directory of the domain | nothing; **an error refuses the change** | before each change of the domain: GPOs, links, WMI filters, permissions, settings, the configuration |
 | `AuditEntry` (HGPM 0.3.2) | the line of the audit log, before it is written | nothing: it adds to `$Entry.Details` | each line of the [audit log](../features/audit-log.md), and of the log of the system |
-| `ConsoleField` (HGPM 0.3.2) | its `Get` and `Set` | the value, kept by the add-on | a field of the toolbar of the GPO console |
+| `ConsoleField` (HGPM 0.3.2) | its `Get` and `Set` | the value, kept by the add-on | a field of the header of the [HGPM window](../features/start-hgpm.md), for every tool (before 0.5.1: of the toolbar of the GPO console) |
 | `AuditColumn` (HGPM 0.3.2) | its `Get`: a line of the audit log | its value for that line | a column of the audit log window, and a list of its values that filters the lines |
 | `ApprovalNote` (HGPM 0.3.2) | the directory and the pending GPO | lines of text | the approval form of a pending GPO, below what the approver approves |
 | `BeforeApproval` (HGPM 0.3.2) | the directory and the pending GPO | nothing; **an error refuses the approval** | before a pending GPO is approved, by the console and `Approve-PSGPO` |
@@ -106,17 +106,19 @@ no `Save`...) stops the registration: the add-on is not loaded, and the technica
 
 ### A value of the console, before each change
 
-An add-on can ask for a value in the GPO console (`ConsoleField`), write it in each line of the
+An add-on can ask for a value in the HGPM window (`ConsoleField`), write it in each line of the
 audit log (`AuditEntry`) and refuse a change without it (`BeforeChange`): a ticket of change, for
-instance. A field is a hashtable:
+instance. The field is in the header of the window, after the domain: every tool shows it, and the
+value typed holds for all of them, as `BeforeChange` is called for the changes of all of them. A field
+is a hashtable:
 
 | Key | What |
 |---|---|
 | `Name` | its name, letters and digits |
 | `Label`, `ToolTip`, `Placeholder` | its texts: a text, or a text per language |
-| `Width` | its width, 80 to 400 pixels (160) |
+| `Width` | its width, 80 to 400 pixels (160); narrower when the window has less room |
 | `Get` | its value, as the add-on keeps it |
-| `Set` | `param($Value)`: the value typed (Enter, or the field left); its error is said in the console, in red, and the field shows the value the add-on keeps |
+| `Set` | `param($Value)`: the value typed (Enter, or the field left); its error is said below the header, in red, and the field shows the value the add-on keeps |
 
 ```powershell
 Register-PSGPOAddOn -Name 'HGPM.Contoso' -Contract 1 -ConsoleField @{
@@ -132,6 +134,11 @@ Register-PSGPOAddOn -Name 'HGPM.Contoso' -Contract 1 -ConsoleField @{
     $Entry.Details['Ticket'] = $env:CONTOSO_TICKET
 }
 ```
+
+![The field of an add-on in the header of the HGPM window, on the users and computers](../assets/screenshots/166-window-add-on-field.png)
+
+Two or three fields, or a long domain name, take a second line of the header when the window is narrow.
+Without an add-on that gives a field, the header stays as it is.
 
 `BeforeChange` is called for the domain only, not for a directory in memory (a sample, a file
 read). Unlike the other hooks, its error is the refusal: the change is not made, and its message is

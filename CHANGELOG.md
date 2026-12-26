@@ -1,5 +1,13 @@
 # HGPM Release History
 
+## 0.5.1
+
+### Changed
+
+* The **fields of the add-ons** (hook `ConsoleField`: a ticket of change, for instance) are in the header of the HGPM window, after the domain, and every tool shows them: the value typed holds for all of them. They were only in the toolbar of **Group Policy Management**, while an add-on may refuse the changes of every tool without that value (`BeforeChange`): a change of the users, of the DNS or of a delegation was refused where nothing let you type it ([add-ons](https://jm2k69.github.io/PSGPOTools/en/technical/add-ons/)). The error of an add-on is said below the header, in red, and in the technical log. In a narrow window the fields take a second line, and a wide one gets narrower
+
+* For the tests of an add-on: `-OnShown` of the window and of the console of the GPOs gives `addOnFieldPanel`, `AddOnFields` and `SubmitAddOnField` as before, and now each box by its name (`addOnField<Name>`). In `addOnFieldPanel`, a label and its box are in a grid of their own, no longer directly in the panel; an error is in `addOnFieldErrorTextBlock`, no longer in `directoryResultTextBlock`
+
 ## 0.5.0
 
 ### Added
