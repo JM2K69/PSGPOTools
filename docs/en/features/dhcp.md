@@ -1,6 +1,6 @@
 # DHCP
 
-`Show-DhcpManagerAvalonia` (or **DHCP** in the launcher, `Start-HGPM`) opens the console of the **DHCP
+`Show-DhcpManagerAvalonia` (or **DHCP** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the console of the **DHCP
 servers** of the domain, as the *DHCP* console of Windows (dhcpmgmt.msc): their scopes, the address
 pool, the leases, the reservations and the options of each one, their policies, the definitions of
 their options and their classes, for three kinds of servers, from Windows or Linux.

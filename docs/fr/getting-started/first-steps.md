@@ -1,21 +1,22 @@
 # Premiers pas
 
-## Commencer par le lanceur
+## Ouvrir HGPM
 
 ```powershell
 Import-Module HGPM
 Start-HGPM
 ```
 
-[Le lanceur](../features/launcher.md) range les outils de HGPM par groupe : les stratégies de groupe
-(Gestion de stratégie de groupe, Policy Analyzer, Créateur de filtres WMI), l'annuaire (Utilisateurs
-et ordinateurs, Délégation et rôles, Paramètres de mot de passe, Éditeur de l'annuaire), le réseau
-(Gestionnaire DNS, DHCP, Sites et services), le Journal d'audit et la Configuration. Un clic ouvre
-l'outil sur le domaine de l'ordinateur, dans la langue du lanceur ; sa recherche trouve un outil en
-quelques lettres. Chaque outil est aussi une commande, qui prend les paramètres que le lanceur ne
-donne pas, comme ci-dessous.
+[La fenêtre HGPM](../features/start-hgpm.md) a tous les outils du module, dans la barre de navigation à
+sa gauche : les stratégies de groupe (les GPO, les filtres WMI, Policy Analyzer), les utilisateurs et
+ordinateurs, les mots de passe, la délégation, le DNS, le DHCP, les sites, l'éditeur AD, le journal
+d'audit et la configuration. Tous travaillent sur le domaine de l'ordinateur, dans la langue et le
+thème choisis dans l'en-tête.
 
-![Le lanceur](../assets/screenshots/56-launcher.fr.png)
+![La fenêtre HGPM](../assets/screenshots/158-window.fr.png)
+
+Chaque outil est aussi une commande, qui ouvre la même fenêtre sur lui et prend les paramètres que
+`Start-HGPM` n'a pas, comme ci-dessous.
 
 ## Ouvrir la console sur votre domaine
 
@@ -40,8 +41,10 @@ sous un bandeau **environnement de démonstration**, pour découvrir la console 
 
 ## Les modèles d'administration
 
-L'éditeur de stratégies a besoin des fichiers ADMX et ADML. La première fois, quand aucun magasin
-central du domaine n'est trouvé, une fenêtre demande le dossier `PolicyDefinitions` (le dossier local sous
+L'éditeur de stratégies a besoin des fichiers ADMX et ADML. Quand le domaine n'a pas de magasin central
+et que votre compte l'administre, une fenêtre
+[propose de le créer](installation.md#central-store-proposed), avec les fichiers de Windows et des
+produits que vous choisissez. Sinon, la première fois, une fenêtre demande le dossier `PolicyDefinitions` (le dossier local sous
 Windows, une copie ou le magasin central de SYSVOL sous Linux) et la langue de ses ADML, détectée
 d'après le nom de ses dossiers de langue ; le choix est mémorisé, et redemandé après un chargement
 qui a échoué. Ensuite, la console s'ouvre aussitôt et les lit la première fois qu'elle en a besoin

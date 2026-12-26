@@ -46,7 +46,7 @@ imports them in the session.
 | Refused | built for another contract, or for another version of HGPM than the one loaded (see [Versions](#versions)): never imported | they open without it |
 | Failed | it cannot be imported (an error), or did not register | they open without it |
 
-An add-on left out is said in the technical log and in the **About** of the launcher, with the
+An add-on left out is said in the technical log and in the **About** of the window, with the
 reason why. `PSGPOTOOLS_NO_ADDON=1` loads none (the tests set it).
 
 The first contract, that of HGPM 0.3.0, which brings the add-ons, is **1**. It changes
@@ -237,7 +237,7 @@ HGPM with a fourth number of its own: `HGPM.Contoso` `0.3.2.1` is made for HGPM 
 version of HGPM brings a new package of the add-on.
 
 An add-on that does not take the HGPM loaded is refused **before** it is imported, with the reason
-in the technical log and in the **About** of the launcher:
+in the technical log and in the **About** of the window:
 
 - one version only, another than the one loaded: install the package of the add-on made for it;
 - a minimum version newer than the one loaded: update HGPM;

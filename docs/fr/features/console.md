@@ -73,6 +73,10 @@ appliquent SYSVOL ([durcissement](../technical/hardening.md#domain-controller)).
 
 ![Changer de contrôleur de domaine...](../assets/screenshots/83-change-dc.fr.png){ width="640" }
 
+**Magasin central (ADMX)...**, dans le même menu, crée le magasin central du domaine, ou y ajoute les
+fichiers ADMX d'autres produits et d'autres langues. La console le propose d'elle-même quand le domaine
+n'en a pas ([installation](../getting-started/installation.md#central-store-proposed)).
+
 L'onglet **État** du domaine montre, comme celui de GPMC (*État de l'infrastructure de stratégie
 de groupe*), si les contrôleurs de domaine concordent : **Détecter maintenant** lit les GPO de
 chaque contrôleur de domaine, dans son annuaire et dans son SYSVOL, et les compare à la référence,

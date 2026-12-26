@@ -49,10 +49,10 @@ tip says why), without a domain, and for a directory that cannot be written.
 
 ![The Settings window](../assets/screenshots/09-configuration-window.png)
 
-## A window of its own { #configuration-window }
+## The Configuration tool { #configuration-window }
 
-**Configuration** in the [launcher](launcher.md), or `Show-ConfigurationAvalonia`, opens the
-same window without the console of the GPOs:
+**Configuration** in the [window of HGPM](start-hgpm.md), or `Show-ConfigurationAvalonia`, shows the
+same settings without the console of the GPOs:
 
 ```powershell
 Show-ConfigurationAvalonia -Server dc.hardenbox.labo

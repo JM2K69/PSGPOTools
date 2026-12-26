@@ -47,7 +47,7 @@ fenêtre, un rapport, la barre d'état. Il le fait dans chaque processus, puisqu
 | Refused | fait pour un autre contrat, ou pour une autre version de HGPM que celle chargée (voir [Versions](#versions)) : jamais importé | elles s'ouvrent sans lui |
 | Failed | il ne peut pas être importé (une erreur), ou ne s'est pas enregistré | elles s'ouvrent sans lui |
 
-Un add-on laissé de côté est signalé dans le journal technique et dans **À propos** du lanceur,
+Un add-on laissé de côté est signalé dans le journal technique et dans **À propos** de la fenêtre,
 avec la raison. `PSGPOTOOLS_NO_ADDON=1` n'en charge aucun (les tests le posent).
 
 Le premier contrat, celui de HGPM 0.3.0, qui apporte les add-ons, est le **1**. Il change
@@ -243,7 +243,7 @@ avec un quatrième nombre à lui : `HGPM.Contoso` `0.3.2.1` est fait pour HGPM `
 nouvelle version de HGPM amène un nouveau paquet de l'add-on.
 
 Un add-on qui ne prend pas le HGPM chargé est refusé **avant** d'être importé, avec la raison dans
-le journal technique et dans **À propos** du lanceur :
+le journal technique et dans **À propos** de la fenêtre :
 
 - une seule version, autre que celle chargée : installez le paquet de l'add-on fait pour elle ;
 - une version minimale plus récente que celle chargée : mettez HGPM à jour ;

@@ -7,8 +7,8 @@ stratégies de mot de passe, le DNS, le DHCP et les sites. Il fonctionne sous **
 aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 
 !!! info "Un produit de la communauté Hardenad"
-    HGPM est un produit de la communauté [Hardenad](https://hardenad.net/). **À propos**, dans le
-    [lanceur](features/launcher.md#a-propos) (`Start-HGPM`), donne la version du module installée
+    HGPM est un produit de la communauté [Hardenad](https://hardenad.net/). **À propos**, dans la
+    [fenêtre HGPM](features/start-hgpm.md#a-propos), donne la version du module installée
     et mène à [hardenad.net](https://hardenad.net/).
 
 === "Samba AD (Linux)"
@@ -23,11 +23,18 @@ aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 
 <div class="grid cards" markdown>
 
-- **Le lanceur**
+- **Une seule fenêtre**
 
-    `Start-HGPM` : les outils de HGPM par groupe, une recherche pour en ouvrir un en quelques lettres,
-    la langue et le thème choisis pour tous.
-    [Le lanceur](features/launcher.md)
+    `Start-HGPM` : tous les outils du module dans une fenêtre, dans la même langue, le même thème et
+    sur le même domaine.
+    [La fenêtre HGPM](features/start-hgpm.md)
+
+- **Les commandes de Microsoft**
+
+    `Get-GPO`, `New-GPO`, `Get-ADUser`, `New-ADUser`... : les commandes des modules GroupPolicy et
+    ActiveDirectory, avec leurs noms et leurs paramètres, pour Samba AD et Active Directory, depuis
+    Windows et Linux.
+    [GroupPolicy](reference/compatibility-grouppolicy.md), [ActiveDirectory](reference/compatibility-activedirectory.md)
 
 - **Vue Group Policy Management**
 
@@ -123,7 +130,7 @@ aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 ## Par où commencer
 
 1. [Installer le module](getting-started/installation.md) et ce qu'il demande sur votre plateforme.
-2. [Ouvrir le lanceur](getting-started/first-steps.md) et ouvrir un outil sur votre domaine.
+2. [Ouvrir HGPM](getting-started/first-steps.md) sur votre domaine.
 3. Suivre un [workflow](workflows/index.md) : créer et lier une GPO, la sauvegarder et la
    restaurer, faire approuver les GPO des techniciens Tier 1.
 

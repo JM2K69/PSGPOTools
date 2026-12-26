@@ -1,6 +1,6 @@
 # Users and Computers
 
-`Show-UsersAndComputersAvalonia` (or **Users and Computers** in the launcher, `Start-HGPM`) opens the
+`Show-UsersAndComputersAvalonia` (or **Users and computers** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the
 console of the users and computers of a domain, as Active Directory Users and Computers (dsa.msc):
 the tree of the domain on the left, the containers and objects of the selected container on the
 right. It works with Samba AD and Active Directory, from Windows and Linux, over LDAP.

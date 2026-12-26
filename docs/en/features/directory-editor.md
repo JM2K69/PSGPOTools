@@ -1,6 +1,6 @@
 # Directory Editor
 
-`Show-DirectoryEditorAvalonia` (or **Directory Editor** in the launcher, `Start-HGPM`) opens the
+`Show-DirectoryEditorAvalonia` (or **AD Editor** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the
 equivalent of **ADSI Edit** (adsiedit.msc): every entry of the forest and its attributes, in every
 naming context, read and written over LDAP, for Windows and Samba AD forests alike, from Windows or
 Linux.

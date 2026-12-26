@@ -1,6 +1,6 @@
 # Créateur de filtres WMI
 
-`Show-WmiFilterCreatorAvalonia` (ou **Créateur de filtres WMI** dans le lanceur, `Start-HGPM`) écrit les
+`Show-WmiFilterCreatorAvalonia` (ou **Créateur de filtres WMI** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) écrit les
 filtres WMI des GPO : à partir de requêtes prêtes à l'emploi ou d'un générateur de requête, chaque
 requête vérifiée à la saisie, le filtre testé sur l'ordinateur, puis exporté en fichier `.mof` au
 format de la GPMC ou créé dans le domaine. Écrire, vérifier et exporter un filtre ne demande aucun

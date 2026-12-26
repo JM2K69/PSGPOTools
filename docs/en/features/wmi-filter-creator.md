@@ -1,6 +1,6 @@
 # WMI filter creator
 
-`Show-WmiFilterCreatorAvalonia` (or **WMI Filter Creator** in the launcher, `Start-HGPM`) writes the WMI
+`Show-WmiFilterCreatorAvalonia` (or **WMI Filter Creator** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) writes the WMI
 filters of the GPOs: from ready-made queries or a query builder, each query checked as it is
 typed, the filter tested on the computer, then exported to a `.mof` file in the format of GPMC or
 created in the domain. It needs no domain to write, check and export a filter, on Windows as on

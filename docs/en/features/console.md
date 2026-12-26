@@ -71,6 +71,10 @@ not the PDC emulator. The details of a GPO show its versions in the directory an
 
 ![Change Domain Controller...](../assets/screenshots/83-change-dc.png){ width="640" }
 
+**Central Store (ADMX)...**, in the same menu, creates the central store of the domain, or adds to it the
+ADMX files of other products and languages. The console proposes it by itself when the domain has none
+([installation](../getting-started/installation.md#central-store-proposed)).
+
 The **Status** tab of the domain shows, as the one of GPMC (*Group Policy Infrastructure Status*),
 whether the domain controllers agree: **Detect Now** reads the GPOs of each domain controller, in
 its directory and in its SYSVOL, and compares them to the baseline, the domain controller the

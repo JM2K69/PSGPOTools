@@ -75,7 +75,9 @@ Ensuite, pour que rien ne soit jamais cherché sur internet :
 
 Les fichiers ADMX viennent du magasin central du domaine, ou de `%windir%\PolicyDefinitions` ;
 sous Linux, du paquet de Microsoft copié avec le module : `Install-PSGPOAdmx -MsiPath` l'installe,
-vérifié comme un téléchargement ([Installation](installation.md#les-fichiers-admx)).
+vérifié comme un téléchargement ([Installation](installation.md#les-fichiers-admx)). La fenêtre qui
+[propose le magasin central](installation.md#central-store-proposed) télécharge ses fichiers : sans
+internet, créez plutôt le magasin avec `Install-PSGPOAdmx -CentralStore -MsiPath`.
 
 ## Le runtime est vérifié à chaque fois
 

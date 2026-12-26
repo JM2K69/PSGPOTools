@@ -9,8 +9,8 @@ sont lus tels quels, et les fichiers qu'écrit HGPM s'ouvrent dans Policy Analyz
 
 ## La fenêtre
 
-`Show-PolicyAnalyzerAvalonia` ouvre Policy Analyzer dans une fenêtre à part, comme le fait
-**Policy Analyzer** dans le lanceur (`Start-HGPM`). Il n'a pas besoin de domaine : les GPO du
+**Policy Analyzer** est une page de l'outil Stratégies de groupe, dans la
+[fenêtre HGPM](start-hgpm.md) ; `Show-PolicyAnalyzerAvalonia` ouvre la fenêtre dessus. Il n'a pas besoin de domaine : les GPO du
 domaine sont lues la première fois qu'elles sont demandées (`-Server`, sinon le domaine de
 l'ordinateur). Les paramètres sont nommés avec les fichiers ADMX chargés, sinon ceux du magasin
 central ou de `%windir%\PolicyDefinitions` (`-PolicyDefinitions` ailleurs) ; sans eux, une valeur

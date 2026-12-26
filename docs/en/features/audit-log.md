@@ -1,6 +1,6 @@
 # Audit log
 
-`Show-AuditLogAvalonia` (or **Audit Log** in the launcher, `Start-HGPM`) shows the audit log of HGPM:
+`Show-AuditLogAvalonia` (or **Audit Log** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) shows the audit log of HGPM:
 each change the domain accepted, from a console or a command, newest first. Who, when, from which
 computer, on which domain controller, what and on which GPO, OU or setting. It needs no right on the
 domain: only the read of the folder of the log.

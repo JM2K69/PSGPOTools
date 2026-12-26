@@ -1,20 +1,22 @@
 # First steps
 
-## Start with the launcher
+## Open HGPM
 
 ```powershell
 Import-Module HGPM
 Start-HGPM
 ```
 
-[The launcher](../features/launcher.md) has the tools of HGPM by group: the Group Policies (Group
-Policy Management, Policy Analyzer, WMI Filter Creator), the directory (Users and Computers,
-Delegation and Roles, Password Settings, Directory Editor), the network (DNS Manager, DHCP, Sites and
-Services), the Audit Log and the Configuration. A click opens the tool on the domain of the computer,
-in the language of the launcher; its search finds a tool in a few letters. Each tool is also a
-command, which takes the parameters the launcher does not give, as below.
+[The window of HGPM](../features/start-hgpm.md) has every tool of the module, in the navigation bar on
+its left: the Group Policy (the GPOs, the WMI filters, Policy Analyzer), the users and computers, the
+passwords, the delegation, the DNS, the DHCP, the sites, the AD editor, the audit log and the
+configuration. All of them work on the domain of the computer, in the language and the theme chosen in
+the header.
 
-![The launcher](../assets/screenshots/56-launcher.png)
+![The window of HGPM](../assets/screenshots/158-window.png)
+
+Each tool is also a command, which opens the same window on it and takes the parameters `Start-HGPM`
+does not have, as below.
 
 ## Open the console on your domain
 
@@ -39,9 +41,10 @@ says why. When no domain is found at all, it shows a sample directory under a
 
 ## The administrative templates
 
-The policy editor needs the ADMX and ADML files. The first time, when no central store of the
-domain is found, a window asks for the `PolicyDefinitions` folder (the local one on Windows, a copy
-or the central store of SYSVOL on Linux) and the language of its ADML files, detected from the
+The policy editor needs the ADMX and ADML files. When the domain has no central store and your account
+administers it, a window [proposes to create it](installation.md#central-store-proposed), with the files
+of Windows and of the products you choose. Otherwise, the first time, a window asks for the
+`PolicyDefinitions` folder (the local one on Windows, a copy or the central store of SYSVOL on Linux) and the language of its ADML files, detected from the
 names of its language folders; the choice is remembered, and asked for again after a load that
 failed. After that, the console opens at once and reads them the first time it needs them (the
 editor, the **Settings** and **History** tabs, a report), under a banner: a few seconds once, then

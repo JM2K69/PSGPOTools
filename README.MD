@@ -42,9 +42,13 @@ It was named PSGPOTools: the module is published on the PowerShell Gallery as `H
   of the directory and its attributes, as ADSI Edit.
 - **Audit log**: what the consoles and the commands changed in the domain, who, when and from where.
 
-`Start-HGPM` opens the launcher: the consoles by group, and a search.
+- **The commands of Microsoft**: those of the GroupPolicy module and 77 of the ActiveDirectory module
+  (`Get-GPO`, `New-GPO`, `Get-ADUser`, `New-ADUser`...), with their names and their parameters, for Samba
+  AD and Active Directory, from Windows and Linux.
 
-![The launcher](docs/assets/screenshots/56-launcher.png)
+`Start-HGPM` opens every tool in one window, on the same domain, in the same language and theme.
+
+![The window of HGPM](docs/assets/screenshots/158-window.png)
 
 Everything the console does is also a PowerShell command (`Get-PSGPODirectory`, `New-PSGPO`,
 `Backup-PSGPO`, `Approve-PSGPO`, `New-PSGPOUser`, `Get-PSGPODnsRecord`...): see the
@@ -56,7 +60,7 @@ PowerShell **7.4 or later**, on Windows or Linux. From the PowerShell Gallery:
 
 ```powershell
 Install-PSResource -Name HGPM -Scope CurrentUser
-Start-HGPM                          # the launcher: every console, by group
+Start-HGPM                          # every tool, in one window
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 
@@ -67,7 +71,7 @@ git clone https://github.com/JM2K69/PSGPOTools.git
 cd PSGPOTools
 pwsh -File CI/03_Build.ps1          # builds HGPM/HGPM.psm1 from Code/
 Import-Module ./HGPM/HGPM.psd1
-Start-HGPM                          # the launcher: every console, by group
+Start-HGPM                          # every tool, in one window
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 

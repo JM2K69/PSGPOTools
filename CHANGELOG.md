@@ -1,5 +1,51 @@
 # HGPM Release History
 
+## 0.4.1
+
+### Added
+
+* The commands of the **GroupPolicy** module of Microsoft, its 26 commands and its 2 aliases, with their names, their parameters and their objects: `Get-GPO`, `New-GPO`, `Import-GPO`, `Backup-GPO` (in the format of GPMC), `Set-GPLink`, `Set-GPPermission`, `Set-GPRegistryValue`, `Get-GPOReport`... A script written for that module runs with HGPM, on Windows and Linux, against Active Directory and Samba AD ([what differs](https://jm2k69.github.io/PSGPOTools/en/reference/compatibility-grouppolicy/))
+
+* 77 commands of the **ActiveDirectory** module of Microsoft, over LDAP and never ADWS, with the language of its `-Filter`: `Get-ADUser`, `New-ADUser`, `Set-ADGroup`, `Get-ADDomain`, `New-ADFineGrainedPasswordPolicy`, `Get-ADReplicationSite`... ([what differs, and the commands that are not written](https://jm2k69.github.io/PSGPOTools/en/reference/compatibility-activedirectory/)). When the modules of Microsoft are loaded in the same session, `ActiveDirectory\Get-ADUser` and `HGPM\Get-ADUser` say which one to run
+
+* `Start-HGPM` opens **one window for every tool**: Group Policy (the GPOs, the WMI filters, Policy Analyzer), the users and computers, the passwords, the delegation, the DNS, the DHCP, the sites, the editor of the directory, the audit log and the configuration, in a navigation bar. A tool is opened once and keeps what is done in it when another one is shown; the language, the theme and the status bar are those of the window; Ctrl+1 to Ctrl+0 show the tools; a button hides their names and keeps their icons; `-View` chooses the first one, `-Server`, `-Credential` and `-UseSsl` the domain. The command of a tool (`Show-GPOManagerAvalonia`, `Show-UsersAndComputersAvalonia`, `Show-DnsManagerAvalonia`...) opens this same window on it, with its own parameters ([the window](https://jm2k69.github.io/PSGPOTools/en/features/start-hgpm/))
+
+* The central store of the ADMX files from the console: when the domain has none, the Group Policy tool offers to create it and to download the files of Windows, and those of Office, Edge, Chrome, Firefox and Adobe that are chosen, from their publishers (each file checked against its SHA-256). **Later** and **Do not propose it again for this domain** leave the domain as it is; **Central Store (ADMX)...** opens it again
+
+* The console of the GPOs opens without any ADMX file, and says what is missing
+
+### Changed
+
+* `Start-HGPM` no longer opens a launcher that started each console in a process of its own, and a console no longer has a window of its own
+
+### Fixed
+
+* The configuration of a domain keeps what a console does not show and what another one wrote since it was read: the settings of the add-ons and those of a newer version were lost when the module had read another directory since, and a window wrote back every setting it had read when it opened. The windows and the commands write what they change, over what the domain has at that moment
+
+* One role of delegation, or one DHCP server, stays a list once the configuration is saved: the next role could not be created
+
+* `Install-PSGPOAdmx -CentralStore` and `Install-PSGPOProductAdmx -CentralStore` create the store in one go, written aside then renamed once whole: a copy that failed left a part of a store, which GPMC then used on every computer. On Windows, a central store that cannot be read is an error, no longer a domain without one. A download whose server stops answering ends with an error
+
+* A name or a text with a `;` in a Registry.pol is read back as it was written: the GPO could not be read any more
+
+* An import keeps the comment of the GPO when the backup has none: it was emptied
+
+* A migration table written again in UTF-8 that still declares utf-16 is read: it was refused
+
+* `Set-PSGPOObject -Add` works on an attribute without a value, and the name of a group may have 256 characters, no longer 20
+
+* The previews of `-WhatIf` say everything: names were lost in some of them, and `Import-PSGPO -WhatIf` accepted a folder that holds the backups of several GPOs
+
+* A password the policy of the domain refuses is said to be so on Samba 4.25, which answers `UnwillingToPerform`: the message blamed the encryption of the connection
+
+* On a Samba domain controller whose computer has another DNS domain than Active Directory, or another name than the one given to `samba-tool domain provision`, the commands and the consoles without `-Server` find the domain
+
+* The window of the GPO console stays open until a backup, a copy of a GPO or a change of a Starter GPO is done: closed, it stopped them half-way
+
+* A button of the GPO console grows with its text: in French, `Delete GPO` was cut
+
+* The dot of the version in the status bar stays green or orange once the console of the GPOs was opened: it turned grey
+
 ## 0.4.0
 
 ### Added

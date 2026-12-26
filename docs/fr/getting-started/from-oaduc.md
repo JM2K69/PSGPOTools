@@ -2,7 +2,7 @@
 
 OADUC (Open Active Directory Users and Computers) était un module à part, dérivé de HGPM pour les objets
 d'un domaine. Il fait maintenant partie de HGPM : ses consoles sont dans
-[le lanceur](../features/launcher.md), ses commandes à côté de celles des GPO. OADUC n'est plus développé
+[la fenêtre HGPM](../features/start-hgpm.md), ses commandes à côté de celles des GPO. OADUC n'est plus développé
 à part.
 
 ## Installer HGPM

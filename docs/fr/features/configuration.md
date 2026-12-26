@@ -53,10 +53,10 @@ info-bulle dit pourquoi), sans domaine, et pour un annuaire qu'on ne peut pas é
 
 ![La fenêtre Settings](../assets/screenshots/09-configuration-window.fr.png)
 
-## Une fenêtre à elle { #fenetre-configuration }
+## L'outil Configuration { #fenetre-configuration }
 
-**Configuration** dans le [lanceur](launcher.md), ou `Show-ConfigurationAvalonia`, ouvre la même
-fenêtre sans la console des GPO :
+**Configuration** dans la [fenêtre HGPM](start-hgpm.md), ou `Show-ConfigurationAvalonia`, montre les
+mêmes paramètres sans la console des GPO :
 
 ```powershell
 Show-ConfigurationAvalonia -Server dc.hardenbox.labo

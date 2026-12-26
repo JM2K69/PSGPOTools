@@ -8,7 +8,7 @@ Directory** domains alike.
 
 !!! info "A product of the Hardenad community"
     HGPM is a product of the [Hardenad](https://hardenad.net/) community. **About**, in the
-    [launcher](features/launcher.md#about) (`Start-HGPM`), gives the version of the module installed
+    [window of HGPM](features/start-hgpm.md#about), gives the version of the module installed
     and links to [hardenad.net](https://hardenad.net/).
 
 === "Samba AD (Linux)"
@@ -23,11 +23,18 @@ Directory** domains alike.
 
 <div class="grid cards" markdown>
 
-- **The launcher**
+- **One window**
 
-    `Start-HGPM`: the tools of HGPM by group, a search to open one in a few letters, the language and
-    the theme chosen for all of them.
-    [The launcher](features/launcher.md)
+    `Start-HGPM`: every tool of the module in one window, in the same language, the same theme and on
+    the same domain.
+    [The HGPM window](features/start-hgpm.md)
+
+- **The commands of Microsoft**
+
+    `Get-GPO`, `New-GPO`, `Get-ADUser`, `New-ADUser`...: the commands of the GroupPolicy and
+    ActiveDirectory modules, with their names and their parameters, for Samba AD and Active Directory,
+    from Windows and Linux.
+    [GroupPolicy](reference/compatibility-grouppolicy.md), [ActiveDirectory](reference/compatibility-activedirectory.md)
 
 - **Group Policy Management view**
 
@@ -121,7 +128,7 @@ Directory** domains alike.
 ## Where to start
 
 1. [Install the module](getting-started/installation.md) and what it needs on your platform.
-2. [Start the launcher](getting-started/first-steps.md) and open a tool on your domain.
+2. [Open HGPM](getting-started/first-steps.md) on your domain.
 3. Follow a [workflow](workflows/index.md): create and link a GPO, back it up and restore it,
    approve the GPOs of the Tier 1 technicians.
 

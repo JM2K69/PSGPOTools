@@ -1,6 +1,6 @@
 # Éditeur de l'annuaire
 
-`Show-DirectoryEditorAvalonia` (ou **Éditeur de l'annuaire** dans le lanceur, `Start-HGPM`) ouvre
+`Show-DirectoryEditorAvalonia` (ou **Éditeur AD** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre
 l'équivalent d'**ADSI Edit** (adsiedit.msc) : chaque entrée de la forêt et ses attributs, dans chaque
 contexte de nommage, lus et écrits en LDAP, pour les forêts Windows et Samba AD de la même façon,
 depuis Windows ou Linux.

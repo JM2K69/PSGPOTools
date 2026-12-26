@@ -62,12 +62,13 @@ d'Avalonia.
 ## Les fichiers ADMX
 
 Le module n'embarque pas de fichiers ADMX : la console lit ceux du magasin central du domaine
-(`\domaine\SYSVOL\domaine\Policies\PolicyDefinitions`), de Windows (`%windir%\PolicyDefinitions`)
-ou du SYSVOL d'un contrôleur de domaine Samba, sinon demande un dossier. Comme GPMC, elle prend
-le magasin central du domaine qu'elle montre dès qu'il a des fichiers ADMX (sous Linux, par le
-partage SYSVOL monté, sinon copié par SMB : [le magasin central sous Linux](#central-store-linux)) ; un dossier choisi
-dans sa fenêtre est lu quand il n'y a pas de magasin central. **Modèles d'administration**, dans
-l'arborescence de l'éditeur, dit d'où ils viennent : son dossier est bleu quand ils viennent du
+(`\\domaine\SYSVOL\domaine\Policies\PolicyDefinitions`), de Windows (`%windir%\PolicyDefinitions`)
+ou du SYSVOL d'un contrôleur de domaine Samba, sinon demande un dossier. Quand le domaine n'a pas de
+magasin central, elle [propose de le créer](#central-store-proposed) à un administrateur du domaine.
+Comme GPMC, elle prend le magasin central du domaine qu'elle montre dès qu'il a des fichiers ADMX (sous
+Linux, par le partage SYSVOL monté, sinon copié par SMB :
+[le magasin central sous Linux](#central-store-linux)) ; un dossier choisi dans sa fenêtre est lu quand
+il n'y a pas de magasin central. **Modèles d'administration**, dans l'arborescence de l'éditeur, dit d'où ils viennent : son dossier est bleu quand ils viennent du
 magasin central, et son info-bulle et ses détails donnent le dossier. `Initialize-PSGPOAdmx` sans
 `-Path` prend aussi le magasin central. Les fichiers d'un dossier
 sont analysés une fois, puis lus dans un cache de l'utilisateur tant qu'ils gardent leurs noms,
@@ -99,6 +100,42 @@ les consoles du domaine les lisent alors. Les fichiers ADMX déjà présents son
 nom remplacés ; s'il y en a déjà, ajoutez `-Force`. Un ordinateur sans internet : téléchargez le
 paquet sur un autre (la page de Microsoft est dans l'erreur d'un téléchargement qui échoue) et
 donnez-le avec `-MsiPath` ; il est vérifié comme un téléchargement.
+
+### Le magasin central proposé par la console { #central-store-proposed }
+
+Quand Gestion de stratégie de groupe s'ouvre sur un domaine qui n'a pas de magasin central, et que votre
+compte administre le domaine, une fenêtre propose de le créer, même quand un dossier de fichiers ADMX a
+déjà été choisi sur cet ordinateur : HGPM et GPMC modifient alors les GPO avec les mêmes modèles, sur
+tous les ordinateurs du domaine.
+
+![La fenêtre qui propose le magasin central](../assets/screenshots/161-central-store-proposed.fr.png){ width="640" }
+
+- **Fichiers ADMX à télécharger** : ceux de Windows, toujours, et ceux des produits que vous cochez
+  (Office, Firefox, Adobe, Edge, Chrome, Google Update), avec la taille de chaque paquet. Ils viennent
+  de leurs éditeurs, et sont vérifiés avec le SHA-256 que HGPM en connaît
+  ([autres produits](#product-admx)).
+- **Langues** : l'anglais, toujours ; celles de l'interface et de la session sont cochées au départ.
+- **Créer le magasin central** télécharge les fichiers et les écrit dans SYSVOL, une ligne par produit.
+  La console reste utilisable pendant ce temps, et lit le magasin dès qu'il est prêt. Un nouveau
+  magasin est écrit à côté, puis prend son nom une fois complet : une copie en échec ne laisse pas un
+  morceau de magasin. Un produit en échec dit pourquoi, et **Réessayer** fait ce qui reste. **Annuler**
+  arrête un téléchargement ; les fichiers en cours d'écriture dans SYSVOL sont terminés d'abord, et
+  HGPM reste ouvert jusque-là.
+- **Utiliser les fichiers ADMX d'un dossier...** prend plutôt un dossier `PolicyDefinitions`, pour cet
+  ordinateur seulement.
+- **Plus tard** ferme la fenêtre : elle revient à la session PowerShell suivante, sauf si
+  **Ne plus le proposer pour ce domaine** est coché. La console prend le dossier choisi la dernière
+  fois, sinon sous Windows, comme GPMC, celui de l'ordinateur (`%windir%\PolicyDefinitions`). Sans
+  aucun fichier ADMX, elle s'ouvre quand même : les paramètres que les modèles décrivent s'affichent
+  comme des valeurs de Registre et ne peuvent pas être modifiés, et un bandeau le dit, avec un bouton
+  vers le magasin ou vers un dossier.
+
+**Magasin central (ADMX)...**, dans le menu du domaine (clic droit), ouvre la même fenêtre à tout
+moment : elle crée le magasin, ou y ajoute les fichiers d'autres produits et d'autres langues. Les
+fichiers de même nom sont remplacés, les autres gardés. Les commandes font de même, depuis un script ou
+sans internet : `Install-PSGPOAdmx -CentralStore`, ci-dessus, et
+`Install-PSGPOProductAdmx -CentralStore`, ci-dessous. Sous Linux, les paquets demandent `msitools`
+(Windows) et `cabextract` (Office, Edge), et l'écriture `smbclient` ([Linux](#linux)).
 
 ### Les fichiers ADMX d'autres produits { #product-admx }
 
@@ -232,8 +269,8 @@ fichiers (Windows en en-US et fr-FR) prend 3 secondes environ, chaque démarrage
 
 ### Le cache des fichiers ADMX { #admx-cache }
 
-Analyser un dossier `PolicyDefinitions` prend quelques secondes, et chaque console du lanceur
-s'ouvre dans un processus à elle : ce qu'un chargement lit est gardé dans un cache de
+Analyser un dossier `PolicyDefinitions` prend quelques secondes, dans chaque session
+PowerShell qui a besoin des stratégies : ce qu'un chargement lit est gardé dans un cache de
 l'utilisateur, un fichier par dossier et par langue (`%LOCALAPPDATA%\PSGPOTools\Admx` sous
 Windows ; `$XDG_CACHE_HOME/PSGPOTools/Admx`, sinon `~/.cache/PSGPOTools/Admx` ailleurs).
 

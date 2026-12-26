@@ -9,8 +9,8 @@ writes open in Policy Analyzer.
 
 ## The window
 
-`Show-PolicyAnalyzerAvalonia` opens Policy Analyzer in a window of its own, as **Policy
-Analyzer** in the launcher (`Start-HGPM`) does. It needs no domain: the GPOs of the domain are
+**Policy Analyzer** is a page of the Group Policy tool, in the [window of HGPM](start-hgpm.md);
+`Show-PolicyAnalyzerAvalonia` opens the window on it. It needs no domain: the GPOs of the domain are
 read the first time they are asked for (`-Server`, else the domain of the computer). The settings
 are named with the ADMX files loaded, else those of the central store or of
 `%windir%\PolicyDefinitions` (`-PolicyDefinitions` elsewhere); without them, a registry value is

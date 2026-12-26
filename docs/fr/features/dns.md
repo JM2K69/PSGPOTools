@@ -1,6 +1,6 @@
 # Gestionnaire DNS
 
-`Show-DnsManagerAvalonia` (ou **Gestionnaire DNS** dans le lanceur, `Start-HGPM`) ouvre la console du
+`Show-DnsManagerAvalonia` (ou **DNS** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre la console du
 **DNS** du domaine, comme le *Gestionnaire DNS* de Windows (dnsmgmt.msc) : les zones intégrées à
 Active Directory et leurs enregistrements, lus et écrits en LDAP, pour les domaines Windows et Samba
 AD de la même façon, depuis Windows ou Linux.

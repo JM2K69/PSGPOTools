@@ -58,15 +58,15 @@ The commands that do not open a window (backups, drift, approval...) never need 
 ## The ADMX files
 
 The module does not ship ADMX files: the console reads those of the central store of the domain
-(`\domain\SYSVOL\domain\Policies\PolicyDefinitions`), of Windows (`%windir%\PolicyDefinitions`)
-or of the SYSVOL of a Samba domain controller, else asks for a folder. As GPMC, it takes the
-central store of the domain it shows whenever it holds ADMX files (on Linux, through the SYSVOL
-share mounted, else copied through SMB: [the central store on Linux](#central-store-linux)); a folder chosen in its window
-is read when there is no central store. **Administrative Templates** in the tree of the editor
-says where they come from: its folder is blue when they come from the central store, and its
-tooltip and its details give the folder. `Initialize-PSGPOAdmx` without `-Path` takes the central
-store too. The files of a folder are parsed once, then read
-from a cache of the user while they keep their names, sizes and dates (`%LOCALAPPDATA%\PSGPOTools\Admx`
+(`\\domain\SYSVOL\domain\Policies\PolicyDefinitions`), of Windows (`%windir%\PolicyDefinitions`)
+or of the SYSVOL of a Samba domain controller, else asks for a folder. When the domain has no central
+store, it [proposes to create it](#central-store-proposed) to an administrator of the domain. As GPMC,
+it takes the central store of the domain it shows whenever it holds ADMX files (on Linux, through the
+SYSVOL share mounted, else copied through SMB: [the central store on Linux](#central-store-linux)); a
+folder chosen in its window is read when there is no central store. **Administrative Templates** in the
+tree of the editor says where they come from: its folder is blue when they come from the central store,
+and its tooltip and its details give the folder. `Initialize-PSGPOAdmx` without `-Path` takes the central
+store too. The files of a folder are parsed once, then read from a cache of the user while they keep their names, sizes and dates (`%LOCALAPPDATA%\PSGPOTools\Admx`
 on Windows; `$XDG_CACHE_HOME/PSGPOTools/Admx`, else `~/.cache/PSGPOTools/Admx` elsewhere;
 `-NoCache` parses them). Where there are none (a
 Linux computer, a domain without a central store), `Install-PSGPOAdmx` installs those of Windows
@@ -95,6 +95,38 @@ console of the domain then reads them. The ADMX files already there are kept, th
 name replaced; with files already there, give `-Force`. A computer without internet: download the
 package on another one (the page of Microsoft is in the error of a failed download) and give it
 with `-MsiPath`; it is checked as a download is.
+
+### The central store proposed by the console { #central-store-proposed }
+
+When Group Policy Management opens on a domain that has no central store, and your account administers
+the domain, a window proposes to create it, even when a folder of ADMX files was chosen before on this
+computer: HGPM and GPMC then edit the GPOs with the same templates, on every computer of the domain.
+
+![The window that proposes the central store](../assets/screenshots/161-central-store-proposed.png){ width="640" }
+
+- **ADMX files to download**: those of Windows, always, and those of the products you check (Office,
+  Firefox, Adobe, Edge, Chrome, Google Update), with the size of each package. They come from their
+  publishers, and are checked against the SHA-256 HGPM has for them.
+- **Languages**: English, always; those of the interface and of the session are checked at first.
+- **Create the Central Store** downloads the files and writes them in SYSVOL, one line for each
+  product. The console can be used meanwhile, and reads the store as soon as it is ready. A new store
+  is written aside, then takes its name once it is whole: a copy that fails leaves no part of a store.
+  A product that fails says why, and **Try again** does what is left. **Cancel** stops a download;
+  files being written in SYSVOL are finished first, and HGPM stays open until then.
+- **Use the ADMX files of a folder...** takes a `PolicyDefinitions` folder instead, for this computer
+  only.
+- **Later** closes the window: it comes back at the next PowerShell session, unless
+  **Do not propose it again for this domain** is checked. The console uses the folder chosen the last
+  time, else on Windows, as GPMC, the one of the computer (`%windir%\PolicyDefinitions`). Without any
+  ADMX file, it opens all the same: the settings the templates describe show as registry values and
+  cannot be edited, and a banner says so, with a button to the store or to a folder.
+
+**Central Store (ADMX)...**, in the menu of the domain (right click), opens the same window at any
+time: it creates the store, or adds to it the files of other products and languages. The files of the
+same name are replaced, the others are kept. The commands do the same, from a script or without
+internet: `Install-PSGPOAdmx -CentralStore`, above, and `Install-PSGPOProductAdmx -CentralStore`,
+below. On Linux, the packages need `msitools` (Windows) and `cabextract` (Office, Edge), and the write
+`smbclient` ([Linux](#linux)).
 
 ### The ADMX files of other products { #product-admx }
 
@@ -226,8 +258,8 @@ fr-FR) takes about 3 seconds, each start after it half a second.
 
 ### The cache of the ADMX files { #admx-cache }
 
-Parsing a `PolicyDefinitions` folder takes a few seconds, and each console of the launcher opens in
-a process of its own: what a load reads is kept in a cache of the user, one file for each folder
+Parsing a `PolicyDefinitions` folder takes a few seconds, in each PowerShell
+session that needs the policies: what a load reads is kept in a cache of the user, one file for each folder
 and language (`%LOCALAPPDATA%\PSGPOTools\Admx` on Windows; `$XDG_CACHE_HOME/PSGPOTools/Admx`, else
 `~/.cache/PSGPOTools/Admx` elsewhere).
 
