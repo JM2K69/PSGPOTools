@@ -12,7 +12,7 @@ Get-GPInheritance [-Target] <string> [-Domain <string>] [-Server <string>] [<Com
 
 ## Description
 
-Same name, parameters and output as Get-GPInheritance of the GroupPolicy module of Microsoft: Name, ContainerType, Path, GpoInheritanceBlocked, GpoLinks (the links of the target, by link order) and InheritedGpoLinks (all the enabled links that apply there, its own ones too, the highest precedence first: their Order is this precedence). As with Microsoft's command the links of the sites are not in it. GpoInheritanceBlocked, and Enabled and Enforced of a link, may be set: the domain is changed.
+Same name, parameters and output as Get-GPInheritance of the GroupPolicy module of Microsoft: Name, ContainerType, Path, GpoInheritanceBlocked, GpoLinks (the links of the target, by link order) and InheritedGpoLinks (all the enabled links that apply there, its own ones too, the highest precedence first). As with Microsoft's command, Order is the link order of a GPO where it is linked, not its precedence, and the links of the sites are not in it. GpoInheritanceBlocked, and Enabled and Enforced of a link, may be set: the domain is changed.
 
 What differs: a site is accepted too, with its own links.
 
@@ -53,7 +53,7 @@ Get-GPInheritance -Target 'OU=Servers,DC=contoso,DC=com'
 ### Example 2
 
 ```powershell
-(Get-GPInheritance -Target 'OU=Servers,DC=contoso,DC=com').InheritedGpoLinks | Format-Table Order, DisplayName, Enforced, Target
+(Get-GPInheritance -Target 'OU=Servers,DC=contoso,DC=com').InheritedGpoLinks | Format-Table DisplayName, Enforced, Target, Order
 ```
 
 The GPOs that apply to an organizational unit, the one that wins first.

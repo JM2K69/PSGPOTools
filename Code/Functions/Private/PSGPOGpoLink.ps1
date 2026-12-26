@@ -102,25 +102,24 @@ function Add-PSGPOGpoLink {
     $link
 }
 
-# The object of New-GPLink for a link of HGPM; $Order in place of its link order.
+# The object of New-GPLink for a link of HGPM.
 function ConvertTo-PSGPOGpoLink {
     [CmdletBinding()]
     [OutputType('PSGPOGpoLink')]
     param(
         [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsSom]$Som,
-        [Parameter(Mandatory)] [GPOToolsGpoLink]$Link,
-        [int]$Order = 0
+        [Parameter(Mandatory)] [GPOToolsGpoLink]$Link
     )
 
     $object = [PSGPOGpoLink]::new($Directory, $Som, $Link)
-    if ($Order) { $object.Order = $Order }
     $object.PSObject.TypeNames.Insert(1, 'Microsoft.GroupPolicy.GpoLink')
     $object
 }
 
 # The object of Get-GPInheritance for a scope: its links by link order, and what applies there by
-# precedence. As Microsoft, the inherited links have neither the disabled links nor those of the sites.
+# precedence. As Microsoft, the inherited links have neither the disabled links nor those of the sites,
+# and each keeps its link order where it is linked: its place in the list is its precedence.
 function ConvertTo-PSGPOSom {
     [CmdletBinding()]
     [OutputType('PSGPOSom')]
@@ -134,7 +133,7 @@ function ConvertTo-PSGPOSom {
     $object.InheritedGpoLinks = @(
         foreach ($row in @(Get-PSGPOSomPrecedence -Som $Som -IncludeDisabledGpo)) {
             $link = @($row.Som.Links | Where-Object { [object]::ReferenceEquals($_.Gpo, $row.Gpo) -and $_.Enabled })[0]
-            ConvertTo-PSGPOGpoLink -Directory $Directory -Som $row.Som -Link $link -Order $row.Precedence
+            ConvertTo-PSGPOGpoLink -Directory $Directory -Som $row.Som -Link $link
         }
     )
     $object.PSObject.TypeNames.Insert(1, 'Microsoft.GroupPolicy.Som')

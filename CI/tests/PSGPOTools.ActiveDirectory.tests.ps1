@@ -626,6 +626,20 @@ InModuleScope -ModuleName HGPM {
             (Get-ADUser -Identity amartin -Properties AccountExpirationDate).AccountExpirationDate | Should -BeNullOrEmpty
         }
 
+        It 'Denies the change of the password in place of allowing it, and allows it again' {
+            $Read = {
+                $Security = $Sample.ReadSecurityDescriptor((Get-ADUser -Identity amartin).DistinguishedName)
+                $Aces = $Security.Dacl | Where-Object { $_.ObjectType -eq [guid]'ab721a53-1e2f-11d0-9819-00aa0040529b' -and $_.Sid -in 'S-1-1-0', 'S-1-5-10' }
+                @($Aces | ForEach-Object { "$(if ($_.IsDeny()) { 'deny' } else { 'allow' }) $($_.Sid)" } | Sort-Object)
+            }
+            Set-ADUser -Identity amartin -CannotChangePassword $true
+            & $Read | Should -Be @('deny S-1-1-0', 'deny S-1-5-10')
+            Set-ADUser -Identity amartin -CannotChangePassword $false
+            & $Read | Should -Be @('allow S-1-1-0', 'allow S-1-5-10')
+            Set-ADUser -Identity amartin -CannotChangePassword $false
+            @(& $Read).Count | Should -Be 2
+        }
+
         It 'Searches the accounts by their state, the users or the computers only' {
             Disable-ADAccount -Identity 'DC02$'
             (Search-ADAccount -AccountDisabled -ComputersOnly).SamAccountName | Should -Contain 'DC02$'

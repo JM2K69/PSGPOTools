@@ -528,8 +528,15 @@ function Set-PSGPOCannotChangePassword {
     param([Parameter(Mandatory)] [hashtable]$Target, [Parameter(Mandatory)] [bool]$Denied)
 
     $item = $Target.Directory.FindObject($Target.DistinguishedName)
-    $aces = [GPOToolsAce[]]@(foreach ($sid in 'S-1-1-0', 'S-1-5-10') { [GPOToolsAce]::new([GPOToolsAce]::AccessDeniedObject, 0, 0x100, $sid, [guid]$script:PSGPOChangePasswordGuid) })
-    if ($Denied) { $null = $Target.Directory.AddPermission($item, $aces) } else { $null = $Target.Directory.RemovePermission($item, $aces) }
+    $entry = { param($Type) foreach ($sid in 'S-1-1-0', 'S-1-5-10') { [GPOToolsAce]::new($Type, 0, 0x100, $sid, [guid]$script:PSGPOChangePasswordGuid) } }
+    $deny = [GPOToolsAce[]]@(& $entry ([GPOToolsAce]::AccessDeniedObject))
+    $allow = [GPOToolsAce[]]@(& $entry ([GPOToolsAce]::AccessAllowedObject))
+    # As Microsoft's module: the denial takes the place of the right a new account has, and gives it
+    # back when it is removed. The denial is written first.
+    if ($Denied) {
+        $null = $Target.Directory.AddPermission($item, $deny)
+        $null = $Target.Directory.RemovePermission($item, $allow)
+    } elseif ($Target.Directory.RemovePermission($item, $deny)) { $null = $Target.Directory.AddPermission($item, $allow) }
 }
 
 # Writes the change of a Set-AD* command (Resolve-PSGPOActiveDirectoryChange), once it is confirmed.

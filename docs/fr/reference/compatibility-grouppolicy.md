@@ -35,7 +35,7 @@ diffère.
 
 | Commande | Commande de HGPM | Différences |
 | --- | --- | --- |
-| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | Les méthodes `Import`, `CopyTo` et `SetSecurityInfo` n'existent pas : utilisez `Import-GPO`, `Copy-GPO` et `Set-GPPermission`. `SysvolVersion` vaut 65535 quand le dossier est illisible. |
+| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | Les méthodes `Import`, `CopyTo` et `SetSecurityInfo` n'existent pas : utilisez `Import-GPO`, `Copy-GPO` et `Set-GPPermission`. `SysvolVersion` vaut 65535 quand le dossier est illisible. Lue en hiver, une heure de l'été a une heure d'écart avec le module de Microsoft, pas avec HGPM. |
 | `New-GPO` | `New-PSGPO` | Aucune connue. |
 | `Remove-GPO` | `Remove-PSGPO` | Default Domain Policy et Default Domain Controllers Policy ne sont jamais supprimées. |
 | `Rename-GPO` | `Set-PSGPO -NewName` | Un nom que porte une autre GPO est refusé. |
@@ -54,7 +54,7 @@ diffère.
 | `New-GPLink` | `New-PSGPOLink` | Une GPO est liée dans son propre domaine, au domaine ou à une unité d'organisation. Un site est une erreur. |
 | `Set-GPLink` | `Set-PSGPOLink` | Comme `New-GPLink`. |
 | `Remove-GPLink` | `Remove-PSGPOLink` | Comme `New-GPLink`. |
-| `Get-GPInheritance` | `Get-PSGPOInheritance` | Un site est accepté aussi. `GpoInheritanceBlocked` vaut vrai ou faux. |
+| `Get-GPInheritance` | `Get-PSGPOInheritance` | Un site est accepté aussi. `GpoInheritanceBlocked` vaut vrai ou faux. Comme avec le module de Microsoft, `InheritedGpoLinks` est trié par priorité, et `Order` est l'ordre du lien de chaque GPO là où elle est liée : `Get-PSGPOInheritance` donne la priorité. |
 | `Set-GPInheritance` | `Set-PSGPOInheritance` | Aucune connue. |
 | `Get-GPPermission` | `Get-PSGPOPermission` | Un compte d'un autre domaine se donne par son SID. `Trustee.Sid` est un texte qui a une propriété `Value`. |
 | `Set-GPPermission` | `Set-PSGPOPermission` | Un compte d'un autre domaine se donne par son SID. Un compte aux droits personnalisés ou refusés ne change qu'avec `-Replace`. HGPM avertit quand les ordinateurs ne peuvent plus lire la GPO. |

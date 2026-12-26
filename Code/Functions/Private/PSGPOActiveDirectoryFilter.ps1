@@ -457,7 +457,9 @@ function ConvertTo-PSGPOLdapComparison {
             ConvertTo-PSGPOAdLdapFilterValue -Text $text -IsLiteral:$Node.IsLiteral -Wildcard:($operator -in 'like', 'notlike')
         }
     }
-    $comparison = Format-PSGPOLdapComparison -Attribute $attribute -Operator $operator -Value $value -Floor $(if ($isDate) { '1' } else { '' })
+    # An account that must change its password (0) is before any date, as Microsoft's module has it.
+    $floor = if ($isDate -and -not ($attribute -eq 'pwdLastSet' -and $operator -in 'lt', 'le')) { '1' } else { '' }
+    $comparison = Format-PSGPOLdapComparison -Attribute $attribute -Operator $operator -Value $value -Floor $floor
     # An account that never expires does not expire after a date.
     if ($isDate -and $attribute -eq 'accountExpires' -and $operator -in 'ge', 'gt', 'ne', 'notlike') { return "(&$comparison(!(accountExpires=$script:PSGPOFileTimeNever)))" }
     $comparison

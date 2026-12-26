@@ -27,6 +27,9 @@ each with the reason.
   translated to an LDAP filter. An empty text after `-eq` is an error, so that the empty cell of a CSV
   file does not find every account without a value: `-eq $null` finds those. An empty `-SearchBase` is an
   error, but on a global catalog.
+- A date written as a text in a filter (`whenCreated -gt "01/01/2020"`) is read as a date, the month first.
+  Microsoft's module finds nothing with it: give a date in a variable in a script that must do the same
+  with both.
 - `-Replace`, `-Add` and `-OtherAttributes` refuse the attributes of a password (`unicodePwd`,
   `userPassword`), whose values would be in the audit log: `Set-ADAccountPassword` sets a password. When
   a parameter and `-Replace` name the same attribute, the parameter is the one written.
@@ -60,11 +63,11 @@ each with the reason.
 | `Remove-ADComputer` | `Remove-PSGPOObject` | A computer that holds other objects is refused: `Remove-ADObject -Recursive` deletes them with it. |
 | `Add-ADGroupMember` | `Add-PSGPOGroupMember` | `-MemberTimeToLive` is an error: a temporary member is not written. When one member is not found, none is added. |
 | `Remove-ADGroupMember` | `Remove-PSGPOGroupMember` | When one member is not found, none is removed. |
-| `Get-ADGroupMember` | `Get-PSGPOObjectProperty` | A member of another domain is not returned. |
+| `Get-ADGroupMember` | `Get-PSGPOObjectProperty` | A member of another domain is not returned. A well-known identity (`Authenticated Users`) is returned as its object of the domain, named by its SID. `-Recursive` also gives the accounts whose primary group is a nested group: with Microsoft's module, `Users`, which holds `Domain Users`, has none. |
 | `Get-ADPrincipalGroupMembership` | `Get-PSGPOObjectProperty` | The groups of the domain only. |
 | `Add-ADPrincipalGroupMembership` | `Add-PSGPOGroupMember` | When one group is not found, the account is added to none. |
 | `Remove-ADPrincipalGroupMembership` | `Remove-PSGPOGroupMember` | When one group is not found, the account is removed from none. |
-| `Get-ADAccountAuthorizationGroup` | `Get-PSGPOObject` | A group of another domain, or a well-known identity that is no object of the domain, is not returned. |
+| `Get-ADAccountAuthorizationGroup` | `Get-PSGPOObject` | A group of another domain, or a well-known identity that is no object of the domain (`Everyone`, `Authenticated Users`), is not returned, nor a group the account is in through one. |
 
 ### Accounts
 
@@ -73,7 +76,7 @@ each with the reason.
 | `Enable-ADAccount` | `Enable-PSGPOAccount` | None known. |
 | `Disable-ADAccount` | `Disable-PSGPOAccount` | None known. |
 | `Unlock-ADAccount` | `Unlock-PSGPOAccount` | None known. |
-| `Search-ADAccount` | `Find-PSGPOObject` | An account that never logged on is inactive. Without `-DateTime` nor `-TimeSpan`, 10 days ahead for `-AccountExpiring`, 15 days back for `-AccountInactive`. |
+| `Search-ADAccount` | `Find-PSGPOObject` | `-PasswordExpired` gives the accounts whose property `PasswordExpired` is true, those that must change their password at the next logon too. Microsoft's module may return none of them, while its `Get-ADUser` says they are expired: check what a script does with them. An account that never logged on is inactive. Without `-DateTime` nor `-TimeSpan`, 10 days ahead for `-AccountExpiring`, 15 days back for `-AccountInactive`. |
 | `Set-ADAccountPassword` | `Set-PSGPOAccountPassword` | Never asks for a password: without `-NewPassword`, or without `-Reset` nor `-OldPassword`, it is an error. The password goes over an encrypted connection only. |
 | `Set-ADAccountControl` | `Set-PSGPOObject` | None known. |
 | `Set-ADAccountExpiration` | `Set-PSGPOObject` | None known. |
@@ -98,7 +101,7 @@ each with the reason.
 
 | Command | HGPM command behind it | Differences |
 | --- | --- | --- |
-| `Get-ADRootDSE` | `Get-PSGPODirectory` | The functional levels are texts. |
+| `Get-ADRootDSE` | `Get-PSGPODirectory` | The functional levels are texts. `supportedControl` and `supportedCapabilities` have the OIDs without their names. |
 | `Get-ADDomain` | `Get-PSGPODirectory` | `-Current` gives the domain HGPM works with, for the computer and for the user alike. `DomainMode` is a text. |
 | `Get-ADForest` | `Get-PSGPOReplicationSite` | Same for `-Current`. `ForestMode` is a text. `CrossForestReferences` is always empty. |
 | `Get-ADDomainController` | `Get-PSGPOReplicationServer` | `-Discover` chooses among the domain controllers of the directory without asking them whether they answer; `-Service ADWS` is not checked. `-Server` and `-Credential` are accepted with `-Discover` too. |

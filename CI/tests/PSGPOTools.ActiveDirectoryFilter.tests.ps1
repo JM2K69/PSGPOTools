@@ -207,7 +207,9 @@ InModuleScope -ModuleName HGPM {
             $Time = $Date.ToFileTime()
             ConvertTo-TestFilter 'LastLogonDate -ge $Date' | Should -BeExactly "(lastLogonTimestamp>=$Time)"
             ConvertTo-TestFilter 'LastLogonDate -lt $Date' | Should -BeExactly "(&(lastLogonTimestamp>=1)(!(lastLogonTimestamp>=$Time)))"
-            ConvertTo-TestFilter 'PasswordLastSet -lt $Date' | Should -BeExactly "(&(pwdLastSet>=1)(!(pwdLastSet>=$Time)))"
+            ConvertTo-TestFilter 'PasswordLastSet -lt $Date' | Should -BeExactly "(&(pwdLastSet=*)(!(pwdLastSet>=$Time)))" -Because 'Microsoft''s module finds the accounts that must change their password too'
+            ConvertTo-TestFilter 'PasswordLastSet -le $Date' | Should -BeExactly "(pwdLastSet<=$Time)"
+            ConvertTo-TestFilter 'PasswordLastSet -gt $Date' | Should -BeExactly "(&(pwdLastSet>=1)(!(pwdLastSet<=$Time)))"
             ConvertTo-TestFilter 'AccountExpirationDate -lt $Date' | Should -BeExactly "(&(accountExpires>=1)(!(accountExpires>=$Time)))"
         }
 

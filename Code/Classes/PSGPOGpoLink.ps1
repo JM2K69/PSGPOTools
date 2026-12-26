@@ -36,7 +36,7 @@ class PSGPOGpoLink {
     [string]$DisplayName
     [string]$GpoDomainName
     [string]$Target
-    # Its link order there; in the InheritedGpoLinks of a scope, its precedence: 1 wins
+    # Its link order there, in the InheritedGpoLinks of a scope too
     [int]$Order
     hidden [bool]$IsEnabled
     hidden [bool]$IsEnforced

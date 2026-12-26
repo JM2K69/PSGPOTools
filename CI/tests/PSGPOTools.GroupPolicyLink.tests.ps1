@@ -216,8 +216,12 @@ InModuleScope -ModuleName HGPM {
                 $Som.GpoInheritanceBlocked | Should -BeFalse
                 @($Som.GpoLinks | ForEach-Object { "$_" }) | Should -Be @($Baseline, $Updates)
                 # The enforced links first, then from the organizational unit up to the domain.
-                @($Som.InheritedGpoLinks | ForEach-Object { "$($_.Order) $_" }) | Should -Be @(
-                    '1 C - All - LAPS', "2 $Baseline", "3 $Updates", '4 Default Domain Policy', '5 C - All - Defender Antivirus', '6 C - All - Windows Firewall')
+                @($Som.InheritedGpoLinks | ForEach-Object { "$_" }) | Should -Be @(
+                    'C - All - LAPS', $Baseline, $Updates, 'Default Domain Policy', 'C - All - Defender Antivirus', 'C - All - Windows Firewall')
+                # Order is the one of each link where it is, as Microsoft's module gives it.
+                $There = @((Get-GPInheritance -Target $DomainDN).GpoLinks) + @($Som.GpoLinks)
+                foreach ($Link in $Som.InheritedGpoLinks) { $Link.Order | Should -Be @($There | Where-Object { $_.GpoId -eq $Link.GpoId -and $_.Target -eq $Link.Target })[0].Order }
+                @($Som.InheritedGpoLinks.Order | Where-Object { $_ -eq 1 }).Count | Should -Be 2 -Because 'the domain and the unit have one each'
                 $Som.InheritedGpoLinks[0].Target | Should -Be $DomainDN
                 $Som.PSObject.TypeNames | Should -Contain 'Microsoft.GroupPolicy.Som'
             }

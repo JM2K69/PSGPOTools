@@ -27,6 +27,9 @@ chacune avec sa raison.
   filtre LDAP. Un texte vide après `-eq` est une erreur, pour que la cellule vide d'un fichier CSV ne
   trouve pas tous les comptes sans valeur : `-eq $null` les trouve. Un `-SearchBase` vide est une erreur,
   sauf sur un catalogue global.
+- Une date écrite en texte dans un filtre (`whenCreated -gt "01/01/2020"`) est lue comme une date, le mois
+  d'abord. Le module de Microsoft ne trouve rien avec elle : donnez une date dans une variable dans un
+  script qui doit faire la même chose avec les deux.
 - `-Replace`, `-Add` et `-OtherAttributes` refusent les attributs d'un mot de passe (`unicodePwd`,
   `userPassword`), dont les valeurs seraient dans le journal d'audit : `Set-ADAccountPassword` définit un
   mot de passe. Quand un paramètre et `-Replace` nomment le même attribut, c'est le paramètre qui est écrit.
@@ -61,11 +64,11 @@ chacune avec sa raison.
 | `Remove-ADComputer` | `Remove-PSGPOObject` | Un ordinateur qui contient d'autres objets est refusé : `Remove-ADObject -Recursive` les supprime avec lui. |
 | `Add-ADGroupMember` | `Add-PSGPOGroupMember` | `-MemberTimeToLive` est une erreur : un membre temporaire n'est pas écrit. Quand un membre est introuvable, aucun n'est ajouté. |
 | `Remove-ADGroupMember` | `Remove-PSGPOGroupMember` | Quand un membre est introuvable, aucun n'est retiré. |
-| `Get-ADGroupMember` | `Get-PSGPOObjectProperty` | Un membre d'un autre domaine n'est pas renvoyé. |
+| `Get-ADGroupMember` | `Get-PSGPOObjectProperty` | Un membre d'un autre domaine n'est pas renvoyé. Une identité connue (`Utilisateurs authentifiés`) est renvoyée comme son objet du domaine, nommé par son SID. `-Recursive` donne aussi les comptes dont le groupe principal est un groupe imbriqué : avec le module de Microsoft, `Users`, qui contient `Domain Users`, n'en a aucun. |
 | `Get-ADPrincipalGroupMembership` | `Get-PSGPOObjectProperty` | Les groupes du domaine seulement. |
 | `Add-ADPrincipalGroupMembership` | `Add-PSGPOGroupMember` | Quand un groupe est introuvable, le compte n'est ajouté à aucun. |
 | `Remove-ADPrincipalGroupMembership` | `Remove-PSGPOGroupMember` | Quand un groupe est introuvable, le compte n'est retiré d'aucun. |
-| `Get-ADAccountAuthorizationGroup` | `Get-PSGPOObject` | Un groupe d'un autre domaine, ou une identité connue qui n'est pas un objet du domaine, n'est pas renvoyé. |
+| `Get-ADAccountAuthorizationGroup` | `Get-PSGPOObject` | Un groupe d'un autre domaine, ou une identité connue qui n'est pas un objet du domaine (`Tout le monde`, `Utilisateurs authentifiés`), n'est pas renvoyé, ni un groupe dont le compte est membre par elle. |
 
 ### Comptes
 
@@ -74,7 +77,7 @@ chacune avec sa raison.
 | `Enable-ADAccount` | `Enable-PSGPOAccount` | Aucune connue. |
 | `Disable-ADAccount` | `Disable-PSGPOAccount` | Aucune connue. |
 | `Unlock-ADAccount` | `Unlock-PSGPOAccount` | Aucune connue. |
-| `Search-ADAccount` | `Find-PSGPOObject` | Un compte qui n'a jamais ouvert de session est inactif. Sans `-DateTime` ni `-TimeSpan` : 10 jours à venir pour `-AccountExpiring`, 15 jours passés pour `-AccountInactive`. |
+| `Search-ADAccount` | `Find-PSGPOObject` | `-PasswordExpired` donne les comptes dont la propriété `PasswordExpired` est vraie, y compris ceux qui doivent changer leur mot de passe à la prochaine ouverture de session. Le module de Microsoft peut n'en renvoyer aucun, alors que son `Get-ADUser` les dit expirés : vérifiez ce qu'un script fait d'eux. Un compte qui n'a jamais ouvert de session est inactif. Sans `-DateTime` ni `-TimeSpan` : 10 jours à venir pour `-AccountExpiring`, 15 jours passés pour `-AccountInactive`. |
 | `Set-ADAccountPassword` | `Set-PSGPOAccountPassword` | Ne demande jamais de mot de passe : sans `-NewPassword`, ou sans `-Reset` ni `-OldPassword`, c'est une erreur. Le mot de passe ne passe que par une connexion chiffrée. |
 | `Set-ADAccountControl` | `Set-PSGPOObject` | Aucune connue. |
 | `Set-ADAccountExpiration` | `Set-PSGPOObject` | Aucune connue. |
@@ -99,7 +102,7 @@ chacune avec sa raison.
 
 | Commande | Commande de HGPM derrière | Différences |
 | --- | --- | --- |
-| `Get-ADRootDSE` | `Get-PSGPODirectory` | Les niveaux fonctionnels sont des textes. |
+| `Get-ADRootDSE` | `Get-PSGPODirectory` | Les niveaux fonctionnels sont des textes. `supportedControl` et `supportedCapabilities` ont les OID sans leur nom. |
 | `Get-ADDomain` | `Get-PSGPODirectory` | `-Current` donne le domaine avec lequel HGPM travaille, pour l'ordinateur comme pour l'utilisateur. `DomainMode` est un texte. |
 | `Get-ADForest` | `Get-PSGPOReplicationSite` | Idem pour `-Current`. `ForestMode` est un texte. `CrossForestReferences` est toujours vide. |
 | `Get-ADDomainController` | `Get-PSGPOReplicationServer` | `-Discover` choisit parmi les contrôleurs de domaine de l'annuaire sans leur demander s'ils répondent ; `-Service ADWS` n'est pas vérifié. `-Server` et `-Credential` sont acceptés aussi avec `-Discover`. |

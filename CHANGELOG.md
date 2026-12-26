@@ -50,6 +50,12 @@
 
 * `Get-GPOReport` no longer reports the security settings of a GPO whose template is empty
 
+* `Get-GPInheritance` gives in `InheritedGpoLinks` the link order of each GPO where it is linked, as the module of Microsoft, and no longer its precedence: the list is sorted by it, and `Get-PSGPOInheritance` gives it
+
+* `Get-ADUser -Filter 'PasswordLastSet -lt $Date'` finds the accounts that must change their password at the next logon too, as the module of Microsoft
+
+* An account that cannot change its password no longer keeps the right to change it beside the denial
+
 * On a small screen, the Linked GPOs and Inheritance tabs scroll, instead of a name of a GPO cut to a few letters
 
 * A button of the GPO console grows with its text: in French, `Delete GPO` was cut

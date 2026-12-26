@@ -31,7 +31,7 @@ different.
 
 | Command | HGPM command | Differences |
 | --- | --- | --- |
-| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | The methods `Import`, `CopyTo` and `SetSecurityInfo` do not exist: use `Import-GPO`, `Copy-GPO` and `Set-GPPermission`. `SysvolVersion` is 65535 when the folder cannot be read. |
+| `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | The methods `Import`, `CopyTo` and `SetSecurityInfo` do not exist: use `Import-GPO`, `Copy-GPO` and `Set-GPPermission`. `SysvolVersion` is 65535 when the folder cannot be read. Read in the winter, a time of the summer is an hour off with Microsoft's module, not with HGPM. |
 | `New-GPO` | `New-PSGPO` | None known. |
 | `Remove-GPO` | `Remove-PSGPO` | The Default Domain Policy and the Default Domain Controllers Policy are never deleted. |
 | `Rename-GPO` | `Set-PSGPO -NewName` | A name that another GPO has is refused. |
@@ -50,7 +50,7 @@ different.
 | `New-GPLink` | `New-PSGPOLink` | A GPO is linked in its own domain, to the domain or to an organizational unit. A site is an error. |
 | `Set-GPLink` | `Set-PSGPOLink` | Same as `New-GPLink`. |
 | `Remove-GPLink` | `Remove-PSGPOLink` | Same as `New-GPLink`. |
-| `Get-GPInheritance` | `Get-PSGPOInheritance` | A site is accepted too. `GpoInheritanceBlocked` is true or false. |
+| `Get-GPInheritance` | `Get-PSGPOInheritance` | A site is accepted too. `GpoInheritanceBlocked` is true or false. As with Microsoft's module, `InheritedGpoLinks` is sorted by precedence, and `Order` is the link order of each GPO where it is linked: `Get-PSGPOInheritance` gives the precedence. |
 | `Set-GPInheritance` | `Set-PSGPOInheritance` | None known. |
 | `Get-GPPermission` | `Get-PSGPOPermission` | An account of another domain is given by its SID. `Trustee.Sid` is a text that has a property `Value`. |
 | `Set-GPPermission` | `Set-PSGPOPermission` | An account of another domain is given by its SID. An account with custom or denied rights is changed with `-Replace` only. HGPM warns when the computers can no longer read the GPO. |
