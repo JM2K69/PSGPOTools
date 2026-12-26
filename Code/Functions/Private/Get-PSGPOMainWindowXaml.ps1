@@ -52,10 +52,16 @@ $(Get-PSGPOWindowResourceXaml)
         </Border>
 
         <Grid Grid.Row='1' ColumnDefinitions='Auto,*'>
-            <!-- The tools, one button each -->
+            <!-- The tools, one button each; the button above them hides their names, and keeps their icons -->
             <Border Grid.Column='0' Background='{DynamicResource SecondaryBackgroundBrush}' BorderThickness='0,0,1,0'
                     BorderBrush='{DynamicResource BorderBrush}'>
-                <ListBox Name='mainToolList' Width='236' Background='Transparent' Margin='0,8' SelectionMode='Single'/>
+                <DockPanel>
+                    <Button DockPanel.Dock='Top' Name='mainNavigationButton' HorizontalAlignment='Left' Margin='6,8,6,0' Padding='10'
+                            Background='Transparent' BorderThickness='0'>
+                        <PathIcon Data='{StaticResource Icon.navigation}' Width='20' Height='16'/>
+                    </Button>
+                    <ListBox Name='mainToolList' Width='236' Background='Transparent' Margin='0,4,0,8' SelectionMode='Single'/>
+                </DockPanel>
             </Border>
 
             <Grid Grid.Column='1' RowDefinitions='Auto,*'>

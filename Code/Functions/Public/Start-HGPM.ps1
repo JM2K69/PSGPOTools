@@ -10,7 +10,7 @@ function Start-HGPM {
         that nothing typed or selected is lost.
 
         The language and the theme are chosen in the header, for every tool, and kept for the next
-        time. The keys Ctrl+1 to Ctrl+0 show the tools in their order. F5 reads the domain again in
+        time; the button above the tools hides their names and keeps their icons. The keys Ctrl+1 to Ctrl+0 show the tools in their order. F5 reads the domain again in
         Group Policy Management and in the tools of the directory, except the audit log and the
         configuration; Ctrl+F searches in Group Policy Management and in the users and computers.
 

@@ -65,7 +65,7 @@ function Show-PSGPOMainWindow {
     # Pages: the pages opened, by name; Page: the one shown; Next: what to show once closed.
     $main = @{
         Tools = @(Get-PSGPOTool); Pages = @{}; Page = $null; LastPage = @{}; Next = $null; Navigating = $false; KeySent = $false; Opening = $null; Error = $null
-        Language = $Language; StatusItems = @()
+        Language = $Language; StatusItems = @(); IconOnly = $false
     }
     $script:PSGPOHost = @{ Window = $mainWindow; Building = $null; State = $main }
 
@@ -89,16 +89,37 @@ function Show-PSGPOMainWindow {
         $line = [Avalonia.Controls.StackPanel]::new()
         $line.Orientation = [Avalonia.Layout.Orientation]::Horizontal
         $line.Spacing = 12
+        $line.MinHeight = 20
         $line.Children.Add($icon)
         $line.Children.Add($title)
         $item = [Avalonia.Controls.ListBoxItem]::new()
         $item.Content = $line
         $item.Tag = $tool.Name
         $item.Padding = [Avalonia.Thickness]::new(16, 10)
-        [Avalonia.Controls.ToolTip]::SetTip($item, $tool.Tip)
         [Avalonia.Automation.AutomationProperties]::SetName($item, $tool.Title)
         $null = $mainUi.mainToolList.Items.Add($item)
     }
+
+    # The names of the tools shown, or their icons alone: their name is then in their tooltip.
+    function Set-PSGPONavigation {
+        param([bool]$IconOnly)
+        $main.IconOnly = $IconOnly
+        foreach ($item in $mainUi.mainToolList.Items) {
+            $tool = @($main.Tools | Where-Object Name -EQ $item.Tag)[0]
+            $item.Content.Children[1].IsVisible = -not $IconOnly
+            [Avalonia.Controls.ToolTip]::SetTip($item, $(if ($IconOnly) { "$($tool.Title)`n$($tool.Tip)" } else { $tool.Tip }))
+        }
+        $mainUi.mainToolList.Width = if ($IconOnly) { 52 } else { 236 }
+        $text = if ($IconOnly) { Get-PSGPOText 'Show the names of the tools' } else { Get-PSGPOText 'Hide the names of the tools, keep their icons' }
+        [Avalonia.Controls.ToolTip]::SetTip($mainUi.mainNavigationButton, $text)
+        [Avalonia.Automation.AutomationProperties]::SetName($mainUi.mainNavigationButton, $text)
+    }
+    Set-PSGPONavigation -IconOnly ([bool](Get-PSGPOUserSetting).NavigationIconOnly)
+    $mainUi.mainNavigationButton.Add_Click({
+            Set-PSGPONavigation -IconOnly (-not $main.IconOnly)
+            # Kept for the next time.
+            try { Set-PSGPOUserSetting -Values @{ NavigationIconOnly = $main.IconOnly } -Confirm:$false } catch { Write-Verbose "Navigation bar not saved: $($_.Exception.Message)" }
+        })
 
     # The status bar of the page shown, else the last one with the version of HGPM.
     function Update-PSGPOStatus {
@@ -363,7 +384,8 @@ function Show-PSGPOMainWindow {
         })
 
     # The version of HGPM first: the consoles add the domain once they are open.
-    $main.StatusItems = @(Get-PSGPOStatusBarItem -Platform $mainPlatform | Select-Object -First 3) + @(Get-PSGPOVersionStatusItem)
+    # In an array of their class: wrapped by Select-Object, the bindings found nothing in them.
+    $main.StatusItems = [AvaloniaStatusItem[]](@(Get-PSGPOStatusBarItem -Platform $mainPlatform | Select-Object -First 3) + @(Get-PSGPOVersionStatusItem))
 
     try {
         Show-PSGPOWindow -Window $mainWindow

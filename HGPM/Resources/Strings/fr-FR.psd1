@@ -12,6 +12,8 @@
     'Settings' = 'Paramètres'
     'Dark mode' = 'Mode sombre'
     'Light mode' = 'Mode clair'
+    'Show the names of the tools' = 'Afficher les noms des outils'
+    'Hide the names of the tools, keep their icons' = 'Masquer les noms des outils, garder leurs icônes'
     'Search a policy...' = 'Rechercher une stratégie...'
     'Search' = 'Rechercher'
     'Demonstration environment: no Active Directory or Samba AD domain discovered' = 'Environnement de démonstration : aucun domaine Active Directory ou Samba AD trouvé'

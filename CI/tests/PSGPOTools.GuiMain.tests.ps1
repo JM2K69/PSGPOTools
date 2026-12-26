@@ -384,6 +384,51 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        It 'Has its own status bar on a tool that has none: the computer, its addresses and the version of HGPM, as they are drawn' {
+            Start-PSGPOMainWindow -View 'Configuration' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Ui.State.Page.State | Should -Be 'Open'
+                $Ui.Window.UpdateLayout()
+                $Drawn = @([Avalonia.VisualTree.VisualExtensions]::GetVisualDescendants($Ui.mainStatusList) | Where-Object { $_ -is [Avalonia.Controls.TextBlock] })
+                $Drawn.Count | Should -Be 4
+                $Drawn[0].Text | Should -BeLike "$($script:TestPlatform.ComputerName) - *"
+                $Drawn[1].Text | Should -Not -BeNullOrEmpty
+                $Drawn[2].Text | Should -Be 'Not in a domain'
+                $Drawn[3].Text | Should -BeLike 'HGPM *'
+            }
+        }
+
+        It 'Hides the names of the tools and keeps their icons, and the choice for the next time' {
+            Start-PSGPOMainWindow -View 'Users' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Items = @($Ui.mainToolList.Items)
+                $Wide = $Ui.mainPageHost.Bounds.Width
+                @($Items | Where-Object { $_.Content.Children[1].IsVisible }).Count | Should -Be 10
+                [Avalonia.Controls.ToolTip]::GetTip($Ui.mainNavigationButton) | Should -Be 'Hide the names of the tools, keep their icons'
+
+                Invoke-Click $Ui.mainNavigationButton
+                $Ui.Window.UpdateLayout()
+                @($Items | Where-Object { $_.Content.Children[1].IsVisible }).Count | Should -Be 0
+                @($Items | Where-Object { $_.Content.Children[0].IsVisible -and $_.Content.Children[0].Bounds.Width -gt 0 }).Count | Should -Be 10
+                $Ui.mainPageHost.Bounds.Width | Should -BeGreaterThan ($Wide + 150) -Because 'the tool has the room of the names'
+                [Avalonia.Controls.ToolTip]::GetTip($Items[1]) | Should -BeLike "Users and computers`n*" -Because 'the name is nowhere else'
+                $Ui.mainToolList.SelectedItem.Tag | Should -Be 'Users'
+                (Get-PSGPOUserSetting).NavigationIconOnly | Should -BeTrue
+            }
+            Start-PSGPOMainWindow -View 'Users' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Items = @($Ui.mainToolList.Items)
+                @($Items | Where-Object { $_.Content.Children[1].IsVisible }).Count | Should -Be 0 -Because 'it was left so'
+                Invoke-Click $Ui.mainNavigationButton
+                @($Items | Where-Object { $_.Content.Children[1].IsVisible }).Count | Should -Be 10
+                [Avalonia.Controls.ToolTip]::GetTip($Items[1]) | Should -Not -BeLike 'Users and computers*'
+                (Get-PSGPOUserSetting).NavigationIconOnly | Should -BeFalse
+            }
+        }
+
         It 'Is the only window of HGPM: each console opens in it, on its page' {
             Mock Start-PSGPOMainWindow { }
             foreach ($Tab in (Get-PSGPOTool).Pages) {
@@ -428,7 +473,8 @@ InModuleScope -ModuleName HGPM {
             Start-HGPM it-IT
             Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Gpo' -and $Language -eq 'it-IT' }
             { Start-HGPM Nowhere } | Should -Throw "*no tool 'Nowhere'*Gpo, Users*"
-            foreach ($Name in @(Get-PSGPOTool).Name) { { Start-HGPM -View $Name } | Should -Not -Throw }
+            # In English, whatever the language of the session: the count below is of the French ones.
+            foreach ($Name in @(Get-PSGPOTool).Name) { { Start-HGPM -View $Name -Language 'en-US' } | Should -Not -Throw }
             # The language chosen last in the window.
             try {
                 Set-PSGPOUserSetting -Values @{ Language = 'fr-FR' } -Confirm:$false
