@@ -585,6 +585,10 @@ InModuleScope -ModuleName HGPM {
             $User = Get-ADUser -Identity amartin -Properties ServicePrincipalNames, KerberosEncryptionType, CompoundIdentitySupported
             $User.ServicePrincipalNames | Should -Be 'HTTP/b'
             $User.KerberosEncryptionType | Should -Be @('AES128', 'AES256')
+            Set-ADUser -Identity amartin -KerberosEncryptionType 'RC4, AES256'
+            (Get-ADUser -Identity amartin -Properties KerberosEncryptionType).KerberosEncryptionType | Should -Be @('RC4', 'AES256') -Because 'the module of Microsoft reads them in one text too'
+            { Set-ADUser -Identity amartin -KerberosEncryptionType 'AES128, AES512' } | Should -Throw '*AES512*'
+            Set-ADUser -Identity amartin -KerberosEncryptionType AES128, AES256
             $User.CompoundIdentitySupported | Should -BeTrue
             Set-ADUser -Identity amartin -ServicePrincipalNames $null
             (Get-ADUser -Identity amartin -Properties ServicePrincipalNames).ServicePrincipalNames.Count | Should -Be 0

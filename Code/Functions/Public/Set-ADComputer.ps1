@@ -219,6 +219,7 @@ function Set-ADComputer {
 
         [Parameter(ParameterSetName = 'Identity')]
         [ValidateSet('None', 'DES', 'RC4', 'AES128', 'AES256')]
+        [PSGPOFlagList()]
         [string[]]$KerberosEncryptionType,
 
         [Parameter(ParameterSetName = 'Identity')]

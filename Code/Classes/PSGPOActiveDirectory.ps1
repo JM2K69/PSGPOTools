@@ -95,3 +95,13 @@ class PSGPOActiveDirectoryEntry {
 
     [string] ToString() { return $this.DistinguishedName }
 }
+
+# The values of an enumeration of Microsoft with several of them in one text ('AES128, AES256'), as
+# PowerShell reads it for the commands of the ActiveDirectory module.
+class PSGPOFlagList : System.Management.Automation.ArgumentTransformationAttribute {
+    [object] Transform([System.Management.Automation.EngineIntrinsics]$Engine, [object]$InputData) {
+        if ($null -eq $InputData) { return $InputData }
+        $Names = foreach ($Each in @($InputData)) { foreach ($Name in "$Each" -split ',') { if ($Name.Trim()) { $Name.Trim() } } }
+        return [string[]]@($Names)
+    }
+}

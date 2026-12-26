@@ -321,6 +321,7 @@ function New-ADUser {
 
         [Parameter(ValueFromPipelineByPropertyName)]
         [ValidateSet('None', 'DES', 'RC4', 'AES128', 'AES256')]
+        [PSGPOFlagList()]
         [string[]]$KerberosEncryptionType,
 
         [Parameter(ValueFromPipelineByPropertyName)]
