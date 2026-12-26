@@ -18,6 +18,9 @@ class GPOToolsPlatform {
     [bool]$IsDomainController
     # Samba or Windows when the computer is a domain controller
     [string]$DomainControllerType
+    # DNS name of the Samba domain controller this computer is, in its domain ($null: the name of the
+    # computer): the computer may have another name, or another DNS domain
+    [string]$DomainControllerName
     # Path of samba-tool when installed
     [string]$SambaToolPath
     # System.DirectoryServices.Protocols can reach LDAP (libldap on Linux)

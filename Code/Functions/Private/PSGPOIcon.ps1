@@ -78,7 +78,7 @@ function Get-PSGPOIconName {
     [OutputType([string])]
     param()
 
-    Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Resources' 'Icons') -Filter '*.svg' | ForEach-Object BaseName | Sort-Object
+    Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Resources' 'Icons') -Filter '*.svg' | ForEach-Object { $_.BaseName } | Sort-Object
 }
 
 # Gives a tree node an icon: its name, path data and colour.

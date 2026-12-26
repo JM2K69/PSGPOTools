@@ -105,7 +105,7 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Runs gpupdate through PowerShell remoting on another computer without RSAT, and says a failure' -Skip:(-not $IsWindows) {
-            Mock Get-Command { $null } -ParameterFilter { $Name -eq 'Invoke-GPUpdate' }
+            Mock Get-Command { $null } -ParameterFilter { $Name -eq 'GroupPolicy\Invoke-GPUpdate' }
             Mock Invoke-Command { 'Updating policy...'; 0 } -ParameterFilter { $ComputerName -eq 'PC01' }
             Mock Invoke-Command { throw 'WinRM cannot complete the operation' } -ParameterFilter { $ComputerName -eq 'PC02' }
             $Results = @(Invoke-PSGPOUpdate -ComputerName PC01, PC02 -Confirm:$false)

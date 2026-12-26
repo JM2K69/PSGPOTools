@@ -126,7 +126,7 @@ function Get-PSGPOAvaloniaControl {
     )
 
     # Avalonia has no FindName(); resolve through the parsed document's name scope instead.
-    $nameScope = [Avalonia.Controls.NameScope]::GetNameScope($Root)
+    $nameScope = Get-PSGPONameScope -Root $Root
     if ($null -eq $nameScope) { throw "No name scope on the root element." }
     $control = $nameScope.Find($Name)
     if ($null -eq $control) { throw "Control not found: $Name" }
@@ -144,7 +144,7 @@ function Get-PSGPOAvaloniaNamedControl {
         [Parameter(Mandatory)] [string]$Xaml
     )
 
-    $nameScope = [Avalonia.Controls.NameScope]::GetNameScope($Root)
+    $nameScope = Get-PSGPONameScope -Root $Root
     if ($null -eq $nameScope) { throw "No name scope on the root element." }
     $controls = [ordered]@{}
     foreach ($match in [regex]::Matches($Xaml, '\bName\s*=\s*[''"]([A-Za-z_]\w*)[''"]')) {

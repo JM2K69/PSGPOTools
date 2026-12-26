@@ -79,6 +79,9 @@ function Get-PSGPOLdapChangeErrorMessage {
     $response = if ($base.PSObject.Properties['Response']) { $base.Response }
     $code = if ($response) { "$($response.ResultCode)" }
     $detail = if ($response -and "$($response.ErrorMessage)".Trim()) { "$($response.ErrorMessage)".Trim() } else { $base.Message }
+    # Samba 4.25 refuses a password the policy does not take as something it does not make: the
+    # error of Windows in its message (0000052D, ERROR_PASSWORD_RESTRICTION) says which it is.
+    if ($code -eq 'UnwillingToPerform' -and $detail -match '\b0000052D\b') { $code = 'ConstraintViolation' }
     $hint = switch ($code) {
         'ConstraintViolation' { 'a value does not meet the rules of the domain (for a password: the length, the complexity, the history or the minimum age of the policy of the account)' }
         'InsufficientAccessRights' { "the account $(if ($Directory -and $Directory.Account) { $Directory.Account } else { 'of the console' }) has not the right to make it" }

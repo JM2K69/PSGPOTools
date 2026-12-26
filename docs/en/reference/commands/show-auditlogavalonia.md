@@ -23,6 +23,8 @@ link changed, the file saved with its SHA-256 and its new version...).
 
 The log is read from Audit.Path of the configuration of the domain (a share the administrators write, the same for every console): the domain is read once the window is shown (-Server, else the domain of the computer); without a domain, or when its configuration sets no folder, the folder Audit of the backups of the account. -Path reads another folder. The log is on by default: Audit.Enabled = $false in the configuration of the domain stops it.
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until the window is closed.
 
 ## Parameters

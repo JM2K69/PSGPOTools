@@ -69,11 +69,14 @@ function Resolve-PSGPOUnixPlatform {
         [string]$SmbConfPath,
 
         [Parameter(Mandatory)]
-        [string]$Krb5ConfPath
+        [string]$Krb5ConfPath,
+
+        # The name of the computer (a parameter for the tests)
+        [string]$ComputerName = [Environment]::MachineName
     )
 
     $samba = Read-PSGPOSambaConfig -Path $SmbConfPath
-    $result = @{ IsDomainController = $false; DomainControllerType = $null; Realm = $null; DomainName = $null }
+    $result = @{ IsDomainController = $false; DomainControllerType = $null; DomainControllerName = $null; Realm = $null; DomainName = $null }
     # 'dc' is the short form of 'active directory domain controller'.
     if ($samba['serverrole'] -match '^\s*(active\s+directory\s+domain\s+controller|dc)\s*$') {
         $result.IsDomainController = $true
@@ -81,6 +84,15 @@ function Resolve-PSGPOUnixPlatform {
     }
     $result.Realm = if ($samba['realm']) { $samba['realm'].ToUpperInvariant() } else { Get-PSGPOKerberosDefaultRealm -Path $Krb5ConfPath }
     if ($result.Realm) { $result.DomainName = $result.Realm.ToLowerInvariant() }
+    if ($result.IsDomainController -and $result.DomainName) {
+        # Samba names a domain controller <host name>.<domain>, whatever the DNS domain of the computer
+        # (a virtual machine of a cloud has one of its own), and keeps the host name in 'netbios name',
+        # cut to 15 characters: the one of the computer, unless another was given to samba-tool.
+        $name = ($ComputerName -split '\.')[0]
+        $netbios = $samba['netbiosname']
+        if ($netbios -and $netbios -ne $name.Substring(0, [Math]::Min(15, $name.Length))) { $name = $netbios }
+        $result.DomainControllerName = "$name.$($result.DomainName)".ToLowerInvariant()
+    }
     $result
 }
 

@@ -282,7 +282,7 @@ function Import-PSGPODirectory {
         }
     }
     if ($topology -and $topology -isnot [System.Collections.IDictionary]) {
-        $names = @($sites | Where-Object { $_ } | ForEach-Object name)
+        $names = @($sites | Where-Object { $_ } | ForEach-Object { $_.name })
         $topology = @{ sites = $sites; siteLinks = @(@{ name = 'DEFAULTIPSITELINK'; sites = $names }) }
     }
     try { Import-PSGPOMemorySiteData -Directory $directory -Data $topology } catch { throw "'$Path': $($_.Exception.Message)" }

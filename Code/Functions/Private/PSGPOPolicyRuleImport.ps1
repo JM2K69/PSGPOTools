@@ -194,7 +194,7 @@ function Invoke-PSGPOPolicyRuleImport {
     $extensions = Get-PSGPOPolicyRuleGpoExtension -Gpo $gpo -Files $written.Files -RuleSet $RuleSet
     $Directory.RestoreGpo($gpo, $written.Files, $gpo.Flags, $extensions.Machine, $extensions.User)
     foreach ($item in $written.Skipped) { Write-Warning "Not written: $item" }
-    $policies = @($rules | ForEach-Object PolicyName | Select-Object -Unique)
+    $policies = @($rules | ForEach-Object { $_.PolicyName } | Select-Object -Unique)
     if ($Directory -is [GPOToolsLdapDirectory]) {
         Write-PSGPOAuditEntry -Directory $Directory -Action 'ImportPolicyRuleSet' -Target $gpo.DistinguishedName -Gpo $gpo -Details ([ordered]@{
                 RuleSet = $RuleSet.Name; Path = $RuleSet.Path; Policies = $policies; Replace = [bool]$Replace

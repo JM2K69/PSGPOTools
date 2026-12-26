@@ -89,7 +89,7 @@ function Sync-PSGPOAdmxStoreCopy {
     $files = @(ConvertFrom-PSGPOSmbListing -Line $listing -Folder $remote | Where-Object { -not $_.IsDirectory })
     if ($null -eq $listing -or -not @($files | Where-Object { -not $_.Path.Contains('\') -and $_.Path -like '*.admx' }).Count) {
         # No central store: no copy of a former one either.
-        Remove-Item -LiteralPath $copy.Root -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false
+        Remove-Item -LiteralPath $copy.Root -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false
         return
     }
 
@@ -121,7 +121,7 @@ function Sync-PSGPOAdmxStoreCopy {
         # leaves the copy as it was.
         $staging = Join-Path $copy.Root ('.copy-' + [guid]::NewGuid().ToString('N'))
         try {
-            $null = New-Item -ItemType Directory -Path $staging -Force -ErrorAction Stop -WhatIf:$false
+            $null = New-Item -ItemType Directory -Path $staging -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false
             # One smbclient for many files; an argument of Linux holds 128 KB at most.
             $batches = [System.Collections.Generic.List[object]]::new()
             $batch = [System.Collections.Generic.List[string]]::new()
@@ -129,7 +129,7 @@ function Sync-PSGPOAdmxStoreCopy {
             foreach ($file in $changed) {
                 $target = Join-Path $staging $file.Path.Replace('\', $separator)
                 $parent = Split-Path -Parent $target
-                if (-not (Test-Path -LiteralPath $parent -PathType Container)) { $null = New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop -WhatIf:$false }
+                if (-not (Test-Path -LiteralPath $parent -PathType Container)) { $null = New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false }
                 $command = 'get "{0}\{1}" "{2}"' -f $remote, $file.Path, $target
                 if ($batch.Count -and $length + $command.Length -gt 60000) { $batches.Add($batch.ToArray()); $batch.Clear(); $length = 0 }
                 $batch.Add($command)
@@ -145,25 +145,25 @@ function Sync-PSGPOAdmxStoreCopy {
             foreach ($file in $changed) {
                 $target = Join-Path $copy.Store $file.Path.Replace('\', $separator)
                 $parent = Split-Path -Parent $target
-                if (-not (Test-Path -LiteralPath $parent -PathType Container)) { $null = New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop -WhatIf:$false }
+                if (-not (Test-Path -LiteralPath $parent -PathType Container)) { $null = New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false }
                 [System.IO.File]::Move((Join-Path $staging $file.Path.Replace('\', $separator)), $target, $true)
             }
         } finally {
             Write-Progress -Activity $activity -Completed
-            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false
+            Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false
         }
     }
 
     # The files gone from the store, then the folders left empty.
     $prefix = $copy.Store.TrimEnd('\', '/').Length + 1
     foreach ($local in @(Get-ChildItem -LiteralPath $copy.Store -File -Recurse -Force -ErrorAction SilentlyContinue)) {
-        if (-not $wanted.Contains($local.FullName.Substring($prefix).Replace($separator, '\'))) { Remove-Item -LiteralPath $local.FullName -Force -ErrorAction SilentlyContinue -WhatIf:$false }
+        if (-not $wanted.Contains($local.FullName.Substring($prefix).Replace($separator, '\'))) { Remove-Item -LiteralPath $local.FullName -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false }
     }
     foreach ($empty in @(Get-ChildItem -LiteralPath $copy.Store -Directory -Recurse -Force -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending)) {
-        if (-not (Get-ChildItem -LiteralPath $empty.FullName -Force -ErrorAction SilentlyContinue | Select-Object -First 1)) { Remove-Item -LiteralPath $empty.FullName -Force -ErrorAction SilentlyContinue -WhatIf:$false }
+        if (-not (Get-ChildItem -LiteralPath $empty.FullName -Force -ErrorAction SilentlyContinue | Select-Object -First 1)) { Remove-Item -LiteralPath $empty.FullName -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false }
     }
-    $null = New-Item -ItemType Directory -Path $copy.Root -Force -ErrorAction Stop -WhatIf:$false
-    Set-Content -LiteralPath $copy.List -Value (@{ Server = $Server; Files = $wanted } | ConvertTo-Json -Depth 3) -Encoding utf8NoBOM -ErrorAction Stop -WhatIf:$false
+    $null = New-Item -ItemType Directory -Path $copy.Root -Force -ErrorAction Stop -WhatIf:$false -Confirm:$false
+    Set-Content -LiteralPath $copy.List -Value (@{ Server = $Server; Files = $wanted } | ConvertTo-Json -Depth 3) -Encoding utf8NoBOM -ErrorAction Stop -WhatIf:$false -Confirm:$false
     if ($changed.Count) {
         Write-PSGPOLogEntry -Level Information -Source 'SYSVOL' -Message "Central store of $DomainName copied from $Server`: $($changed.Count) of $($wanted.Count) files." -Detail @{ Copy = $copy.Store }
     }

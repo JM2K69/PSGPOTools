@@ -36,6 +36,19 @@ $Sources = @(Get-BuildSource $ClassFolderPath) + @(Get-BuildSource $PrivateFunct
 $PostContentPath = Join-Path -Path $Current -ChildPath '03_postContent.ps1'
 if (Test-Path -LiteralPath $PostContentPath) { $Sources += Get-Item -LiteralPath $PostContentPath }
 
+# The build would keep the last one of two functions or classes of the same name.
+$Names = @(foreach ($Source in $Sources) { [regex]::Matches([System.IO.File]::ReadAllText($Source.FullName), '(?m)^(?:function|class|enum) +([\w-]+)') | ForEach-Object { $_.Groups[1].Value } })
+$Twice = @($Names | Group-Object | Where-Object Count -GT 1 | ForEach-Object { $_.Name })
+if ($Twice.Count) { throw "Defined more than once: $($Twice -join ', ')." }
+
+# The aliases to export: those the public functions declare ([Alias()] on the function).
+$AliasNames = @(foreach ($Source in $PublicFunctions) {
+        $Ast = [System.Management.Automation.Language.Parser]::ParseFile($Source.FullName, [ref]$null, [ref]$null)
+        foreach ($Function in $Ast.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $null -eq $Node.Parent.Parent.Parent }, $false)) {
+            foreach ($Attribute in @($Function.Body.ParamBlock.Attributes)) { if ($Attribute.TypeName.Name -eq 'Alias') { $Attribute.PositionalArguments.Value } }
+        }
+    }) | Sort-Object -Unique
+
 Write-Host "[BUILD][START][MAIN PSM1] Building main PSM1" -ForegroundColor RED -BackgroundColor White
 $Content = [System.Text.StringBuilder]::new()
 [void]$Content.Append("# Generated from Code/ by CI/03_Build.ps1 (build of Nicolas BAUDIN): edit Code/, not this file.`n")
@@ -52,11 +65,13 @@ $FunctionsToExport = @($PublicFunctions.BaseName | Sort-Object)
 $Manifest = Join-Path -Path $ModuleFolderPath -ChildPath "$($ModuleName).psd1"
 # Only when the public functions changed: Update-ModuleManifest rewrites the whole file (its date
 # included), so a build would otherwise always leave the manifest changed.
-$Exported = @((Import-PowerShellDataFile -Path $Manifest).FunctionsToExport | Sort-Object)
-if (($Exported -join ',') -ne ($FunctionsToExport -join ',')) {
-    Update-ModuleManifest -Path $Manifest -FunctionsToExport $FunctionsToExport
+$Data = Import-PowerShellDataFile -Path $Manifest
+$Exported = @($Data.FunctionsToExport | Sort-Object)
+$ExportedAliases = @($Data.AliasesToExport | Where-Object { $_ } | Sort-Object)
+if (($Exported -join ',') -ne ($FunctionsToExport -join ',') -or ($ExportedAliases -join ',') -ne (@($AliasNames) -join ',')) {
+    Update-ModuleManifest -Path $Manifest -FunctionsToExport $FunctionsToExport -AliasesToExport @($AliasNames)
     # Update-ModuleManifest comments out empty exports, which would fall back to '*'
-    (Get-Content -Path $Manifest) -replace '^# VariablesToExport = @\(\)', 'VariablesToExport = @()' |
+    (Get-Content -Path $Manifest) -replace '^# (Variables|Aliases|Cmdlets)ToExport = @\(\)', '$1ToExport = @()' |
         Set-Content -Path $Manifest -Encoding utf8
     Write-Host "[BUILD][PSD1] FunctionsToExport updated" -ForegroundColor RED -BackgroundColor White
 }

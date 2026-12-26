@@ -202,7 +202,7 @@ function Get-PSGPODirectoryDetail {
         if (-not $Directory.WmiFilters.Count) { $Detail.Properties = @(New-Row 'None' (Get-PSGPOText 'No WMI filter in the domain: New WMI Filter... in the context menu creates one.')) }
     } elseif ($Item -is [GPOToolsWmiFilter]) {
         $Detail.Title = $Item.Name
-        $Users = @($Directory.Gpos | Where-Object { $_.WmiFilterId -eq $Item.Id } | ForEach-Object DisplayName)
+        $Users = @($Directory.Gpos | Where-Object { $_.WmiFilterId -eq $Item.Id } | ForEach-Object { $_.DisplayName })
         $Detail.Properties = @(
             New-Row 'Type' (Get-PSGPOText 'WMI filter')
             New-Row 'Description' $(if ($Item.Description) { $Item.Description } else { Get-PSGPOText '(none)' })

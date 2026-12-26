@@ -6,7 +6,8 @@
 
     GPOToolsLdapFilter: an LDAP filter (RFC 4515) evaluated on the attributes of an entry in memory,
     as a domain controller does: and, or, not, equality, presence, substrings, greater or equal,
-    less or equal; the values compared without case, objectClass against each class of the entry.
+    less or equal, and the matching rules of the bits of a number (attribute:rule:=value); the
+    values compared without case, objectClass against each class of the entry.
 #>
 
 class GPOToolsDirectoryEntry {
@@ -46,7 +47,7 @@ class GPOToolsDirectoryEntry {
 }
 
 class GPOToolsLdapFilter {
-    # and, or, not, equality, present, substring, greaterOrEqual, lessOrEqual
+    # and, or, not, equality, present, substring, greaterOrEqual, lessOrEqual, bitAnd, bitOr
     [string]$Kind
     [string]$Attribute
     # The value of an item, its escapes decoded
@@ -84,12 +85,18 @@ class GPOToolsLdapFilter {
             while ($End -lt $Text.Length -and $Text[$End] -ne ')') { $End++ }
             if ($End -ge $Text.Length) { throw "The LDAP filter '$Text' has an item without its )." }
             $Item = $Text.Substring($Position.Value, $End - $Position.Value)
-            $Match = [regex]::Match($Item, '^([A-Za-z0-9][A-Za-z0-9.;-]*)(>=|<=|~=|=)(.*)$')
+            $Match = [regex]::Match($Item, '^([A-Za-z0-9][A-Za-z0-9.;-]*)(:[0-9.]+:=|>=|<=|~=|=)(.*)$')
             if (-not $Match.Success) { throw "The LDAP filter '$Text' has an item that is not one: '$Item'." }
             $Filter.Attribute = $Match.Groups[1].Value
             $Operator = $Match.Groups[2].Value
             $Raw = $Match.Groups[3].Value
-            if ($Operator -eq '=' -and $Raw -eq '*') { $Filter.Kind = 'present' }
+            if ($Operator.StartsWith(':')) {
+                # The matching rules of Active Directory: every bit of the value set, or one of them.
+                $Filter.Kind = switch ($Operator.Trim(':', '=')) { '1.2.840.113556.1.4.803' { 'bitAnd' } '1.2.840.113556.1.4.804' { 'bitOr' } default { throw "The matching rule $_ of the LDAP filter '$Text' is not evaluated in memory: a domain controller does." } }
+                if ($Raw -notmatch '^-?\d+$') { throw "The LDAP filter '$Text' compares the bits of $($Filter.Attribute) with '$Raw', which is not a number." }
+                $Filter.Value = [GPOToolsLdapFilter]::Unescape($Raw)
+            }
+            elseif ($Operator -eq '=' -and $Raw -eq '*') { $Filter.Kind = 'present' }
             elseif ($Operator -eq '=' -and $Raw.Contains('*')) {
                 $Filter.Kind = 'substring'
                 $Filter.Parts = [System.Collections.Generic.List[byte[]]]::new()
@@ -140,6 +147,14 @@ class GPOToolsLdapFilter {
     }
 
     hidden [bool] TestValue([object]$Value) {
+        if ($this.Kind -in 'bitAnd', 'bitOr') {
+            # On 32 bits: groupType is written signed (-2147483646), a filter names its bits unsigned.
+            $Number = [long]0
+            if (-not [long]::TryParse("$Value", [ref]$Number)) { return $false }
+            $Bits = [long][System.Text.Encoding]::UTF8.GetString($this.Value) -band 0xFFFFFFFFL
+            if ($this.Kind -eq 'bitAnd') { return ($Number -band $Bits) -eq $Bits }
+            return ($Number -band $Bits) -ne 0
+        }
         if ($Value -is [byte[]]) {
             if ($this.Kind -ne 'equality') { return $false }
             return [System.Linq.Enumerable]::SequenceEqual([byte[]]$Value, $this.Value)

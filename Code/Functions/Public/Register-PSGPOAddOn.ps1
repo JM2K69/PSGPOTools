@@ -158,15 +158,15 @@ function Register-PSGPOAddOn {
     # Its formats of report checked before it is loaded: one that does not fit is said, not used.
     $formats = @(foreach ($format in @($ReportFormat)) { ConvertTo-PSGPOAddOnReportFormat -Format $format })
     $extensions = @($formats.Extension)
-    $twice = @($extensions | Group-Object | Where-Object Count -GT 1 | ForEach-Object Name)
+    $twice = @($extensions | Group-Object | Where-Object Count -GT 1 | ForEach-Object { $_.Name })
     if ($twice.Count) { throw "ReportFormat: $Name gives the extension .$($twice[0]) twice." }
     # Its fields of the console checked the same way.
     $fields = @(foreach ($field in @($ConsoleField)) { ConvertTo-PSGPOAddOnConsoleField -Field $field })
-    $twice = @($fields.Name | Group-Object | Where-Object Count -GT 1 | ForEach-Object Name)
+    $twice = @($fields.Name | Group-Object | Where-Object Count -GT 1 | ForEach-Object { $_.Name })
     if ($twice.Count) { throw "ConsoleField: $Name gives the field $($twice[0]) twice." }
     # Its columns of the audit log window as well.
     $columns = @(foreach ($column in @($AuditColumn)) { ConvertTo-PSGPOAddOnAuditColumn -Column $column })
-    $twice = @($columns.Name | Group-Object | Where-Object Count -GT 1 | ForEach-Object Name)
+    $twice = @($columns.Name | Group-Object | Where-Object Count -GT 1 | ForEach-Object { $_.Name })
     if ($twice.Count) { throw "AuditColumn: $Name gives the column $($twice[0]) twice." }
     $item = @{
         Name = $Name; Version = $Version; Edition = $Edition; Contract = $Contract; State = 'Loaded'; Path = $path

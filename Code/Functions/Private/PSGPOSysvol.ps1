@@ -96,7 +96,7 @@ function Read-PSGPOSysvolItem {
         if ($null -eq $result) { return $null }
         return , [System.IO.File]::ReadAllBytes($local)
     } finally {
-        Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue -WhatIf:$false
+        Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false
     }
 }
 
@@ -121,7 +121,7 @@ function Write-PSGPOSysvolItem {
         Use-PSGPOSysvolCredential -Directory $Directory -Share $Share
         $file = "\\$($Directory.Server)\$Share\$Base\$Path"
         $temporary = "\\$($Directory.Server)\$Share\$Base\$aside"
-        $null = New-Item -ItemType Directory -Path (Split-Path -Path $file -Parent) -Force -WhatIf:$false
+        $null = New-Item -ItemType Directory -Path (Split-Path -Path $file -Parent) -Force -WhatIf:$false -Confirm:$false
         try {
             [System.IO.File]::WriteAllBytes($temporary, $Bytes)
             [System.IO.File]::Move($temporary, $file, $true)
@@ -151,7 +151,7 @@ function Write-PSGPOSysvolItem {
             $null = Invoke-PSGPOSmbClient -Server $Directory.Server -Share $Share -Command ('put "{2}" "{0}\{1}"' -f $Base, $Path, $local)
         }
     } finally {
-        Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue -WhatIf:$false
+        Remove-Item -LiteralPath $local -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false
     }
 }
 
@@ -232,7 +232,7 @@ function Read-PSGPOSysvolTree {
         Assert-PSGPOKerberosOnly -Directory $Directory
         $local = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-$([guid]::NewGuid())"
         # Even under -WhatIf (Approve-PSGPO -WhatIf reads the GPO): a copy to read, no change.
-        $null = New-Item -ItemType Directory -Path $local -WhatIf:$false
+        $null = New-Item -ItemType Directory -Path $local -WhatIf:$false -Confirm:$false
         $root = $local
     }
     try {
@@ -248,7 +248,7 @@ function Read-PSGPOSysvolTree {
         }
         , $files
     } finally {
-        if ($local) { Remove-Item -LiteralPath $local -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false }
+        if ($local) { Remove-Item -LiteralPath $local -Recurse -Force -ErrorAction SilentlyContinue -WhatIf:$false -Confirm:$false }
     }
 }
 

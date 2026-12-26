@@ -35,7 +35,7 @@ function New-PSGPOWindowWorker {
     $runspace.Open()
     $powershell = [powershell]::Create()
     $powershell.Runspace = $runspace
-    [void]$powershell.AddScript('param($Path) $env:PSGPOTOOLS_SKIP_UPDATE_CHECK = ''1''; Import-Module $Path -WarningAction SilentlyContinue -InformationAction SilentlyContinue | Out-Null').AddArgument($modulePath)
+    [void]$powershell.AddScript('param($Path) $global:PSGPOWorker = $true; Import-Module $Path -WarningAction SilentlyContinue -InformationAction SilentlyContinue | Out-Null').AddArgument($modulePath)
     @{ PowerShell = $powershell; Runspace = $runspace; Handle = $powershell.BeginInvoke(); Ready = $false; Operation = $null }
 }
 

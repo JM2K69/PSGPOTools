@@ -18,7 +18,9 @@ function Resolve-PSGPODomainServer {
     $platform = Get-PSGPOPlatform
     if (-not $platform.LdapAvailable) { throw $platform.LdapUnavailableReason }
     if ($Server) { return $Server }
-    $Server = if ($platform.IsDomainController) {
+    $Server = if ($platform.DomainControllerName) {
+        $platform.DomainControllerName
+    } elseif ($platform.IsDomainController) {
         # Kerberos needs the full DNS name (ldap/dc.domain service principal).
         $hostName = [System.Net.Dns]::GetHostEntry([Environment]::MachineName).HostName
         if ($hostName.Contains('.') -or -not $platform.DomainName) { $hostName } else { "$hostName.$($platform.DomainName)" }

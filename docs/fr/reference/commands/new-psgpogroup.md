@@ -35,7 +35,7 @@ The distinguished name of the container.
 
 ### -SamAccountName
 
-Group name (pre-Windows 2000), 20 characters at most; the name by default.
+Group name (pre-Windows 2000), 256 characters at most; the name by default.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

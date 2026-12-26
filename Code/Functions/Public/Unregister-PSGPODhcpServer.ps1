@@ -44,7 +44,8 @@ function Unregister-PSGPODhcpServer {
 
     try {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
+        # The servers as the domain has them now: another console may have changed them.
+        Use-PSGPODomainConfiguration -Directory $Directory -Force
         $all = @((Get-PSGPOConfigurationData).Dhcp.Servers | Where-Object { $null -ne $_ })
         $kept = @($all | Where-Object { -not ($_ -is [System.Collections.IDictionary] -and "$($_['Name'])".Trim() -eq $Name.Trim()) })
         if ($kept.Count -eq $all.Count) { throw "No DHCP server '$Name' in the configuration of the domain$(if ($all.Count) { ": $(@($all | ForEach-Object { $_['Name'] }) -join ', ')" } else { ' (Dhcp.Servers is empty)' })." }

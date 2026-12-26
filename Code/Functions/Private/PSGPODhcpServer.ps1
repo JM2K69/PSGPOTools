@@ -215,7 +215,8 @@ function Get-PSGPODhcpServerEntry {
 }
 
 # The entries of Dhcp.Servers written to the configuration of the domain, its other settings kept;
-# checked first.
+# checked first. $Entry is the list as the domain has it now, changed: read again
+# (Use-PSGPODomainConfiguration -Force) before it is made.
 function Save-PSGPODhcpServerEntry {
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]

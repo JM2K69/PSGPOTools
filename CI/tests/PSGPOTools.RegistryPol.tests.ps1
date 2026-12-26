@@ -92,6 +92,21 @@ InModuleScope -ModuleName HGPM {
             { [GPOToolsRegistryPol]::Parse($Bytes) } | Should -Throw -ExpectedMessage $Message
         }
 
+        It "Reads back a ';' in a key and in a value name" {
+            $Pol = [GPOToolsRegistryPol]::new()
+            foreach ($Name in 'a;b', ';', 'a;', '') { $Pol.Entries.Add([GPOToolsPolEntry]::new('Software\Policies\X;Y', $Name, [GPOToolsPolType]::String, [GPOToolsPolEntry]::EncodeString('v;w'))) }
+            Get-Line ([GPOToolsRegistryPol]::Parse($Pol.ToBytes())) | Should -Be (Get-Line $Pol)
+        }
+
+        It 'Reads the entries of a writer that omits the null characters of the strings' {
+            $U = [System.Text.Encoding]::Unicode
+            $Bytes = [byte[]](0x50, 0x52, 0x65, 0x67, 1, 0, 0, 0)
+            foreach ($Name in 'V', '') {
+                $Bytes += $U.GetBytes("[Software\A;$Name;") + [BitConverter]::GetBytes([uint32]4) + $U.GetBytes(';') + [BitConverter]::GetBytes([uint32]4) + $U.GetBytes(';') + [BitConverter]::GetBytes([uint32]7) + $U.GetBytes(']')
+            }
+            Get-Line ([GPOToolsRegistryPol]::Parse($Bytes)) | Should -Be @('[Software\A;V;DWord;7]', '[Software\A;;DWord;7]')
+        }
+
         It 'Refuses a truncated entry' {
             $Bytes = New-PolBytes @(@{ Key = 'K'; Name = 'V'; Type = 4; Data = [BitConverter]::GetBytes([uint32]1) })
             { [GPOToolsRegistryPol]::Parse($Bytes[0..($Bytes.Length - 5)]) } | Should -Throw -ExpectedMessage '*truncated*'

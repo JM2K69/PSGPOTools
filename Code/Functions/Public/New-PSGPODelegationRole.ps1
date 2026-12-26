@@ -104,7 +104,8 @@ function New-PSGPODelegationRole {
     )
 
     $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-    Use-PSGPODomainConfiguration -Directory $Directory
+    # The roles as the domain has them now: another console may have changed them.
+    Use-PSGPODomainConfiguration -Directory $Directory -Force
     $roles = @(Get-PSGPODelegationRoleList)
     if ($Predefined) {
         $added = @(Get-PSGPOMissingDelegationRolePreset -Directory $Directory)

@@ -151,7 +151,7 @@ class GPOToolsSecuritySetting {
         }
         if ($this.Display -eq 'Bitmask') {
             $Number = [long]$Value
-            $Set = @($this.Choices | Where-Object { ($Number -band [long]$_.Value) -eq [long]$_.Value -and [long]$_.Value -ne 0 } | ForEach-Object Text)
+            $Set = @($this.Choices | Where-Object { ($Number -band [long]$_.Value) -eq [long]$_.Value -and [long]$_.Value -ne 0 } | ForEach-Object { $_.Text })
             if ($Set.Count) { return $Set -join ', ' } else { return 'None' }
         }
         if ($Choice) { return $Choice.Text }

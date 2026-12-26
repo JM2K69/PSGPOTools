@@ -196,6 +196,14 @@ InModuleScope -ModuleName HGPM {
             Get-PSGPOLdapChangeErrorMessage -ErrorRecord ([System.Management.Automation.ErrorRecord]::new($Problem, 'x', 'NotSpecified', $null)) -Change 'Disabling Alice Martin' -Directory $Ldap | Should -BeLike $Expected
         }
 
+        It 'Explains a password Samba 4.25 refuses with UnwillingToPerform as the policy it is, not as a connection in clear' {
+            $Problem = [System.Exception]::new('The server cannot handle directory requests.')
+            $Problem | Add-Member -NotePropertyName Response -NotePropertyValue ([pscustomobject]@{ ResultCode = 'UnwillingToPerform'; ErrorMessage = '0000052D: Unwilling to perform - check_password_restrictions: the password is too short.' })
+            $Message = Get-PSGPOLdapChangeErrorMessage -ErrorRecord ([System.Management.Automation.ErrorRecord]::new($Problem, 'x', 'NotSpecified', $null)) -Change 'The password of Alice Martin' -Directory $Ldap
+            $Message | Should -BeLike 'The password of Alice Martin was refused: a value does not meet the rules of the domain*the password is too short.'
+            $Message | Should -Not -BeLike '*encrypted*'
+        }
+
         It 'Asks the add-ons before any change, and writes nothing when one refuses' {
             Mock Invoke-PSGPOAddOnBeforeChange { throw 'Contoso: a ticket is required.' }
             { $Ldap.SetAccountEnabled($Account, $false) } | Should -Throw '*a ticket is required*'

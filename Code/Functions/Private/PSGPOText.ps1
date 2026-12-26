@@ -20,7 +20,7 @@ function Get-PSGPOLanguage {
 
     'en-US'
     $folder = Join-Path $PSScriptRoot 'Resources' 'Strings'
-    if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter '*.psd1' | ForEach-Object BaseName | Sort-Object }
+    if (Test-Path -LiteralPath $folder) { Get-ChildItem -LiteralPath $folder -Filter '*.psd1' | ForEach-Object { $_.BaseName } | Sort-Object }
 }
 
 # Sets the language of the interface: a culture (fr-FR), or a language (fr) that a file of

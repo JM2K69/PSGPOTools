@@ -75,7 +75,8 @@ function Save-PSGPOAdmxPackage {
         if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) { throw "No file '$Source': give the path of '$($Package.FileName)'." }
         Copy-Item -LiteralPath $Source -Destination $Path -Force -ErrorAction Stop
     } else {
-        try { Invoke-WebRequest -Uri $Package.Uri -OutFile $Path -UseBasicParsing -ErrorAction Stop }
+        # A server or a proxy that stops answering is an error, not a wait without end.
+        try { Invoke-WebRequest -Uri $Package.Uri -OutFile $Path -UseBasicParsing -ConnectionTimeoutSeconds 30 -OperationTimeoutSeconds 60 -ErrorAction Stop }
         catch { throw "Cannot download $($Package.Uri) ($($_.Exception.Message)): download '$($Package.FileName)' on another computer ($($Package.Page)) and give it with -$SourceParameter." }
     }
     $size = (Get-Item -LiteralPath $Path).Length
@@ -267,8 +268,21 @@ function Expand-PSGPOAdmxPackage {
     Assert-PSGPOAdmxSet -Path $Folder -Name $wanted -Catalog $Catalog
 }
 
+# The names of the .admx files of the central store in the folder Policies of a share (Windows).
+# Throws when the folder cannot be read: Get-ChildItem -Filter gives nothing and says nothing then,
+# and a store out of reach would pass for a domain without one.
+function Get-PSGPOAdmxStoreFileName {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [string]$PoliciesPath)
+
+    if (-not [System.IO.Directory]::GetDirectories($PoliciesPath, 'PolicyDefinitions').Count) { return }
+    foreach ($file in [System.IO.Directory]::GetFiles([System.IO.Path]::Combine($PoliciesPath, 'PolicyDefinitions'), '*.admx')) { [System.IO.Path]::GetFileName($file) }
+}
+
 # The central store of the domain (SYSVOL\<domain>\Policies\PolicyDefinitions) on the domain
-# controller the directory was read from: is there an .admx file in it?
+# controller the directory was read from: is there an .admx file in it? Throws when SYSVOL cannot
+# be read.
 function Test-PSGPOAdmxCentralStore {
     [CmdletBinding()]
     [OutputType([bool])]
@@ -276,7 +290,7 @@ function Test-PSGPOAdmxCentralStore {
 
     if ($IsWindows) {
         Use-PSGPOSysvolCredential -Directory $Directory -Share 'SYSVOL'
-        return [bool](Get-ChildItem -LiteralPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\PolicyDefinitions" -File -Filter '*.admx' -ErrorAction SilentlyContinue | Select-Object -First 1)
+        return [bool]@(Get-PSGPOAdmxStoreFileName -PoliciesPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies").Count
     }
     Assert-PSGPOKerberosOnly -Directory $Directory
     $result = Invoke-PSGPOSmbClient -Server $Directory.Server -Share 'SYSVOL' -AllowMissing -IgnoreStatus 'NT_STATUS_NO_SUCH_FILE' `
@@ -286,6 +300,10 @@ function Test-PSGPOAdmxCentralStore {
 
 # Copies a PolicyDefinitions folder into the central store of the domain, the files there kept
 # (the ADMX files of other products) or replaced when they have the same name.
+#
+# GPMC and HGPM use a central store as soon as its folder is there: a new one is written aside, then
+# renamed once it is whole, so that a copy that stops (the network, a full disk) leaves none. In a
+# store that exists, the files of the languages go first: no .admx file without its texts.
 function Copy-PSGPOAdmxCentralStore {
     [CmdletBinding()]
     [OutputType([string])]
@@ -296,16 +314,67 @@ function Copy-PSGPOAdmxCentralStore {
         [string]$Folder = 'PolicyDefinitions'
     )
 
+    $target = "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\$Folder"
+    $aside = '{0}.{1}.tmp' -f $Folder, [guid]::NewGuid().ToString('N').Substring(0, 8)
     if ($IsWindows) {
         Use-PSGPOSysvolCredential -Directory $Directory -Share 'SYSVOL'
-        $store = "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\$Folder"
-        $null = New-Item -ItemType Directory -Path $store -Force -ErrorAction Stop
-        Copy-Item -Path (Join-Path $Source '*') -Destination $store -Recurse -Force -ErrorAction Stop
-        return $store
+        Copy-PSGPOAdmxFolder -Source $Source -PoliciesPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies" -Folder $Folder -Aside $aside
+        return $target
     }
+
     Assert-PSGPOKerberosOnly -Directory $Directory
-    # One smbclient for every file: mput with recurse creates the language folders.
-    $null = Invoke-PSGPOSmbClient -Server $Directory.Server -Share 'SYSVOL' -TimeoutSeconds 1800 -IgnoreStatus 'NT_STATUS_OBJECT_NAME_COLLISION' `
-        -Command ('prompt OFF; recurse ON; lcd "{0}"; cd "{1}\Policies"; mkdir "{2}"; cd "{2}"; mput *' -f $Source, $Directory.DomainName, $Folder)
-    "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\$Folder"
+    $share = @{ Server = $Directory.Server; Share = 'SYSVOL' }
+    $policies = "$($Directory.DomainName)\Policies"
+    # mput with recurse creates the folder of a language; the .admx files last, not walked again.
+    $languages = @(Get-ChildItem -LiteralPath $Source -Directory | ForEach-Object { 'mput "{0}"' -f $_.Name })
+    $files = @(Get-ChildItem -LiteralPath $Source -File | ForEach-Object { $_.Extension } | Sort-Object -Unique | ForEach-Object { 'mput "*{0}"' -f $_ })
+    $put = @('prompt OFF', 'recurse ON') + $languages + $files -join '; '
+    if ($null -ne (Invoke-PSGPOSmbClient @share -AllowMissing -Command ('ls "{0}\{1}"' -f $policies, $Folder))) {
+        # The folders of the languages may be there.
+        $null = Invoke-PSGPOSmbClient @share -TimeoutSeconds 1800 -IgnoreStatus 'NT_STATUS_OBJECT_NAME_COLLISION' -Command ('lcd "{0}"; cd "{1}\{2}"; {3}' -f $Source, $policies, $Folder, $put)
+        return $target
+    }
+    try {
+        $null = Invoke-PSGPOSmbClient @share -TimeoutSeconds 1800 -Command ('lcd "{0}"; cd "{1}"; mkdir "{2}"; cd "{2}"; {3}' -f $Source, $policies, $aside, $put)
+        # A store created meanwhile by someone else is not replaced: an error.
+        $null = Invoke-PSGPOSmbClient @share -Command ('cd "{0}"; rename "{1}" "{2}"' -f $policies, $aside, $Folder)
+    } catch {
+        $failure = $_
+        try { $null = Invoke-PSGPOSmbClient @share -AllowMissing -Command ('cd "{0}"; deltree "{1}"' -f $policies, $aside) }
+        catch { Write-PSGPOLogEntry -Level Warning -Source 'SYSVOL' -Message "The folder $aside is left in $policies of $($Directory.Server): delete it ($($_.Exception.Message))." -ErrorRecord $_ }
+        throw $failure
+    }
+    $target
+}
+
+# The same on a share read as a folder (Windows).
+function Copy-PSGPOAdmxFolder {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [string]$Source,
+        [Parameter(Mandatory)] [string]$PoliciesPath,
+        [Parameter(Mandatory)] [string]$Folder,
+        [Parameter(Mandatory)] [string]$Aside
+    )
+
+    $store = [System.IO.Path]::Combine($PoliciesPath, $Folder)
+    $copy = {
+        param([string]$To)
+        foreach ($language in @(Get-ChildItem -LiteralPath $Source -Directory)) { Copy-Item -LiteralPath $language.FullName -Destination $To -Recurse -Force -ErrorAction Stop }
+        foreach ($file in @(Get-ChildItem -LiteralPath $Source -File)) { Copy-Item -LiteralPath $file.FullName -Destination $To -Force -ErrorAction Stop }
+    }
+    # Throws when Policies cannot be read, as above.
+    if ([System.IO.Directory]::GetDirectories($PoliciesPath, $Folder).Count) { & $copy $store; return }
+    $work = [System.IO.Path]::Combine($PoliciesPath, $Aside)
+    try {
+        $null = [System.IO.Directory]::CreateDirectory($work)
+        & $copy $work
+        # A store created meanwhile by someone else is not replaced: an error.
+        [System.IO.Directory]::Move($work, $store)
+    } catch {
+        $failure = $_
+        try { if ([System.IO.Directory]::Exists($work)) { [System.IO.Directory]::Delete($work, $true) } }
+        catch { Write-PSGPOLogEntry -Level Warning -Source 'SYSVOL' -Message "The folder $work is left: delete it ($($_.Exception.Message))." -ErrorRecord $_ }
+        throw $failure
+    }
 }

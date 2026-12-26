@@ -33,6 +33,8 @@ applies a GPO; the filter is True when each query returns something.
 - Create in the domain: as New... on WMI Filters, with the rights of the account; the domain
 is read on the first creation (-Server, else the domain of the computer).
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until the window is closed.
 
 ## Parameters

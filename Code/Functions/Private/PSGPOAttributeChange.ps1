@@ -52,13 +52,16 @@ function Get-PSGPOAttributeChange {
     }
     foreach ($name in $Replace.Keys) { $after[$name] = & $values $Replace[$name] }
     foreach ($name in $Add.Keys) {
-        $now = if ($after.Contains($name)) { $after[$name] } elseif ($Current.ContainsKey($name)) { & $values $Current[$name] } else { [string[]]@() }
+        $now = if ($after.Contains($name)) { $after[$name] } elseif ($Current.ContainsKey($name)) { & $values $Current[$name] }
+        # An attribute without a value yet: an empty array, unrolled, is nothing.
+        if ($null -eq $now) { $now = [string[]]@() }
         $list = [System.Collections.Generic.List[string]]::new([string[]]$now)
         foreach ($value in (& $values $Add[$name])) { if (-not @($list | Where-Object { [string]::Equals($_, $value, [System.StringComparison]::OrdinalIgnoreCase) }).Count) { $list.Add($value) } }
         $after[$name] = $list.ToArray()
     }
     foreach ($name in $Remove.Keys) {
-        $now = if ($after.Contains($name)) { $after[$name] } elseif ($Current.ContainsKey($name)) { & $values $Current[$name] } else { [string[]]@() }
+        $now = if ($after.Contains($name)) { $after[$name] } elseif ($Current.ContainsKey($name)) { & $values $Current[$name] }
+        if ($null -eq $now) { $now = [string[]]@() }
         $gone = & $values $Remove[$name]
         $after[$name] = [string[]]@($now | Where-Object { $value = $_; -not @($gone | Where-Object { [string]::Equals($_, $value, [System.StringComparison]::OrdinalIgnoreCase) }).Count })
     }

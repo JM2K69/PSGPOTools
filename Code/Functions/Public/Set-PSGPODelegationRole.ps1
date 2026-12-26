@@ -78,6 +78,8 @@ function Set-PSGPODelegationRole {
     process {
         Use-PSGPODomainConfiguration -Directory $Directory
         try {
+            # The roles as the domain has them now: another console may have changed them.
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
             $roles = @(Get-PSGPODelegationRoleList)
             $role = Get-PSGPODelegationRoleByName -Name $Name
             $changed = [GPOToolsDelegationRole]@{ Name = $role.Name; Description = $role.Description; Tasks = $role.Tasks; Permissions = $role.Permissions }

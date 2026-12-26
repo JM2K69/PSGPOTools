@@ -20,6 +20,8 @@ A right-click gives what can be done where it is clicked: New Scope, New Exclusi
 
 Refresh (F5) reads the servers again. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration.
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
 
 ## Parameters

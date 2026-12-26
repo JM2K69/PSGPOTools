@@ -47,7 +47,7 @@ function ConvertFrom-PSGPOGpresultGpo {
             Enforced = (& $value $node 'r:Link/r:NoOverride') -eq 'true'
             VersionDirectory = $versionDirectory
             VersionSysvol = $versionSysvol
-            SecurityFilter = @($node.SelectNodes('r:SecurityFilter', $Namespace) | ForEach-Object InnerText)
+            SecurityFilter = @($node.SelectNodes('r:SecurityFilter', $Namespace) | ForEach-Object { $_.InnerText })
         }
     }
     # Applied last, wins: the precedence of GPMC.

@@ -249,7 +249,7 @@ function Find-PSGPODelegation {
     $own = @($descriptor.Dacl | Where-Object { $_.IsKnown() -and -not ($_.Flags -band [GPOToolsAce]::Inherited) })
     # The tasks delegated where it is: those of the DNS on a zone or CN=MicrosoftDNS, the others on the domain.
     $target = Get-PSGPODelegationTarget -DistinguishedName $DistinguishedName
-    $sids = @($own | Where-Object { -not $_.IsDeny() } | ForEach-Object Sid | Select-Object -Unique)
+    $sids = @($own | Where-Object { -not $_.IsDeny() } | ForEach-Object { $_.Sid } | Select-Object -Unique)
     $found = @(foreach ($sid in $sids) {
             $mine = @($own | Where-Object Sid -EQ $sid)
             foreach ($task in $templates.Keys) {

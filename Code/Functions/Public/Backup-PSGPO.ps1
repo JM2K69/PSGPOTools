@@ -16,7 +16,8 @@ function Backup-PSGPO {
         change, its last backup gets the labels, not the comment: Set-PSGPOBackup changes it.
 
         Works from Windows (UNC path) and Linux (smbclient with Kerberos), against Windows and Samba
-        domain controllers. These backups are not GPMC backups: Restore-GPO / Import-GPO do not read them.
+        domain controllers. These backups are not GPMC backups: the Restore-GPO and Import-GPO of
+        Microsoft do not read them, those of HGPM do.
     .PARAMETER Path
         Root folder of the backups; created when missing.
     .PARAMETER Name

@@ -130,7 +130,7 @@ function Install-PSGPOProductAdmx {
     if ($SourcePath) {
         $SourcePath = $PSCmdlet.GetUnresolvedProviderPathFromPSPath($SourcePath)
         if (-not (Test-Path -LiteralPath $SourcePath -PathType Container)) { throw "No folder '$SourcePath': give a PolicyDefinitions folder (the .admx files, and one folder per language with the .adml files)." }
-        $own = @(Get-ChildItem -LiteralPath $SourcePath -File -Filter '*.admx' | ForEach-Object Name)
+        $own = @(Get-ChildItem -LiteralPath $SourcePath -File -Filter '*.admx' | ForEach-Object { $_.Name })
         if (-not $own.Count) { throw "No .admx file in '$SourcePath': give a PolicyDefinitions folder (the .admx files, and one folder per language with the .adml files)." }
         $sourceLanguages = @(Get-PSGPOAdmxSourceLanguage -Path $SourcePath)
         if (-not $sourceLanguages.Count) { throw "No folder of .adml files named after a language in '$SourcePath' (en-US, fr-FR...)." }
@@ -165,7 +165,7 @@ function Install-PSGPOProductAdmx {
     } else {
         if (-not $Path) { $Path = Resolve-PSGPOAdmxInstallPath -PreferExisting }
         $target = [System.IO.Path]::GetFullPath($PSCmdlet.GetUnresolvedProviderPathFromPSPath($Path))
-        $present = @(Get-ChildItem -LiteralPath $target -File -Filter '*.admx' -ErrorAction SilentlyContinue | ForEach-Object Name)
+        $present = @(Get-ChildItem -LiteralPath $target -File -Filter '*.admx' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
         $readable = $true
     }
     $there = [System.Collections.Generic.HashSet[string]]::new([string[]]$present, [System.StringComparer]::OrdinalIgnoreCase)

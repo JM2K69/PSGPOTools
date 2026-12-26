@@ -7,6 +7,9 @@
     Optional NUnit XML result file, used by the CI to publish the results.
 .PARAMETER Path
     Test files to run; every file of CI/tests by default.
+.PARAMETER Name
+    The tests to run, by their full name (the blocks and the test, 'DHCP window.*'), wildcards
+    allowed; every test of the files by default.
 .PARAMETER RequireRun
     Blocks (names of Describe or Context, wildcards allowed; a list, or one text separated by
     commas for pwsh -File) whose tests must run here: a test of them skipped or not run, or no test
@@ -21,6 +24,8 @@ param(
     [string]$OutputPath,
 
     [string[]]$Path = @(Join-Path $PSScriptRoot 'tests'),
+
+    [string[]]$Name = @(),
 
     [string[]]$RequireRun = @(),
 
@@ -55,6 +60,7 @@ Import-Module Pester -MinimumVersion 5.5.0
 $Configuration = New-PesterConfiguration
 $Configuration.Run.Path = $Path
 $Configuration.Run.PassThru = $true
+if ($Name) { $Configuration.Filter.FullName = $Name }
 $Configuration.Output.Verbosity = 'Detailed'
 if ($OutputPath) {
     $Configuration.TestResult.Enabled = $true

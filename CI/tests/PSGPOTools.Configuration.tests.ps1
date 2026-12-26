@@ -96,6 +96,51 @@ InModuleScope -ModuleName HGPM {
             { Save-PSGPODomainConfiguration -Directory $script:Domain -Values @{ 'Future.Mode' = 'Loose' } } | Should -Throw '*Unknown setting Future.Mode*' -Because 'this console does not set them'
         }
 
+        It 'Changes the roles and the DHCP servers the domain has now, not those read before' {
+            $First = Set-DomainConfiguration '@{ }'
+            $Second = Import-PSGPODirectory -Path $SamplePath
+            # Another console: it reads and writes the same file.
+            $Other = {
+                param([scriptblock]$Change)
+                $Second.WriteConfigurationFile($First.ReadConfigurationFile())
+                & $Change
+                $First.WriteConfigurationFile($Second.ReadConfigurationFile())
+                # What this console read before.
+                $script:PSGPOConfigurationState = $Read
+            }
+            New-PSGPODelegationRole -Directory $First -Name 'R1' -Task ReadUsers -Confirm:$false
+            $Read = $script:PSGPOConfigurationState
+            & $Other { New-PSGPODelegationRole -Directory $Second -Name 'R2' -Task ReadUsers -Confirm:$false }
+            New-PSGPODelegationRole -Directory $First -Name 'R3' -Task ReadUsers -Confirm:$false
+            (Get-PSGPODelegationRole -Directory $First).Name | Should -Be @('R1', 'R2', 'R3')
+            $Read = $script:PSGPOConfigurationState
+            & $Other { New-PSGPODelegationRole -Directory $Second -Name 'R4' -Task ReadUsers -Confirm:$false }
+            Set-PSGPODelegationRole -Directory $First -Name 'R1' -Description 'One' -Confirm:$false
+            $Read = $script:PSGPOConfigurationState
+            & $Other { New-PSGPODelegationRole -Directory $Second -Name 'R5' -Task ReadUsers -Confirm:$false }
+            'R2', 'R3' | ForEach-Object { [pscustomobject]@{ Name = $_ } } | Remove-PSGPODelegationRole -Directory $First -Confirm:$false
+            (Get-PSGPODelegationRole -Directory $First).Name | Should -Be @('R1', 'R4', 'R5')
+
+            Register-PSGPODhcpServer -Directory $First -Name 'kea1' -KeaUri 'http://dhcp1.contoso.com:8000/' -Confirm:$false
+            $Read = $script:PSGPOConfigurationState
+            & $Other { Register-PSGPODhcpServer -Directory $Second -Name 'kea2' -KeaUri 'http://dhcp2.contoso.com:8000/' -Confirm:$false }
+            Register-PSGPODhcpServer -Directory $First -Name 'kea3' -KeaUri 'http://dhcp3.contoso.com:8000/' -Confirm:$false
+            $Read = $script:PSGPOConfigurationState
+            & $Other { Register-PSGPODhcpServer -Directory $Second -Name 'kea4' -KeaUri 'http://dhcp4.contoso.com:8000/' -Confirm:$false }
+            Unregister-PSGPODhcpServer -Directory $First -Name 'kea1' -Confirm:$false
+            $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $First.ReadConfigurationFile()
+            $Saved.Dhcp.Servers.Name | Should -Be @('kea2', 'kea3', 'kea4')
+            @($Saved.Delegation.Roles).Count | Should -Be 3
+        }
+
+        It 'Keeps them, and the settings of a newer console, when another directory was read since' {
+            $Domain = Set-DomainConfiguration "@{ NewGpo = @{ Status = 'UserOnly' }; AddOns = @{ Contoso = @{ Required = `$true } }; Future = @{ Mode = 'Strict' } }" 3>$null
+            Use-PSGPODomainConfiguration -Directory (Set-DomainConfiguration '@{ }')
+            Save-PSGPODomainConfiguration -Directory $Domain -Values @{ 'NewGpo.Status' = 'ComputerOnly' } 3>$null
+            $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Domain.ReadConfigurationFile()
+            "$($Saved.NewGpo.Status) $($Saved.AddOns.Contoso.Required) $($Saved.Future.Mode)" | Should -Be 'ComputerOnly True Strict'
+        }
+
         It 'Keeps the settings of the add-ons as they are, when the Settings window saves too' {
             $Domain = Set-DomainConfiguration "@{ NewGpo = @{ Status = 'UserOnly' }; AddOns = @{ Contoso = @{ Required = `$true; Pattern = '^CHG\d+$' } } }"
             (Get-PSGPOConfiguration).Problem | Should -BeNullOrEmpty

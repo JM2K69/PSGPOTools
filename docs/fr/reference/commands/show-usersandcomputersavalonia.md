@@ -45,6 +45,8 @@ it was read with, and the version of HGPM.
 
 The domain is read before the window opens (-Server, else the domain of the computer, from its PDC emulator); -Directory gives one already read. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes stay in memory. When the domain cannot be read, the window says why, and Refresh tries again.
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
 
 ## Paramètres

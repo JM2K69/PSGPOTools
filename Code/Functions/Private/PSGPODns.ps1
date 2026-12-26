@@ -383,5 +383,5 @@ function Resolve-PSGPODnsZone {
     $zones = @($Directory.GetDnsZones())
     $found = @($zones | Where-Object { [string]::Equals($_.Name, $name, [System.StringComparison]::OrdinalIgnoreCase) -or [string]::Equals($_.DistinguishedName, $name, [System.StringComparison]::OrdinalIgnoreCase) })
     if ($found.Count) { return $found[0] }
-    throw "No DNS zone '$name' in $($Directory.DomainName): $(@($zones | Where-Object Kind -In 'Forward', 'Reverse' | ForEach-Object Name) -join ', ')."
+    throw "No DNS zone '$name' in $($Directory.DomainName): $(@($zones | Where-Object Kind -In 'Forward', 'Reverse' | ForEach-Object { $_.Name }) -join ', ')."
 }

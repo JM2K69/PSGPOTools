@@ -28,7 +28,9 @@ function Test-PSGPONewObject {
     }
     if ($Object -is [GPOToolsContact]) { return }
     $account = "$($Object.SamAccountName)"
-    $limit = if ($Object -is [GPOToolsComputer]) { 16 } else { 20 }
+    # 20 characters for the logon name of a user, 15 and the $ for a computer; a group has the limit
+    # of the attribute (L-S-T0_PawAccess_Logon has 22).
+    $limit = if ($Object -is [GPOToolsComputer]) { 16 } elseif ($Object -is [GPOToolsGroup]) { 256 } else { 20 }
     if (-not $account) { 'The account name (pre-Windows 2000) is required.' }
     elseif ($account -match $script:PSGPOAccountNameInvalid) { "The account name '$account' holds a character it cannot: `" / \ [ ] : ; | = , + * ? < >." }
     elseif ($account.Length -gt $limit) { "The account name '$account' has more than $limit characters." }

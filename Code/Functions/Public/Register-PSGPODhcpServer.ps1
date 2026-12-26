@@ -99,7 +99,8 @@ function Register-PSGPODhcpServer {
 
     try {
         $Directory = Resolve-PSGPOCommandDirectory -Directory $Directory -BoundParameters $PSBoundParameters
-        Use-PSGPODomainConfiguration -Directory $Directory
+        # The servers as the domain has them now: another console may have changed them.
+        Use-PSGPODomainConfiguration -Directory $Directory -Force
         $entry = if ($PSCmdlet.ParameterSetName -like 'Kea*') {
             [ordered]@{ Name = $Name.Trim(); Kind = 'Kea'; Uri = "$KeaUri"; UserName = $UserName }
         } else {

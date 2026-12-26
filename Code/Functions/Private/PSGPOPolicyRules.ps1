@@ -463,7 +463,7 @@ function Get-PSGPOPolicyRuleComparison {
         $lists = $byIdentity[$identity]
         $item = $described[$identity]
         # The type shown with the data when the sets do not all use the same one.
-        $types = @($lists | ForEach-Object { $_ } | Where-Object { $_.Kind -eq 'Registry' -and -not $_.IsDelete() -and -not $_.IsDeleteAllValues() } | ForEach-Object RegType | Select-Object -Unique)
+        $types = @($lists | ForEach-Object { $_ } | Where-Object { $_.Kind -eq 'Registry' -and -not $_.IsDelete() -and -not $_.IsDeleteAllValues() } | ForEach-Object { $_.RegType } | Select-Object -Unique)
         $cells = for ($index = 0; $index -lt $RuleSet.Count; $index++) {
             $rules = $lists[$index]
             # By precedence (the GPOs of an OU): the GPO of precedence 1 first, its value wins.
@@ -506,7 +506,7 @@ function Get-PSGPOPolicyRuleComparison {
         }
         $cells = @($cells)
         $present = @($cells | Where-Object { $_.State -ne 'Absent' })
-        $conflict = @($cells | Where-Object State -EQ 'Conflict').Count -gt 0 -or @($present | Where-Object Comparable | ForEach-Object Comparable | Select-Object -Unique).Count -gt 1
+        $conflict = @($cells | Where-Object State -EQ 'Conflict').Count -gt 0 -or @($present | Where-Object Comparable | ForEach-Object { $_.Comparable } | Select-Object -Unique).Count -gt 1
         $row = [ordered]@{
             PSTypeName = 'PSGPOTools.PolicyRuleComparison'
             Scope = $item.Scope

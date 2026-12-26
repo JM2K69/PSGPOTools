@@ -292,7 +292,15 @@ function Read-PSGPOMigrationTable {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "The migration table '$Path' does not exist." }
     $document = [System.Xml.XmlDocument]::new()
     $document.XmlResolver = $null
-    try { $document.Load($Path) } catch { throw "The migration table '$Path' is not XML: $($_.Exception.Message)" }
+    # The byte order mark of the file says its encoding, not its XML declaration: a script that rewrites
+    # a table (Get-Content, Set-Content) leaves a file in UTF-8 that still declares utf-16, which GPMC
+    # reads and an XML parser refuses, or iso-8859-1, which the parser would believe. A file without a
+    # mark is read as it declares, else as the text it is.
+    $file = ConvertFrom-PSGPOFileByte -Bytes ([System.IO.File]::ReadAllBytes($Path))
+    try {
+        if ($file.Bom) { $document.LoadXml($file.Text) }
+        else { try { $document.Load($Path) } catch { $document.LoadXml($file.Text) } }
+    } catch { throw "The migration table '$Path' is not XML: $($_.Exception.Message)" }
     if ($document.DocumentElement.LocalName -ne 'MigrationTable') { throw "'$Path' is not a migration table (its root is $($document.DocumentElement.LocalName), not MigrationTable)." }
     foreach ($mapping in @($document.DocumentElement.SelectNodes("*[local-name()='Mapping']"))) {
         $type = Get-PSGPOXmlChildText $mapping 'Type'
@@ -535,7 +543,7 @@ function Select-PSGPOImportSource {
     if (-not $sources.Count) { throw "No backup of GPMC or of HGPM in '$Path'." }
     if ($BackupId) { $sources = @($sources | Where-Object { "$($_.BackupId)".Trim('{', '}') -eq $BackupId.Trim('{', '}') }) }
     if ($Name) { $sources = @($sources | Where-Object { Test-PSGPONameMatch -Name $_.DisplayName -Pattern $Name }) }
-    $names = @($sources | ForEach-Object DisplayName | Select-Object -Unique)
+    $names = @($sources | ForEach-Object { $_.DisplayName } | Select-Object -Unique)
     if (-not $sources.Count) { throw "No backup in '$Path' matches$(if ($Name) { " the GPO '$Name'" })$(if ($BackupId) { " the ID $BackupId" })." }
     if ($names.Count -gt 1) { throw "'$Path' holds backups of several GPOs ($($names -join ', ')): give the one to import." }
     # The newest backup of the GPO.
@@ -544,7 +552,8 @@ function Select-PSGPOImportSource {
 
 # Imports the settings of a backup into a GPO, as GPMC "Import Settings": the GPO backed up first
 # (unless -NoBackup), its files replaced by those of the backup with the migration table applied,
-# its version increased; its links, permissions, status and WMI filter do not change. Returns what
+# its version increased; its links, permissions, status and WMI filter do not change, nor its comment when
+# the backup has none. Returns what
 # was done: the GPO, the source, its backup before the import, and the migration of each reference.
 function Invoke-PSGPOImport {
     [CmdletBinding()]
@@ -563,6 +572,11 @@ function Invoke-PSGPOImport {
     $table = if ($MigrationTable) { @(Read-PSGPOMigrationTable -Path $MigrationTable) } else { @() }
     $plan = @(Resolve-PSGPOMigrationPlan -Reference $references -Table $table -Directory $Directory -Exclusive:$Exclusive)
     $migrated = Convert-PSGPOMigratedFile -Files $files -Plan $plan
+    # The comment of the GPO is not one of its settings: a backup without a comment does not empty it.
+    if (-not $migrated.Contains('GPO.cmt')) {
+        $comment = $Directory.ReadGpoFile($Gpo, 'GPO.cmt')
+        if ($comment) { $migrated['GPO.cmt'] = $comment }
+    }
     # The client-side extensions the backup declares; those of its files when it declares none for a
     # scope (a backup of a GPO without settings then given some): the computers ignore the
     # settings of an extension the GPO does not declare.

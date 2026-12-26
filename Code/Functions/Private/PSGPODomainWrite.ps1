@@ -46,7 +46,7 @@ function Invoke-PSGPOSambaTool {
 
 # Creates a GPO from Windows with New-GPO (GroupPolicy module of RSAT, loaded in PowerShell 7
 # through its Windows PowerShell compatibility), on the domain controller of the directory;
-# returns its GUID.
+# returns its GUID. Named with its module: HGPM has a New-GPO of its own, which calls this one.
 function New-PSGPOWindowsGpo {
     [CmdletBinding()]
     [OutputType([guid])]
@@ -59,7 +59,7 @@ function New-PSGPOWindowsGpo {
     # (GroupPolicy is one); Import-Module loads them through the Windows PowerShell compatibility.
     Import-PSGPOGroupPolicyModule -Action 'Creating a GPO'
     try {
-        $created = New-GPO -Name $Name -Domain $Directory.DomainName -Server $Directory.Server -ErrorAction Stop
+        $created = GroupPolicy\New-GPO -Name $Name -Domain $Directory.DomainName -Server $Directory.Server -ErrorAction Stop
     } catch {
         throw "New-GPO failed on $($Directory.Server): $($_.Exception.Message)"
     }
@@ -79,7 +79,8 @@ function Import-PSGPOGroupPolicyModule {
     Import-Module -Name GroupPolicy -ErrorAction Stop -WarningAction SilentlyContinue -Verbose:$false
 }
 
-# Deletes a GPO from Windows with Remove-GPO (RSAT), on the domain controller of the directory.
+# Deletes a GPO from Windows with Remove-GPO (RSAT), on the domain controller of the directory;
+# named with its module, as New-GPO above.
 function Remove-PSGPOWindowsGpo {
     [CmdletBinding()]
     param(
@@ -89,7 +90,7 @@ function Remove-PSGPOWindowsGpo {
 
     Import-PSGPOGroupPolicyModule -Action 'Deleting a GPO'
     try {
-        Remove-GPO -Guid $Gpo.Id -Domain $Directory.DomainName -Server $Directory.Server -Confirm:$false -ErrorAction Stop
+        GroupPolicy\Remove-GPO -Guid $Gpo.Id -Domain $Directory.DomainName -Server $Directory.Server -Confirm:$false -ErrorAction Stop
     } catch {
         throw "Remove-GPO failed on $($Directory.Server): $($_.Exception.Message)"
     }

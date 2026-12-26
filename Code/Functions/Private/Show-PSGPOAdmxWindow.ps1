@@ -22,6 +22,9 @@ function Show-PSGPOAdmxWindow {
         # said above the folders, with what to do.
         [hashtable]$StoreProblem,
 
+        # The window that asks (a console open already): this one closes with it.
+        $Owner,
+
         [scriptblock]$OnShown
     )
 
@@ -194,7 +197,7 @@ function Show-PSGPOAdmxWindow {
         }, [Avalonia.Threading.DispatcherPriority]::Background)
     })
 
-    Show-PSGPOWindow -Window $window
+    if ($Owner) { $window.Show($Owner) } else { Show-PSGPOWindow -Window $window }
 
     $onShownState = @{ Error = $null }
     if ($OnShown) {

@@ -48,7 +48,7 @@ function Get-PSGPOUpdateCommand {
     try {
         $addOns = @(Get-PSGPOGalleryAddOn)
         # One name not installed is an error of PSResourceGet: the others are still listed.
-        $installed = @(Get-InstalledPSResource -Name (@('HGPM') + @($addOns | ForEach-Object Name)) -ErrorAction SilentlyContinue)
+        $installed = @(Get-InstalledPSResource -Name (@('HGPM') + @($addOns | ForEach-Object { $_.Name })) -ErrorAction SilentlyContinue)
         $within = { param($Resource, [string]$Path) $Resource.InstalledLocation -and $Path.StartsWith($Resource.InstalledLocation, [System.StringComparison]::OrdinalIgnoreCase) }
         $fromRepository = [bool]@($installed | Where-Object { $_.Name -eq 'HGPM' -and (& $within $_ $InstalledPath) })
         foreach ($addOn in $addOns) {
@@ -102,7 +102,7 @@ function Get-PSGPOGalleryVersion {
     $response = Invoke-WebRequest -Uri "https://www.powershellgallery.com/api/v2/FindPackagesById()?id=%27HGPM%27" -TimeoutSec $TimeoutSeconds -UseBasicParsing -ErrorAction Stop
     $feed = [xml]$response.Content
     $namespaces = @{ m = 'http://schemas.microsoft.com/ado/2007/08/dataservices/metadata' }
-    foreach ($node in @(Select-Xml -Xml $feed -XPath '//m:properties' -Namespace $namespaces | ForEach-Object Node)) {
+    foreach ($node in @(Select-Xml -Xml $feed -XPath '//m:properties' -Namespace $namespaces | ForEach-Object { $_.Node })) {
         # An unlisted version is published in 1900.
         $published = [datetime]::MinValue
         if ([datetime]::TryParse("$($node.Published.InnerText)", [cultureinfo]::InvariantCulture, [System.Globalization.DateTimeStyles]::None, [ref]$published) -and $published.Year -le 1900) { continue }
@@ -166,6 +166,8 @@ function Test-PSGPOUpdateCheckSkipped {
     param()
 
     if ($env:PSGPOTOOLS_SKIP_UPDATE_CHECK -eq '1') { return $true }
+    # The worker of a window: its runspace says so, since a variable of the environment is of the whole process.
+    if (Get-Variable -Name 'PSGPOWorker' -Scope Global -ValueOnly -ErrorAction Ignore) { return $true }
     foreach ($name in 'CI', 'GITHUB_ACTIONS', 'TF_BUILD') { if ([Environment]::GetEnvironmentVariable($name)) { return $true } }
     if (-not [Environment]::UserInteractive) { return $true }
     [bool](@([Environment]::GetCommandLineArgs()) | Where-Object { $_ -match '^-(?i:noni|noninteractive)$' })

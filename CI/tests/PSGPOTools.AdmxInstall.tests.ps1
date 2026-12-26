@@ -225,6 +225,65 @@ InModuleScope -ModuleName HGPM {
             Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'InstallAdmx' -and $Details.Files -eq 6 -and $Details.Package -eq $script:Pin.Name -and $Details.Sha256 -eq $script:Pin.Sha256 }
         }
 
+        It 'Creates the central store in one go: written aside, renamed once whole, and nothing left when it fails' -Skip:$IsWindows {
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')
+            Mock Assert-PSGPOKerberosOnly { }
+            $script:Commands = [System.Collections.Generic.List[string]]::new()
+            $script:Fail = $null
+            Mock Invoke-PSGPOSmbClient {
+                $script:Commands.Add($Command)
+                if ($Command -like 'ls *') { return $null }
+                if ($script:Fail -and $Command -like $script:Fail) { throw 'NT_STATUS_DISK_FULL' }
+                , @()
+            }
+            Copy-PSGPOAdmxCentralStore -Directory $Directory -Source $script:Source | Should -Be '\\dc.hardenbox.labo\SYSVOL\hardenbox.labo\Policies\PolicyDefinitions'
+            $script:Commands.Count | Should -Be 3
+            $script:Commands[1] | Should -Match 'mkdir "(PolicyDefinitions\.[0-9a-f]{8}\.tmp)"; cd "\1"; prompt OFF; recurse ON; mput "en-US"; mput "fr-FR"; mput "\*\.admx"$'
+            $script:Commands[2] | Should -Match '^cd "hardenbox\.labo\\Policies"; rename "PolicyDefinitions\.[0-9a-f]{8}\.tmp" "PolicyDefinitions"$'
+            foreach ($Step in '*mput*', '*rename*') {
+                $script:Commands.Clear()
+                $script:Fail = $Step
+                { Copy-PSGPOAdmxCentralStore -Directory $Directory -Source $script:Source } | Should -Throw '*NT_STATUS_DISK_FULL*'
+                $script:Commands[-1] | Should -Match 'deltree "PolicyDefinitions\.[0-9a-f]{8}\.tmp"$'
+            }
+            # A store that is there: its files replaced in place, those of the languages first.
+            $script:Commands.Clear()
+            $script:Fail = $null
+            Mock Invoke-PSGPOSmbClient { '  PolicyDefinitions                   D        0  Mon Nov  2 10:00:00 2026' } -ParameterFilter { $Command -like 'ls *' }
+            $null = Copy-PSGPOAdmxCentralStore -Directory $Directory -Source $script:Source
+            $script:Commands | Should -HaveCount 1
+            $script:Commands[0] | Should -Match 'cd "hardenbox\.labo\\Policies\\PolicyDefinitions"; prompt OFF; recurse ON; mput "en-US"'
+        }
+
+        It 'Does the same on a share read as a folder' {
+            $Policies = Join-Path $TestDrive 'Policies'
+            $null = New-Item -ItemType Directory -Path $Policies
+            $Copy = @{ Source = $script:Source; PoliciesPath = $Policies; Folder = 'PolicyDefinitions'; Aside = 'PolicyDefinitions.0a1b2c3d.tmp' }
+            $script:Full = $true
+            $script:CopyItem = Get-Command -Name Copy-Item -CommandType Cmdlet
+            Mock Copy-Item {
+                if ($script:Full -and "$LiteralPath" -like '*Two.admx') { throw 'There is not enough space on the disk.' }
+                & $script:CopyItem -LiteralPath $LiteralPath -Destination $Destination -Recurse:([bool]$Recurse) -Force -ErrorAction Stop
+            }
+            { Copy-PSGPOAdmxFolder @Copy } | Should -Throw '*not enough space*'
+            @(Get-ChildItem -LiteralPath $Policies) | Should -BeNullOrEmpty -Because 'GPMC would use a store without all its files'
+            $script:Full = $false
+            Copy-PSGPOAdmxFolder @Copy
+            (Get-ChildItem -LiteralPath $Policies).Name | Should -Be 'PolicyDefinitions'
+            @(Get-ChildItem -LiteralPath $Policies -Recurse -File).Count | Should -Be 6
+            # Again, in the store that is there: the files of others are kept.
+            Set-Content -LiteralPath (Join-Path $Policies 'PolicyDefinitions' 'vendor.admx') -Value 'x'
+            Copy-PSGPOAdmxFolder @Copy
+            (Get-ChildItem -LiteralPath $Policies).Name | Should -Be 'PolicyDefinitions'
+            @(Get-ChildItem -LiteralPath $Policies -Recurse -File).Count | Should -Be 7
+        }
+
+        It 'Does not wait without end for a server that stops answering' {
+            Mock Invoke-WebRequest { throw 'The request was canceled due to the configured OperationTimeout of 60 seconds elapsing.' }
+            { Save-PSGPOAdmxPackage -Path (Join-Path $TestDrive 'package.msi') } | Should -Throw '*Cannot download*60 seconds*-MsiPath*'
+            Should -Invoke Invoke-WebRequest -Times 1 -Exactly -ParameterFilter { $OperationTimeoutSeconds -eq 60 -and $ConnectionTimeoutSeconds -eq 30 }
+        }
+
         It 'Keeps the central store that has ADMX files unless -Force' {
             $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')
             Mock Test-PSGPOAdmxCentralStore { $true }

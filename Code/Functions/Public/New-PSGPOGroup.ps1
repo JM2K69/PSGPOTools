@@ -12,7 +12,7 @@ function New-PSGPOGroup {
     .PARAMETER Path
         The distinguished name of the container.
     .PARAMETER SamAccountName
-        Group name (pre-Windows 2000), 20 characters at most; the name by default.
+        Group name (pre-Windows 2000), 256 characters at most; the name by default.
     .PARAMETER GroupScope
         Global (the default), DomainLocal or Universal.
     .PARAMETER GroupCategory

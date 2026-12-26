@@ -354,11 +354,14 @@ function Get-PSGPOConfigurationSetting {
     $defaults = ConvertTo-PSGPOFlatConfiguration -Data (Import-PowerShellDataFile -LiteralPath $paths.Default)
     foreach ($key in @($defaults.Keys | Sort-Object)) {
         $default = $defaults[$key]
+        # Not "Value = if": the output of if unrolls a list, one role would no longer be one.
+        $value = $default
+        if ($Override.ContainsKey($key)) { $value = $Override[$key] }
         [pscustomobject]@{
             PSTypeName = 'PSGPOTools.ConfigurationSetting'
             Key = $key
             Default = $default
-            Value = if ($Override.ContainsKey($key)) { $Override[$key] } else { $default }
+            Value = $value
             IsSet = $Override.ContainsKey($key)
             Kind = if ($default -is [bool]) { 'Bool' } elseif ($script:PSGPOConfigurationChoices.ContainsKey($key)) { 'Choice' } else { 'Text' }
             Choices = $script:PSGPOConfigurationChoices[$key]
@@ -437,6 +440,29 @@ function ConvertTo-PSGPODataValueText {
     "'" + ("$Value" -replace "'", "''") + "'"
 }
 
+# What a window writes: the settings the domain has now, with those changed in the window ($Changed, by
+# key; their value in $Values, none for a setting taken out). Another console may have written the same
+# file since the window read it. $Problem: why the configuration could not be used then; it was said so,
+# and it is replaced.
+function Get-PSGPOConfigurationValueToSave {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param(
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [hashtable]$Values,
+        [Parameter(Mandatory)] [AllowEmptyCollection()] [hashtable]$Changed,
+        [string]$Problem
+    )
+
+    Use-PSGPODomainConfiguration -Directory $Directory -Force -WarningAction SilentlyContinue
+    $now = $script:PSGPOConfigurationState.Problem
+    if ($now -and -not $Problem) { throw $now }
+    $written = @{}
+    foreach ($setting in @(Get-PSGPOConfigurationSetting)) { if ($setting.IsSet) { $written[$setting.Key] = $setting.Value } }
+    foreach ($key in $Changed.Keys) { if ($Values.ContainsKey($key)) { $written[$key] = $Values[$key] } else { $written.Remove($key) } }
+    $written
+}
+
 # Writes the configuration of the domain of $Directory: the values it sets (by key), checked first
 # with the defaults; nothing is written when one is wrong. No value: an empty configuration, every
 # setting with its default. Only the administrators of the domain can write it (SYSVOL). The
@@ -457,15 +483,17 @@ function Save-PSGPODomainConfiguration {
         if (-not $flatDefaults.ContainsKey($key)) { throw "Unknown setting $key." }
         if ($flatDefaults[$key] -is [bool] -and $Values[$key] -isnot [bool]) { throw "$key must be True or False." }
     }
+    # What is kept as it is (the settings of the add-ons, those of a newer console) is that of this
+    # domain: the module may have read another directory since.
+    if (-not [object]::ReferenceEquals($script:PSGPOConfigurationState.Directory, $Directory)) { Use-PSGPODomainConfiguration -Directory $Directory -Force -WarningAction SilentlyContinue }
     $state = $script:PSGPOConfigurationState
-    $same = [object]::ReferenceEquals($state.Directory, $Directory)
-    if (-not $PSBoundParameters.ContainsKey('AddOns')) { $AddOns = if ($same -and $state.Override.AddOns -is [hashtable]) { $state.Override.AddOns } else { @{} } }
+    if (-not $PSBoundParameters.ContainsKey('AddOns')) { $AddOns = if ($state.Override.AddOns -is [hashtable]) { $state.Override.AddOns } else { @{} } }
     $override = ConvertFrom-PSGPOFlatConfiguration -Flat $Values
     if ($AddOns.Count) { $override['AddOns'] = $AddOns }
     $problems = @(Test-PSGPOConfiguration -Configuration (Merge-PSGPOConfiguration -Base $defaults -Override $override))
     if ($problems.Count) { throw ($problems -join ' ') }
     # The settings of a newer console this one does not know: kept as they are, not checked.
-    if ($state.Unknown.Count -and $same) {
+    if ($state.Unknown.Count) {
         $all = @{}
         foreach ($key in $Values.Keys) { $all[$key] = $Values[$key] }
         foreach ($key in $state.Unknown.Keys) { $all[$key] = $state.Unknown[$key] }

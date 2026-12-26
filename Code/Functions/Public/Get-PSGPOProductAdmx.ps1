@@ -30,7 +30,7 @@ function Get-PSGPOProductAdmx {
 
     $catalog = @(Get-PSGPOAdmxProductCatalog)
     foreach ($product in @(Get-PSGPOAdmxProductCatalog -Name $Name)) {
-        $admx = @($product.Files | Where-Object { "$($_.Path)" -notmatch '/' } | ForEach-Object Path)
+        $admx = @($product.Files | Where-Object { "$($_.Path)" -notmatch '/' } | ForEach-Object { $_.Path })
         $own = @(Get-PSGPOAdmxProductOwnFile -Product $product -Catalog $catalog)
         [pscustomobject]@{
             PSTypeName  = 'PSGPOTools.AdmxProduct'

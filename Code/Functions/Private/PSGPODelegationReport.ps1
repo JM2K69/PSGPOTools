@@ -117,7 +117,7 @@ function Read-PSGPODnsDelegation {
     param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory, [hashtable]$NameCache, [System.Collections.IDictionary]$TaskTemplate)
 
     $zones = @(try { $Directory.GetDnsZones() | Where-Object Kind -In 'Forward', 'Reverse' } catch { Write-Verbose "The DNS zones are not read: $($_.Exception.Message)" })
-    $names = @(foreach ($partition in 'DomainDnsZones', 'ForestDnsZones') { "CN=MicrosoftDNS,DC=$partition,$($Directory.Domain.DistinguishedName)" }) + @($zones | ForEach-Object DistinguishedName)
+    $names = @(foreach ($partition in 'DomainDnsZones', 'ForestDnsZones') { "CN=MicrosoftDNS,DC=$partition,$($Directory.Domain.DistinguishedName)" }) + @($zones | ForEach-Object { $_.DistinguishedName })
     foreach ($name in $names) {
         try {
             $item = $Directory.FindObject($name)

@@ -16,7 +16,7 @@ Each GPO is backed up in <Path>/<GPO name> {<GUID>}/<last change, UTC>/: the fil
 
 A backup can have a comment (why the GPO changed) and labels; the approved label of the configuration (Backup.ApprovedLabel, 'Approved' by default, or -Approve) makes it the approved version of the GPO, to which Get-PSGPODrift compares it. When the GPO did not change, its last backup gets the labels, not the comment: Set-PSGPOBackup changes it.
 
-Works from Windows (UNC path) and Linux (smbclient with Kerberos), against Windows and Samba domain controllers. These backups are not GPMC backups: Restore-GPO / Import-GPO do not read them.
+Works from Windows (UNC path) and Linux (smbclient with Kerberos), against Windows and Samba domain controllers. These backups are not GPMC backups: the Restore-GPO and Import-GPO of Microsoft do not read them, those of HGPM do.
 
 ## Paramètres
 

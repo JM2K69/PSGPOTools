@@ -240,7 +240,7 @@ function Expand-PSGPOAdmxProductPackage {
         $wanted = @($Product.Files | Where-Object { $path = "$($_.Path)"; -not $path.Contains('/') -or $Language -contains $path.Substring(0, $path.IndexOf('/')) })
         $missing = @($wanted | Where-Object { -not $index.ContainsKey("$($_.Sha256)") })
         if ($missing.Count) {
-            throw "The package does not hold the ADMX files HGPM pins for $($Product.DisplayName) ($(@($missing | Select-Object -First 3 | ForEach-Object Path) -join ', ')$(if ($missing.Count -gt 3) { '...' }) differ): nothing is installed."
+            throw "The package does not hold the ADMX files HGPM pins for $($Product.DisplayName) ($(@($missing | Select-Object -First 3 | ForEach-Object { $_.Path }) -join ', ')$(if ($missing.Count -gt 3) { '...' }) differ): nothing is installed."
         }
         foreach ($file in $wanted) {
             $target = Join-Path $Folder ("$($file.Path)" -replace '/', [System.IO.Path]::DirectorySeparatorChar)
@@ -357,7 +357,8 @@ function Get-PSGPOAdmxCentralStoreNamespace {
 }
 
 # The names of the .admx files of the central store of the domain (SYSVOL\<domain>\Policies\
-# PolicyDefinitions), on the domain controller the directory was read from.
+# PolicyDefinitions), on the domain controller the directory was read from. Throws when SYSVOL cannot
+# be read.
 function Get-PSGPOAdmxCentralStoreFile {
     [CmdletBinding()]
     [OutputType([string])]
@@ -365,7 +366,7 @@ function Get-PSGPOAdmxCentralStoreFile {
 
     if ($IsWindows) {
         Use-PSGPOSysvolCredential -Directory $Directory -Share 'SYSVOL'
-        return @(Get-ChildItem -LiteralPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies\PolicyDefinitions" -File -Filter '*.admx' -ErrorAction SilentlyContinue | ForEach-Object Name)
+        return @(Get-PSGPOAdmxStoreFileName -PoliciesPath "\\$($Directory.Server)\SYSVOL\$($Directory.DomainName)\Policies")
     }
     Assert-PSGPOKerberosOnly -Directory $Directory
     $result = Invoke-PSGPOSmbClient -Server $Directory.Server -Share 'SYSVOL' -AllowMissing -IgnoreStatus 'NT_STATUS_NO_SUCH_FILE' `

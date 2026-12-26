@@ -11,6 +11,8 @@
 # A schedule of replication (the attribute schedule, SCHEDULE of [MS-ADTS] 6.1.4.5): for each hour
 # of the week, from Sunday 0:00 UTC, the quarters of an hour (bit 0 the first) in which it may
 # replicate. A site link: 0xF an hour available, 0 not; a connection: the quarters it replicates in.
+# It calls nothing of the module: its methods run in the runspace that asks.
+[NoRunspaceAffinity()]
 class GPOToolsReplicationSchedule {
     # 168 hours, the low four bits of each
     [byte[]]$Hours

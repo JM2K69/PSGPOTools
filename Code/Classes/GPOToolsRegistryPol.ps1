@@ -176,12 +176,22 @@ class GPOToolsRegistryPol {
             if ($Position.Value + 2 -gt $Bytes.Length) { throw 'Registry.pol is malformed: a string does not end.' }
             $Character = [BitConverter]::ToChar($Bytes, $Position.Value)
             # Some writers omit the null before ';': stop there without reading it.
-            if ($Character -eq ';') { break }
+            if ($Character -eq ';' -and -not [GPOToolsRegistryPol]::IsInString($Bytes, $Position.Value)) { break }
             $Position.Value += 2
             if ($Character -eq [char]0) { break }
             [void]$Text.Append($Character)
         }
         return $Text.ToString()
+    }
+
+    # Whether a ';' belongs to the string (a value may be named 'a;b'), which ends further with a null
+    # and ';'. Else it ends it, without null: the next null is the one of the type, after a number.
+    hidden static [bool] IsInString([byte[]]$Bytes, [int]$Index) {
+        for ($i = $Index + 2; $i + 4 -le $Bytes.Length; $i += 2) {
+            if ([BitConverter]::ToChar($Bytes, $i) -ne [char]0) { continue }
+            return [BitConverter]::ToChar($Bytes, $i + 2) -eq ';' -and [BitConverter]::ToChar($Bytes, $i - 2) -ge ' '
+        }
+        return $false
     }
 
     hidden static [uint32] ReadDWord([byte[]]$Bytes, [ref]$Position) {

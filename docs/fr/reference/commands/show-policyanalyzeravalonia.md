@@ -28,6 +28,8 @@ exported to an Excel workbook.
 
 The settings are named as GPMC names them with the ADMX files loaded (Initialize-PSGPOAdmx, -PolicyDefinitions; the central store or %windir%\PolicyDefinitions by default on Windows); without them, a registry value is shown by its key.
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until the window is closed. Get-PSGPOPolicyRuleSet and Compare-PSGPOPolicyRuleSet do the same in a script.
 
 ## Paramètres

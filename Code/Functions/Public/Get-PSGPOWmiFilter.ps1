@@ -40,7 +40,7 @@ function Get-PSGPOWmiFilter {
             Id = $filter.Id
             Description = $filter.Description
             Queries = $filter.GetQueryText()
-            Gpos = [string[]]@($Directory.Gpos | Where-Object { $_.WmiFilterId -eq $filter.Id } | ForEach-Object DisplayName)
+            Gpos = [string[]]@($Directory.Gpos | Where-Object { $_.WmiFilterId -eq $filter.Id } | ForEach-Object { $_.DisplayName })
             DistinguishedName = $filter.DistinguishedName
         }
     }

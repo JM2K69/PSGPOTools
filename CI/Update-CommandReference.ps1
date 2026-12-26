@@ -5,8 +5,9 @@
         For each command the module exports, docs/<language>/reference/commands/<command>.md (en and
         fr: the headings in the language of the site, the help as the command has it, in English):
         its synopsis, syntax, description, parameters, examples, outputs and related commands. The
-        menu of the site (zensical.toml, zensical.fr.toml) lists the pages, and the table of
-        reference/commands.md links each command to its page. The first .LINK of the help of each
+        menu of the site (zensical.toml, zensical.fr.toml) lists the pages, those named after the
+        commands of Microsoft (GroupPolicy, ActiveDirectory) apart, and the tables of
+        reference/commands.md link each command to its page. The first .LINK of the help of each
         command is the address of its page: Get-Help <command> -Online opens it.
 
         Run it after a change of the help of a command (the build first: CI/03_Build.ps1); the tests
@@ -30,14 +31,20 @@ $names = @($module.ExportedFunctions.Keys | Sort-Object)
 $text = @{
     en = @{ Syntax = 'Syntax'; Description = 'Description'; Parameters = 'Parameters'; Examples = 'Examples'; Example = 'Example'; Outputs = 'Outputs'; Related = 'Related'
         Type = 'Type'; Required = 'Required'; Position = 'Position'; Default = 'Default value'; Pipeline = 'Accepts pipeline input'; Yes = 'Yes'; No = 'No'; Named = 'Named'
-        Note = 'The help of the command, as `Get-Help {0} -Full` gives it.'; All = 'All the commands'; Menu = 'Commands'; None = 'None' }
+        Note = 'The help of the command, as `Get-Help {0} -Full` gives it.'; All = 'All the commands'; Menu = 'Commands of HGPM'; MenuMicrosoft = 'Commands of {0}'; Object = 'Object'; Module = 'Module of Microsoft'; Commands = 'Commands'; None = 'None' }
     fr = @{ Syntax = 'Syntaxe'; Description = 'Description'; Parameters = 'Paramètres'; Examples = 'Exemples'; Example = 'Exemple'; Outputs = 'Sorties'; Related = 'Voir aussi'
         Type = 'Type'; Required = 'Obligatoire'; Position = 'Position'; Default = 'Valeur par défaut'; Pipeline = 'Accepte le pipeline'; Yes = 'Oui'; No = 'Non'; Named = 'Nommé'
-        Note = "L'aide de la commande, telle que ``Get-Help {0} -Full`` la donne (en anglais)."; All = 'Toutes les commandes'; Menu = 'Commandes'; None = 'Aucune' }
+        Note = "L'aide de la commande, telle que ``Get-Help {0} -Full`` la donne (en anglais)."; All = 'Toutes les commandes'; Menu = 'Commandes de HGPM'; MenuMicrosoft = 'Commandes {0}'; Object = 'Objet'; Module = 'Module de Microsoft'; Commands = 'Commandes'; None = 'Aucune' }
 }
 
 # The address of the page of a command on the site, as its help links to it.
 function Get-CommandPageName { param([string]$Name) $Name.ToLowerInvariant() }
+
+# The module of Microsoft a command is named after: GroupPolicy, ActiveDirectory, or none.
+function Get-MicrosoftModule {
+    param([string]$Name)
+    if ($Name -cmatch '^[A-Z][A-Za-z]+-GP[A-Z]') { 'GroupPolicy' } elseif ($Name -cmatch '^[A-Z][A-Za-z]+-AD[A-Z]') { 'ActiveDirectory' }
+}
 
 # A text of the help: its paragraphs, the lines of a paragraph joined (comment-based help keeps the
 # line breaks of the source), the lists and the indented lines kept.
@@ -149,13 +156,15 @@ foreach ($language in 'en', 'fr') {
 
     # The menu of the site: the pages under Reference > Commands.
     $config = Join-Path $root $(if ($language -eq 'en') { 'zensical.toml' } else { 'zensical.fr.toml' })
-    $menu = $text[$language].Menu
-    $entries = ($names | ForEach-Object { "      ""reference/commands/$(Get-CommandPageName $_).md""," }) -join "`n"
-    $block = "    # The pages of the commands, written by CI/Update-CommandReference.ps1.`n    { ""$menu"" = [`n$entries`n    ] },"
-    $toml = [System.IO.File]::ReadAllText($config)
-    $pattern = '(?s)    # The pages of the commands, written by CI/Update-CommandReference\.ps1\.\r?\n    \{ "[^"]+" = \[.*?\n    \] \},'
-    $toml = if ($toml -match $pattern) { [regex]::Replace($toml, $pattern, { $block }) }
-        else { [regex]::Replace($toml, '(    "reference/commands\.md",\r?\n)', { param($m) $m.Groups[1].Value + $block + "`n" }) }
+    $groups = [ordered]@{ $text[$language].Menu = @($names | Where-Object { -not (Get-MicrosoftModule $_) }) }
+    foreach ($origin in 'GroupPolicy', 'ActiveDirectory') { $groups[($text[$language].MenuMicrosoft -f $origin)] = @($names | Where-Object { (Get-MicrosoftModule $_) -eq $origin }) }
+    $block = "    # The pages of the commands, written by CI/Update-CommandReference.ps1.`n" + (@(foreach ($menu in $groups.Keys) {
+                "    { ""$menu"" = [`n" + (($groups[$menu] | ForEach-Object { "      ""reference/commands/$(Get-CommandPageName $_).md""," }) -join "`n") + "`n    ] },`n"
+            }) -join '')
+    $toml = [System.IO.File]::ReadAllText($config) -replace "`r"
+    $pattern = '    # The pages of the commands, written by CI/Update-CommandReference\.ps1\.\n(?:    \{ "[^"]+" = \[\n(?:      "[^\n]*\n)*    \] \},\n)+'
+    if ($toml -notmatch $pattern) { throw "$config has no longer the menu of the commands." }
+    $toml = [regex]::Replace($toml, $pattern, { $block })
     [System.IO.File]::WriteAllText($config, $toml, [System.Text.UTF8Encoding]::new($false))
 
     # The table of reference/commands.md: each command links to its page.
@@ -169,6 +178,19 @@ foreach ($language in 'en', 'fr') {
                 '| [`' + $name + '`](commands/' + (Get-CommandPageName $name) + '.md)' + $parameters + ' |'
             })
     }
+    # The commands named after those of Microsoft: one row for each kind of object, written here (what
+    # each one does, and where it differs, is in the pages compatibility-*.md).
+    $rows = foreach ($origin in 'GroupPolicy', 'ActiveDirectory') {
+        foreach ($noun in $names | Where-Object { (Get-MicrosoftModule $_) -eq $origin } | Group-Object { ($_ -split '-', 2)[1] } | Sort-Object Name) {
+            '| `{0}` | {1} | {2} |' -f $noun.Name, $origin, (@($noun.Group | ForEach-Object { '[`{0}`](commands/{1}.md)' -f $_, (Get-CommandPageName $_) }) -join ', ')
+        }
+    }
+    $start = '<!-- The names of Microsoft: written by CI/Update-CommandReference.ps1 -->'
+    $end = '<!-- End of the names of Microsoft -->'
+    if (-not $content.Contains($start) -or -not $content.Contains($end)) { throw "$summary has no longer the marks of the commands named after those of Microsoft." }
+    $t = $text[$language]
+    $written = @($start, '', "| $($t.Object) | $($t.Module) | $($t.Commands) |", '|---|---|---|') + @($rows) + @('', $end) -join "`n"
+    $content = $content.Substring(0, $content.IndexOf($start)) + $written + $content.Substring($content.IndexOf($end) + $end.Length)
     [System.IO.File]::WriteAllText($summary, $content, [System.Text.UTF8Encoding]::new($false))
 }
 Write-Host "Pages of $($names.Count) commands written."

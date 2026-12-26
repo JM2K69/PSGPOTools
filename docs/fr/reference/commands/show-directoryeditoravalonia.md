@@ -17,6 +17,8 @@ Every entry of the forest over LDAP, for Windows and Samba AD forests alike: the
 
 The editor opens read only: Allow changes in its header unlocks it for the session. The schema is never written. Refresh (F5) reads the forest again. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration.
 
+Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
 Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
 
 ## Paramètres

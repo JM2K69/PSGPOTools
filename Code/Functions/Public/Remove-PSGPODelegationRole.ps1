@@ -51,6 +51,8 @@ function Remove-PSGPODelegationRole {
     process {
         Use-PSGPODomainConfiguration -Directory $Directory
         try {
+            # The roles as the domain has them now: another console may have changed them.
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
             $role = Get-PSGPODelegationRoleByName -Name $Name
             if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Delete the role '$($role.Name)'")) {
                 Save-PSGPODelegationRoleList -Directory $Directory -Role @(Get-PSGPODelegationRoleList | Where-Object { $_.Name -ne $role.Name })

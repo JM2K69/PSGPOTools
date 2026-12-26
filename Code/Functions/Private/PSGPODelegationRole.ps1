@@ -137,7 +137,7 @@ function Get-PSGPOMissingDelegationRolePreset {
     [OutputType([GPOToolsDelegationRole])]
     param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory)
 
-    $names = [System.Collections.Generic.HashSet[string]]::new([string[]]@(Get-PSGPODelegationRoleList | ForEach-Object Name), [System.StringComparer]::OrdinalIgnoreCase)
+    $names = [System.Collections.Generic.HashSet[string]]::new([string[]]@(Get-PSGPODelegationRoleList | ForEach-Object { $_.Name }), [System.StringComparer]::OrdinalIgnoreCase)
     Get-PSGPODelegationRolePreset -Directory $Directory | Where-Object { -not $names.Contains($_.Name) }
 }
 
@@ -159,6 +159,8 @@ function ConvertTo-PSGPODelegationRoleData {
 }
 
 # The roles of the domain written to its configuration, its other settings kept; checked first.
+# $Role is the list as the domain has it now, changed: read again (Use-PSGPODomainConfiguration -Force)
+# before it is made, for another console may have changed it.
 function Save-PSGPODelegationRoleList {
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
@@ -262,7 +264,7 @@ function Find-PSGPORoleAssignment {
         $descriptor = $descriptors[$each.DistinguishedName]
         if (-not $descriptor) { continue }
         $own = @($descriptor.Dacl | Where-Object { $_ -and $_.IsKnown() -and -not ($_.Flags -band [GPOToolsAce]::Inherited) })
-        $sids = @($own | Where-Object { -not $_.IsDeny() -and $_.Sid -ne 'S-1-5-10' } | ForEach-Object Sid | Select-Object -Unique)
+        $sids = @($own | Where-Object { -not $_.IsDeny() -and $_.Sid -ne 'S-1-5-10' } | ForEach-Object { $_.Sid } | Select-Object -Unique)
         $found = @(foreach ($sid in $sids) {
                 $mine = @($own | Where-Object Sid -EQ $sid)
                 foreach ($definition in $Role) {
