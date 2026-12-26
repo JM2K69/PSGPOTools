@@ -90,6 +90,8 @@ d'audit. Ses modifications sont affichées avec celles de HGPM, marquées *OADUC
 `Get-PSGPOAuditLog` les donne aussi, avec le `Module` de chacune, et le fichier CSV a une colonne
 `Module`. Un dossier d'OADUC injoignable est signalé, les modifications de HGPM affichées quand même.
 
+![Les modifications d'OADUC avec celles de HGPM](../assets/screenshots/164-audit-log-oaduc.fr.png)
+
 ```powershell
 Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
 ```

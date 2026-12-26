@@ -1,6 +1,6 @@
 # HGPM Release History
 
-## 0.4.2
+## 0.5.0
 
 ### Added
 
@@ -15,6 +15,8 @@
 ### Fixed
 
 * `Import-PSGPOAuditLog -Remove` on a folder where OADUC wrote too deleted the files of OADUC without importing them: only the files of HGPM are read and deleted, the others are named by a warning
+
+* `Invoke-PSGPOAuditRetention` on Linux stopped with an error as soon as a month of a share was to be archived: nothing was archived, nothing deleted
 
 ## 0.4.1
 

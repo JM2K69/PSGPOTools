@@ -218,6 +218,36 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        It 'Archives the files of a share read with smbclient, those of HGPM and those of OADUC (Linux)' -Skip:$IsWindows {
+            $Old = [datetime]::UtcNow.AddMonths(-14).ToString('yyyy-MM')
+            # The share: a folder that a stand-in for smbclient reads and writes.
+            $Remote = Join-Path $TestDrive "share-$([guid]::NewGuid())"
+            $null = New-Item -ItemType Directory -Path (Join-Path $Remote 'Tier1')
+            Set-Content -LiteralPath (Join-Path $Remote 'Tier1' "contoso.com-$Old-CONTOSO_tiers1-PC1.jsonl") -Value '{"Seq":1,"PrevHash":"","Format":"PSGPOTools.Audit/1"}'
+            Set-Content -LiteralPath (Join-Path $Remote 'Tier1' "contoso.com-$Old-CONTOSO_tiers1-PC1-oaduc.jsonl") -Value '{"Seq":1,"PrevHash":"","Format":"OADUC.Audit/1"}'
+            Mock Write-PSGPOAuditEntry { }
+            Mock Invoke-PSGPOSmbClient {
+                $Local = { param($Name) Join-Path $Remote ($Name -replace '\\', '/') }
+                switch -Regex ($Command) {
+                    'lcd "([^"]+)"; mget' { Copy-Item -Path (Join-Path $Remote '*') -Destination $Matches[1] -Recurse; break }
+                    '^get "([^"]+)" "([^"]+)"' { if (Test-Path -LiteralPath (& $Local $Matches[1])) { Copy-Item -LiteralPath (& $Local $Matches[1]) -Destination $Matches[2] }; break }
+                    '^mkdir "([^"]+)"' { $null = New-Item -ItemType Directory -Path (& $Local $Matches[1]) -Force; break }
+                    '^put "([^"]+)" "([^"]+)"' { Copy-Item -LiteralPath $Matches[1] -Destination (& $Local $Matches[2]); break }
+                    '^del "([^"]+)"' { Remove-Item -LiteralPath (& $Local $Matches[1]); break }
+                    default { throw "not expected: $Command" }
+                }
+            }
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            foreach ($Path in '\\files.contoso.com\gpo-audit', '//files.contoso.com/gpo-audit') {
+                @(Invoke-PSGPOAuditRetention -Path $Path -RetentionMonths 13 -Directory $Directory -WhatIf) | Should -BeNullOrEmpty
+            }
+            @(Get-ChildItem -LiteralPath $Remote -Recurse -File).Count | Should -Be 2 -Because '-WhatIf writes nothing'
+
+            $Result = @(Invoke-PSGPOAuditRetention -Path '\\files.contoso.com\gpo-audit' -RetentionMonths 13 -Directory $Directory -Confirm:$false)
+            @($Result | ForEach-Object { "$($_.Module) $($_.Files) $($_.Archive)" }) | Should -Be @("HGPM 1 \\files.contoso.com\gpo-audit\Archive\audit-$Old.zip", "OADUC 1 \\files.contoso.com\gpo-audit\Archive\audit-oaduc-$Old.zip")
+            @(Get-ChildItem -LiteralPath $Remote -Recurse -File).Name | Should -Be @("audit-$Old.zip", "audit-oaduc-$Old.zip")
+        }
+
         It 'Knows what wrote a file by its first line, else by its name' {
             $Folder = Join-Path $TestDrive "own-$([guid]::NewGuid())"
             $null = New-Item -ItemType Directory -Path $Folder

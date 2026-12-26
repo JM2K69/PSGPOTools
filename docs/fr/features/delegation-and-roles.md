@@ -50,6 +50,8 @@ Les rôles qu'[OADUC](../getting-started/from-oaduc.md) a laissés dans le domai
 *d'OADUC* sous leur nom : ils s'attribuent comme les autres. La première modification d'un rôle les copie
 tous dans la configuration de HGPM.
 
+![Les rôles d'OADUC dans la liste](../assets/screenshots/165-delegation-roles-oaduc.fr.png)
+
 ### Les rôles prédéfinis { #roles-predefinis }
 
 Un domaine commence sans rôle. **Ajouter les rôles prédéfinis** (ou

@@ -118,7 +118,9 @@ function Invoke-PSGPOAuditRetention {
                 $module, $month = $key -split ' '
                 $monthFiles = $old[$key]
                 $zipName = if ($module -eq 'OADUC') { "audit-oaduc-$month.zip" } else { "audit-$month.zip" }
-                if (-not $PSCmdlet.ShouldProcess((Join-Path $folder.Path $monthFiles[0].Name), "Archive $($monthFiles.Count) file(s) of $month in Archive\$zipName, then delete them")) { continue }
+                # Not Join-Path: it refuses the path of a share on Linux.
+                $target = "$($folder.Path.TrimEnd('\', '/'))$(if ($share) { '\' } else { [System.IO.Path]::DirectorySeparatorChar })$($monthFiles[0].Name)"
+                if (-not $PSCmdlet.ShouldProcess($target, "Archive $($monthFiles.Count) file(s) of $month in Archive\$zipName, then delete them")) { continue }
                 $null = New-Item -ItemType Directory -Path $archiveFolder -Force
                 $zip = Join-Path $archiveFolder $zipName
                 # The archive of the month as it is on the share, to add to it.

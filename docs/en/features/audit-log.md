@@ -86,6 +86,8 @@ checked and filtered the same way:
 `Get-PSGPOAuditLog` gives them too, their `Module` with each one, and the CSV file has a column `Module`.
 A folder of OADUC that cannot be reached is said, the changes of HGPM shown all the same.
 
+![The changes of OADUC with those of HGPM](../assets/screenshots/164-audit-log-oaduc.png)
+
 ```powershell
 Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
 ```

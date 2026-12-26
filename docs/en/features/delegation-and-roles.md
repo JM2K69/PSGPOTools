@@ -47,6 +47,8 @@ The roles [OADUC](../getting-started/from-oaduc.md) left in the domain are in th
 their name: they are granted as the others. The first change of a role copies them all to the
 configuration of HGPM.
 
+![The roles of OADUC in the list](../assets/screenshots/165-delegation-roles-oaduc.png)
+
 ### The predefined roles { #predefined-roles }
 
 A domain starts with no role. **Add the predefined roles** (or `New-PSGPODelegationRole -Predefined`)
