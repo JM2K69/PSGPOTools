@@ -335,8 +335,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             </StackPanel>
                                             <TextBlock Name='newGpoErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='newGpoCreateButton' Content='Create' Width='100'/>
-                                                <Button Name='newGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='newGpoCreateButton' Content='Create' MinWidth='100'/>
+                                                <Button Name='newGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -348,8 +348,8 @@ $(Get-PSGPOWindowResourceXaml)
                                         <StackPanel Spacing='8'>
                                             <TextBlock Name='deleteLinkTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='deleteLinkConfirmButton' Content='Delete link' Width='120'/>
-                                                <Button Name='deleteLinkCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='deleteLinkConfirmButton' Content='Delete link' MinWidth='120'/>
+                                                <Button Name='deleteLinkCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -391,8 +391,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             </StackPanel>
                                             <TextBlock Name='approveGpoErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='approveGpoConfirmButton' Content='Approve' Width='110'/>
-                                                <Button Name='approveGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='approveGpoConfirmButton' Content='Approve' MinWidth='110'/>
+                                                <Button Name='approveGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -404,8 +404,8 @@ $(Get-PSGPOWindowResourceXaml)
                                         <StackPanel Spacing='8'>
                                             <TextBlock Name='deleteGpoTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='deleteGpoConfirmButton' Content='Delete GPO' Width='120'/>
-                                                <Button Name='deleteGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='deleteGpoConfirmButton' Content='Delete GPO' MinWidth='120'/>
+                                                <Button Name='deleteGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -420,7 +420,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='renameErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='renameConfirmButton' Content='Rename' MinWidth='110'/>
-                                                <Button Name='renameCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='renameCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -494,7 +494,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='purgeDeletedGpoTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='purgeDeletedGpoConfirmButton' Content='Delete for good' MinWidth='120'/>
-                                                <Button Name='purgeDeletedGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='purgeDeletedGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -507,8 +507,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='restoreGpoTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <CheckBox Name='restoreGpoLinkCheckBox'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='restoreGpoConfirmButton' Content='Restore' Width='110'/>
-                                                <Button Name='restoreGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='restoreGpoConfirmButton' Content='Restore' MinWidth='110'/>
+                                                <Button Name='restoreGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -531,8 +531,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='importGpoTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <TextBlock Name='importGpoErrorTextBlock' TextWrapping='Wrap' Foreground='#D13438'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='importGpoConfirmButton' Content='Import' Width='110' Classes='accent' IsEnabled='False'/>
-                                                <Button Name='importGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='importGpoConfirmButton' Content='Import' MinWidth='110' Classes='accent' IsEnabled='False'/>
+                                                <Button Name='importGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -554,8 +554,8 @@ $(Get-PSGPOWindowResourceXaml)
                                                      Watermark='WQL queries, one per line: SELECT * FROM Win32_OperatingSystem WHERE ProductType = 1'/>
                                             <TextBlock Name='newWmiFilterErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='newWmiFilterCreateButton' Content='Create' Width='100'/>
-                                                <Button Name='newWmiFilterCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='newWmiFilterCreateButton' Content='Create' MinWidth='100'/>
+                                                <Button Name='newWmiFilterCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -574,7 +574,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='exportWmiFilterErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='exportWmiFilterConfirmButton' Content='Export' MinWidth='100'/>
-                                                <Button Name='exportWmiFilterCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='exportWmiFilterCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -598,7 +598,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='importWmiFilterErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='importWmiFilterConfirmButton' Content='Import' MinWidth='100' IsEnabled='False'/>
-                                                <Button Name='importWmiFilterCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='importWmiFilterCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -620,7 +620,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='useWmiFilterErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='useWmiFilterConfirmButton' Content='Use the filter' MinWidth='110' IsEnabled='False'/>
-                                                <Button Name='useWmiFilterCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='useWmiFilterCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -637,7 +637,7 @@ $(Get-PSGPOWindowResourceXaml)
                                             <TextBlock Name='changeDcErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
                                                 <Button Name='changeDcConfirmButton' Content='Change' MinWidth='110' IsEnabled='False'/>
-                                                <Button Name='changeDcCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='changeDcCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -649,8 +649,8 @@ $(Get-PSGPOWindowResourceXaml)
                                         <StackPanel Spacing='8'>
                                             <TextBlock Name='deleteWmiFilterTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='deleteWmiFilterConfirmButton' Content='Delete' Width='120'/>
-                                                <Button Name='deleteWmiFilterCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='deleteWmiFilterConfirmButton' Content='Delete' MinWidth='120'/>
+                                                <Button Name='deleteWmiFilterCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -746,8 +746,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             </ListBox>
                                             <TextBlock Name='linkGpoErrorTextBlock' Foreground='#D13438' TextWrapping='Wrap' IsVisible='{Binding `$self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                             <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                <Button Name='linkGpoConfirmButton' Content='Link' Width='100' IsEnabled='False'/>
-                                                <Button Name='linkGpoCancelButton' Content='Cancel' Width='100'/>
+                                                <Button Name='linkGpoConfirmButton' Content='Link' MinWidth='100' IsEnabled='False'/>
+                                                <Button Name='linkGpoCancelButton' Content='Cancel' MinWidth='100'/>
                                             </StackPanel>
                                         </StackPanel>
                                     </Border>
@@ -853,7 +853,7 @@ $(Get-PSGPOWindowResourceXaml)
                                     <Button Name='linkedGposDownButton' Content='Move down' Margin='0,0,8,4' IsEnabled='False'/>
                                     <Button Name='linkedGposBottomButton' Content='Move to bottom' Margin='0,0,8,4' IsEnabled='False'/>
                                 </WrapPanel>
-                                <Grid Grid.Row='2' ColumnDefinitions='60,*,80,80,130,90' Margin='12,8,12,2'>
+                                <Grid Grid.Row='2' ColumnDefinitions='56,3*,80,72,2*,84' Margin='12,8,12,2'>
                                     <TextBlock Grid.Column='0' Text='Order' FontWeight='SemiBold'/>
                                     <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
                                     <TextBlock Grid.Column='2' Text='Enforced' FontWeight='SemiBold'/>
@@ -865,9 +865,9 @@ $(Get-PSGPOWindowResourceXaml)
                                     <ListBox Name='linkedGposList'>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid ColumnDefinitions='60,*,80,80,130,90'>
+                                                <Grid ColumnDefinitions='56,3*,80,72,2*,84'>
                                                     <TextBlock Grid.Column='0' Text='{Binding Order}' FontWeight='SemiBold'/>
-                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
+                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
                                                     <TextBlock Grid.Column='2' Text='{Binding Enforced}'/>
                                                     <TextBlock Grid.Column='3' Text='{Binding LinkEnabled}'/>
                                                     <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
@@ -890,10 +890,10 @@ $(Get-PSGPOWindowResourceXaml)
                                         BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}' Background='{DynamicResource SecondaryBackgroundBrush}'>
                                     <TextBlock Name='inheritanceBlockedTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                 </Border>
-                                <Grid Grid.Row='2' ColumnDefinitions='80,*,120,80,130,90' Margin='12,8,12,2'>
+                                <Grid Grid.Row='2' ColumnDefinitions='88,3*,2*,80,2*,84' Margin='12,8,12,2'>
                                     <TextBlock Grid.Column='0' Text='Precedence' FontWeight='SemiBold'/>
                                     <TextBlock Grid.Column='1' Text='GPO' FontWeight='SemiBold'/>
-                                    <TextBlock Grid.Column='2' Text='Location' FontWeight='SemiBold'/>
+                                    <TextBlock Grid.Column='2' Text='Location' FontWeight='SemiBold' TextTrimming='CharacterEllipsis' Margin='0,0,8,0'/>
                                     <TextBlock Grid.Column='3' Text='Enforced' FontWeight='SemiBold'/>
                                     <TextBlock Grid.Column='4' Text='Status' FontWeight='SemiBold'/>
                                     <TextBlock Grid.Column='5' Text='WMI Filter' FontWeight='SemiBold'/>
@@ -902,9 +902,9 @@ $(Get-PSGPOWindowResourceXaml)
                                     <ListBox Name='inheritanceList'>
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
-                                                <Grid ColumnDefinitions='80,*,120,80,130,90'>
+                                                <Grid ColumnDefinitions='88,3*,2*,80,2*,84'>
                                                     <TextBlock Grid.Column='0' Text='{Binding Precedence}' FontWeight='SemiBold'/>
-                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
+                                                    <TextBlock Grid.Column='1' Text='{Binding Name}' TextWrapping='Wrap' ToolTip.Tip='{Binding Name}' Margin='0,0,8,0'/>
                                                     <TextBlock Grid.Column='2' Text='{Binding Location}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Location}' Margin='0,0,8,0'/>
                                                     <TextBlock Grid.Column='3' Text='{Binding Enforced}'/>
                                                     <TextBlock Grid.Column='4' Text='{Binding Status}' TextTrimming='CharacterEllipsis' ToolTip.Tip='{Binding Status}' Margin='0,0,8,0'/>
@@ -1099,18 +1099,19 @@ $(Get-PSGPOWindowResourceXaml)
                              changed at the selected one -->
                         <TabItem Name='historyTab' Header='History' IsVisible='False'>
                             <Grid RowDefinitions='Auto,Auto,Auto,Auto,Auto,*' Margin='16,8'>
-                                <Grid Grid.Row='0' ColumnDefinitions='Auto,*,Auto,Auto'>
-                                    <TextBlock Text='Backups in' VerticalAlignment='Center' Margin='0,0,8,0'
+                                <Grid Grid.Row='0' ColumnDefinitions='*,Auto,Auto' RowDefinitions='Auto,Auto'>
+                                    <!-- Above its field: beside it, the French labels of the row left no room for the path -->
+                                    <TextBlock Grid.ColumnSpan='3' Text='Backups in' FontSize='12' Margin='0,0,0,2'
                                                Foreground='{DynamicResource SecondaryTextBrush}'/>
-                                    <TextBox Grid.Column='1' Name='historyPathTextBox' Watermark='Folder of the backups'/>
-                                    <Button Grid.Column='2' Name='historyBackupButton' Margin='8,0,0,0'
+                                    <TextBox Grid.Row='1' Grid.Column='0' Name='historyPathTextBox' Watermark='Folder of the backups'/>
+                                    <Button Grid.Row='1' Grid.Column='1' Name='historyBackupButton' Margin='8,0,0,0'
                                             ToolTip.Tip='Back up this GPO, when it changed since its last backup'>
                                         <StackPanel Orientation='Horizontal' Spacing='6'>
                                             <PathIcon Data='{StaticResource Icon.save}' Width='14' Height='14'/>
                                             <TextBlock Text='Back up now' VerticalAlignment='Center'/>
                                         </StackPanel>
                                     </Button>
-                                    <Button Grid.Column='3' Name='historyBackupAllButton' Content='Back up all GPOs' Margin='8,0,0,0'
+                                    <Button Grid.Row='1' Grid.Column='2' Name='historyBackupAllButton' Content='Back up all GPOs' Margin='8,0,0,0'
                                             ToolTip.Tip='Back up every GPO shown that changed since its last backup'/>
                                 </Grid>
                                 <TextBox Grid.Row='1' Name='historyCommentTextBox' Margin='0,8,0,0'
@@ -1192,8 +1193,8 @@ $(Get-PSGPOWindowResourceXaml)
                                             <StackPanel Spacing='8'>
                                                 <TextBlock Name='historyRestoreTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                                 <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                                    <Button Name='historyRestoreConfirmButton' Content='Restore' Width='110'/>
-                                                    <Button Name='historyRestoreCancelButton' Content='Cancel' Width='100'/>
+                                                    <Button Name='historyRestoreConfirmButton' Content='Restore' MinWidth='110'/>
+                                                    <Button Name='historyRestoreCancelButton' Content='Cancel' MinWidth='100'/>
                                                 </StackPanel>
                                             </StackPanel>
                                         </Border>
@@ -1255,7 +1256,7 @@ $(Get-PSGPOWindowResourceXaml)
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
-                                        <TextBlock Name='statusFindingsTextBlock' FontWeight='SemiBold' Margin='0,8,0,0' Foreground='{DynamicResource TextBrush}'/>
+                                        <TextBlock Name='statusFindingsTextBlock' FontWeight='SemiBold' TextWrapping='Wrap' Margin='0,8,0,0' Foreground='{DynamicResource TextBrush}'/>
                                         <!-- The severities in a column as wide as the widest of them (Avertissement) -->
                                         <ListBox Name='statusFindingList' MaxHeight='380' Grid.IsSharedSizeScope='True'>
                                             <ListBox.ItemTemplate>
@@ -1429,8 +1430,8 @@ $(Get-PSGPOWindowResourceXaml)
                                     <StackPanel Spacing='8'>
                                         <TextBlock Name='preferencesDeleteTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                         <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                            <Button Name='preferencesDeleteConfirmButton' Content='Delete' Width='100'/>
-                                            <Button Name='preferencesDeleteCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='preferencesDeleteConfirmButton' Content='Delete' MinWidth='100'/>
+                                            <Button Name='preferencesDeleteCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1449,7 +1450,7 @@ $(Get-PSGPOWindowResourceXaml)
                                                     <TextBlock Text='Save' VerticalAlignment='Center'/>
                                                 </StackPanel>
                                             </Button>
-                                            <Button Name='preferencesCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='preferencesCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1497,8 +1498,8 @@ $(Get-PSGPOWindowResourceXaml)
                                     <StackPanel Spacing='8'>
                                         <TextBlock Name='restrictedGroupsDeleteTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                         <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                            <Button Name='restrictedGroupsDeleteConfirmButton' Content='Delete' Width='100'/>
-                                            <Button Name='restrictedGroupsDeleteCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='restrictedGroupsDeleteConfirmButton' Content='Delete' MinWidth='100'/>
+                                            <Button Name='restrictedGroupsDeleteCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1535,7 +1536,7 @@ $(Get-PSGPOWindowResourceXaml)
                                                     <TextBlock Text='Save' VerticalAlignment='Center'/>
                                                 </StackPanel>
                                             </Button>
-                                            <Button Name='restrictedGroupsCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='restrictedGroupsCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1595,8 +1596,8 @@ $(Get-PSGPOWindowResourceXaml)
                                     <StackPanel Spacing='8'>
                                         <TextBlock Name='scriptsDeleteTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                         <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                            <Button Name='scriptsDeleteConfirmButton' Content='Delete' Width='100'/>
-                                            <Button Name='scriptsDeleteCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='scriptsDeleteConfirmButton' Content='Delete' MinWidth='100'/>
+                                            <Button Name='scriptsDeleteCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1627,7 +1628,7 @@ $(Get-PSGPOWindowResourceXaml)
                                                     <TextBlock Text='Save' VerticalAlignment='Center'/>
                                                 </StackPanel>
                                             </Button>
-                                            <Button Name='scriptsCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='scriptsCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1674,8 +1675,8 @@ $(Get-PSGPOWindowResourceXaml)
                                     <StackPanel Spacing='8'>
                                         <TextBlock Name='certificatesDeleteTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
                                         <StackPanel Orientation='Horizontal' Spacing='8' HorizontalAlignment='Right'>
-                                            <Button Name='certificatesDeleteConfirmButton' Content='Delete' Width='100'/>
-                                            <Button Name='certificatesDeleteCancelButton' Content='Cancel' Width='100'/>
+                                            <Button Name='certificatesDeleteConfirmButton' Content='Delete' MinWidth='100'/>
+                                            <Button Name='certificatesDeleteCancelButton' Content='Cancel' MinWidth='100'/>
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
