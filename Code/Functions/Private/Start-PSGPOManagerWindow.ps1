@@ -112,8 +112,11 @@ function Start-PSGPOManagerWindow {
     $onShownState = @{ Error = $null }
     if ($OnShown) {
         $controls = @{ Window = $window; CentralStore = $centralStore; Admx = $admx; Operation = $consoleOperation; OpenGpoEditor = ${function:Open-GpoEditor}; RefreshDirectory = ${function:Invoke-DirectoryRefresh}
-            Editing = $editing; Clipboard = $clipboard; Directory = $Directory; Configuration = $configurationWindow; GpoReport = $gpoReport; SaveGpoReport = ${function:Save-GpoReport}; GpoReportFileType = ${function:Get-GpoReportFileType}; AddOnFields = $addOnFields; SubmitAddOnField = ${function:Submit-AddOnField} }
+            Editing = $editing; Clipboard = $clipboard; Directory = $Directory; Configuration = $configurationWindow; GpoReport = $gpoReport; SaveGpoReport = ${function:Save-GpoReport}; GpoReportFileType = ${function:Get-GpoReportFileType} }
         foreach ($controlName in $ui.Keys) { $controls[$controlName] = $ui[$controlName] }
+        # The fields of the add-ons: those of the header of the window, for every tool.
+        $hostField = Get-PSGPOHostField
+        foreach ($controlName in $hostField.Keys) { $controls[$controlName] = $hostField[$controlName] }
         [Avalonia.Threading.Dispatcher]::UIThread.Post([System.Action] {
             try { & $OnShown $controls } catch { $onShownState.Error = $_ } finally { $window.Close() }
         })

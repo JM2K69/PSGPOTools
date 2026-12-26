@@ -1,6 +1,6 @@
 <#
-    XAML of the window of Start-HGPM (Start-PSGPOMainWindow): its header (logo, domain, language, theme,
-    About), the navigation bar on the left, the page of the tool shown on the right, the status bar.
+    XAML of the window of Start-HGPM (Start-PSGPOMainWindow): its header (logo, domain, fields of the
+    add-ons, language, theme, About), the navigation bar on the left, the page of the tool shown on the right, the status bar.
     The buttons of the navigation bar and the pages are added by the code.
 #>
 
@@ -23,16 +23,21 @@ $(Get-PSGPOWindowResourceXaml)
 
     <Grid RowDefinitions='Auto,*,Auto'>
 
-        <!-- Header: logo, title, domain, language, theme, About -->
+        <!-- Header: logo, title, domain, fields of the add-ons, language, theme, About -->
         <Border Grid.Row='0' Background='{DynamicResource HeaderBackgroundBrush}' BorderThickness='0,0,0,1'
                 BorderBrush='{DynamicResource BorderBrush}' Padding='16,8'>
-            <Grid ColumnDefinitions='Auto,Auto,*,Auto,Auto,Auto'>
+            <Grid ColumnDefinitions='Auto,Auto,*,Auto,Auto,Auto' RowDefinitions='Auto,Auto'>
                 <Image Grid.Column='0' Name='mainLogoImage' Width='32' Height='32' VerticalAlignment='Center' Margin='0,0,10,0'
                        RenderOptions.BitmapInterpolationMode='HighQuality'/>
                 <TextBlock Grid.Column='1' Text='HGPM' FontSize='18' FontWeight='Bold' VerticalAlignment='Center'
                            Foreground='{DynamicResource HeaderTextBrush}'/>
-                <TextBlock Grid.Column='2' Name='mainDomainTextBlock' FontSize='14' VerticalAlignment='Center' Margin='12,2,16,0'
-                           TextTrimming='CharacterEllipsis' Foreground='{DynamicResource SecondaryTextBrush}'/>
+                <!-- The domain, then the fields of the add-ons (their hook ConsoleField), added by the code:
+                     below the domain when the window is too narrow for both -->
+                <WrapPanel Grid.Column='2' Name='mainDomainPanel' Orientation='Horizontal' VerticalAlignment='Center'>
+                    <TextBlock Name='mainDomainTextBlock' FontSize='14' VerticalAlignment='Center' Margin='12,2,16,0'
+                               TextTrimming='CharacterEllipsis' Foreground='{DynamicResource SecondaryTextBrush}'/>
+                    <WrapPanel Name='addOnFieldPanel' Orientation='Horizontal' VerticalAlignment='Center' Margin='12,0,0,0' IsVisible='False'/>
+                </WrapPanel>
                 <!-- An item for each language of the module, added by the code -->
                 <ComboBox Grid.Column='3' Name='mainLanguageComboBox' Height='34' Width='130' Margin='0,0,10,0' VerticalAlignment='Center'
                           ToolTip.Tip='Language of the interface: the tools open are read again'/>
@@ -48,6 +53,9 @@ $(Get-PSGPOWindowResourceXaml)
                         <TextBlock Text='About' VerticalAlignment='Center'/>
                     </StackPanel>
                 </Button>
+                <!-- What an add-on answered to a value it does not take -->
+                <TextBlock Grid.Row='1' Grid.ColumnSpan='6' Name='addOnFieldErrorTextBlock' IsVisible='False' Margin='0,6,0,0'
+                           TextWrapping='Wrap' Foreground='#D13438'/>
             </Grid>
         </Border>
 

@@ -35,9 +35,10 @@
                   error refuses the change, with its message: nothing is written.
       AuditEntry  param($Entry): the line of the audit log before it is written (a dictionary);
                   what the add-on knows of the change goes in $Entry.Details.
-      ConsoleField  fields of the toolbar of the GPO console, each a hashtable: Name, Label and
-                  ToolTip (a text, or a text per language), Placeholder, Width, Get (its value)
-                  and Set, param($Value): the value typed, kept by the add-on; its error is said.
+      ConsoleField  fields of the header of the window of HGPM, shown for every tool, each a
+                  hashtable: Name, Label and ToolTip (a text, or a text per language),
+                  Placeholder, Width, Get (its value) and Set, param($Value): the value typed,
+                  kept by the add-on; its error is said.
       AuditColumn  columns of the audit log window, each a hashtable: Name, Header (a text, or a
                   text per language), Width, Get, param($Entry): its value for a line of the log,
                   and Filter: a list of its values filters the lines (All: its first item).
@@ -447,7 +448,7 @@ function Get-PSGPOAddOnText {
     @($Text.Values)[0]
 }
 
-# A field of the toolbar an add-on gives (its hook ConsoleField), checked: Name, Label, Get and Set;
+# A field of the window an add-on gives (its hook ConsoleField), checked: Name, Label, Get and Set;
 # ToolTip, Placeholder and Width (80 to 400 pixels, 160 by default) optional. Throws what is wrong.
 function ConvertTo-PSGPOAddOnConsoleField {
     [CmdletBinding()]
@@ -475,7 +476,7 @@ function ConvertTo-PSGPOAddOnConsoleField {
     }
 }
 
-# The fields of the toolbar of the add-ons loaded, their texts in the language of the interface.
+# The fields of the window the add-ons loaded give, their texts in the language of the interface.
 function Get-PSGPOAddOnConsoleField {
     [CmdletBinding()]
     param()

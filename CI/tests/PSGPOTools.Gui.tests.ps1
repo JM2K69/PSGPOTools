@@ -413,30 +413,22 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        It 'Shows the fields of the add-ons in the toolbar, gives them what is typed, says their error' {
+        It 'Leaves the fields of the add-ons to the header of the window, and still gives them to -OnShown' {
             $global:PSGPOTestFieldValue = 'CHG0001'
-            $Field = ConvertTo-PSGPOAddOnConsoleField -Field @{
-                Name = 'Ticket'; Label = 'Ticket'; Placeholder = 'CHG0000000'; ToolTip = 'The ticket of the change'
-                Get = { $global:PSGPOTestFieldValue }
-                Set = { param($Value) if ($Value -notmatch '^CHG\d+$') { throw "'$Value' is not a ticket." }; $global:PSGPOTestFieldValue = $Value }
-            }
+            $Field = ConvertTo-PSGPOAddOnConsoleField -Field @{ Name = 'Ticket'; Label = 'Ticket'; Get = { $global:PSGPOTestFieldValue }; Set = { param($Value) $global:PSGPOTestFieldValue = $Value } }
             $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
             Add-PSGPOAddOnItem -Name 'HGPM.Field' -Version '1.0' -Contract 1 -State Loaded -ConsoleField $Field
             try {
+                (Get-PSGPOManagerWindowXaml) | Should -Not -BeLike '*addOnField*' -Because 'they are drawn once'
                 Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                     param($Ui)
+                    # The names the tests of an add-on know.
                     $Ui.addOnFieldPanel.IsVisible | Should -BeTrue
-                    $Box = @($Ui.AddOnFields.Boxes)[0]
-                    $Box.Text | Should -Be 'CHG0001' -Because 'the box shows the value of the add-on'
-                    $Box.Watermark | Should -Be 'CHG0000000'
-                    [Avalonia.Controls.ToolTip]::GetTip($Box) | Should -Be 'The ticket of the change'
-                    $Box.Text = 'CHG0002'
-                    & $Ui.SubmitAddOnField -Box $Box
+                    $Ui.addOnFieldTicket.Name | Should -Be 'addOnFieldTicket'
+                    [object]::ReferenceEquals(@($Ui.AddOnFields.Boxes)[0], $Ui.addOnFieldTicket) | Should -BeTrue
+                    $Ui.addOnFieldTicket.Text = 'CHG0002'
+                    & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTicket
                     $global:PSGPOTestFieldValue | Should -Be 'CHG0002'
-                    $Box.Text = 'oops'
-                    & $Ui.SubmitAddOnField -Box $Box
-                    $Ui.directoryResultTextBlock.Text | Should -Be "Ticket: 'oops' is not a ticket."
-                    $Box.Text | Should -Be 'CHG0002' -Because 'the box shows the value the add-on keeps'
                 }
             } finally {
                 $script:PSGPOAddOn = @{ Searched = $false; Found = @(); Loaded = $false; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }

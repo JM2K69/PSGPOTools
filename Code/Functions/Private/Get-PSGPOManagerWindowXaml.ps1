@@ -44,8 +44,6 @@ $(Get-PSGPOWindowResourceXaml)
 
                 <StackPanel Grid.Column='1' Orientation='Horizontal'
                             HorizontalAlignment='Right' VerticalAlignment='Center' Spacing='12'>
-                    <!-- The fields of the add-ons (their hook ConsoleField), filled by the toolbar view. -->
-                    <StackPanel Name='addOnFieldPanel' Orientation='Horizontal' Spacing='8' VerticalAlignment='Center' IsVisible='False'/>
                     <Button Name='managementButton' Height='36'>
                         <StackPanel Orientation='Horizontal' Spacing='8'>
                             <PathIcon Data='{StaticResource Icon.organization}'/>

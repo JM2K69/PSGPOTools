@@ -497,4 +497,209 @@ InModuleScope -ModuleName HGPM {
             } finally { Set-PSGPOUserSetting -Values @{ Language = $null } -Confirm:$false }
         }
     }
+
+    Describe 'Fields of the add-ons in the window of Start-HGPM' -Skip:$AvaloniaMissing {
+        BeforeAll {
+            # An add-on that asks for a ticket, and refuses a change of the domain without it.
+            function Add-TestField {
+                param([hashtable[]]$Field)
+                Add-PSGPOAddOnItem -Name 'HGPM.Contoso' -Version '1.0' -Contract 1 -State Loaded -ConsoleField @($Field | ForEach-Object { ConvertTo-PSGPOAddOnConsoleField -Field $_ }) -BeforeChange {
+                    if (-not $global:PSGPOTestTicket) { throw 'Type the ticket of the change first.' }
+                }
+            }
+            $TicketField = @{
+                Name = 'Ticket'; Label = @{ 'en-US' = 'Ticket'; 'fr-FR' = 'Billet' }; Placeholder = 'CHG0000000'; ToolTip = 'The ticket of the change'
+                Get = { $global:PSGPOTestTicket }
+                Set = { param($Value) if ($Value -and $Value -notmatch '^CHG\d+$') { throw "'$Value' is not a ticket." }; $global:PSGPOTestTicket = $Value }
+            }
+            # The header as wide as it is in a window of that width. Not the window itself: a desktop of Linux
+            # keeps it at the size of its screen.
+            function Set-TestWidth {
+                param($Ui, [int]$Width)
+                $Header = $Ui.mainDomainPanel.Parent
+                $Header.Width = $Width - 32
+                $Ui.Window.UpdateLayout()
+                $Header.Bounds.Width | Should -Be ($Width - 32)
+            }
+            $OtherField = @{ Name = 'Team'; Label = 'Team'; Get = { 'Paris' }; Set = { param($Value) throw "No team '$Value'." } }
+        }
+
+        BeforeEach {
+            $global:PSGPOTestTicket = ''
+            $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
+        }
+
+        AfterAll {
+            $script:PSGPOAddOn = @{ Searched = $false; Found = @(); Loaded = $false; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
+            Remove-Variable -Name PSGPOTestTicket -Scope Global -ErrorAction SilentlyContinue
+        }
+
+        It 'Draws nothing when no add-on gives a field' {
+            Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                param($Ui)
+                $Ui.Window.UpdateLayout()
+                $Ui.addOnFieldPanel.IsVisible | Should -BeFalse
+                $Ui.addOnFieldPanel.Children.Count | Should -Be 0
+                $Ui.addOnFieldErrorTextBlock.IsVisible | Should -BeFalse
+                @($Ui.AddOnFields.Boxes).Count | Should -Be 0
+                $Ui.mainDomainPanel.Bounds.Height | Should -BeLessThan 34 -Because 'the header keeps its height'
+            }
+        }
+
+        It 'Shows a field in every tool, the value typed in one holds for all of them' {
+            Add-TestField $TicketField
+            $Domain = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            Start-PSGPOMainWindow -View 'Users' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Box = $Ui.addOnFieldTicket
+                $Box.Watermark | Should -Be 'CHG0000000'
+                [Avalonia.Controls.ToolTip]::GetTip($Box) | Should -Be 'The ticket of the change'
+                [Avalonia.Automation.AutomationProperties]::GetName($Box) | Should -Be 'Ticket'
+                { $Domain.AssertWritable() } | Should -Throw '*Type the ticket of the change first.*'
+
+                # Typed in Users and computers, sent with Enter.
+                $Box.Text = ' CHG0001 '
+                Send-Key $Box 'Enter'
+                $global:PSGPOTestTicket | Should -Be 'CHG0001'
+                $Box.Text | Should -Be 'CHG0001'
+                foreach ($Name in @(Get-PSGPOTool | ForEach-Object { $_.Pages.Name })) {
+                    $Page = Open-Page $Ui $Name
+                    $Page.State | Should -Be 'Open' -Because $Name
+                    $Ui.Window.UpdateLayout()
+                    $Box.IsEffectivelyVisible | Should -BeTrue -Because $Name
+                    $Box.Bounds.Width | Should -Be 160 -Because $Name
+                    $Box.Text | Should -Be 'CHG0001' -Because $Name
+                    $Page.Scope.Find('addOnFieldPanel') | Should -BeNullOrEmpty -Because "$Name does not draw it again"
+                }
+                { $Domain.AssertWritable() } | Should -Not -Throw
+            }
+        }
+
+        It 'Sends the value when the field is left, for another tool too' {
+            Add-TestField $TicketField
+            Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $null = $Ui.addOnFieldTicket.Focus()
+                $Ui.addOnFieldTicket.Text = 'CHG0002'
+                $null = $Ui.mainAboutButton.Focus()
+                $global:PSGPOTestTicket | Should -Be 'CHG0002'
+
+                $null = $Ui.addOnFieldTicket.Focus()
+                $Ui.addOnFieldTicket.Text = 'CHG0003'
+                # Ctrl+2 from the field: Users and computers.
+                Send-Key $Ui.addOnFieldTicket 'D2' 'Control'
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Ui.State.Page.Name | Should -Be 'Users'
+                $global:PSGPOTestTicket | Should -Be 'CHG0003'
+            }
+        }
+
+        It 'Says the error of the add-on in red, each field its own, and shows the value the add-on keeps' {
+            $global:PSGPOTestTicket = 'CHG0001'
+            Add-TestField $TicketField, $OtherField
+            Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                $Ui.addOnFieldTicket.Text | Should -Be 'CHG0001'
+                $Ui.addOnFieldTicket.Text = 'oops'
+                & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTicket
+                $Ui.addOnFieldErrorTextBlock.IsVisible | Should -BeTrue
+                $Ui.addOnFieldErrorTextBlock.Text | Should -Be "Ticket: 'oops' is not a ticket."
+                "$($Ui.addOnFieldErrorTextBlock.Foreground)" | Should -Be '#ffd13438'
+                "$($Ui.addOnFieldTicket.BorderBrush)" | Should -Be '#ffd13438'
+                $Ui.addOnFieldTicket.Text | Should -Be 'CHG0001' -Because 'the box shows the value the add-on keeps'
+                $global:PSGPOTestTicket | Should -Be 'CHG0001'
+
+                $Ui.addOnFieldTeam.Text = 'Lyon'
+                & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTeam
+                $Ui.addOnFieldErrorTextBlock.Text | Should -Be "Ticket: 'oops' is not a ticket.`nTeam: No team 'Lyon'."
+                $Ui.addOnFieldTicket.Text = 'CHG0002'
+                & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTicket
+                $Ui.addOnFieldErrorTextBlock.Text | Should -Be "Team: No team 'Lyon'."
+                "$($Ui.addOnFieldTicket.BorderBrush)" | Should -Not -Be '#ffd13438'
+                & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTeam
+                $Ui.addOnFieldErrorTextBlock.IsVisible | Should -BeFalse
+            }
+        }
+
+        It 'Opens with an add-on whose value cannot be read' {
+            Add-TestField @{ Name = 'Broken'; Label = 'Broken'; Get = { throw 'no value here' }; Set = { param($Value) } }
+            Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                param($Ui)
+                $Ui.addOnFieldBroken.Text | Should -BeNullOrEmpty
+                & $Ui.SubmitAddOnField -Box $Ui.addOnFieldBroken
+                $Ui.addOnFieldErrorTextBlock.Text | Should -Be 'Broken: no value here'
+            }
+        }
+
+        It 'Keeps the fields whole at the smallest size of the window, in <Language>' -ForEach @{ Language = 'en-US' }, @{ Language = 'fr-FR' } {
+            $script:TestPlatform.DomainName = 'corp.contoso.com'
+            try {
+                Add-TestField $TicketField, $OtherField, @{ Name = 'Wide'; Label = 'A label that is long enough'; Width = 400; Get = { 'x' }; Set = { param($Value) } }
+                Start-PSGPOMainWindow -View 'Audit' -Language $Language -OnShown {
+                    param($Ui)
+                    Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                    $Header = $Ui.mainDomainPanel.Parent
+                    # Where a control is in the header.
+                    $Place = { param($Control) $Corner = [Avalonia.VisualExtensions]::TranslatePoint($Control, [Avalonia.Point]::new(0, 0), $Header); [Avalonia.Rect]::new($Corner, $Control.Bounds.Size) }
+                    $Smallest = $Ui.Window.MinWidth
+                    foreach ($Width in 1400, $Smallest, 1200) {
+                        Set-TestWidth $Ui $Width
+                        if ($Width -eq $Smallest) { $Ui.addOnFieldWide.Bounds.Width | Should -BeLessThan 400 } else { $Ui.addOnFieldWide.Bounds.Width | Should -Be 400 }
+                        $Ui.mainAboutButton.Bounds.Right | Should -BeLessOrEqual $Header.Bounds.Width
+                        $Right = (& $Place $Ui.mainLanguageComboBox).Left
+                        $Domain = & $Place $Ui.mainDomainTextBlock
+                        $Domain.Width | Should -BeGreaterThan 80 -Because 'the domain is still named'
+                        $Rects = foreach ($Box in $Ui.AddOnFields.Boxes) {
+                            $Label = & $Place $Box.Parent.Children[0]
+                            $Rect = & $Place $Box
+                            $Rect.Right | Should -BeLessOrEqual $Right -Because "$($Box.Name) is not under the list of languages at $Width"
+                            $Rect.Width | Should -BeGreaterOrEqual 80
+                            $Label.Right | Should -BeLessThan $Rect.Left
+                            [Math]::Abs($Label.Center.Y - $Rect.Center.Y) | Should -BeLessThan 4 -Because 'a label stays beside its box'
+                            $Label.Intersects($Domain) | Should -BeFalse
+                            $Rect.Bottom | Should -BeLessOrEqual ($Header.Bounds.Height + 1)
+                            $Rect
+                        }
+                        for ($i = 1; $i -lt @($Rects).Count; $i++) { $Rects[$i].Intersects($Rects[$i - 1]) | Should -BeFalse }
+                    }
+                }
+            } finally { $script:TestPlatform.DomainName = '' }
+        }
+
+        It 'Shows one field beside the domain at the smallest size of the window' {
+            $script:TestPlatform.DomainName = 'corp.contoso.com'
+            try {
+                Add-TestField $TicketField
+                Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                    param($Ui)
+                    Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                    Set-TestWidth $Ui $Ui.Window.MinWidth
+                    $Ui.addOnFieldPanel.Bounds.Left | Should -BeGreaterThan $Ui.mainDomainTextBlock.Bounds.Right
+                    $Ui.addOnFieldTicket.Bounds.Width | Should -Be 160
+                    $Ui.mainDomainPanel.Parent.Bounds.Height | Should -BeLessOrEqual 34 -Because 'the header is no higher'
+                }
+            } finally { $script:TestPlatform.DomainName = '' }
+        }
+
+        It 'Keeps the value in another language, the texts of the field in it' {
+            $script:TestSeen = [System.Collections.Generic.List[string]]::new()
+            Add-TestField $TicketField
+            try {
+                Start-PSGPOMainWindow -View 'Audit' -OnShown {
+                    param($Ui)
+                    Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                    $script:TestSeen.Add("$($Ui.addOnFieldTicket.Parent.Children[0].Text) $($Ui.addOnFieldTicket.Text)")
+                    if ($script:TestSeen.Count -gt 1) { return }
+                    $Ui.addOnFieldTicket.Text = 'CHG0004'
+                    & $Ui.SubmitAddOnField -Box $Ui.addOnFieldTicket
+                    Select-Language $Ui 'fr-FR'
+                    Invoke-Click $Ui.mainLanguageNowButton
+                }
+                $script:TestSeen | Should -Be @('Ticket ', 'Billet CHG0004')
+            } finally { Set-PSGPOUserSetting -Values @{ Language = $null } -Confirm:$false }
+        }
+    }
 }

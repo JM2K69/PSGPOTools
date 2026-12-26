@@ -37,9 +37,10 @@ function Register-PSGPOAddOn {
           error refuses the change, its message said to the account: nothing is written.
         - AuditEntry (HGPM 0.3.2), param($Entry): the line of the audit log before it is
           written; what the add-on knows of the change goes in $Entry.Details.
-        - ConsoleField (HGPM 0.3.2): fields of the toolbar of the GPO console, each a hashtable:
-          Name, Label, ToolTip and Placeholder (a text, or a text per language), Width (80 to 400
-          pixels), Get (its value) and Set, param($Value) (the value typed: its error is said).
+        - ConsoleField (HGPM 0.3.2): fields of the header of the HGPM window, shown for every tool,
+          each a hashtable: Name, Label, ToolTip and Placeholder (a text, or a text per language),
+          Width (80 to 400 pixels), Get (its value) and Set, param($Value) (the value typed: its
+          error is said).
         - AuditColumn (HGPM 0.3.2): columns of the audit log window, each a hashtable: Name,
           Header (a text, or a text per language), Width (60 to 400 pixels), Get, param($Entry)
           (its value for a line of the log), and Filter: a list of its values beside the search
@@ -77,8 +78,8 @@ function Register-PSGPOAddOn {
     .PARAMETER AuditEntry
         The hook that completes a line of the audit log: param($Entry), in $Entry.Details.
     .PARAMETER ConsoleField
-        The fields of the toolbar of the GPO console the add-on gives: hashtables Name, Label,
-        ToolTip, Placeholder, Width, Get, Set (param($Value)).
+        The fields of the header of the HGPM window the add-on gives, shown for every tool:
+        hashtables Name, Label, ToolTip, Placeholder, Width, Get, Set (param($Value)).
     .PARAMETER AuditColumn
         The columns of the audit log window the add-on gives: hashtables Name, Header, Width, Get
         (param($Entry)), Filter, All.

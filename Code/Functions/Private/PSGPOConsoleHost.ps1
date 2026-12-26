@@ -13,6 +13,7 @@
     $script:PSGPOHost, while the window of Start-HGPM is open:
         Window     the window
         Building   the page being built (Open-PSGPOPageConsole), $null else
+        Field      the fields of the add-ons in its header, by name (Get-PSGPOHostField)
     A page: Tool, Container (the control its console is in), Scope (its name scope), Module.
 #>
 
@@ -126,6 +127,17 @@ function Test-PSGPOConsoleBuilding {
     param()
 
     [bool]($script:PSGPOHost -and $script:PSGPOHost.Building)
+}
+
+# The fields of the add-ons (their hook ConsoleField), in the header of the window of Start-HGPM for all
+# its tools: addOnFieldPanel, addOnField<Name> (the box of each one), AddOnFields (Boxes) and
+# SubmitAddOnField. Given to -OnShown by the window, and by the console of the GPOs, which had them.
+function Get-PSGPOHostField {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param()
+
+    if ($script:PSGPOHost -and $script:PSGPOHost.Field) { $script:PSGPOHost.Field } else { @{} }
 }
 
 # Whether a window is the one of Start-HGPM.

@@ -2,8 +2,8 @@
     Private implementation of Start-HGPM: the one window of HGPM. A navigation bar gives its tools
     (Get-PSGPOTool); each one opens in the window the first time it is chosen, with the console its
     own command opens (Open-PSGPOConsole), and stays as it was left when another one is chosen: the
-    selection, a search, what is typed and not saved. The header has the domain, the language and
-    the theme, for every tool; the status bar is the one of the tool shown.
+    selection, a search, what is typed and not saved. The header has the domain, the fields of the
+    add-ons, the language and the theme, for every tool; the status bar is the one of the tool shown.
 
     A tool that cannot open says why in its page, with Retry; the others go on. Another language
     makes the window again, on the same tool: the texts of a console are those of when it opened.
@@ -67,7 +67,7 @@ function Show-PSGPOMainWindow {
         Tools = @(Get-PSGPOTool); Pages = @{}; Page = $null; LastPage = @{}; Next = $null; Navigating = $false; KeySent = $false; Opening = $null; Error = $null
         Language = $Language; StatusItems = @(); IconOnly = $false
     }
-    $script:PSGPOHost = @{ Window = $mainWindow; Building = $null; State = $main }
+    $script:PSGPOHost = @{ Window = $mainWindow; Building = $null; Field = $null; State = $main }
 
     # The theme of HGPM, the same in every window (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $mainWindow -ToggleText $mainUi.mainThemeText -ToggleIcon $mainUi.mainThemeIcon
@@ -78,6 +78,69 @@ function Show-PSGPOMainWindow {
     $mainDirectory = @(@($Console.Values | ForEach-Object { $_.Directory }) | Where-Object { $_ -and -not $_.IsDemonstration })[0]
     $mainUi.mainDomainTextBlock.Text = if ($mainDirectory) { $mainDirectory.DomainName } elseif ($DomainParameters.Server) { $DomainParameters.Server } elseif ($mainPlatform.DomainName) { $mainPlatform.DomainName } else { Get-PSGPOText 'No domain: the sample directory' }
     if ($mainUi.mainDomainTextBlock.Text) { $mainWindow.Title = "HGPM - $($mainUi.mainDomainTextBlock.Text)" }
+
+    # The fields the add-ons give (their hook ConsoleField): a label and a box each, once for every
+    # tool. The value typed goes to the add-on (its Set) when Enter is pressed or the box is left; its
+    # error is said below, in red, and the box shows the value the add-on keeps.
+    $mainFields = @{ Boxes = [System.Collections.Generic.List[object]]::new(); Errors = [ordered]@{} }
+    function Read-PSGPOAddOnField {
+        param([Parameter(Mandatory)] $Box)
+        $field = $Box.Tag
+        try { $Box.Text = "$(& $field.Get)" } catch { Write-PSGPOLogEntry -Level Warning -Source 'Add-ons' -Message "The field $($field.Name) of $($field.Edition) cannot be read: $($_.Exception.GetBaseException().Message)" }
+    }
+    function Submit-PSGPOAddOnField {
+        param([Parameter(Mandatory)] $Box)
+        $field = $Box.Tag
+        $key = "$($field.Edition) $($field.Name)"
+        $value = "$($Box.Text)".Trim()
+        try {
+            if ($value -ne "$(& $field.Get)") { $null = & $field.Set $value }
+            $Box.ClearValue([Avalonia.Controls.TextBox]::BorderBrushProperty)
+            $mainFields.Errors.Remove($key)
+        } catch {
+            $Box.BorderBrush = [Avalonia.Media.SolidColorBrush]::new([Avalonia.Media.Color]::Parse('#D13438'))
+            $mainFields.Errors[$key] = "$($field.Label): $($_.Exception.GetBaseException().Message)"
+            # Kept in the technical log, to find its cause afterwards.
+            Write-PSGPOLogEntry -Level Error -Source 'Add-ons' -Message $mainFields.Errors[$key]
+        }
+        $mainUi.addOnFieldErrorTextBlock.Text = @($mainFields.Errors.Values) -join "`n"
+        $mainUi.addOnFieldErrorTextBlock.IsVisible = $mainFields.Errors.Count -gt 0
+        Read-PSGPOAddOnField -Box $Box
+    }
+    foreach ($mainField in @(Get-PSGPOAddOnConsoleField)) {
+        $mainFieldLabel = [Avalonia.Controls.TextBlock]::new()
+        $mainFieldLabel.Text = $mainField.Label
+        $mainFieldLabel.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Center
+        $mainFieldLabel.Margin = [Avalonia.Thickness]::new(0, 0, 8, 0)
+        $mainFieldBox = [Avalonia.Controls.TextBox]::new()
+        $mainFieldBox.Name = "addOnField$($mainField.Name)"
+        $mainFieldBox.Tag = $mainField
+        $mainFieldBox.MaxWidth = $mainField.Width
+        $mainFieldBox.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Center
+        [Avalonia.Automation.AutomationProperties]::SetName($mainFieldBox, $mainField.Label)
+        if ($mainField.Placeholder) { $mainFieldBox.Watermark = $mainField.Placeholder }
+        if ($mainField.ToolTip) { [Avalonia.Controls.ToolTip]::SetTip($mainFieldBox, $mainField.ToolTip) }
+        Read-PSGPOAddOnField -Box $mainFieldBox
+        $mainFieldBox.Add_KeyDown({ param($control, $keyArgs) if ($keyArgs.Key -eq [Avalonia.Input.Key]::Enter) { Submit-PSGPOAddOnField -Box $control } })
+        $mainFieldBox.Add_LostFocus({ param($control) Submit-PSGPOAddOnField -Box $control })
+        # The width asked for, or what the header has left when it is less: the box is never cut. An
+        # empty control of that width asks for it, and the box takes what it gets.
+        $mainFieldWidth = [Avalonia.Controls.Border]::new()
+        $mainFieldWidth.Width = $mainField.Width
+        $mainFieldLine = [Avalonia.Controls.Grid]::new()
+        $mainFieldLine.ColumnDefinitions = [Avalonia.Controls.ColumnDefinitions]::Parse('Auto,*')
+        $mainFieldLine.Margin = [Avalonia.Thickness]::new(0, 1, 16, 1)
+        $mainFieldLine.Children.Add($mainFieldLabel)
+        foreach ($mainFieldPart in $mainFieldWidth, $mainFieldBox) {
+            [Avalonia.Controls.Grid]::SetColumn($mainFieldPart, 1)
+            $mainFieldLine.Children.Add($mainFieldPart)
+        }
+        $mainUi.addOnFieldPanel.Children.Add($mainFieldLine)
+        $mainFields.Boxes.Add($mainFieldBox)
+    }
+    $mainUi.addOnFieldPanel.IsVisible = $mainFields.Boxes.Count -gt 0
+    $script:PSGPOHost.Field = @{ addOnFieldPanel = $mainUi.addOnFieldPanel; AddOnFields = $mainFields; SubmitAddOnField = ${function:Submit-PSGPOAddOnField} }
+    foreach ($mainFieldBox in $mainFields.Boxes) { $script:PSGPOHost.Field[$mainFieldBox.Name] = $mainFieldBox }
 
     # The navigation bar: an icon and a title per tool.
     foreach ($tool in $main.Tools) {
@@ -395,6 +458,7 @@ function Show-PSGPOMainWindow {
         if ($OnShown) {
             $controls = @{ Window = $mainWindow; State = $main; Host = $script:PSGPOHost; ShowPage = ${function:Show-PSGPOPage} }
             foreach ($controlName in $mainUi.Keys) { $controls[$controlName] = $mainUi[$controlName] }
+            foreach ($controlName in $script:PSGPOHost.Field.Keys) { $controls[$controlName] = $script:PSGPOHost.Field[$controlName] }
             [Avalonia.Threading.Dispatcher]::UIThread.Post([System.Action] {
                     try { & $OnShown $controls } catch { $onShownState.Error = $_ } finally { if ($mainWindow.IsVisible) { $mainWindow.Close() } }
                 }, [Avalonia.Threading.DispatcherPriority]::Background)
