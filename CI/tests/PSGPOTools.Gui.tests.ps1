@@ -4119,7 +4119,8 @@ InModuleScope -ModuleName HGPM {
                     param($Ui)
                     @($Ui.auditGrid.Columns | ForEach-Object Header)[0..7] | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Ticket', 'Broken', 'Tier')
                     $Ui.auditGrid.Columns[0].Width.Value | Should -Be 160 -Because 'the time keeps its width'
-                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 132 -Because 'the other columns of HGPM give the room of those of the add-ons, a fifth at most'
+                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 129 -Because 'the other columns of HGPM give the room of those of the add-ons, a fifth at most'
+                    @($Ui.auditGrid.Columns | Where-Object { $_.Binding.Path -eq 'Tier' })[0].Width.Value | Should -Be 65 -Because 'cut, the tier no longer says which one it is'
                     $Ui.auditGrid.Columns[5].Width.Value | Should -Be 110
                     @($Ui.auditGrid.ItemsSource).Count | Should -Be 4
                     @($Ui.auditGrid.ItemsSource).AddOn1 | Should -Be @('', 'CHG1', 'CHG1', 'CHG2') -Because 'the value of the add-on for each line, the newest first'

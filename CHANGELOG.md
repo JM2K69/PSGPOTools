@@ -18,6 +18,8 @@
 
 * `Invoke-PSGPOAuditRetention` on Linux stopped with an error as soon as a month of a share was to be archived: nothing was archived, nothing deleted
 
+* The column of the tier in the audit log window keeps its width when an add-on adds columns: the number of the tier was cut
+
 ## 0.4.1
 
 ### Added
