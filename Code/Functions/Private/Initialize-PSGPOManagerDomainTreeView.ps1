@@ -65,6 +65,8 @@ function Initialize-PSGPOManagerDomainTreeView {
         $blockInheritanceMenuItem.IsChecked = $item -is [GPOToolsSom] -and $item.BlockInheritance
         # The domain read from another domain controller, as GPMC.
         $changeDcMenuItem.IsVisible = $Directory -is [GPOToolsLdapDirectory] -and [object]::ReferenceEquals($item, $Directory.Domain)
+        # Its central store: created, or templates added to it.
+        $centralStoreMenuItem.IsVisible = $changeDcMenuItem.IsVisible
         $gpoStatusMenuItem.IsVisible = $null -ne $detail.Gpo -and $detail.Gpo.CanEdit -and -not $Directory.IsReadOnly
         foreach ($statusItem in $gpoStatusEnabledMenuItem, $gpoStatusUserDisabledMenuItem, $gpoStatusComputerDisabledMenuItem, $gpoStatusAllDisabledMenuItem) {
             $statusItem.IsChecked = $null -ne $detail.Gpo -and [int]$statusItem.Tag -eq ($detail.Gpo.Flags -band 3)

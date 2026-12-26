@@ -12,6 +12,7 @@
     and Roles and DHCP define them, and they are kept as they are.
 
     Returns @{ Window; Controls; State }: the window is shown by the caller (owned by the console).
+    In the window of Start-HGPM, it is the page of the tool Configuration, without Close.
 #>
 
 function New-PSGPOConfigurationWindow {
@@ -90,7 +91,8 @@ function New-PSGPOConfigurationWindow {
     </Grid>
 </Window>
 '@
-    $Window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    # A window of its own, or the page of the window of Start-HGPM (PSGPOConsoleHost.ps1).
+    $Window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $Window
     # The theme of the session, followed while the window is open (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $Window
@@ -106,16 +108,19 @@ function New-PSGPOConfigurationWindow {
     $TestConfiguration = ${function:Test-PSGPOConfiguration}
     $MergeConfiguration = ${function:Merge-PSGPOConfiguration}
     $Unflatten = ${function:ConvertFrom-PSGPOFlatConfiguration}
+    $GetValueToSave = ${function:Get-PSGPOConfigurationValueToSave}
     $SaveConfiguration = ${function:Save-PSGPODomainConfiguration}
     $NewSelectWindow = ${function:New-PSGPOSelectObjectWindow}
     $T = ${function:Get-PSGPOText}
     $RowType = [AvaloniaConfigurationRow]
 
-    # The values of the configuration of the domain, by key, as edited (saved with Save).
-    $State = @{ Values = @{}; Dirty = $false; CloseAsked = $false; Settings = @(); Rows = @(); Directory = $Directory; Saved = $false; SelectWindow = $null }
+    # The values of the configuration of the domain, by key, as edited; Changed: the keys edited, those
+    # Save writes over what the domain has then; Problem: why the configuration read is not used.
+    $State = @{ Values = @{}; Changed = @{}; Problem = $null; Dirty = $false; CloseAsked = $false; Settings = @(); Rows = @(); Directory = $Directory; Saved = $false; SelectWindow = $null }
     # As the domain has it now: an administrator may have changed it meanwhile.
     Use-PSGPODomainConfiguration -Directory $Directory -Force
     $domainState = $script:PSGPOConfigurationState
+    $State.Problem = $domainState.Problem
     foreach ($setting in @(Get-PSGPOConfigurationSetting)) { if ($setting.IsSet) { $State.Values[$setting.Key] = $setting.Value } }
     $canSave = $Directory -and -not $Directory.IsReadOnly -and $Directory.IsDomainAdministrator
     $Controls.pathTextBlock.Text = if ($Directory) {
@@ -234,7 +239,7 @@ function New-PSGPOConfigurationWindow {
         }
     }.GetNewClosure())
     # Ctrl+F from anywhere in the window; the search has the focus when the window opens.
-    $Window.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $Window).add_KeyDown({
         param($control, $Arguments)
         if ($Arguments.Key -eq [Avalonia.Input.Key]::F -and $Arguments.KeyModifiers -eq [Avalonia.Input.KeyModifiers]::Control) {
             $null = $Controls.searchTextBox.Focus()
@@ -242,7 +247,7 @@ function New-PSGPOConfigurationWindow {
             $Arguments.Handled = $true
         }
     }.GetNewClosure())
-    $Window.add_Opened({ $null = $Controls.searchTextBox.Focus() }.GetNewClosure())
+    if (Test-PSGPOHostWindow -Window $Window) { $Controls.closeButton.IsVisible = $false } else { $Window.add_Opened({ $null = $Controls.searchTextBox.Focus() }.GetNewClosure()) }
 
     # Create or update: the value is checked with the others before it is kept.
     $Controls.setButton.Add_Click({
@@ -266,6 +271,7 @@ function New-PSGPOConfigurationWindow {
         $problems = @(& $TestConfiguration -Configuration (& $MergeConfiguration -Base $defaults -Override (& $Unflatten -Flat $values)))
         if ($problems.Count) { & $SetStatus ($problems -join ' ') -Problem; return }
         $State.Values[$key] = $value
+        $State.Changed[$key] = $true
         $State.Dirty = $true
         $State.CloseAsked = $false
         & $Refresh $key
@@ -295,6 +301,7 @@ function New-PSGPOConfigurationWindow {
         $key = "$($Controls.keyComboBox.SelectedItem)"
         if (-not $State.Values.ContainsKey($key)) { return }
         $State.Values.Remove($key)
+        $State.Changed[$key] = $true
         $State.Dirty = $true
         $State.CloseAsked = $false
         & $Refresh $key
@@ -304,9 +311,15 @@ function New-PSGPOConfigurationWindow {
 
     $Controls.saveButton.Add_Click({
         try {
-            & $SaveConfiguration -Directory $State.Directory -Values $State.Values -Confirm:$false
+            $values = & $GetValueToSave -Directory $State.Directory -Values $State.Values -Changed $State.Changed -Problem $State.Problem
+            & $SaveConfiguration -Directory $State.Directory -Values $values -Confirm:$false
             $State.Dirty = $false
             $State.Saved = $true
+            # What the others changed meanwhile is shown too.
+            $State.Values = $values
+            $State.Changed = @{}
+            $State.Problem = $null
+            & $Refresh "$($Controls.keyComboBox.SelectedItem)"
             & $SetStatus (& $T $(if ($State.Values.Count) { 'Saved: {0}.' } else { 'Saved: {0}, every setting with its default.' }) $State.Directory.GetConfigurationPath())
         } catch {
             & $SetStatus (& $T 'Not saved: {0}' $_.Exception.Message) -Problem
@@ -316,7 +329,7 @@ function New-PSGPOConfigurationWindow {
     # Closing with changes not saved (Close, or the window frame) asks once more.
     $Window.add_Closing({
         param($control, $Arguments)
-        if ($State.Dirty -and -not $State.CloseAsked) {
+        if (-not $Arguments.Cancel -and $State.Dirty -and -not $State.CloseAsked) {
             $Arguments.Cancel = $true
             $State.CloseAsked = $true
             & $SetStatus (& $T 'Your changes are not saved: Save them, or Close again to drop them.') -Problem

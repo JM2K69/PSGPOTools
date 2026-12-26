@@ -29,10 +29,13 @@ function Start-PSGPOPolicyAnalyzerWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
 
-    $window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOPolicyAnalyzerWindowXaml)))
+    $window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOPolicyAnalyzerWindowXaml))
     Set-PSGPOWindowIcon -Window $window
     $ui = @{}
     foreach ($name in 'logoImage', 'subtitleTextBlock', 'themeToggleButton', 'themeToggleIcon', 'themeToggleText') { $ui[$name] = Get-PSGPOAvaloniaControl $window $name }

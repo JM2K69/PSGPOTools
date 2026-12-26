@@ -95,7 +95,7 @@ function Initialize-PSGPOAuditShare {
         $domainSid = ConvertFrom-PSGPOBinarySid -Bytes ([byte[]]$domain.Values['objectSid'][0])
         $find = {
             param([string]$Names)
-            @(Find-PSGPODomainAccount -Connection $connection -DomainDistinguishedName $domainDN -Name @("$Names" -split ',' | ForEach-Object Trim | Where-Object { $_ }))
+            @(Find-PSGPODomainAccount -Connection $connection -DomainDistinguishedName $domainDN -Name @("$Names" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }))
         }
         $roles = [ordered]@{
             Tier0 = & $find $configuration.Workflow.Approvers

@@ -45,12 +45,15 @@ function Start-PSGPODelegationConsole {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPODelegationConsoleXaml
-    $rbacWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $rbacWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $rbacWindow
     $rbacUi = Get-PSGPOAvaloniaNamedControl -Root $rbacWindow -Xaml $xaml
     $rbacUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -156,7 +159,7 @@ function Start-PSGPODelegationConsole {
         $rows = [AvaloniaAccessRow[]]@($all | Where-Object { -not $filter -or $_.Container -like "*$filter*" -or $_.Account -like "*$filter*" -or $_.Granted -like "*$filter*" })
         $rbacUi.assignmentGrid.ItemsSource = $rows
         $ready = $rbac.Directory -and -not $rbac.ReadError
-        $containers = @($rbac.Entries | ForEach-Object DistinguishedName | Select-Object -Unique).Count
+        $containers = @($rbac.Entries | ForEach-Object { $_.DistinguishedName } | Select-Object -Unique).Count
         $partial = @($rbac.Entries | Where-Object State -EQ 'Partial').Count
         $rbacUi.assignmentsHeaderTextBlock.Text = if (-not $ready) { '' } else {
             (Get-PSGPOText '{0} roles and tasks given on {1} containers' $all.Count $containers) + $(if ($partial) { ' - ' + (Get-PSGPOText '{0} partial: entries are missing' $partial) })
@@ -222,6 +225,7 @@ function Start-PSGPODelegationConsole {
     function Add-RbacPredefinedRole {
         Show-RbacStatus -Text ''
         try {
+            Use-PSGPODomainConfiguration -Directory $rbac.Directory -Force -WarningAction SilentlyContinue
             $added = @(Get-PSGPOMissingDelegationRolePreset -Directory $rbac.Directory)
             if ($added.Count) { Save-PSGPODelegationRoleList -Directory $rbac.Directory -Role (@(Get-PSGPODelegationRoleList) + $added) }
         } catch {
@@ -239,6 +243,7 @@ function Start-PSGPODelegationConsole {
         $action = New-PSGPOObjectActionWindow -Kind Confirm -Icon 'delete' -Title (Get-PSGPOText 'Delete role') -Context $Role `
             -Message (Get-PSGPOText "Delete the role '{0}' of the domain? The containers it was given on keep their entries." $Role.Name) -OnAccept {
                 param($Answer, $Context)
+                Use-PSGPODomainConfiguration -Directory $rbac.Directory -Force -WarningAction SilentlyContinue
                 Save-PSGPODelegationRoleList -Directory $rbac.Directory -Role @(Get-PSGPODelegationRoleList | Where-Object { $_.Name -ne $Context.Name })
                 Update-RbacAll -Text (Get-PSGPOText '{0} deleted.' $Context.Name)
             }
@@ -363,7 +368,7 @@ function Start-PSGPODelegationConsole {
     $rbacUi.rolesButton.Add_Click({ Show-RbacView 'Roles' })
     $rbacUi.assignmentsButton.Add_Click({ Show-RbacView 'Assignments' })
     $rbacUi.refreshButton.Add_Click({ Invoke-RbacRefresh })
-    $rbacWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $rbacWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-RbacRefresh; $e.Handled = $true }
         })

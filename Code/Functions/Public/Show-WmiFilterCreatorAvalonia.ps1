@@ -25,6 +25,8 @@ function Show-WmiFilterCreatorAvalonia {
         - Create in the domain: as New... on WMI Filters, with the rights of the account; the domain
           is read on the first creation (-Server, else the domain of the computer).
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until
         the window is closed.
     .PARAMETER Path
@@ -73,5 +75,5 @@ function Show-WmiFilterCreatorAvalonia {
     }
     $domainParameters = @{}
     foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($PSBoundParameters.ContainsKey($name)) { $domainParameters[$name] = $PSBoundParameters[$name] } }
-    Start-PSGPOWmiFilterCreatorWindow -Filter $filter -DomainParameters $domainParameters -Language $Language
+    Open-PSGPOConsole -Name 'Start-PSGPOWmiFilterCreatorWindow' -Parameter @{ Filter = $filter; DomainParameters = $domainParameters; Language = $Language }
 }

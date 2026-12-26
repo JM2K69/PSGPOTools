@@ -73,7 +73,7 @@ function Initialize-PSGPOUsersSearchView {
             if ($e.Key -eq [Avalonia.Input.Key]::Enter) { Start-ConsoleSearch; $e.Handled = $true }
             elseif ($e.Key -eq [Avalonia.Input.Key]::Escape -and $console.Mode -eq 'Search') { Stop-ConsoleSearch; $e.Handled = $true }
         })
-    $window.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $window).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F -and ($e.KeyModifiers -band [Avalonia.Input.KeyModifiers]::Control)) {
                 $null = $searchTextBox.Focus()

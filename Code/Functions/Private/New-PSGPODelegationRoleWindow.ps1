@@ -214,6 +214,8 @@ function Invoke-PSGPODelegationRoleOk {
     $ui.roleErrorTextBlock.IsVisible = $false
     $name = "$($ui.roleNameTextBox.Text)".Trim()
     $tasks = [string[]]@($State.Tasks.Keys | Where-Object { $State.Tasks[$_].IsChecked })
+    # The roles as the domain has them now: another console may have changed them.
+    Use-PSGPODomainConfiguration -Directory $State.Directory -Force -WarningAction SilentlyContinue
     $roles = @(Get-PSGPODelegationRoleList)
     $others = @($roles | Where-Object { -not [string]::Equals($_.Name, $State.Original, [System.StringComparison]::OrdinalIgnoreCase) })
     $problem = if (-not $name) { Get-PSGPOText 'Type the name of the role.' }

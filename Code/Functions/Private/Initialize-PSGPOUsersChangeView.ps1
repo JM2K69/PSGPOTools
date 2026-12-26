@@ -32,7 +32,7 @@ function Initialize-PSGPOUsersChangeView {
 
     # The objects of the rows selected a group can hold: users, groups, computers, contacts.
     function Get-ConsoleListMember {
-        @($objectGrid.SelectedItems | Where-Object { $_ -is [AvaloniaObjectRow] -and ($_.Item -is [GPOToolsUser] -or $_.Item -is [GPOToolsGroup] -or $_.Item -is [GPOToolsComputer] -or $_.Item -is [GPOToolsContact]) } | ForEach-Object Item)
+        @($objectGrid.SelectedItems | Where-Object { $_ -is [AvaloniaObjectRow] -and ($_.Item -is [GPOToolsUser] -or $_.Item -is [GPOToolsGroup] -or $_.Item -is [GPOToolsComputer] -or $_.Item -is [GPOToolsContact]) } | ForEach-Object { $_.Item })
     }
 
     # Add to a group: the groups to add the objects of the rows selected to.

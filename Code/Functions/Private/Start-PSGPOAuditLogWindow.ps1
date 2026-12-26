@@ -32,10 +32,13 @@ function Start-PSGPOAuditLogWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
 
-    $window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOAuditLogWindowXaml)))
+    $window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOAuditLogWindowXaml))
     Set-PSGPOWindowIcon -Window $window
     $controlNames = @(
         'logoImage', 'subtitleTextBlock', 'themeToggleButton', 'themeToggleIcon', 'themeToggleText',
@@ -183,8 +186,8 @@ function Start-PSGPOAuditLogWindow {
         try {
             $domain = if ($ui.auditDomainComboBox.SelectedIndex -gt 0) { $audit.Domains[$ui.auditDomainComboBox.SelectedIndex - 1] }
             $action = if ($ui.auditActionComboBox.SelectedIndex -gt 0) { $audit.Actions[$ui.auditActionComboBox.SelectedIndex - 1] }
-            $audit.Domains = @($audit.Entries | ForEach-Object Domain | Where-Object { $_ } | Sort-Object -Unique)
-            $audit.Actions = @($audit.Entries | ForEach-Object Action | Where-Object { $_ } | Sort-Object -Unique | Sort-Object { Get-PSGPOAuditActionText -Action $_ })
+            $audit.Domains = @($audit.Entries | ForEach-Object { $_.Domain } | Where-Object { $_ } | Sort-Object -Unique)
+            $audit.Actions = @($audit.Entries | ForEach-Object { $_.Action } | Where-Object { $_ } | Sort-Object -Unique | Sort-Object { Get-PSGPOAuditActionText -Action $_ })
             $ui.auditDomainComboBox.ItemsSource = [string[]]@(@(Get-PSGPOText 'All the domains') + $audit.Domains)
             $ui.auditDomainComboBox.SelectedIndex = [Math]::Max(0, [array]::IndexOf([string[]]$audit.Domains, [string]$domain) + 1)
             $ui.auditActionComboBox.ItemsSource = [string[]]@(@(Get-PSGPOText 'All the actions') + @($audit.Actions | ForEach-Object { Get-PSGPOAuditActionText -Action $_ }))
@@ -293,7 +296,7 @@ function Start-PSGPOAuditLogWindow {
     function Export-AuditShown {
         param([string]$File)
         try {
-            $saved = Export-PSGPOAuditLogCsv -Entry @($audit.Shown | ForEach-Object Entry) -Path $File
+            $saved = Export-PSGPOAuditLogCsv -Entry @($audit.Shown | ForEach-Object { $_.Entry }) -Path $File
             Set-AuditStatus (Get-PSGPOText '{0} change(s) exported to {1}.' $audit.Shown.Count $saved.FullName)
         } catch {
             Set-AuditStatus (Get-PSGPOText 'Not exported: {0}' $_.Exception.GetBaseException().Message)

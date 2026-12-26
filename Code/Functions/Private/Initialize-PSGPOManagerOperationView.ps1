@@ -15,10 +15,19 @@
 #>
 
 function Initialize-PSGPOManagerOperationView {
-    # Running: an operation in progress; Done, Failed, Cancelled: what it does next, on the thread
+    # Running: an operation in progress; NoCancel: it writes; Done, Failed, Cancelled: what it does next, on the thread
     # of the window; Enabled: the buttons of the toolbar as they were before it.
-    $consoleOperation = @{ Worker = $null; Running = $false; Text = $null; Done = $null; Failed = $null; Cancelled = $null; Enabled = @{} }
+    $consoleOperation = @{ Worker = $null; Running = $false; NoCancel = $false; Text = $null; Done = $null; Failed = $null; Cancelled = $null; Enabled = @{} }
     if (-not $OnShown) { $consoleOperation.Worker = New-PSGPOWindowWorker }
+    # An operation that writes is not stopped half-way: a backup without all its GPOs, a GPO copied in
+    # part. The window stays until it is done (not when the session of the user ends).
+    $window.add_Closing({
+            param($control, $e)
+            if (-not ($consoleOperation.Worker -and $consoleOperation.Running -and $consoleOperation.NoCancel)) { return }
+            if ($e.CloseReason -eq [Avalonia.Controls.WindowCloseReason]::OSShutdown) { return }
+            $e.Cancel = $true
+            $operationTextBlock.Text = Get-PSGPOText '{0} The window stays open until it is done.' $consoleOperation.Text
+        })
     $window.add_Closed({ Remove-PSGPOWindowWorker -Worker $consoleOperation.Worker })
 
     # Runs $ScriptBlock in the background, with what it needs in -ArgumentList (not the variables
@@ -37,6 +46,7 @@ function Initialize-PSGPOManagerOperationView {
         )
         if ($consoleOperation.Running) { return $false }
         $consoleOperation.Running = $true
+        $consoleOperation.NoCancel = [bool]$NoCancel
         $consoleOperation.Text = $Text
         $consoleOperation.Done = $Done
         $consoleOperation.Failed = $Failed

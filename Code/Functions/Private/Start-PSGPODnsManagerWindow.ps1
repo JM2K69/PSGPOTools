@@ -40,12 +40,15 @@ function Start-PSGPODnsManagerWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPODnsManagerWindowXaml
-    $dnsWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $dnsWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $dnsWindow
     $dnsUi = Get-PSGPOAvaloniaNamedControl -Root $dnsWindow -Xaml $xaml
     $dnsUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -448,7 +451,7 @@ function Start-PSGPODnsManagerWindow {
     Register-PSGPOThemeWindow -Window $dnsWindow -ToggleText $dnsUi.themeToggleText -ToggleIcon $dnsUi.themeToggleIcon
     $dnsUi.themeToggleButton.Add_Click({ Switch-PSGPOTheme })
     $dnsUi.refreshButton.Add_Click({ Invoke-DnsRefresh })
-    $dnsWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $dnsWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-DnsRefresh; $e.Handled = $true }
         })

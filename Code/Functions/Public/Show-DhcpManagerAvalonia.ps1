@@ -20,6 +20,8 @@ function Show-DhcpManagerAvalonia {
         Refresh (F5) reads the servers again. When the computer is in no domain and no -Server is
         given, the sample domain of HGPM is shown, as a demonstration.
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
         window is closed.
     .PARAMETER Server
@@ -95,5 +97,5 @@ function Show-DhcpManagerAvalonia {
         $sample.IsDemonstration = $true
         $window.Directory = $sample
     }
-    Start-PSGPODhcpManagerWindow @window
+    Open-PSGPOConsole -Name 'Start-PSGPODhcpManagerWindow' -Parameter $window
 }

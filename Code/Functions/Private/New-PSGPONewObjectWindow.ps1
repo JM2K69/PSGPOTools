@@ -84,7 +84,7 @@ $(Get-PSGPOWindowResourceXaml)
             <TextBlock Text='Group name:'/>
             <TextBox Name='newGroupNameTextBox'/>
             <TextBlock Text='Group name (pre-Windows 2000):'/>
-            <TextBox Name='newGroupSamTextBox' MaxLength='20'/>
+            <TextBox Name='newGroupSamTextBox' MaxLength='256'/>
             <Grid ColumnDefinitions='*,12,*' Margin='0,6,0,0'>
                 <StackPanel Grid.Column='0' Spacing='4'>
                     <TextBlock Text='Group scope' FontWeight='SemiBold'/>

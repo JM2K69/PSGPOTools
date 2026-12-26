@@ -37,10 +37,13 @@ function Start-PSGPOWmiFilterCreatorWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
 
-    $window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOWmiFilterCreatorWindowXaml)))
+    $window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml (Get-PSGPOWmiFilterCreatorWindowXaml))
     Set-PSGPOWindowIcon -Window $window
     $names = 'logoImage', 'newFilterButton', 'openFilterButton', 'themeToggleButton', 'themeToggleIcon', 'themeToggleText',
     'openPanel', 'openPathTextBox', 'openBrowseButton', 'openConfirmButton', 'openCancelButton', 'openErrorTextBlock',

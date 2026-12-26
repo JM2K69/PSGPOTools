@@ -192,6 +192,7 @@ function Show-PSGPODelegationRoleDelete {
     $confirm = New-PSGPOObjectActionWindow -Kind Confirm -Icon 'delete' -Title (Get-PSGPOText 'Delete role') `
         -Message (Get-PSGPOText "Delete the role '{0}' of the domain? The containers it was given on keep their entries." $Role) -Context @{ State = $State; Role = $Role } -OnAccept {
             param($Answer, $Context)
+            Use-PSGPODomainConfiguration -Directory $Context.State.Directory -Force -WarningAction SilentlyContinue
             Save-PSGPODelegationRoleList -Directory $Context.State.Directory -Role @(Get-PSGPODelegationRoleList | Where-Object { $_.Name -ne $Context.Role })
             Update-PSGPODelegationRole -State $Context.State
         }

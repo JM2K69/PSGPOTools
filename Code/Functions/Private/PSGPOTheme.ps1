@@ -1,12 +1,12 @@
 <#
     The theme of the consoles, the same in every window: the theme of the system at first, then the
-    one chosen with the Dark mode / Light mode button of any of them (the launcher, the GPO and PSO
-    consoles, the WMI filter creator...). The windows open at that moment change with it, the label
+    one chosen with the Dark mode / Light mode button of any of them (the window of
+    HGPM, the windows its tools open). The windows open at that moment change with it, the label
     and icon of their button too; a window opened later starts on it.
 
-    The choice is kept in the settings of the user (Theme): the consoles the launcher starts run in
-    processes of their own, and start on it; and while a process has a window, it looks at the
-    settings once a second, so that its windows follow a theme chosen in another one.
+    The choice is kept in the settings of the user (Theme): the next window starts on it, and while a
+    process has a window, it looks at the settings once a second, so that its windows follow a theme
+    chosen in another one.
 #>
 
 # Whether the consoles are dark: the choice of the session, else the one of the settings of the

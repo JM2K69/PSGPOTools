@@ -20,7 +20,7 @@ function Initialize-PSGPOManagerSearchView {
         Hide-DirectoryForm
         $gpoSearchTitleTextBlock.Text = Get-PSGPOText 'Search the GPOs of {0}: every criterion given must match' $Directory.DomainName
         $gpoSearch.Filters = @($Directory.WmiFilters | Sort-Object Name)
-        $gpoSearchWmiFilterComboBox.ItemsSource = @(Get-PSGPOText 'Any') + @($gpoSearch.Filters | ForEach-Object Name)
+        $gpoSearchWmiFilterComboBox.ItemsSource = @(Get-PSGPOText 'Any') + @($gpoSearch.Filters | ForEach-Object { $_.Name })
         $gpoSearchWmiFilterComboBox.SelectedIndex = 0
         $gpoSearchErrorTextBlock.Text = ''
         Show-DirectoryForm -Panel $gpoSearchPanel
@@ -94,7 +94,7 @@ function Initialize-PSGPOManagerSearchView {
             })
     }
     # Ctrl+F in the Group Policy Management view.
-    $window.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $window).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F -and $e.KeyModifiers -eq [Avalonia.Input.KeyModifiers]::Control -and $managementView.IsVisible -and $Directory) {
                 Open-GpoSearchForm

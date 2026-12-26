@@ -26,6 +26,8 @@ function Show-PSOManagerAvalonia {
         policies are shown (Samples/PasswordPolicy.sample.json), as a demonstration: their changes
         stay in memory.
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
         window is closed.
     .PARAMETER Server
@@ -107,5 +109,5 @@ function Show-PSOManagerAvalonia {
         $sample.IsDemonstration = $true
         $window.Directory = $sample
     }
-    Start-PSGPOPasswordPolicyWindow @window
+    Open-PSGPOConsole -Name 'Start-PSGPOPasswordPolicyWindow' -Parameter $window
 }

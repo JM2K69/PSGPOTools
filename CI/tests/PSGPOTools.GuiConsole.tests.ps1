@@ -72,7 +72,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'Users and Computers'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Ui.Window.Icon | Should -Not -BeNullOrEmpty
                 $Root = @($Ui.domainTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
@@ -1684,7 +1684,7 @@ InModuleScope -ModuleName HGPM {
             try {
                 Start-PSGPOUsersWindow -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -Be 'Utilisateurs et ordinateurs'
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.demoBanner.IsVisible | Should -BeTrue
                     $Ui.subtitleTextBlock.Text | Should -Be ("D$([char]0xE9)monstration : le domaine d'exemple corp.contoso.com")
                     @($Ui.objectGrid.Columns | ForEach-Object Header) | Should -Be @('Nom', 'Type', 'Description', 'Dossier')
@@ -1730,7 +1730,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $PolicySample
             Start-PSGPOPasswordPolicyWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'Password Settings'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Ui.policiesView.IsVisible | Should -BeTrue
                 $Ui.resultantView.IsVisible | Should -BeFalse
                 @($Ui.policiesList.ItemsSource).Count | Should -Be 7
@@ -1890,7 +1890,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPOPasswordPolicyWindow -Directory (Import-PSGPODirectory -Path $PolicySample) -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -Be "Param`u{E8}tres de mot de passe"
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.policyNewMenuItem.Header | Should -Be "Nouveaux param`u{E8}tres de mot de passe..."
                     $Ui.policiesList.SelectedItem = Get-PolicyRow $Ui 'PSO - Tier 0 Admins'
                     @($Ui.policySettingsList.ItemsSource | Where-Object Key -EQ 'Longueur minimale du mot de passe')[0].Value | Should -Be "20 caract`u{E8}res"
@@ -1922,7 +1922,7 @@ InModuleScope -ModuleName HGPM {
             Grant-PSGPODelegation -Directory $Directory -Identity $LyonUsers -Principal 'GG-Paris-Helpdesk' -Role 'Helpdesk'
             Start-PSGPODelegationConsole -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'Delegation and Roles'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Ui.rolesView.IsVisible | Should -BeTrue
                 $Ui.assignmentsView.IsVisible | Should -BeFalse
                 $Ui.rolesHeaderTextBlock.Text | Should -Be '2 roles, in the configuration of the domain: the same for every console'
@@ -2081,7 +2081,7 @@ InModuleScope -ModuleName HGPM {
                 Start-PSGPODelegationConsole -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
                     $Ui.demoBanner.IsVisible | Should -BeTrue
-                    $Ui.Window.Title | Should -Be "D`u{E9}l`u{E9}gation et r`u{F4}les"
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.rolesEmptyTextBlock.IsVisible | Should -BeTrue
                     $Ui.roleNewMenuItem.Header | Should -Be "Nouveau r`u{F4}le..."
                     $Ui.rolePredefinedMenuItem.Header | Should -Be "Ajouter les r`u{F4}les pr`u{E9}d`u{E9}finis"
@@ -2097,7 +2097,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODnsManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'DNS Manager'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Root = @($Ui.dnsTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('Forward Lookup Zones', 'Reverse Lookup Zones')
@@ -2346,7 +2346,7 @@ InModuleScope -ModuleName HGPM {
             try {
                 Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'corp.contoso.com' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -Be 'Gestionnaire DNS'
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'corp.contoso.com'
                     @(@($Ui.dnsTreeView.ItemsSource)[0].Children.Header) | Should -Be @('Zones de recherche directe', "Zones de recherche invers`u{E9}e")
                     @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'fs01').Type | Should -Be "H`u{F4}te (A)"
@@ -2377,7 +2377,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODhcpManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'DHCP'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Root = @($Ui.dhcpTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'DHCP - corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
@@ -2943,7 +2943,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOSitesWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'Active Directory Sites and Services'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Root = @($Ui.siteTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('Sites')
@@ -3093,7 +3093,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPOSitesWindow -Directory $Directory -Site 'lyon' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -Be 'Sites et services Active Directory'
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'Lyon'
                     $Ui.nodePathTextBlock.Text | Should -Be "Lyon - office - Emplacement : FR/Lyon - Sous-r`u{E9}seaux : 10.0.3.0/24 - Liens de sites : Datacenter-Lyon"
                     @($Ui.siteGrid.ItemsSource)[1].Column2 | Should -Be "G`u{E9}n`u{E9}rateur de topologie intersite : (aucun) - Mise en cache de l'appartenance aux groupes universels : Oui" -Because 'a site without a domain controller has no generator'
@@ -3108,7 +3108,7 @@ InModuleScope -ModuleName HGPM {
             Start-PSGPODirectoryEditorWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
-                $Ui.Window.Title | Should -Be 'Directory Editor'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 @($Ui.entryTreeView.ItemsSource.Header) | Should -Be @('Default naming context', 'Configuration', 'Schema', 'DC=DomainDnsZones,DC=corp,DC=contoso,DC=com', 'DC=ForestDnsZones,DC=corp,DC=contoso,DC=com')
                 $Ui.entryTreeView.SelectedItem.Header | Should -Be 'Default naming context' -Because 'the editor opens on the domain'
                 $Ui.nodePathTextBlock.Text | Should -Be 'DC=corp,DC=contoso,DC=com'
@@ -3210,7 +3210,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPODirectoryEditorWindow -Directory $Directory -Path 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -Be "`u{C9}diteur de l'annuaire"
+                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'CN=Sites'
                     @($Ui.entryTreeView.ItemsSource.Header)[0] | Should -Be "Contexte de nommage par d`u{E9}faut"
                     $Ui.allowChangesText.Text | Should -Be 'Autoriser les modifications'
@@ -3227,7 +3227,7 @@ InModuleScope -ModuleName HGPM {
             New-PSGPODelegationRole -Directory $Directory -Predefined -Confirm:$false
             Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -Be 'GPO Policy Manager - Configuration'
+                $Ui.Window.Title | Should -BeLike 'HGPM - *'
                 $Ui.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*'
                 $Ui.saveButton.IsEnabled | Should -BeTrue
                 $Rows = @($Ui.settingsList.ItemsSource)
@@ -3269,6 +3269,66 @@ InModuleScope -ModuleName HGPM {
             $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Directory.ReadConfigurationFile()
             "$($Saved.Password.Kind) $($Saved.View.HideUnmanagedFor) $($Saved.Log.Count)" | Should -Be 'Passphrase GG-Tier1-Admins, GG-Paris-Helpdesk 0'
             @(Get-PSGPODelegationRole -Directory $Directory).Count | Should -Be 16 -Because 'the roles are kept as they are'
+        }
+
+        It 'Saves its changes only: what another tool wrote since, and the settings it does not show, stay' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            Save-PSGPODomainConfiguration -Directory $Directory -Values @{ 'Log.Level' = 'Error'; 'Password.Length' = 20 } -AddOns @{ Contoso = @{ Level = 2 } } -Confirm:$false
+            Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
+                param($Ui)
+                # Another tool of the window, with a directory of its own on the same domain.
+                $Other = Import-PSGPODirectory -Path $SamplePath
+                $Other.WriteConfigurationFile($Directory.ReadConfigurationFile())
+                New-PSGPODelegationRole -Directory $Other -Predefined -Confirm:$false
+                $Directory.WriteConfigurationFile($Other.ReadConfigurationFile())
+                $Ui.settingsList.SelectedItem = @($Ui.settingsList.ItemsSource) | Where-Object Key -EQ 'Password.Kind'
+                $Ui.valueComboBox.SelectedItem = 'Passphrase'
+                Invoke-Click $Ui.setButton
+                $Ui.settingsList.SelectedItem = @($Ui.settingsList.ItemsSource) | Where-Object Key -EQ 'Password.Length'
+                Invoke-Click $Ui.removeButton
+                Invoke-Click $Ui.saveButton
+                $Ui.statusTextBlock.Text | Should -BeLike 'Saved: *'
+            }
+            $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Directory.ReadConfigurationFile()
+            "$($Saved.Log.Level) $($Saved.Password.Kind) $($Saved.Password.ContainsKey('Length')) $($Saved.AddOns.Contoso.Level)" | Should -Be 'Error Passphrase False 2'
+            @($Saved.Delegation.Roles).Count | Should -Be 16
+            # One that cannot be read any more is not replaced.
+            Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
+                param($Ui)
+                $Broken = [System.Text.Encoding]::UTF8.GetBytes('@{ Log = ')
+                $Directory.WriteConfigurationFile($Broken)
+                $Ui.settingsList.SelectedItem = @($Ui.settingsList.ItemsSource) | Where-Object Key -EQ 'Password.Kind'
+                Invoke-Click $Ui.removeButton
+                Invoke-Click $Ui.saveButton 3>$null
+                $Ui.statusTextBlock.Text | Should -BeLike 'Not saved: *'
+                $Directory.ReadConfigurationFile() | Should -Be $Broken
+            }
+        }
+
+        It 'Keeps <Case> of the domain as it is, through two saves' -ForEach @(
+            @{ Case = 'the only role and the only DHCP server'; Content = "@{ Delegation = @{ Roles = @(@{ Name = 'Printers'; Tasks = @('ReadUsers') }) }; Dhcp = @{ Servers = @(@{ Name = 'kea1'; Kind = 'Kea'; Uri = 'http://dhcp1.contoso.com:8000/' }) } }"; Expected = 'Printers|kea1' }
+            @{ Case = 'the empty lists of roles and of DHCP servers'; Content = '@{ Delegation = @{ Roles = @() }; Dhcp = @{ Servers = @() } }'; Expected = '|' }
+        ) {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            $Directory.WriteConfigurationFile([System.Text.Encoding]::UTF8.GetBytes($Content))
+            Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
+                param($Ui)
+                foreach ($Kind in 'Passphrase', 'Password') {
+                    $Ui.settingsList.SelectedItem = @($Ui.settingsList.ItemsSource) | Where-Object Key -EQ 'Password.Kind'
+                    $Ui.valueComboBox.SelectedItem = $Kind
+                    Invoke-Click $Ui.setButton
+                    Invoke-Click $Ui.saveButton
+                    $Ui.statusTextBlock.Text | Should -BeLike 'Saved: *'
+                    (Get-PSGPOConfigurationState).Problem | Should -BeNullOrEmpty
+                }
+            }
+            $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Directory.ReadConfigurationFile()
+            $Saved.Password.Kind | Should -Be 'Password'
+            , $Saved.Delegation.Roles | Should -BeOfType [array]
+            , $Saved.Dhcp.Servers | Should -BeOfType [array]
+            "$($Saved.Delegation.Roles.Name)|$($Saved.Dhcp.Servers.Name)" | Should -Be $Expected
+            New-PSGPODelegationRole -Directory $Directory -Name 'Another' -Task ReadUsers -Confirm:$false
+            @(Get-PSGPODelegationRole -Directory $Directory).Count | Should -Be $(if ($Expected -eq '|') { 1 } else { 2 })
         }
 
         It 'Asks once more before closing with changes not saved' {

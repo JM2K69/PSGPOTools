@@ -3,9 +3,9 @@
     itself, so each window drives one until it is closed, and the call blocks until then.
 
     The handler that stops the loop holds its own token (GetNewClosure). A handler that looked for
-    $cts when it ran found the one of the window whose code was running then: closing the launcher
-    stopped the loop of the GPO console opened from it, whose window stayed open without its code,
-    and its next click failed ("The term 'Update-ApproveGpoGroupState' is not recognized").
+    $cts when it ran found the one of the window whose code was running then: closing a window
+    stopped the loop of the one opened from it, which stayed open without its code, and its next
+    click failed ("The term 'Update-ApproveGpoGroupState' is not recognized").
 
     An error that no handler caught (Dispatcher.UnhandledException): with -KeepOpenOnError the
     window says it in a notification and goes on, and the technical log has it with where it
@@ -23,6 +23,9 @@ function Invoke-PSGPOWindowLoop {
         # An error no handler caught is shown and logged, and the window stays open.
         [switch]$KeepOpenOnError
     )
+
+    # A page of the window of Start-HGPM: the loop of that window runs it.
+    if ((Test-PSGPOConsoleBuilding) -and (Test-PSGPOHostWindow -Window $Window)) { return }
 
     $cts = [System.Threading.CancellationTokenSource]::new()
     # Both made here: GetNewClosure keeps the variables of the scope it is called in, a closure made

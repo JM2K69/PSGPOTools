@@ -64,7 +64,7 @@ function Initialize-PSGPOUsersToolbarView {
         Update-ConsoleTree -Select $selected
     }
     $refreshButton.Add_Click({ Invoke-ConsoleRefresh })
-    $window.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $window).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5 -and $refreshButton.IsEnabled) { Invoke-ConsoleRefresh; $e.Handled = $true }
         })

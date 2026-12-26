@@ -124,7 +124,7 @@ function Invoke-PSGPOSelectObjectOk {
     param([Parameter(Mandatory)] [hashtable]$State)
 
     $ui = $State.Ui
-    $chosen = @($ui.selectGrid.SelectedItems | Where-Object { $_ -is [AvaloniaObjectRow] } | ForEach-Object Item)
+    $chosen = @($ui.selectGrid.SelectedItems | Where-Object { $_ -is [AvaloniaObjectRow] } | ForEach-Object { $_.Item })
     if (-not $chosen.Count) {
         $ui.selectStatusTextBlock.Text = Get-PSGPOText 'Select one or more objects in the list.'
         return

@@ -45,12 +45,15 @@ function Start-PSGPODhcpManagerWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPODhcpManagerWindowXaml
-    $dhcpWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $dhcpWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $dhcpWindow
     $dhcpUi = Get-PSGPOAvaloniaNamedControl -Root $dhcpWindow -Xaml $xaml
     $dhcpUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -749,7 +752,7 @@ function Start-PSGPODhcpManagerWindow {
     Register-PSGPOThemeWindow -Window $dhcpWindow -ToggleText $dhcpUi.themeToggleText -ToggleIcon $dhcpUi.themeToggleIcon
     $dhcpUi.themeToggleButton.Add_Click({ Switch-PSGPOTheme })
     $dhcpUi.refreshButton.Add_Click({ Invoke-DhcpRefresh })
-    $dhcpWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $dhcpWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-DhcpRefresh; $e.Handled = $true }
         })

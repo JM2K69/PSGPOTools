@@ -44,6 +44,8 @@ function Show-UsersAndComputersAvalonia {
         stay in memory. When the domain cannot be read, the window says why, and Refresh tries
         again.
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
         window is closed.
     .PARAMETER Server
@@ -109,5 +111,5 @@ function Show-UsersAndComputersAvalonia {
         $sample.IsDemonstration = $true
         $window.Directory = $sample
     }
-    Start-PSGPOUsersWindow @window
+    Open-PSGPOConsole -Name 'Start-PSGPOUsersWindow' -Parameter $window
 }

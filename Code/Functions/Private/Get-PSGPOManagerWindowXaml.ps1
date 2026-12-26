@@ -102,6 +102,16 @@ $(Get-PSGPOWindowResourceXaml)
                     <TextBlock Name='admxLoadingTextBlock' TextWrapping='Wrap' VerticalAlignment='Center' Foreground='{DynamicResource TextBrush}'/>
                 </StackPanel>
             </Border>
+            <!-- No ADMX file at all: what it changes, and the central store that gives them -->
+            <Border Name='admxMissingBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8'
+                    CornerRadius='6' Background='{DynamicResource SecondaryBackgroundBrush}' BorderThickness='1' BorderBrush='#CA5010'>
+                <Grid ColumnDefinitions='Auto,*,Auto,Auto'>
+                    <PathIcon Data='{StaticResource Icon.book}' Foreground='#CA5010' Margin='0,0,8,0'/>
+                    <TextBlock Grid.Column='1' Text='No administrative template (ADMX) is loaded: the settings they describe show as registry values, and cannot be edited.' TextWrapping='Wrap' VerticalAlignment='Center' Foreground='{DynamicResource TextBrush}'/>
+                    <Button Grid.Column='2' Name='admxMissingButton' Content='Central Store (ADMX)...' Margin='12,0,0,0' VerticalAlignment='Center'/>
+                    <Button Grid.Column='3' Name='admxMissingFolderButton' Content='Use the ADMX files of a folder...' Margin='12,0,0,0' VerticalAlignment='Center'/>
+                </Grid>
+            </Border>
             <!-- While a long operation runs in the background (Refresh, Detect Now, a backup, a report) -->
             <Border Name='operationBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8'
                     CornerRadius='6' Background='{DynamicResource SecondaryBackgroundBrush}' BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}'>
@@ -209,6 +219,9 @@ $(Get-PSGPOWindowResourceXaml)
                                 <MenuItem Name='blockInheritanceMenuItem' Header='Block Inheritance' ToggleType='CheckBox'/>
                                 <MenuItem Name='changeDcMenuItem' Header='Change Domain Controller...'>
                                     <MenuItem.Icon><PathIcon Data='{StaticResource Icon.server}'/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Name='centralStoreMenuItem' Header='Central Store (ADMX)...'>
+                                    <MenuItem.Icon><PathIcon Data='{StaticResource Icon.book}'/></MenuItem.Icon>
                                 </MenuItem>
                                 <MenuItem Name='gpoStatusMenuItem' Header='GPO Status'>
                                     <MenuItem Name='gpoStatusEnabledMenuItem' Header='Enabled' ToggleType='Radio' Tag='0'/>

@@ -123,7 +123,7 @@ function New-PSGPOSecurityEditor {
                     $Box
                 })
             $Controls['Flags'] = $Boxes
-            $GetValue = { [long]((@($Boxes | Where-Object IsChecked | ForEach-Object Tag) + 0 | Measure-Object -Sum).Sum) }.GetNewClosure()
+            $GetValue = { [long]((@($Boxes | Where-Object IsChecked | ForEach-Object { $_.Tag }) + 0 | Measure-Object -Sum).Sum) }.GetNewClosure()
         }
         { $_ -in 'Accounts', 'MultiText' } {
             # One entry per line in a list: accounts of a user right, values of a REG_MULTI_SZ.

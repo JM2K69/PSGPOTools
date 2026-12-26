@@ -30,6 +30,8 @@ function Show-ConfigurationAvalonia {
         no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes
         stay in memory.
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
         window is closed.
     .PARAMETER Server
@@ -77,7 +79,7 @@ function Show-ConfigurationAvalonia {
     $Language = Set-PSGPOLanguage -Language $Language
     $parameters = @{}
     foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($PSBoundParameters.ContainsKey($name)) { $parameters[$name] = $PSBoundParameters[$name] } }
-    $window = @{ Language = $Language }
+    $window = @{ Language = $Language; DomainParameters = $parameters }
     if ($Directory) {
         $window.Directory = $Directory
     } elseif ($Server -or (Get-PSGPOPlatform).DomainName) {
@@ -92,5 +94,5 @@ function Show-ConfigurationAvalonia {
         $sample.IsDemonstration = $true
         $window.Directory = $sample
     }
-    Start-PSGPOConfigurationConsole @window
+    Open-PSGPOConsole -Name 'Start-PSGPOConfigurationConsole' -Parameter $window
 }

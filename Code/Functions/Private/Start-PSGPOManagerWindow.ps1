@@ -21,6 +21,9 @@ function Start-PSGPOManagerWindow {
         # Why the domain could not be read: shown in the Group Policy Management view.
         [string]$DirectoryError,
 
+        # Server, Credential, UseSsl: given to the other tools of the window.
+        [hashtable]$DomainParameters = @{},
+
         # View shown at launch: the Group Policy Management view, or the policy editor.
         [ValidateSet('Management', 'Editor')]
         [string]$StartView = 'Management',
@@ -33,8 +36,14 @@ function Start-PSGPOManagerWindow {
         # of before it opens.
         [hashtable]$AdmxSource,
 
+        # The domain has no central store: the window that creates it, over the console once open.
+        [switch]$ProposeCentralStore,
+
         [scriptblock]$OnShown
     )
+
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
@@ -43,7 +52,7 @@ function Start-PSGPOManagerWindow {
 
     # The configuration of HGPM for the domain shown (SYSVOL of its domain controller).
     Use-PSGPODomainConfiguration -Directory $Directory -Force
-    $window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     # The logo of HGPM: the icon of the window and the image of its header.
     Set-PSGPOWindowIcon -Window $window
     # Each named control of the window in a variable of its name ($treeView...), where the
@@ -72,6 +81,7 @@ function Start-PSGPOManagerWindow {
     . Initialize-PSGPOManagerStarterGpoView
     . Initialize-PSGPOManagerWmiFilterView
     . Initialize-PSGPOManagerToolbarView
+    . Initialize-PSGPOManagerCentralStoreView
     . Initialize-PSGPOManagerSomView
     . Initialize-PSGPOManagerStatusView
 
@@ -95,11 +105,14 @@ function Start-PSGPOManagerWindow {
     $statusBarList.ItemsSource = @(Get-PSGPOStatusBarItem -Platform (Get-PSGPOPlatform) -Directory $Directory -DirectoryError $DirectoryError) + $versionStatusItems
 
     Show-PSGPOWindow -Window $window
+    # Posted: the console is drawn first.
+    if ($ProposeCentralStore) { [Avalonia.Threading.Dispatcher]::UIThread.Post([System.Action] { Open-CentralStoreWindow -Proposed }) }
 
     # A hashtable, because assigning a variable inside the posted action would only set a child-scope copy.
     $onShownState = @{ Error = $null }
     if ($OnShown) {
-        $controls = @{ Window = $window; Editing = $editing; Clipboard = $clipboard; Directory = $Directory; Configuration = $configurationWindow; GpoReport = $gpoReport; SaveGpoReport = ${function:Save-GpoReport}; GpoReportFileType = ${function:Get-GpoReportFileType}; AddOnFields = $addOnFields; SubmitAddOnField = ${function:Submit-AddOnField} }
+        $controls = @{ Window = $window; CentralStore = $centralStore; Admx = $admx; Operation = $consoleOperation; OpenGpoEditor = ${function:Open-GpoEditor}; RefreshDirectory = ${function:Invoke-DirectoryRefresh}
+            Editing = $editing; Clipboard = $clipboard; Directory = $Directory; Configuration = $configurationWindow; GpoReport = $gpoReport; SaveGpoReport = ${function:Save-GpoReport}; GpoReportFileType = ${function:Get-GpoReportFileType}; AddOnFields = $addOnFields; SubmitAddOnField = ${function:Submit-AddOnField} }
         foreach ($controlName in $ui.Keys) { $controls[$controlName] = $ui[$controlName] }
         [Avalonia.Threading.Dispatcher]::UIThread.Post([System.Action] {
             try { & $OnShown $controls } catch { $onShownState.Error = $_ } finally { $window.Close() }

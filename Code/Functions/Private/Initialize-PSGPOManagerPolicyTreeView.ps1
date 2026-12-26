@@ -132,8 +132,8 @@ function Initialize-PSGPOManagerPolicyTreeView {
 
     # The ADMX files chosen last ($AdmxSource), loaded the first time the console needs them: it
     # opens at once, and its views without policies (links, delegation, approval) never wait.
-    # Pending: what waits for them, run once they are loaded.
-    $admx = @{ Source = $AdmxSource; Loading = $false; Pending = [System.Collections.Generic.List[hashtable]]::new() }
+    # Pending: what waits for them, run once they are loaded. Missing: the editor says that none is.
+    $admx = @{ Source = $AdmxSource; Loading = $false; Missing = $false; Pending = [System.Collections.Generic.List[hashtable]]::new() }
     function Wait-ConsoleAdmx {
         param([Parameter(Mandatory)] [scriptblock]$Then, [object[]]$ArgumentList = @())
         if (-not $admx.Source) { return $false }
@@ -216,6 +216,11 @@ function Initialize-PSGPOManagerPolicyTreeView {
             }
         }
         $treeView.ItemsSource = New-PSGPOPolicyTree -Filter $searchTextBox.Text -Only $only
+        # Loaded since (the central store just created).
+        if ($admx.Missing -and [GPOToolsUtility]::Policies.Count) {
+            $admx.Missing = $false
+            $breadcrumbTextBlock.Text = Get-PSGPOText 'Select a policy to see its path'
+        }
         if ($only -and -not @($treeView.ItemsSource).Count) {
             $breadcrumbTextBlock.Text = Get-PSGPOText $(if ($searchTextBox.Text) { 'No configured setting matches the search' } else { 'This GPO configures no setting' })
         }
@@ -226,6 +231,7 @@ function Initialize-PSGPOManagerPolicyTreeView {
     Update-PolicyTree
     if ([GPOToolsUtility]::Policies.Count -eq 0 -and -not $AdmxSource) {
         Write-Warning 'No ADMX policy loaded: run Initialize-PSGPOAdmx before Show-GPOManagerAvalonia for the Administrative Templates.'
+        $admx.Missing = $true
         $breadcrumbTextBlock.Text = Get-PSGPOText 'No ADMX policy loaded (Initialize-PSGPOAdmx): only the security settings are shown'
     }
 

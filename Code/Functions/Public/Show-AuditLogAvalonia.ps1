@@ -21,6 +21,8 @@ function Show-AuditLogAvalonia {
         another folder. The log is on by default: Audit.Enabled = $false in the configuration of
         the domain stops it.
 
+        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+
         Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until
         the window is closed.
     .PARAMETER Path
@@ -77,5 +79,5 @@ function Show-AuditLogAvalonia {
     $window = @{ DomainParameters = $parameters; Language = $Language }
     if ($Directory) { $window.Directory = $Directory }
     if ($Path) { $window.Path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path) }
-    Start-PSGPOAuditLogWindow @window
+    Open-PSGPOConsole -Name 'Start-PSGPOAuditLogWindow' -Parameter $window
 }

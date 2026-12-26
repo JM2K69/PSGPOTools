@@ -44,12 +44,15 @@ function Start-PSGPOPasswordPolicyWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPOPasswordPolicyWindowXaml
-    $psoWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $psoWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $psoWindow
     $psoUi = Get-PSGPOAvaloniaNamedControl -Root $psoWindow -Xaml $xaml
     $psoUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -283,7 +286,7 @@ function Start-PSGPOPasswordPolicyWindow {
     $psoUi.policiesButton.Add_Click({ Show-PsoView 'Policies' })
     $psoUi.resultantButton.Add_Click({ Show-PsoView 'Resultant' })
     $psoUi.refreshButton.Add_Click({ Invoke-PsoRefresh })
-    $psoWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $psoWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-PsoRefresh; $e.Handled = $true }
         })

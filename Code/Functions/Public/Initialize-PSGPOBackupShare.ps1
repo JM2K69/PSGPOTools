@@ -75,7 +75,7 @@ function Initialize-PSGPOBackupShare {
         $domain = @(Invoke-PSGPOLdapBinarySearch -Connection $connection -SearchBase $domainDN -Scope Base -Attribute 'objectSid') | Select-Object -First 1
         if (-not $domain -or -not $domain.Values['objectSid']) { throw "The SID of the domain $domainDN cannot be read." }
         $domainSid = ConvertFrom-PSGPOBinarySid -Bytes ([byte[]]$domain.Values['objectSid'][0])
-        $approvers = @(Find-PSGPODomainAccount -Connection $connection -DomainDistinguishedName $domainDN -Name @("$($configuration.Workflow.Approvers)" -split ',' | ForEach-Object Trim | Where-Object { $_ }))
+        $approvers = @(Find-PSGPODomainAccount -Connection $connection -DomainDistinguishedName $domainDN -Name @("$($configuration.Workflow.Approvers)" -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }))
     } finally {
         $connection.Dispose()
     }

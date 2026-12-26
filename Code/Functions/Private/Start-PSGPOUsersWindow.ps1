@@ -37,12 +37,15 @@ function Start-PSGPOUsersWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPOUsersWindowXaml
-    $window = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $window
     # Each named control of the window in a variable of its name, where the views find it.
     $ui = Get-PSGPOAvaloniaNamedControl -Root $window -Xaml $xaml

@@ -39,12 +39,15 @@ function Start-PSGPOSitesWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPOSitesWindowXaml
-    $siteWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $siteWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $siteWindow
     $siteUi = Get-PSGPOAvaloniaNamedControl -Root $siteWindow -Xaml $xaml
     $siteUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -404,7 +407,7 @@ function Start-PSGPOSitesWindow {
     Register-PSGPOThemeWindow -Window $siteWindow -ToggleText $siteUi.themeToggleText -ToggleIcon $siteUi.themeToggleIcon
     $siteUi.themeToggleButton.Add_Click({ Switch-PSGPOTheme })
     $siteUi.refreshButton.Add_Click({ Invoke-SiteRefresh })
-    $siteWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $siteWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-SiteRefresh; $e.Handled = $true }
         })

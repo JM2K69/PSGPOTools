@@ -360,7 +360,7 @@ function Initialize-PSGPOPolicyAnalyzerView {
                 }
                 $analyzerSetsStatusTextBlock.Text = Get-PSGPOText 'Saved: {0}' $file.FullName
             } else {
-                $file = Export-PSGPOPolicyRuleComparison -InputObject @($analyzer.Shown | ForEach-Object Source) -Path $path -All:([bool]$analyzerFileAllCheckBox.IsChecked) -Force -Confirm:$false -ErrorAction Stop
+                $file = Export-PSGPOPolicyRuleComparison -InputObject @($analyzer.Shown | ForEach-Object { $_.Source }) -Path $path -All:([bool]$analyzerFileAllCheckBox.IsChecked) -Force -Confirm:$false -ErrorAction Stop
                 $analyzerSummaryTextBlock.Text = Get-PSGPOText 'Exported: {0}' $file.FullName
             }
             $analyzerFilePanel.IsVisible = $false
@@ -411,7 +411,7 @@ function Initialize-PSGPOPolicyAnalyzerView {
                 if ($_.State -eq 'Absent') { $analyzerBrush.Absent } elseif ($Row.Conflict) { $analyzerBrush.Conflict } elseif ($_.State -in 'Duplicate', 'Overridden') { $analyzerBrush.Duplicate } else { $analyzerBrush.Normal }
             })
         $item.Source = $Row
-        $item.SearchText = (@($item.Name, $item.Path, $item.Option, $Row.Group, $Row.Setting) + $item.Values + @($Row.Cells | ForEach-Object { $_.Values } | ForEach-Object PolicyName)) -join "`n"
+        $item.SearchText = (@($item.Name, $item.Path, $item.Option, $Row.Group, $Row.Setting) + $item.Values + @($Row.Cells | ForEach-Object { $_.Values } | ForEach-Object { $_.PolicyName })) -join "`n"
         $item
     }
 
@@ -436,7 +436,7 @@ function Initialize-PSGPOPolicyAnalyzerView {
     # their settings too, saved in the folder as Policy Analyzer does (EffectiveState_<computer>_<date>).
     function Invoke-AnalyzerCompare {
         param([switch]$EffectiveState)
-        $sets = @($analyzer.Sets | Where-Object IsChecked | ForEach-Object RuleSet)
+        $sets = @($analyzer.Sets | Where-Object IsChecked | ForEach-Object { $_.RuleSet })
         if (-not $sets.Count) { $analyzerSetsStatusTextBlock.Text = Get-PSGPOText 'Check one or more rule sets to compare.'; return }
         $analyzerSetsStatusTextBlock.Text = if ($EffectiveState) { Get-PSGPOText 'Reading the effective state of this computer...' } else { Get-PSGPOText 'Comparing {0} rule set(s)...' $sets.Count }
         $analyzerCompareButton.IsEnabled = $false
@@ -467,7 +467,7 @@ function Initialize-PSGPOPolicyAnalyzerView {
                         $analyzer.Comparing = @($analyzer.Comparing) + $set
                     }
                     $comparison = @(Get-PSGPOPolicyRuleComparison -RuleSet ([GPOToolsPolicyRuleSet[]]$analyzer.Comparing))
-                    $analyzer.Columns = @(if ($comparison.Count) { $comparison[0].Cells | ForEach-Object Set } else { Get-PSGPOPolicyRuleColumnName -RuleSet ([GPOToolsPolicyRuleSet[]]$analyzer.Comparing) })
+                    $analyzer.Columns = @(if ($comparison.Count) { $comparison[0].Cells | ForEach-Object { $_.Set } } else { Get-PSGPOPolicyRuleColumnName -RuleSet ([GPOToolsPolicyRuleSet[]]$analyzer.Comparing) })
                     $analyzer.Rows = [object[]]@(foreach ($row in $comparison) { (ConvertTo-AnalyzerRow -Row $row).psobject.BaseObject })
                     Update-AnalyzerGridColumn
                     $analyzerEmptyTextBlock.IsVisible = $false
@@ -493,7 +493,7 @@ function Initialize-PSGPOPolicyAnalyzerView {
         $analyzerDetailsPathTextBlock.Text = "$($item.Scope) > $($item.Path)"
         $analyzerDetailsSettingTextBlock.Text = switch ($row.Kind) {
             'Registry' {
-                $type = @($row.Cells | ForEach-Object { $_.Rules } | ForEach-Object RegType | Select-Object -Unique) -join ', '
+                $type = @($row.Cells | ForEach-Object { $_.Rules } | ForEach-Object { $_.RegType } | Select-Object -Unique) -join ', '
                 "$($row.PolicyType)\$($row.Group)$(if ($row.Setting) { "\$($row.Setting)" }) ($type)"
             }
             default { "$(ConvertTo-PSGPODisplayText $row.PolicyType): [$($row.Group)] $($row.Setting)" }

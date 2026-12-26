@@ -133,8 +133,8 @@ function New-PSGPODhcpPolicyWindow {
     $hint = Get-PSGPOText 'Values separated by commas: a value ending with * holds for what starts so, a name starting with * for what ends so; the bytes in hexadecimal (00-15-5d).'
     if ($windows) {
         $classes = @(try { $DhcpServer.ReadClasses() } catch { Write-PSGPOLogEntry -Level Warning -Source 'DHCP' -Message "The classes of $($DhcpServer.Name) cannot be read." -ErrorRecord $_ })
-        $vendor = @($classes | Where-Object Type -EQ 'Vendor' | ForEach-Object Name) -join ', '
-        $user = @($classes | Where-Object Type -EQ 'User' | ForEach-Object Name) -join ', '
+        $vendor = @($classes | Where-Object Type -EQ 'Vendor' | ForEach-Object { $_.Name }) -join ', '
+        $user = @($classes | Where-Object Type -EQ 'User' | ForEach-Object { $_.Name }) -join ', '
         $hint = "$hint $(Get-PSGPOText 'The vendor and user classes by their names: vendor classes {0}; user classes {1}.' $vendor $user)"
     }
     $ui.policyHintTextBlock.Text = $hint

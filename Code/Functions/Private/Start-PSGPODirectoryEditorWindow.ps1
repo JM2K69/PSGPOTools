@@ -31,12 +31,15 @@ function Start-PSGPODirectoryEditorWindow {
         [scriptblock]$OnShown
     )
 
+    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
+
     Initialize-PSGPOAvaloniaRuntime
     $null = Set-PSGPOLanguage -Language $Language
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
 
     $xaml = Get-PSGPODirectoryEditorWindowXaml
-    $editorWindow = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
+    $editorWindow = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $editorWindow
     $editorUi = Get-PSGPOAvaloniaNamedControl -Root $editorWindow -Xaml $xaml
     $editorUi.logoImage.Source = New-PSGPOLogoBitmap
@@ -402,7 +405,7 @@ function Start-PSGPODirectoryEditorWindow {
             Update-EditorLock
             Show-EditorStatus -Text $(if ($editor.AllowChanges) { Get-PSGPOText 'The changes are allowed for this session: the schema stays read only.' } else { Get-PSGPOText 'The editor is read only.' })
         })
-    $editorWindow.add_KeyDown({
+    (Get-PSGPOKeyTarget -Window $editorWindow).add_KeyDown({
             param($control, $e)
             if ($e.Key -eq [Avalonia.Input.Key]::F5) { Invoke-EditorRefresh; $e.Handled = $true }
         })

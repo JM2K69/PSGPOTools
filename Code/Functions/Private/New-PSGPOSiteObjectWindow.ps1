@@ -139,7 +139,7 @@ function Get-PSGPOSiteFormField {
         'Connection' {
             $server = if ($new) { $Context } else { @($Topology.Servers | Where-Object { $_.Name -eq $Item.Server -and $_.Site -eq $Item.Site })[0] }
             $choices = @($Topology.Servers | Where-Object { $_.IsDomainController -and $_.DistinguishedName -ne $server.DistinguishedName } | ForEach-Object { New-PSGPOSiteChoice -Text "$($_.Name) ($($_.Site))" -Value $_.DistinguishedName })
-            $from = if (-not $new) { @($Topology.Servers | Where-Object NtdsSettingsDistinguishedName -EQ $Item.FromServerDistinguishedName | ForEach-Object DistinguishedName)[0] } else { '' }
+            $from = if (-not $new) { @($Topology.Servers | Where-Object NtdsSettingsDistinguishedName -EQ $Item.FromServerDistinguishedName | ForEach-Object { $_.DistinguishedName })[0] } else { '' }
             if ($new) { & $field 'Name' (Get-PSGPOText 'Name') 'Text' '' @{ Watermark = Get-PSGPOText 'The name of the server it replicates from' } }
             else { & $field '' (Get-PSGPOText 'Transport') 'Info' $(if ($Item.Transport) { $Item.Transport } else { Get-PSGPOText '(same site)' }) }
             & $field 'FromServer' (Get-PSGPOText 'Replicate from') 'Choice' $from @{ Choices = $choices }
