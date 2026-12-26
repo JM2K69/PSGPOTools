@@ -812,8 +812,8 @@ InModuleScope -ModuleName HGPM {
                     $C.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*(not created yet)*'
                     $C.saveButton.IsEnabled | Should -BeTrue
                     $Rows = @($C.settingsList.ItemsSource)
-                    $Rows.Count | Should -Be 37
-                    @($Rows | Where-Object Source -EQ 'Default').Count | Should -Be 37
+                    $Rows.Count | Should -Be 39
+                    @($Rows | Where-Object Source -EQ 'Default').Count | Should -Be 39
                     ($Rows | Where-Object Key -EQ 'Audit.TierReaders.Tier1').Default | Should -BeLike '*Groups that read the changes of Tier 1 only, without writing*'
                     ($Rows | Where-Object Key -EQ 'NewGpo.SecurityFilteringGroups.ApplyPrefix').Default | Should -BeLike 'Default: APPLY_ - Names of the groups*'
 
@@ -822,7 +822,7 @@ InModuleScope -ModuleName HGPM {
                     $C.searchTextBox.Text = 'backup'
                     @($C.settingsList.ItemsSource).Key | Should -Contain 'Backup.Path'
                     @($C.settingsList.ItemsSource | Where-Object { $_.Key -notlike '*Backup*' -and $_.SearchText -notlike '*backup*' }) | Should -BeNullOrEmpty
-                    $C.searchCountTextBlock.Text | Should -BeLike "* of 37 settings"
+                    $C.searchCountTextBlock.Text | Should -BeLike "* of 39 settings"
                     $C.keyComboBox.SelectedItem | Should -Be 'Backup.ApprovedLabel' -Because 'the first setting whose name holds the words is at hand, before those whose description does'
                     @($C.settingsList.ItemsSource)[0].Key | Should -Be 'Audit.Path' -Because 'the list keeps its order, and finds the descriptions too'
                     $C.searchTextBox.Text = 'Backup.Path'
@@ -849,7 +849,7 @@ InModuleScope -ModuleName HGPM {
                     $C.searchTextBox.RaiseEvent($Escape)
                     $C.searchTextBox.Text | Should -BeNullOrEmpty -Because 'Escape clears the search'
                     $C.searchCountTextBlock.Text | Should -BeNullOrEmpty
-                    @($C.settingsList.ItemsSource).Count | Should -Be 37
+                    @($C.settingsList.ItemsSource).Count | Should -Be 39
                     $C.settingsList.SelectedItem.Key | Should -Be $Found
 
                     # Create: a choice, a boolean, a text.
@@ -4179,7 +4179,8 @@ InModuleScope -ModuleName HGPM {
                 $Entry)
             Start-PSGPOAuditLogWindow -Path $Objects -OnShown {
                 param($Ui)
-                @($Ui.auditGrid.Columns | ForEach-Object Header) | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Tier', 'Check', 'Computer', 'Domain')
+                @($Ui.auditGrid.Columns | ForEach-Object Header) | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Tier', 'Check', 'Computer', 'Domain', 'Module')
+                $Ui.auditGrid.Columns[9].IsVisible | Should -BeFalse -Because 'HGPM wrote them all'
                 $Rows = @($Ui.auditGrid.ItemsSource)
                 @($Rows.Object) | Should -Be @('Alice Martin', 'C - Servers')
                 @($Rows.ObjectClass)[0] | Should -Be 'User'
@@ -4192,6 +4193,61 @@ InModuleScope -ModuleName HGPM {
                 & $Ui.Export -File $Csv
                 (Import-Csv -LiteralPath $Csv).ObjectName | Should -Be 'Alice Martin'
             }
+        }
+
+        It 'Marks the changes of OADUC, of the same folder or of its own, the default folder only' {
+            $Common = Join-Path $TestDrive 'AuditShared'
+            $Own = Join-Path $TestDrive 'AuditOaduc'
+            $null = New-Item -ItemType Directory -Path $Common, $Own -Force
+            $OaducEntry = {
+                param([datetime]$Time, [string]$Name)
+                [ordered]@{
+                    Format = 'OADUC.Audit/1'; Time = $Time.ToString('o'); Domain = 'corp.contoso.com'; Server = 'dc1'; Account = 'CORP\tech1'; Computer = 'ADMIN-PC'
+                    Action = 'ResetPassword'; Target = "CN=$Name"; ObjectClass = 'user'; ObjectName = $Name; Details = @{}
+                } | ConvertTo-Json -Compress -Depth 5
+            }
+            Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12.jsonl') -Encoding utf8 -Value (New-TestEntry -Time $Now.AddHours(-3) -Domain 'corp.contoso.com' -Account 'CORP\bob' -Action 'NewGpo' -Target 'CN=Policies' -GpoName 'C - Servers')
+            Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-2) 'Alice')
+            Set-Content -LiteralPath (Join-Path $Own 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-1) 'Bruno')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Audit = @{ Path = '$Own' } }")
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
+            Mock Get-PSGPOAuditPath { $Common }
+            try {
+                Start-PSGPOAuditLogWindow -Directory $Directory -OnShown {
+                    param($Ui)
+                    $Module = $Ui.auditGrid.Columns[9]
+                    $Module.IsVisible | Should -BeTrue
+                    @($Ui.auditGrid.ItemsSource | ForEach-Object { "$($_.Object) $($_.Module)" }) | Should -Be @('Bruno OADUC', 'Alice OADUC', 'C - Servers HGPM')
+                    @($Ui.auditGrid.ItemsSource)[0].Action | Should -Be (Get-PSGPOAuditActionText -Action 'ResetPassword')
+                    $Ui.auditStatusTextBlock.Text | Should -Be "1 change(s) of OADUC, read in $Own."
+                    Invoke-UiLoop -TimeoutMilliseconds 300
+                    $Ui.auditGrid.SelectedIndex = 0
+                    $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike '*Written by OADUC, now part of HGPM.*'
+                    $Ui.auditGrid.SelectedIndex = 2
+                    $Ui.auditDetailsTargetTextBlock.Text | Should -Not -BeLike '*OADUC*'
+                    $Ui.auditSearchTextBox.Text = 'oaduc'
+                    @($Ui.auditGrid.ItemsSource).Object | Should -Be @('Bruno', 'Alice')
+                    $Ui.auditSearchTextBox.Text = ''
+
+                    # Its folder gone: those of HGPM stay, and it is said.
+                    Rename-Item -LiteralPath $Own -NewName 'AuditOaducGone'
+                    $Ui.auditRefreshButton.RaiseEvent([Avalonia.Interactivity.RoutedEventArgs]::new([Avalonia.Controls.Button]::ClickEvent))
+                    @($Ui.auditGrid.ItemsSource).Object | Should -Be @('Alice', 'C - Servers')
+                    $Ui.auditStatusTextBlock.Text | Should -Be "The audit log of OADUC is not read: the folder $Own is not there."
+                    Rename-Item -LiteralPath (Join-Path $TestDrive 'AuditOaducGone') -NewName 'AuditOaduc'
+                }
+                Start-PSGPOAuditLogWindow -Directory $Directory -Path $Common -OnShown {
+                    param($Ui)
+                    @($Ui.auditGrid.ItemsSource).Object | Should -Contain 'Alice'
+                }
+                Start-PSGPOAuditLogWindow -Path $Log -OnShown {
+                    param($Ui)
+                    @($Ui.auditGrid.ItemsSource | Where-Object Module -EQ 'OADUC').Count | Should -Be 0 -Because 'the folder given is read alone'
+                    $Ui.auditGrid.Columns[9].IsVisible | Should -BeFalse
+                    $Ui.auditStatusTextBlock.Text | Should -BeNullOrEmpty
+                }
+            } finally { Use-PSGPODomainConfiguration -Directory $null }
         }
     }
 

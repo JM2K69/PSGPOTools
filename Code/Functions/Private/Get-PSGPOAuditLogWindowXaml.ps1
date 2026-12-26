@@ -97,6 +97,8 @@ $(Get-PSGPOWindowResourceXaml)
                             <DataGridTextColumn Header='Check' Binding='{Binding Check}' Width='105'/>
                             <DataGridTextColumn Header='Computer' Binding='{Binding Computer}' Width='100'/>
                             <DataGridTextColumn Header='Domain' Binding='{Binding Domain}' Width='115'/>
+                            <!-- Shown when the log holds changes of OADUC -->
+                            <DataGridTextColumn Header='Module' Binding='{Binding Module}' Width='88' IsVisible='False'/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Grid>

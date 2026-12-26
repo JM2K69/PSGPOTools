@@ -17,6 +17,8 @@ Register-PSGPODhcpServer [-Name] <string> -OmapiHost <string> -ConfigurationPath
 
 The server is written to the configuration of the domain (Dhcp.Servers of SYSVOL\<domain>\PSGPOTools\Configuration.psd1), which only the administrators of the domain can write; registered again under its name, it is replaced. Its secrets are never written: the user name of the API of Kea and the name of the key of OMAPI are, the console asks the password or the secret, Get-PSGPODhcpServer takes them (-KeaCredential, -OmapiKey). The DHCP servers of Windows are those authorized in the domain (Add-PSGPODhcpAuthorizedServer).
 
+The servers OADUC left in the domain are listed with those of HGPM: the first change copies them in the configuration of HGPM, with the roles of OADUC, and the one of OADUC is read no more.
+
 ## Paramètres
 
 ### -Name

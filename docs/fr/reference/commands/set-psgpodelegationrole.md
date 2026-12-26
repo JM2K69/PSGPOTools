@@ -15,7 +15,7 @@ Set-PSGPODelegationRole [-Name] <string> -Directory <GPOToolsDirectory> [-NewNam
 
 The role is changed in the configuration of the domain (Delegation.Roles), only what is given: -Task and -Permission replace those it has. The containers it was granted on keep their entries: Get-PSGPORoleAssignment says where it is now partial, Grant-PSGPODelegation -Role gives it again as it is.
 
-Only the administrators of the domain write its configuration; its other settings are kept. -WhatIf says what would be written.
+Only the administrators of the domain write its configuration; its other settings are kept. A role OADUC left in the domain is changed the same way: the first change copies its roles and its DHCP servers in the configuration of HGPM. -WhatIf says what would be written.
 
 ## Paramètres
 

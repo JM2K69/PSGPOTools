@@ -13,7 +13,7 @@ Unregister-PSGPODhcpServer [-Name] <string> -Directory <GPOToolsDirectory> [-Wha
 
 ## Description
 
-The server is removed from the configuration of the domain (Dhcp.Servers of SYSVOL\<domain>\PSGPOTools\Configuration.psd1), which only the administrators of the domain can write. The server itself is not changed.
+The server is removed from the configuration of the domain (Dhcp.Servers of SYSVOL\<domain>\PSGPOTools\Configuration.psd1), which only the administrators of the domain can write. The server itself is not changed. A server OADUC left in the domain is removed the same way: the others are copied in the configuration of HGPM, with the roles of OADUC, whose configuration is left as it is and read no more.
 
 ## Paramètres
 

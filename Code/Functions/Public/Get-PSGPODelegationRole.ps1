@@ -8,6 +8,10 @@ function Get-PSGPODelegationRole {
         each one its name, its description, its tasks (those of Get-PSGPODelegationTask) and its
         own permissions. Grant-PSGPODelegation -Role gives one to users or groups on containers;
         Get-PSGPORoleAssignment says who holds which role where.
+
+        Then the roles OADUC, now part of HGPM, left in the domain (Source: OADUC), those whose name
+        no role of HGPM has: they are read in its configuration, and copied in the one of HGPM with
+        the first change of a role or of a DHCP server.
     .PARAMETER Name
         Only these roles, by their name (wildcards).
     .PARAMETER Directory
@@ -20,7 +24,7 @@ function Get-PSGPODelegationRole {
     .PARAMETER UseSsl
         LDAPS (port 636): the certificate of the server must be trusted by the system.
     .EXAMPLE
-        Get-PSGPODelegationRole | Format-Table Name, Tasks, Description
+        Get-PSGPODelegationRole | Format-Table Name, Source, Tasks, Description
     .OUTPUTS
         GPOToolsDelegationRole
     .LINK

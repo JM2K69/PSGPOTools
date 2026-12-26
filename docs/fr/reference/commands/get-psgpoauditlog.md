@@ -14,11 +14,13 @@ Get-PSGPOAuditLog [[-Path] <string>] [[-Domain] <string>] [[-Name] <string>] [[-
 
 Each change the domain accepted, from the console or a command, is a line of the audit log: when, by which account, from which computer, on which domain controller, what and on what (a GPO, an object, a container, the configuration). The log is in Audit.Path of the configuration of the domain (a share the administrators write, the same for every console); by default in the folder Audit of the backups of the account. Newest first.
 
+The changes OADUC, now part of HGPM, wrote are listed with those of HGPM: Module says which one wrote each (HGPM or OADUC). They are read where they are: in the same folder, or in the one of OADUC (Oaduc.AuditPath, else Audit.Path of the configuration OADUC left in the domain, else the folder of its data on this computer).
+
 ## Paramètres
 
 ### -Path
 
-Folder of the audit log; Audit.Path of the configuration by default.
+Folder of the audit log, read alone; by default, Audit.Path of the configuration and the folder of the audit log of OADUC when it is another one.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -84,6 +86,13 @@ Get-PSGPOAuditLog -Path \\files\gpo-audit -After (Get-Date).AddDays(-7) | Format
 
 ```powershell
 Get-PSGPOAuditLog -Name 'C - Servers - Baseline' -Action SaveGpoFile
+```
+
+### Exemple 3
+
+```powershell
+# What was changed with OADUC
+Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
 ```
 
 ## Sorties

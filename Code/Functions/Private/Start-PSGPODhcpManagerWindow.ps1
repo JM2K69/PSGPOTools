@@ -61,18 +61,19 @@ function Start-PSGPODhcpManagerWindow {
     $dhcpGreen = [Avalonia.Media.SolidColorBrush]::new([Avalonia.Media.Color]::Parse('#107C10'))
 
     # Directory: the domain; Given: the servers given instead of those of the domain; Servers: the
-    # servers shown (ReadError: why not); Cache: what each node lists, read once (Data of
-    # Get-PSGPODhcpRow), by its path (Get-DhcpNodeKey); Root: the root of the tree; Node: the node
-    # shown; EditorServer: the server of the window of a reservation open.
+    # servers shown (ReadError: why not; OaducProblem: why not those of OADUC); Cache: what each node
+    # lists, read once (Data of Get-PSGPODhcpRow), by its path (Get-DhcpNodeKey); Root: the root of
+    # the tree; Node: the node shown; EditorServer: the server of the window of a reservation open.
     $dhcp = @{
         Directory = $Directory; DirectoryError = $DirectoryError; DomainParameters = $DomainParameters; Given = @($DhcpServer)
-        Servers = @(); ReadError = $null; Cache = @{}; Root = $null; Node = $null; EditorServer = $null; VersionItems = @(Get-PSGPOVersionStatusItem)
+        Servers = @(); ReadError = $null; OaducProblem = $null; Cache = @{}; Root = $null; Node = $null; EditorServer = $null; VersionItems = @(Get-PSGPOVersionStatusItem)
     }
 
     # The DHCP servers shown: those given, else those of the domain, or why not.
     function Read-DhcpServerList {
         $dhcp.Servers = @()
         $dhcp.ReadError = $null
+        $dhcp.OaducProblem = $null
         $dhcp.Cache = @{}
         if ($dhcp.Given.Count) { $dhcp.Servers = @($dhcp.Given); return }
         if (-not $dhcp.Directory) { $dhcp.ReadError = $dhcp.DirectoryError; return }
@@ -82,6 +83,8 @@ function Start-PSGPODhcpManagerWindow {
             $dhcp.ReadError = $_.Exception.GetBaseException().Message
             Write-PSGPOLogEntry -Level Error -Source 'DHCP' -Message "The DHCP servers of $($dhcp.Directory.DomainName) cannot be read." -ErrorRecord $_
         }
+        # Those OADUC left in the domain are among them, else why not (said on the root of the tree).
+        $dhcp.OaducProblem = (Get-PSGPOOaducConfiguration).Problem
     }
 
     # What the list says above it: done (green), or why not (red).
@@ -157,6 +160,7 @@ function Start-PSGPODhcpManagerWindow {
             $dhcpUi.rowEmptyTextBlock.IsVisible = $false
             return
         }
+        if ($Node.Tag.Kind -eq 'Root' -and $dhcp.OaducProblem) { Show-DhcpStatus -Text (Get-PSGPOText 'The DHCP servers of OADUC are left out, its configuration cannot be used: {0}' $dhcp.OaducProblem) -Problem }
         $data = @{}
         $failed = $false
         try {

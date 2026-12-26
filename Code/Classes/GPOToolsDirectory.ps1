@@ -1368,6 +1368,15 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
         return Read-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Path "$($this.DomainName)\PSGPOTools\Configuration.psd1"
     }
 
+    # The configuration OADUC left in the domain, beside the one of HGPM.
+    [string] GetOaducConfigurationPath() {
+        return "\\$($this.Server)\SYSVOL\$($this.DomainName)\OADUC\Configuration.psd1"
+    }
+
+    hidden [byte[]] LoadOaducConfigurationFile() {
+        return Read-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Path "$($this.DomainName)\OADUC\Configuration.psd1"
+    }
+
     hidden [void] SaveConfigurationFile([byte[]]$Bytes) {
         if ($Bytes -and $Bytes.Length) {
             Write-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Base $this.DomainName -Path 'PSGPOTools\Configuration.psd1' -Bytes $Bytes

@@ -168,6 +168,18 @@
         Servers = @()
     }
 
+    # What OADUC left in the domain, now part of HGPM: its configuration, read as it is beside the one
+    # of HGPM (SYSVOL\<domain>\OADUC\Configuration.psd1), and its audit log. Never written.
+    Oaduc = @{
+        # The roles and the DHCP servers of the configuration of OADUC are used with those of HGPM,
+        # which wins when both have the same name. Turned off by the first change of a role or a
+        # server in HGPM, which copies them all in the configuration of HGPM.
+        Read = $true
+        # The folder of the audit log of OADUC when it is not the one of HGPM (Audit.Path): a share.
+        # Empty: the one the configuration of OADUC names. The audit log shows its changes too.
+        AuditPath = ''
+    }
+
     # Approval workflow: the GPOs the creators make wait for the approval of an approver. The
     # rights are those of the domain: the creators get the right to create GPOs (Initialize-
     # PSGPOWorkflow), not Group Policy Creator Owners; a GPO they create applies to nobody until

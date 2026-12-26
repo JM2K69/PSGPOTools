@@ -6,6 +6,7 @@
     granted to an account on a container as its tasks are (Grant-PSGPODelegation -Role); which roles
     the containers give, and to whom, is read back from their entries: a role whose entries are all
     there is granted, one with some of them is partial (the drift from the role).
+    The roles OADUC left in the domain are among them until HGPM changes one (PSGPOOaduc.ps1).
 #>
 
 # Why the roles of a configuration are wrong: their messages.
@@ -41,18 +42,30 @@ function Test-PSGPODelegationRoleData {
     }
 }
 
-# The roles of the configuration of the domain in use (Use-PSGPODomainConfiguration).
+# The roles of the configuration of the domain in use (Use-PSGPODomainConfiguration), then those of
+# OADUC whose name none of them has.
 function Get-PSGPODelegationRoleList {
     [CmdletBinding()]
     [OutputType([GPOToolsDelegationRole])]
     param()
 
-    foreach ($each in @((Get-PSGPOConfigurationData).Delegation.Roles | Where-Object { $_ -is [System.Collections.IDictionary] })) {
-        [GPOToolsDelegationRole]@{
-            Name = "$($each['Name'])".Trim(); Description = "$($each['Description'])"
-            Tasks = [string[]]@($each['Tasks'] | Where-Object { $_ } | ForEach-Object { "$_" })
-            Permissions = [object[]]@($each['Permissions'] | Where-Object { $_ -is [System.Collections.IDictionary] })
-        }
+    $own = @((Get-PSGPOConfigurationData).Delegation.Roles | Where-Object { $_ -is [System.Collections.IDictionary] })
+    foreach ($each in $own) { ConvertFrom-PSGPODelegationRoleData -Data $each }
+    $names = @($own | ForEach-Object { "$($_['Name'])".Trim() })
+    foreach ($each in @(Select-PSGPOOaducEntry -Entry (Get-PSGPOOaducConfiguration).Roles -Name $names -Kind 'role')) { ConvertFrom-PSGPODelegationRoleData -Data $each -Source 'OADUC' }
+}
+
+# A role from the table a configuration keeps it in.
+function ConvertFrom-PSGPODelegationRoleData {
+    [CmdletBinding()]
+    [OutputType([GPOToolsDelegationRole])]
+    param([Parameter(Mandatory)] [System.Collections.IDictionary]$Data, [ValidateSet('HGPM', 'OADUC')] [string]$Source = 'HGPM')
+
+    [GPOToolsDelegationRole]@{
+        Name = "$($Data['Name'])".Trim(); Description = "$($Data['Description'])"
+        Tasks = [string[]]@($Data['Tasks'] | Where-Object { $_ } | ForEach-Object { "$_" })
+        Permissions = [object[]]@($Data['Permissions'] | Where-Object { $_ -is [System.Collections.IDictionary] })
+        Source = $Source
     }
 }
 
@@ -160,7 +173,8 @@ function ConvertTo-PSGPODelegationRoleData {
 
 # The roles of the domain written to its configuration, its other settings kept; checked first.
 # $Role is the list as the domain has it now, changed: read again (Use-PSGPODomainConfiguration -Force)
-# before it is made, for another console may have changed it.
+# before it is made, for another console may have changed it. Those of OADUC are then in it, and its
+# DHCP servers are written with them (Add-PSGPOOaducTakeOver).
 function Save-PSGPODelegationRoleList {
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
@@ -176,6 +190,7 @@ function Save-PSGPODelegationRoleList {
     foreach ($key in $state.Override.Keys) { if ($key -ne 'AddOns') { $override[$key] = $state.Override[$key] } }
     $values = ConvertTo-PSGPOFlatConfiguration -Data $override
     $values['Delegation.Roles'] = [object[]]@(foreach ($each in $Role) { ConvertTo-PSGPODelegationRoleData -Role $each })
+    Add-PSGPOOaducTakeOver -Value $values -Key 'Delegation.Roles'
     Save-PSGPODomainConfiguration -Directory $Directory -Values $values -Confirm:$false
 }
 

@@ -702,6 +702,16 @@ class GPOToolsAdDirectory {
         $this.SaveConfigurationFile($Bytes)
     }
 
+    # The configuration OADUC left in the domain (its roles, its DHCP servers): where it is, and its
+    # bytes ($null: none). Read only: HGPM never writes it.
+    [string] GetOaducConfigurationPath() {
+        return "SYSVOL\$($this.DomainName)\OADUC\Configuration.psd1 ($($this.Source))"
+    }
+
+    [byte[]] ReadOaducConfigurationFile() {
+        return $this.LoadOaducConfigurationFile()
+    }
+
     # An account (a user, a computer) by its distinguished name, its account name (DOMAIN\name,
     # name@domain too) or its name; an error when the domain has none, or several.
     [GPOToolsObject] FindAccount([string]$Identity) {
@@ -898,6 +908,8 @@ class GPOToolsAdDirectory {
 
     hidden [byte[]]$ConfigurationBytes
     hidden [byte[]] LoadConfigurationFile() { return $this.ConfigurationBytes }
+    hidden [byte[]]$OaducConfigurationBytes
+    hidden [byte[]] LoadOaducConfigurationFile() { return $this.OaducConfigurationBytes }
 
     # The attributes of an object in memory, from its properties (a sample, the tests): those a
     # domain controller would give for them; its members from the memberOf of the other objects.

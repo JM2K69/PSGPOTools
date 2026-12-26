@@ -10,7 +10,8 @@ function Set-PSGPODelegationRole {
         -Role gives it again as it is.
 
         Only the administrators of the domain write its configuration; its other settings are
-        kept. -WhatIf says what would be written.
+        kept. A role OADUC left in the domain is changed the same way: the first change copies its
+        roles and its DHCP servers in the configuration of HGPM. -WhatIf says what would be written.
     .PARAMETER Name
         The role, by its name.
     .PARAMETER NewName
@@ -93,7 +94,7 @@ function Set-PSGPODelegationRole {
             if ($PSBoundParameters.ContainsKey('Permission')) { $changed.Permissions = [object[]]@($Permission) }
             $problems = @(Test-PSGPODelegationRoleData -Role @(ConvertTo-PSGPODelegationRoleData -Role $changed))
             if ($problems.Count) { throw ($problems -join ' ') }
-            if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Change the role '$($role.Name)'")) {
+            if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Change the role '$($role.Name)'$(Get-PSGPOOaducTakeOverText)")) {
                 Save-PSGPODelegationRoleList -Directory $Directory -Role @(foreach ($each in $roles) { if ($each.Name -eq $role.Name) { $changed } else { $each } })
                 if ($PassThru) { Get-PSGPODelegationRoleByName -Name $changed.Name }
             }

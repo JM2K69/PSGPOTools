@@ -8,7 +8,9 @@ function Remove-PSGPODelegationRole {
         -Role, where Get-PSGPORoleAssignment finds it.
 
         Only the administrators of the domain write its configuration; its other settings are
-        kept. -WhatIf says what would be written.
+        kept. A role OADUC left in the domain is deleted the same way: the others are copied in the
+        configuration of HGPM, with its DHCP servers, and the one of OADUC, read no more, is left as
+        it is. -WhatIf says what would be written.
     .PARAMETER Name
         The role, by its name.
     .PARAMETER Directory
@@ -54,7 +56,7 @@ function Remove-PSGPODelegationRole {
             # The roles as the domain has them now: another console may have changed them.
             Use-PSGPODomainConfiguration -Directory $Directory -Force
             $role = Get-PSGPODelegationRoleByName -Name $Name
-            if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Delete the role '$($role.Name)'")) {
+            if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Delete the role '$($role.Name)'$(Get-PSGPOOaducTakeOverText)")) {
                 Save-PSGPODelegationRoleList -Directory $Directory -Role @(Get-PSGPODelegationRoleList | Where-Object { $_.Name -ne $role.Name })
             }
         } catch {

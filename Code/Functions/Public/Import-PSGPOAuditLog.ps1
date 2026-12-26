@@ -11,6 +11,8 @@ function Import-PSGPOAuditLog {
         ...-imported.jsonl: the account that runs the import owns it, and each account writes only
         the files it made. Only the changes of the domain of the directory are imported: those of
         other domains are left out, with a warning, and -Remove keeps the files that hold them.
+        The files OADUC wrote are left as they are, not imported nor deleted: the audit log shows
+        them where they are (Get-PSGPOAuditLog).
 
         It can run again: a change already in the central log (same time, account, action and
         target) is not written twice. With -Remove, the files read are deleted once their changes
@@ -75,6 +77,12 @@ function Import-PSGPOAuditLog {
     if (-not $Destination) { throw 'No central audit log: give -Destination, or set Audit.Path in the configuration of the domain.' }
 
     $files = @(Get-ChildItem -LiteralPath $source -File -Recurse -Filter '*.jsonl')
+    # Those of HGPM only: the lines written are of its format, and -Remove deletes the files read.
+    $left = @($files | Where-Object { (Get-PSGPOAuditFileModule -File $_) -ne 'HGPM' })
+    if ($left.Count) {
+        $files = @($files | Where-Object { $_.FullName -notin $left.FullName })
+        Write-Warning "$($left.Count) file(s) not written by HGPM left as they are: the audit log shows those of OADUC where they are."
+    }
     # The changes of this domain only: the log of a console may hold those of other domains (its
     # file kept by -Remove, for the import of its domain).
     $entries = [System.Collections.Generic.List[object]]::new()

@@ -17,6 +17,12 @@ function Get-PSGPOConfiguration {
 
         It sets what the window proposes for a new GPO (name, status, security filtering
         groups), and the labels of the approved versions and of the templates.
+
+        Oaduc says what OADUC, now part of HGPM, left in the domain: the path of its configuration,
+        whether HGPM reads it (Oaduc.Read) and whether it is there (Exists), the roles and the DHCP
+        servers it gives, the folder of its audit log when it names one, and why it is not used
+        (Problem). They are used with those of HGPM, which wins when both have the same name, until
+        a role or a server is changed in HGPM: they are then copied in its configuration.
     .PARAMETER Directory
         Directory of the domain (Get-PSGPODirectory).
     .PARAMETER Server
@@ -41,12 +47,23 @@ function Get-PSGPOConfiguration {
     if (-not $Directory -and $Server) { $Directory = Get-PSGPODirectory -Server $Server -ErrorAction Stop }
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
     $state = $script:PSGPOConfigurationState
+    $configuration = Get-PSGPOConfigurationData
+    $oaduc = Get-PSGPOOaducConfiguration
     [pscustomobject]@{
         DefaultPath = Get-PSGPODefaultConfigurationPath
         Domain = if ($state.Directory) { $state.Directory.DomainName }
         DomainPath = $state.Path
         DomainFileExists = $state.Exists
         Problem = $state.Problem
-        Configuration = Get-PSGPOConfigurationData
+        Oaduc = [pscustomobject]@{
+            Path = $oaduc.Path
+            Read = $oaduc.Read
+            Exists = $oaduc.Exists
+            Roles = @($oaduc.Roles | ForEach-Object { "$($_['Name'])".Trim() })
+            DhcpServers = @($oaduc.Servers | ForEach-Object { "$($_['Name'])".Trim() })
+            AuditPath = if ("$($configuration.Oaduc.AuditPath)".Trim()) { "$($configuration.Oaduc.AuditPath)".Trim() } else { $oaduc.AuditPath }
+            Problem = $oaduc.Problem
+        }
+        Configuration = $configuration
     }
 }

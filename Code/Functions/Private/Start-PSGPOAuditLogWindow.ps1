@@ -6,7 +6,10 @@
 
     The folder is the one given (-Path), else Audit.Path of the configuration of the domain: the
     domain given, else read once the window is shown (-DomainParameters, else the domain of the
-    computer); without a domain, the folder Audit of the backups of the account.
+    computer); without a domain, the folder Audit of the backups of the account. With that one, not
+    with a folder given or chosen, the changes of OADUC when its log is in another folder
+    (Get-PSGPOOaducAuditPath); those of the same folder are always shown. The column Module says
+    which of HGPM and OADUC wrote a change; it is there when one is of OADUC.
 
     -OnShown exists for the GUI tests, as for Start-PSGPOManagerWindow: the scriptblock receives a
     hashtable of the named controls, runs inside the loop once the window is shown, and the window
@@ -56,11 +59,12 @@ function Start-PSGPOAuditLogWindow {
     $ui.themeToggleButton.Add_Click({ Switch-PSGPOTheme })
 
     # Entries: the log as read; Rows: all of them as rows; Shown: those the filters keep; Domains,
-    # Actions: what the lists offer after "all" (an action by its name in the log).
+    # Actions: what the lists offer after "all" (an action by its name in the log). DefaultFolder: the
+    # folder of the configuration; ModuleColumn: the column of what wrote a change.
     $audit = @{
         Entries = @(); Rows = @(); Shown = @(); Domains = @(); Actions = @(); Filling = $false
         Directory = $Directory; DomainParameters = $DomainParameters; Picker = @{ Task = $null; Timer = $null; Done = $null }
-        Columns = @()
+        Columns = @(); DefaultFolder = $null; ModuleColumn = $ui.auditGrid.Columns[$ui.auditGrid.Columns.Count - 1]
     }
 
     # The columns the add-ons give (their hook AuditColumn), after the GPO or object: each in its
@@ -72,7 +76,7 @@ function Start-PSGPOAuditLogWindow {
     if ($added.Count) {
         $taken = 0
         foreach ($column in $added) { $taken += $column.Width }
-        $fixed = @($ui.auditGrid.Columns | Select-Object -Skip 1 | Where-Object { $_.Width.IsAbsolute })
+        $fixed = @($ui.auditGrid.Columns | Select-Object -Skip 1 | Where-Object { $_.Width.IsAbsolute -and $_.IsVisible })
         $total = 0
         foreach ($gridColumn in $fixed) { $total += $gridColumn.Width.Value }
         $factor = [Math]::Max(0.8, ($total - $taken) / $total)
@@ -103,14 +107,27 @@ function Start-PSGPOAuditLogWindow {
         })
 
     function Set-AuditStatus {
-        param([string]$Text)
-        $ui.auditStatusTextBlock.Text = $Text
+        param([string]$Text, [switch]$Add)
+        $ui.auditStatusTextBlock.Text = if ($Add) { @($ui.auditStatusTextBlock.Text, $Text | Where-Object { $_ }) -join [Environment]::NewLine } else { $Text }
+    }
+
+    # The column of what wrote a change, shown when one is of OADUC; the columns Account and Action
+    # give some room for it, so that the GPO or object keeps its own.
+    function Set-AuditModuleColumn {
+        param([bool]$Shown)
+        if ($audit.ModuleColumn.IsVisible -eq $Shown) { return }
+        $audit.ModuleColumn.IsVisible = $Shown
+        foreach ($pair in @(@(1, 15), @(2, 25))) {
+            $column = $ui.auditGrid.Columns[$pair[0]]
+            if ($column.Width.IsAbsolute) { $column.Width = [Avalonia.Controls.DataGridLength]::new([Math]::Max(60, $column.Width.Value + $(if ($Shown) { - $pair[1] } else { $pair[1] }))) }
+        }
     }
 
     # The folder of the log: Audit.Path of the configuration of the domain, else the default one.
     function Get-AuditDefaultFolder {
         if ($audit.Directory) { Use-PSGPODomainConfiguration -Directory $audit.Directory }
-        Get-PSGPOAuditPath
+        $audit.DefaultFolder = Get-PSGPOAuditPath
+        $audit.DefaultFolder
     }
 
     # What the subtitle says of the domain: who reads the log (the account of the directory, its
@@ -153,6 +170,18 @@ function Start-PSGPOAuditLogWindow {
                 Set-AuditStatus (Get-PSGPOText 'The audit log is not read: {0}' $_.Exception.GetBaseException().Message)
             }
         }
+        # The changes of OADUC when its log is in another folder.
+        $oaduc = if ($folder -and $folder -eq $audit.DefaultFolder) { Get-PSGPOOaducAuditPath -Path $folder }
+        if ($oaduc) {
+            try {
+                $others = @(Read-PSGPOOaducAuditEntry -Path $oaduc -Known $audit.Entries 3>$null)
+                $audit.Entries = @($audit.Entries + $others | Sort-Object -Property Time -Descending -Stable)
+                if ($others.Count) { Set-AuditStatus -Add (Get-PSGPOText '{0} change(s) of OADUC, read in {1}.' $others.Count $oaduc) }
+            } catch {
+                Set-AuditStatus -Add (Get-PSGPOText 'The audit log of OADUC is not read: {0}' $_.Exception.GetBaseException().Message)
+            }
+        }
+        Set-AuditModuleColumn -Shown ([bool]@($audit.Entries | Where-Object Module -EQ 'OADUC').Count)
         $audit.Rows = [object[]]@(foreach ($entry in $audit.Entries) {
                 $row = [AvaloniaAuditRow]::new()
                 $row.Time = $entry.Time.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture)
@@ -164,8 +193,10 @@ function Start-PSGPOAuditLogWindow {
                 $row.Domain = $entry.Domain
                 $row.Tier = Get-PSGPOAuditTierText -Tier "$($entry.Tier)"
                 $row.Check = Get-PSGPOAuditCheckText -Check "$($entry.Check)"
+                $row.Module = $entry.Module
                 $row.Entry = $entry
                 $row.SearchText = (@($entry.Account, $entry.Computer, $entry.Server, $entry.Action, $row.Action, $entry.Target, $entry.GpoName, "$($entry.GpoId)", $entry.ObjectName, $entry.ObjectClass, $row.ObjectClass, (Format-PSGPOAuditDetail -Details $entry.Details)) -join ' ').ToLowerInvariant()
+                if ($entry.Module -eq 'OADUC') { $row.SearchText += ' oaduc' }
                 foreach ($column in $audit.Columns) {
                     if ($column.Failed) { continue }
                     try {
@@ -253,6 +284,7 @@ function Start-PSGPOAuditLogWindow {
             if ($entry.Target) { Get-PSGPOText 'Target: {0}' $entry.Target }
             Get-PSGPOText 'Action: {0}' $entry.Action
             if ($entry.Check) { Get-PSGPOText 'Check: {0}. {1}' $row.Check (Get-PSGPOAuditCheckText -Check $entry.Check -Reason) }
+            if ($entry.Module -eq 'OADUC') { Get-PSGPOText 'Written by OADUC, now part of HGPM.' }
             if ($entry.ImportedBy) { Get-PSGPOText 'Imported by {0}, from {1}' $entry.ImportedBy $entry.ImportedFrom }
         )
         $ui.auditDetailsTargetTextBlock.Text = $target -join [Environment]::NewLine

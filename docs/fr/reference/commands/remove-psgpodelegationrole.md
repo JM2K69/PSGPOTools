@@ -15,7 +15,7 @@ Remove-PSGPODelegationRole [-Name] <string> -Directory <GPOToolsDirectory> [-Wha
 
 The role is removed from the configuration of the domain (Delegation.Roles). The containers it was granted on keep their entries: take them back first with Revoke-PSGPODelegation -Role, where Get-PSGPORoleAssignment finds it.
 
-Only the administrators of the domain write its configuration; its other settings are kept. -WhatIf says what would be written.
+Only the administrators of the domain write its configuration; its other settings are kept. A role OADUC left in the domain is deleted the same way: the others are copied in the configuration of HGPM, with its DHCP servers, and the one of OADUC, read no more, is left as it is. -WhatIf says what would be written.
 
 ## Paramètres
 

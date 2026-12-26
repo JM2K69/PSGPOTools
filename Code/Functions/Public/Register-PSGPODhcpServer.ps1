@@ -10,6 +10,10 @@ function Register-PSGPODhcpServer {
         user name of the API of Kea and the name of the key of OMAPI are, the console asks the
         password or the secret, Get-PSGPODhcpServer takes them (-KeaCredential, -OmapiKey). The DHCP
         servers of Windows are those authorized in the domain (Add-PSGPODhcpAuthorizedServer).
+
+        The servers OADUC left in the domain are listed with those of HGPM: the first change copies
+        them in the configuration of HGPM, with the roles of OADUC, and the one of OADUC is read no
+        more.
     .PARAMETER Name
         The name the consoles show.
     .PARAMETER KeaUri
@@ -109,12 +113,9 @@ function Register-PSGPODhcpServer {
         $problems = @(Test-PSGPODhcpServerData -Server @($entry))
         if ($problems.Count) { throw ($problems -join ' ') }
         $entries = [System.Collections.Generic.List[object]]::new()
-        foreach ($each in @((Get-PSGPOConfigurationData).Dhcp.Servers)) {
-            if ($each -is [System.Collections.IDictionary] -and "$($each['Name'])".Trim() -eq $entry.Name) { continue }
-            if ($null -ne $each) { $entries.Add($each) }
-        }
+        foreach ($each in @(Get-PSGPODhcpServerEntry)) { if ("$($each['Name'])".Trim() -ne $entry.Name) { $entries.Add($each) } }
         $entries.Add($entry)
-        if (-not $PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Register the DHCP server $($entry.Name) ($($entry.Kind))")) { return }
+        if (-not $PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Register the DHCP server $($entry.Name) ($($entry.Kind))$(Get-PSGPOOaducTakeOverText)")) { return }
         Save-PSGPODhcpServerEntry -Directory $Directory -Entry $entries.ToArray()
     } catch {
         $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new($_.Exception.GetBaseException().Message, $_.Exception), 'PSGPORegisterDhcpServer', 'WriteError', $Name))

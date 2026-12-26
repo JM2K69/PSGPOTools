@@ -28,9 +28,10 @@ function Get-PSGPODefaultConfigurationPath {
 }
 
 # The configuration of the domain in use: Directory, Path, Exists, Override (the keys it sets,
-# checked), Unknown (the keys this console does not know, by key with dots, left out) and
-# Problem (why it is not used).
-$script:PSGPOConfigurationState = @{ Directory = $null; Path = $null; Exists = $false; Override = @{}; Unknown = @{}; Problem = $null }
+# checked), Unknown (the keys this console does not know, by key with dots, left out),
+# Problem (why it is not used) and Oaduc (what OADUC left, read when it is first asked:
+# Get-PSGPOOaducConfiguration).
+$script:PSGPOConfigurationState = @{ Directory = $null; Path = $null; Exists = $false; Override = @{}; Unknown = @{}; Problem = $null; Oaduc = @{} }
 
 # The configuration of the domain in use, and the same set in another runspace of the module (the
 # worker of a console, PSGPOWindowOperation.ps1): the window and its worker use one configuration.
@@ -60,7 +61,7 @@ function Use-PSGPODomainConfiguration {
     )
 
     if (-not $Force -and $Directory -and [object]::ReferenceEquals($script:PSGPOConfigurationState.Directory, $Directory)) { return }
-    $state = @{ Directory = $Directory; Path = $null; Exists = $false; Override = @{}; Unknown = @{}; Problem = $null }
+    $state = @{ Directory = $Directory; Path = $null; Exists = $false; Override = @{}; Unknown = @{}; Problem = $null; Oaduc = @{} }
     if ($Directory) {
         $state.Path = $Directory.GetConfigurationPath()
         try {
@@ -213,10 +214,9 @@ function Test-PSGPOConfiguration {
     $everyone = 'Everyone', 'Authenticated Users', 'Anonymous Logon', 'Users', 'Guests', 'Domain Users', 'Domain Guests', 'Domain Computers', 'S-1-1-0', 'S-1-5-7', 'S-1-5-11', 'S-1-5-32-545', 'S-1-5-32-546'
     foreach ($name in @(@($approvers) + @($creators) | Where-Object { $everyone -contains $_ } | Select-Object -Unique)) { "Workflow.Approvers and Workflow.Creators name groups of the domain, not ${name}: a group of every account." }
     $audit = "$($Configuration.Audit.Path)".Trim()
-    # A share (\\server\share, //server/share on Linux too) or a folder of the computer.
-    if ($audit -and $audit -notmatch '^(\\\\|//)[^\\/]+[\\/][^\\/]+' -and -not [System.IO.Path]::IsPathRooted($audit)) { "Audit.Path must be a full path (a share: \\server\gpo-audit), not '$audit'." }
+    if ($audit -and -not (Test-PSGPOFullPath -Path $audit)) { "Audit.Path must be a full path (a share: \\server\gpo-audit), not '$audit'." }
     $backup = "$($Configuration.Backup.Path)".Trim()
-    if ($backup -and $backup -notmatch '^(\\\\|//)[^\\/]+[\\/][^\\/]+' -and -not [System.IO.Path]::IsPathRooted($backup)) { "Backup.Path must be a full path (a share: \\server\gpo-backups), not '$backup'." }
+    if ($backup -and -not (Test-PSGPOFullPath -Path $backup)) { "Backup.Path must be a full path (a share: \\server\gpo-backups), not '$backup'." }
     if ($Configuration.Log.Level -notin 'Error', 'Warning', 'Information', 'Verbose') { "Log.Level must be Error, Warning, Information or Verbose, not '$($Configuration.Log.Level)'." }
     if ($Configuration.Log.SystemLog -isnot [bool]) { 'Log.SystemLog must be $true or $false.' }
     foreach ($name in 'Log.RetentionDays', 'Audit.RetentionMonths') {
@@ -243,6 +243,9 @@ function Test-PSGPOConfiguration {
     }
     foreach ($problem in @(Test-PSGPODelegationRoleData -Role @($Configuration.Delegation.Roles))) { $problem }
     foreach ($problem in @(Test-PSGPODhcpServerData -Server @($Configuration.Dhcp.Servers))) { $problem }
+    if ($Configuration.Oaduc.Read -isnot [bool]) { 'Oaduc.Read must be $true or $false.' }
+    $oaducAudit = "$($Configuration.Oaduc.AuditPath)".Trim()
+    if ($oaducAudit -and -not (Test-PSGPOFullPath -Path $oaducAudit)) { "Oaduc.AuditPath must be a full path (a share: \\server\gpo-audit), not '$oaducAudit'." }
     $minimum = "$($Configuration.Console.MinimumVersion)".Trim()
     if ($minimum -and $minimum -notmatch '^\d+\.\d+(\.\d+)?$') { "Console.MinimumVersion must be a version of HGPM (0.1.14), not '$minimum'." }
     if ($groups.Container -and "$($groups.Container)" -notmatch '^(?:(?:OU|CN)=[^,]+)(?:,(?:OU|CN|DC)=[^,]+)*$') { "NewGpo.SecurityFilteringGroups.Container is not a distinguished name: '$($groups.Container)'." }

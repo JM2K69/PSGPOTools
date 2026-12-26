@@ -19,7 +19,7 @@ A role (a helpdesk, a team, a service) is written to the configuration of the do
 
 -Predefined adds the predefined roles of HGPM the domain has not yet, named in the language of the interface: Helpdesk, Account managers, Group managers, Group members, Workstation technicians, LAPS readers, Readers, Group Policy links, Phone book; then the roles of a tiered administration, one for each function a domain local group of the tiers is given (AGDLP): User accounts, Groups, Computers, Contact managers, Domain join, BitLocker recovery, LAPS expiration. A role of LAPS is left out when the schema has no LAPS, BitLocker recovery when it has no msFVE-RecoveryInformation. Once added, they are roles as the others: Set-PSGPODelegationRole and Remove-PSGPODelegationRole change and delete them.
 
-Only the administrators of the domain write its configuration; its other settings are kept. A name already used is refused. -WhatIf says what would be written.
+Only the administrators of the domain write its configuration; its other settings are kept. The first change of a role copies there the roles and the DHCP servers OADUC left in the domain (Get-PSGPOConfiguration, Oaduc). A name already used is refused. -WhatIf says what would be written.
 
 ## Parameters
 

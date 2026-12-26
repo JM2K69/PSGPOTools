@@ -3,8 +3,9 @@
     CN=NetServices,CN=Services of the configuration of the forest: an object dHCPClass by server,
     its dhcpServers "i<address>$rcn=<name>$f0x00000000$s<name>$"; the older Windows listed them in
     dhcpServers of CN=DhcpRoot too), and those of Kea and ISC dhcpd the configuration of the domain
-    names (Dhcp.Servers). Their secrets (the password of the API of Kea, the key of OMAPI) are never
-    written: given to the commands, or asked by the console, they are kept for the session only.
+    names (Dhcp.Servers), with those OADUC left in the domain (PSGPOOaduc.ps1). Their secrets (the
+    password of the API of Kea, the key of OMAPI) are never written: given to the commands, or asked
+    by the console, they are kept for the session only.
 #>
 
 # The secrets of the DHCP servers given in this session, by the name of the server.
@@ -203,20 +204,33 @@ function Test-PSGPODhcpServerData {
     }
 }
 
-# The entries of Dhcp.Servers of the configuration in use.
+# The entries of Dhcp.Servers of the configuration in use, then those of OADUC whose name none of
+# them has.
 function Get-PSGPODhcpServerEntry {
     [CmdletBinding()]
     [OutputType([System.Collections.IDictionary])]
     param()
 
-    foreach ($each in @((Get-PSGPOConfigurationData).Dhcp.Servers)) {
-        if ($each -is [System.Collections.IDictionary] -and "$($each['Name'])".Trim() -and "$($each['Kind'])" -in 'Kea', 'Isc') { $each }
-    }
+    $own = @((Get-PSGPOConfigurationData).Dhcp.Servers | Where-Object { $_ -is [System.Collections.IDictionary] -and "$($_['Name'])".Trim() -and "$($_['Kind'])" -in 'Kea', 'Isc' })
+    $own
+    Select-PSGPOOaducEntry -Entry (Get-PSGPOOaducConfiguration).Servers -Name @($own | ForEach-Object { "$($_['Name'])".Trim() }) -Kind 'DHCP server'
+}
+
+# An entry of Dhcp.Servers as the configuration keeps it: a table, without its empty values.
+function ConvertTo-PSGPODhcpServerData {
+    [CmdletBinding()]
+    [OutputType([hashtable])]
+    param([Parameter(Mandatory)] [System.Collections.IDictionary]$Entry)
+
+    $kept = @{}
+    foreach ($key in $Entry.Keys) { if ($null -ne $Entry[$key] -and "$($Entry[$key])" -ne '') { $kept["$key"] = $Entry[$key] } }
+    $kept
 }
 
 # The entries of Dhcp.Servers written to the configuration of the domain, its other settings kept;
 # checked first. $Entry is the list as the domain has it now, changed: read again
-# (Use-PSGPODomainConfiguration -Force) before it is made.
+# (Use-PSGPODomainConfiguration -Force) before it is made. Those of OADUC are then in it, and its
+# roles are written with them (Add-PSGPOOaducTakeOver).
 function Save-PSGPODhcpServerEntry {
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
@@ -231,11 +245,8 @@ function Save-PSGPODhcpServerEntry {
     $override = @{}
     foreach ($key in $state.Override.Keys) { if ($key -ne 'AddOns') { $override[$key] = $state.Override[$key] } }
     $values = ConvertTo-PSGPOFlatConfiguration -Data $override
-    $values['Dhcp.Servers'] = [object[]]@(foreach ($each in $Entry) {
-            $kept = @{}
-            foreach ($key in $each.Keys) { if ($null -ne $each[$key] -and "$($each[$key])" -ne '') { $kept["$key"] = $each[$key] } }
-            $kept
-        })
+    $values['Dhcp.Servers'] = [object[]]@(foreach ($each in $Entry) { ConvertTo-PSGPODhcpServerData -Entry $each })
+    Add-PSGPOOaducTakeOver -Value $values -Key 'Dhcp.Servers'
     Save-PSGPODomainConfiguration -Directory $Directory -Values $values -Confirm:$false
 }
 

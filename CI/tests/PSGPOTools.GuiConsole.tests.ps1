@@ -2009,6 +2009,36 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODelegationRole -Directory $Directory).Count | Should -Be 16
         }
 
+        It 'Lists the roles of OADUC as such, copied in the configuration of HGPM with the first change, or says why not' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Delegation = @{ Roles = @(@{ Name = 'Printers'; Tasks = @('UnlockUsers') }, @{ Name = 'Readers'; Tasks = @('ReadUsers') }) } }")
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
+            Start-PSGPODelegationConsole -Directory $Directory -OnShown {
+                param($Ui)
+                $Rows = @($Ui.rolesList.ItemsSource)
+                @($Rows.Name) | Should -Be @('Printers', 'Readers')
+                $Rows[1].Summary | Should -Be '1 task - not granted - from OADUC'
+                $Ui.rolesHeaderTextBlock.Text | Should -Be '2 roles, in the configuration of the domain: the same for every console - 2 from OADUC, copied in the configuration of HGPM with the first change of a role'
+                Invoke-Click $Ui.roleNewMenuItem
+                $Editor = $Ui.Rbac.RoleWindow
+                $Editor.Tag.Ui.roleNameTextBox.Text = 'Group managers'
+                $Editor.Tag.Tasks['ModifyGroupMembership'].IsChecked = $true
+                Invoke-Click $Editor.Tag.Ui.roleOkButton
+                @($Ui.rolesList.ItemsSource.Name) | Should -Be @('Printers', 'Readers', 'Group managers')
+                @($Ui.rolesList.ItemsSource.Summary) -like '*OADUC*' | Should -BeNullOrEmpty
+                $Ui.rolesHeaderTextBlock.Text | Should -Be '3 roles, in the configuration of the domain: the same for every console'
+                $Ui.statusTextBlock.Text | Should -BeLike '*The roles and the DHCP servers of OADUC are now in the configuration of HGPM.'
+            }
+
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes('@{ Delegation = ')
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
+            Start-PSGPODelegationConsole -Directory $Directory -OnShown {
+                param($Ui)
+                $Ui.rolesHeaderTextBlock.Text | Should -BeLike '*the roles of OADUC are left out, its configuration cannot be used: it is not PowerShell data*'
+            }
+        }
+
         It 'Says who holds what, the drift of a role, and grants its missing entries again or takes it back' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             New-PSGPODelegationRole -Directory $Directory -Name 'Helpdesk' -Task ResetUserPasswords, UnlockUsers
@@ -2373,6 +2403,20 @@ InModuleScope -ModuleName HGPM {
         BeforeAll {
             # The actions a menu of the DHCP console shows, as its opening sets them.
             $DhcpActions = 'NewScope', 'NewExclusion', 'NewReservation', 'AddReservation', 'NewPolicy', 'NewDefinition', 'NewClass', 'Options', 'Activate', 'Deactivate', 'EnablePolicy', 'DisablePolicy', 'MoveUp', 'MoveDown', 'Credential', 'Authorize', 'Unauthorize', 'Delete', 'Properties'
+        }
+
+        It 'Says why the DHCP servers OADUC left in the domain are not there' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Dhcp = @{ Servers = @(@{ Name = 'Kea lab'; Kind = 'Other' }) } }")
+            Use-PSGPODomainConfiguration -Directory $Directory -Force
+            Start-PSGPODhcpManagerWindow -Directory $Directory -OnShown {
+                param($Ui)
+                @(@($Ui.dhcpTreeView.ItemsSource)[0].Children.Header) | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
+                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The DHCP servers of OADUC are left out, its configuration cannot be used: *'
+                $Ui.errorBanner.IsVisible | Should -BeTrue
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $Ui.errorBanner.IsVisible | Should -BeFalse -Because 'said on the root of the tree only'
+            }
         }
 
         It 'Shows the DHCP servers of the domain, their scopes, pools, leases, reservations and options as the DHCP console does' {

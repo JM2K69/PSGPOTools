@@ -290,6 +290,8 @@ class AvaloniaAuditRow {
     [string]$Tier
     # What the check of the entry found (Verified, Altered...), as the window shows it
     [string]$Check
+    # What wrote it: HGPM, or OADUC
+    [string]$Module
     # The entry of Get-PSGPOAuditLog (PSGPOTools.AuditEntry)
     [object]$Entry
     # What the search reads, in lower case

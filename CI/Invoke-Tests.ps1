@@ -49,6 +49,8 @@ $env:PSGPOTOOLS_SKIP_SYSTEM_LOG = '1'
 $env:PSGPOTOOLS_SETTINGS_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-tests-settings-$PID.json"
 $env:PSGPOTOOLS_BACKUP_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-tests-backups-$PID"
 $env:PSGPOTOOLS_CACHE_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-tests-cache-$PID"
+# Nor the audit log OADUC wrote on the computer of the user.
+$env:OADUC_DATA_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-tests-oaduc-$PID"
 
 if ($NoBuild) {
     if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..' 'HGPM' 'HGPM.psm1'))) { throw 'The module is not built: run CI/03_Build.ps1, or omit -NoBuild.' }

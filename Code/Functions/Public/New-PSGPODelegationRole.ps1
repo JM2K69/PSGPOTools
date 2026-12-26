@@ -20,7 +20,8 @@ function New-PSGPODelegationRole {
         others: Set-PSGPODelegationRole and Remove-PSGPODelegationRole change and delete them.
 
         Only the administrators of the domain write its configuration; its other settings are
-        kept. A name already used is refused. -WhatIf says what would be written.
+        kept. The first change of a role copies there the roles and the DHCP servers OADUC left in
+        the domain (Get-PSGPOConfiguration, Oaduc). A name already used is refused. -WhatIf says what would be written.
     .PARAMETER Name
         The name of the role: Helpdesk Paris, Tier 1 servers...
     .PARAMETER Description
@@ -110,7 +111,7 @@ function New-PSGPODelegationRole {
     if ($Predefined) {
         $added = @(Get-PSGPOMissingDelegationRolePreset -Directory $Directory)
         if (-not $added.Count) { Write-Verbose "The domain $($Directory.DomainName) has the predefined roles already."; return }
-        if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Add the predefined roles $(@($added.Name) -join ', ')")) {
+        if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Add the predefined roles $(@($added.Name) -join ', ')$(Get-PSGPOOaducTakeOverText)")) {
             Save-PSGPODelegationRoleList -Directory $Directory -Role (@($roles) + @($added))
             if ($PassThru) { foreach ($each in $added) { Get-PSGPODelegationRoleByName -Name $each.Name } }
         }
@@ -120,7 +121,7 @@ function New-PSGPODelegationRole {
     $role = [GPOToolsDelegationRole]@{ Name = $Name.Trim(); Description = $Description; Tasks = [string[]]$Task; Permissions = [object[]]$Permission }
     $problems = @(Test-PSGPODelegationRoleData -Role @(ConvertTo-PSGPODelegationRoleData -Role $role))
     if ($problems.Count) { throw ($problems -join ' ') }
-    if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Define the role '$($role.Name)'")) {
+    if ($PSCmdlet.ShouldProcess($Directory.GetConfigurationPath(), "Define the role '$($role.Name)'$(Get-PSGPOOaducTakeOverText)")) {
         Save-PSGPODelegationRoleList -Directory $Directory -Role (@($roles) + @($role))
         if ($PassThru) { Get-PSGPODelegationRoleByName -Name $role.Name }
     }

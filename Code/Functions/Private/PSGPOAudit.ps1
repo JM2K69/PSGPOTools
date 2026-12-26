@@ -16,9 +16,16 @@
     Without Audit.Path, the folder Audit of the backups of the account, one file per domain and
     month: <domain>-<yyyy-MM>.jsonl. On by default: Audit.Enabled = $false in the configuration of
     the domain stops it.
+
+    OADUC, now part of HGPM, wrote its own log the same way, in files of its own (-oaduc), most
+    often in the same folder: its entries are read with those of HGPM, each saying which one wrote
+    it (Module), and are never changed; the retention archives its files too, apart.
 #>
 
 $script:PSGPOAuditFormat = 'PSGPOTools.Audit/1'
+
+# The formats the log is read in, and what wrote them.
+$script:PSGPOAuditFormatModule = @{ 'PSGPOTools.Audit/1' = 'HGPM'; 'OADUC.Audit/1' = 'OADUC' }
 
 # What each action is, as the audit log window shows it (translated by Get-PSGPOText).
 $script:PSGPOAuditActionText = [ordered]@{
@@ -129,6 +136,7 @@ function Export-PSGPOAuditLogCsv {
                 Server = $item.Server
                 Account = $item.Account
                 Computer = $item.Computer
+                Module = $item.Module
                 Action = $item.Action
                 Target = $item.Target
                 Tier = $item.Tier
@@ -638,11 +646,11 @@ function Read-PSGPOAuditEntry {
     }
 }
 
-# Whether a file of the log is one of HGPM: its first line is an entry of HGPM (its Format), else
-# its name is not one of OADUC (-oaduc). The audit log of OADUC can share the folder: its files are left to it.
-function Test-PSGPOAuditFile {
+# What wrote a file of the log, HGPM or OADUC, whose log can share the folder: its first line says
+# it (its Format; empty for a format that is not of the log), else its name (-oaduc).
+function Get-PSGPOAuditFileModule {
     [CmdletBinding()]
-    [OutputType([bool])]
+    [OutputType([string])]
     param([Parameter(Mandatory)] [System.IO.FileInfo]$File)
 
     $first = $null
@@ -657,8 +665,8 @@ function Test-PSGPOAuditFile {
     } catch {
         Write-Verbose "The first line of $($File.FullName) is not read: $($_.Exception.GetBaseException().Message)"
     }
-    if ($first -match '"Format"\s*:\s*"([^"]+)"') { return $Matches[1] -eq $script:PSGPOAuditFormat }
-    $File.Name -notmatch '-oaduc(?:-[^\\/]*)?\.jsonl$'
+    if ($first -match '"Format"\s*:\s*"([^"]+)"') { return "$($script:PSGPOAuditFormatModule[$Matches[1]])" }
+    if ($File.Name -match '-oaduc(?:-[^\\/]*)?\.jsonl$') { 'OADUC' } else { 'HGPM' }
 }
 
 # Linux: the owner (SID) of each file of the log on its share, by path in the share folder.
@@ -727,7 +735,8 @@ function Get-PSGPOAuditShareOwner {
 # chained to the previous one of its file, its tier is the folder of its file, the owner of its
 # file is its account, or the account that imported it), Altered (the chain breaks: a line
 # before it was changed or removed), TierMismatch, OwnerMismatch, or NotChained (written before
-# 0.1.15). $Owner: the owner (SID) of each file, by its full path.
+# 0.1.15). $Owner: the owner (SID) of each file, by its full path. Module: HGPM, or OADUC, whose
+# lines are written and checked the same way.
 function Read-PSGPOAuditFile {
     [CmdletBinding()]
     param(
@@ -754,7 +763,8 @@ function Read-PSGPOAuditFile {
                 Write-Warning "Line $number of $($file.FullName) ignored: it is not an entry of the audit log."
                 continue
             }
-            if ($read.Format -ne $script:PSGPOAuditFormat) { continue }
+            $module = $script:PSGPOAuditFormatModule["$($read.Format)"]
+            if (-not $module) { continue }
             $check = 'Verified'
             if ($null -eq $read.Seq) {
                 $check = 'NotChained'
@@ -788,6 +798,7 @@ function Read-PSGPOAuditFile {
                 Check = $check
                 ImportedBy = $read.ImportedBy
                 ImportedFrom = $read.ImportedFrom
+                Module = $module
                 File = $file.Name
                 Order = $order++
             }

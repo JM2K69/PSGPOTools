@@ -61,10 +61,10 @@ function Start-PSGPODelegationConsole {
     $rbacGreen = [Avalonia.Media.SolidColorBrush]::new([Avalonia.Media.Color]::Parse('#107C10'))
 
     # Directory: the domain; Roles, Entries: its roles and what its containers delegate (ReadError:
-    # why not); RoleWindow, DelegationWindow, ActionWindow: the windows of a role, of the delegation
+    # why not); Oaduc: what OADUC left in the domain, its roles among them; RoleWindow, DelegationWindow, ActionWindow: the windows of a role, of the delegation
     # and of a question or of a container to choose, open.
     $rbac = @{
-        Directory = $Directory; DirectoryError = $DirectoryError; DomainParameters = $DomainParameters; Roles = @(); Entries = @(); ReadError = $null
+        Directory = $Directory; DirectoryError = $DirectoryError; DomainParameters = $DomainParameters; Roles = @(); Entries = @(); ReadError = $null; Oaduc = $null
         RoleWindow = $null; DelegationWindow = $null; ActionWindow = $null; View = $StartView; VersionItems = @(Get-PSGPOVersionStatusItem)
     }
 
@@ -73,8 +73,10 @@ function Start-PSGPODelegationConsole {
         $rbac.Roles = @()
         $rbac.Entries = @()
         $rbac.ReadError = $null
+        $rbac.Oaduc = $null
         if (-not $rbac.Directory) { $rbac.ReadError = $rbac.DirectoryError; return }
         try {
+            $rbac.Oaduc = Get-PSGPOOaducConfiguration
             $rbac.Roles = @(Get-PSGPODelegationRoleList)
             $rbac.Entries = @(Read-PSGPODelegationReport -Directory $rbac.Directory)
         } catch {
@@ -139,11 +141,16 @@ function Start-PSGPODelegationConsole {
                 $partial = @($held | Where-Object State -EQ 'Partial').Count
                 $use = if (-not $held.Count) { Get-PSGPOText 'not granted' } elseif ($held.Count -eq 1) { Get-PSGPOText 'granted once' } else { Get-PSGPOText 'granted {0} times' $held.Count }
                 if ($partial) { $use += ', ' + (Get-PSGPOText '{0} partial' $partial) }
+                if ($role.Source -eq 'OADUC') { $use += ' - ' + (Get-PSGPOText 'from OADUC') }
                 [AvaloniaRoleRow]@{ Name = $role.Name; Description = $role.Description; Summary = "$(Get-PSGPORoleSummary -Role $role) - $use"; Role = $role }
             })
         $rbacUi.rolesList.ItemsSource = $rows
         $ready = $rbac.Directory -and -not $rbac.ReadError
         $rbacUi.rolesHeaderTextBlock.Text = if ($ready) { Get-PSGPOText '{0} roles, in the configuration of the domain: the same for every console' $rows.Count } else { '' }
+        # The roles of OADUC: where they are, or why they are not there.
+        $left = @($rbac.Roles | Where-Object Source -EQ 'OADUC').Count
+        if ($ready -and $left) { $rbacUi.rolesHeaderTextBlock.Text += ' - ' + (Get-PSGPOText '{0} from OADUC, copied in the configuration of HGPM with the first change of a role' $left) }
+        if ($ready -and $rbac.Oaduc.Problem) { $rbacUi.rolesHeaderTextBlock.Text += ' - ' + (Get-PSGPOText 'the roles of OADUC are left out, its configuration cannot be used: {0}' $rbac.Oaduc.Problem) }
         $rbacUi.rolesEmptyTextBlock.IsVisible = $ready -and -not $rows.Count
         $rbacUi.rolesEmptyTextBlock.Text = if (Test-RbacDefineRole) { Get-PSGPOText 'No role is defined for the domain. Right-click here to add the predefined roles, or to create one: tasks of the Delegation of Control Wizard and permissions of its own, under a name.' }
         else { Get-PSGPOText 'No role is defined for the domain: its administrators define them.' }
@@ -200,7 +207,12 @@ function Start-PSGPODelegationConsole {
     function Update-RbacAll {
         param([string]$Text)
         $selected = if ($rbacUi.rolesList.SelectedItem) { $rbacUi.rolesList.SelectedItem.Name }
+        $before = $rbac.Oaduc
         Read-RbacReport
+        # The change that copied the roles of OADUC (Add-PSGPOOaducTakeOver).
+        if ($Text -and $before -and ($before.Roles.Count -or $before.Servers.Count) -and $rbac.Oaduc -and -not $rbac.Oaduc.Read) {
+            $Text += ' ' + (Get-PSGPOText 'The roles and the DHCP servers of OADUC are now in the configuration of HGPM.')
+        }
         Update-RbacHeader
         Update-RbacRoleList -Select $selected
         Update-RbacAssignmentList
