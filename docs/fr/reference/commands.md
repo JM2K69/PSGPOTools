@@ -633,7 +633,7 @@ sont installés. Le nom du module devant la commande choisit : `ActiveDirectory\
 | `PSGPOTools.Restore` | `Restore-PSGPO` | `DisplayName`, `Id`, `Version`, `BackupBefore`, `CreatedAgain`, `Linked`, `Problems` |
 | `PSGPOTools.RemovedBackup` | `Remove-PSGPOBackup` | `DisplayName`, `Id`, `Backups`, `Templates`, `Path` |
 | `PSGPOTools.Link` | `New-PSGPOLink`, `Set-PSGPOLink` | `DisplayName`, `Target`, `Order`, `Enabled`, `Enforced` |
-| `PSGPOTools.AuditEntry` | `Get-PSGPOAuditLog` | `Time`, `Account`, `Computer`, `Server`, `Action`, `Target`, `GpoName`, `GpoId`, `Details` |
+| `PSGPOTools.AuditEntry` | `Get-PSGPOAuditLog` | `Time`, `Account`, `Computer`, `Server`, `Action`, `Target`, `GpoName`, `GpoId`, `Module`, `Details` |
 | `PSGPOTools.WmiFilter` | `Get-PSGPOWmiFilter`, `New-PSGPOWmiFilter`, `Set-PSGPOWmiFilter` | `Name`, `Id`, `Description`, `Queries`, `Gpos`, `DistinguishedName` |
 | `PSGPOTools.Approval` | `Approve-PSGPO` | `DisplayName`, `Owner`, `CreatedBy`, `CreatorRights`, `AppliedBy`, `DeniedTo`, `GroupsCreated`, `RemovedPermissions`, `Backup` |
 | `GPOToolsLdapDirectory` | `Get-PSGPODirectory` | celles de `GPOToolsDirectory`, et `Server`, `ServerType`, `ServerVersion`, `PdcEmulator` |
@@ -645,12 +645,12 @@ sont installés. Le nom du module devant la commande choisit : `ActiveDirectory\
 | `GPOToolsContact` | `Get-PSGPOObject` | celles de `GPOToolsObject`, et `DisplayName`, `GivenName`, `Surname`, `Mail`, `MemberOf` |
 | `PSGPOTools.AuditShareFolder` | `Initialize-PSGPOAuditShare` | `Path`, `Writers`, `Readers`, `Sddl` |
 | `PSGPOTools.AuditImport` | `Import-PSGPOAuditLog` | `File`, `Tier`, `Account`, `Computer`, `Changes` |
-| `PSGPOTools.AuditRetention` | `Invoke-PSGPOAuditRetention` | `Month`, `Files`, `Archive` |
+| `PSGPOTools.AuditRetention` | `Invoke-PSGPOAuditRetention` | `Module`, `Month`, `Files`, `Archive` |
 | `PSGPOTools.AddOn` | `Register-PSGPOAddOn` | `Name`, `Edition`, `Version`, `Contract`, `State`, `Reason`, `Path` |
 | `PSGPOTools.Update` | `Test-PSGPOUpdate` | `Name`, `InstalledVersion`, `LatestVersion`, `UpdateAvailable`, `Published`, `UpdateCommand`, `AddOns`, `Package` |
 | `PSGPOTools.EventSource` | `Register-PSGPOEventSource` | `Source`, `Log`, `Created` |
 | `GPOToolsDnsZone` | `Get-PSGPODnsZone` | `Name`, `DistinguishedName`, `Partition` (`Domain`, `Forest`, `Legacy`), `Kind` (`Forward`, `Reverse`, `RootHints`, `TrustAnchors`), `ZoneType`, `DynamicUpdate`, `AgingEnabled`, `NoRefreshInterval`, `RefreshInterval`, `ScavengingServers` |
 | `GPOToolsDnsRecord` | `Get-PSGPODnsRecord` | `Zone`, `Name`, `HostName`, `Type`, `Data`, `TimeToLive`, `TimeStamp`, `Address`, `Target`, `Preference`, `Priority`, `Weight`, `Port`, `Text`, et pour le SOA `SerialNumber`, `PrimaryServer`, `ResponsiblePerson`, `Refresh`, `Retry`, `Expire`, `MinimumTimeToLive` |
-| `GPOToolsDelegationRole` | `Get-PSGPODelegationRole` | `Name`, `Description`, `Tasks`, `Permissions` |
+| `GPOToolsDelegationRole` | `Get-PSGPODelegationRole` | `Name`, `Description`, `Tasks`, `Permissions`, `Source` |
 | `GPOToolsRoleAssignment` | `Get-PSGPORoleAssignment`, `Grant-PSGPODelegation -Role -PassThru` | `Role`, `Principal`, `Sid`, `DistinguishedName`, `State` (`Granted`, `Partial`), `Missing` |
 | `PSCustomObject` | `Get-PSGPOConfiguration` | `DefaultPath`, `Domain`, `DomainPath`, `DomainFileExists`, `Problem`, `Configuration` |

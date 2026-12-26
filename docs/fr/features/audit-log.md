@@ -32,6 +32,7 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
 | **Tier** | le dossier du journal central où elle est : Tier 0, 1, 2, Sans tier |
 | **Vérification** | si la modification est celle que son compte a écrite : *Vérifiée*, *Altérée*, *Tier différent*, *Propriétaire différent*, *Non chaînée* ([plus bas](#un-journal-fiable)) |
 | **Ordinateur**, **Domaine** | d'où, sur quel domaine |
+| **Module** | lequel de HGPM et d'OADUC l'a écrite ; là seulement quand une modification est [d'OADUC](#les-modifications-doaduc) |
 
 - **La période** : les dernières 24 heures, 7 jours, 30 jours (au départ) ou tout.
 - **Le domaine** et **l'action** : ceux que contient le journal.
@@ -72,6 +73,26 @@ est dans la table des [identifiants d'événements](#le-journal-du-systeme-pour-
 ![Le journal d'audit, les modifications des GPO et des objets](../assets/screenshots/94-audit-log.fr.png)
 
 ![Les détails d'une modification](../assets/screenshots/95-audit-log-details.fr.png)
+
+### Les modifications d'OADUC { #les-modifications-doaduc }
+
+[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HGPM, avait son propre journal
+d'audit. Ses modifications sont affichées avec celles de HGPM, marquées *OADUC* dans la colonne **Module**
+(la recherche les trouve avec `oaduc`), vérifiées et filtrées de la même façon :
+
+- celles de ses fichiers (`-oaduc.jsonl`) dans le dossier du journal de HGPM, quand les deux écrivent sur
+  le même partage ;
+- celles de son propre dossier, quand il en avait un : `Oaduc.AuditPath` de la [configuration du
+  domaine](../reference/configuration.md#oaduc), sinon le dossier que nomme la configuration d'OADUC, sinon
+  celui qu'il écrivait sur cet ordinateur sans journal central. Elles sont lues avec le dossier de la
+  configuration de HGPM, pas avec un autre dossier choisi (`-Path`, **Parcourir...**).
+
+`Get-PSGPOAuditLog` les donne aussi, avec le `Module` de chacune, et le fichier CSV a une colonne
+`Module`. Un dossier d'OADUC injoignable est signalé, les modifications de HGPM affichées quand même.
+
+```powershell
+Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
+```
 
 ## Où est le journal
 
@@ -176,9 +197,8 @@ Audit = @{
 `Initialize-PSGPOAuditShare` crée les dossiers des tiers et ajoute leurs droits, à partir des
 rôles, à ceux déjà en place (une même entrée n'est pas doublée). À relancer chaque fois que les
 groupes des tiers changent : les fichiers sont gardés, les nouveaux groupes ajoutés ; les droits
-d'un groupe retiré de la configuration restent, à retirer à la main. Le partage peut aussi être le
-journal d'audit d'[OADUC](https://jm2k69.github.io/OADUC/fr/features/audit-log/) : ses droits
-restent, comme `Initialize-OADUCAuditShare` laisse ceux de HGPM.
+d'un groupe retiré de la configuration restent, à retirer à la main. Le partage peut aussi être celui du
+journal d'audit d'[OADUC](#les-modifications-doaduc) : ses fichiers et ses droits restent.
 
 ```powershell
 Initialize-PSGPOAuditShare -WhatIf
@@ -198,7 +218,8 @@ Import-PSGPOAuditLog -Path "$HOME/PSGPOTools Backups/Audit" -Remove
 
 Chaque modification va dans le fichier de son compte, de son ordinateur et de son mois, dans le
 dossier du tier de son compte ; une modification déjà présente n'est pas écrite deux fois, et
-`-Remove` supprime les fichiers lus.
+`-Remove` supprime les fichiers lus. Seuls les fichiers écrits par HGPM sont pris : un fichier d'OADUC
+reste où il est, un avertissement le nomme.
 
 ## Un journal fiable { #un-journal-fiable }
 
@@ -237,12 +258,17 @@ une copie de chaque modification hors de portée des techniciens. Le
 ## Rétention et archives
 
 Le journal central garde `Audit.RetentionMonths` mois (13 par défaut ; `0` garde tout) : ce mois-ci
-et ceux d'avant. `Invoke-PSGPOAuditRetention` met les fichiers de HGPM d'un mois plus ancien,
+et ceux d'avant. `Invoke-PSGPOAuditRetention` met les fichiers d'un mois plus ancien,
 de tous les tiers, dans `Archive\audit-<aaaa-MM>.zip` (avec leur dossier), vérifie que l'archive les
-contient, puis les supprime (sur un journal partagé avec OADUC, ses fichiers, `-oaduc`, et ses
-archives, `audit-oaduc-<aaaa-MM>.zip`, sont laissés à sa propre rétention) ; un mois déjà archivé reçoit les fichiers écrits depuis. Le dossier `Archive` a
+contient, puis les supprime ; un mois déjà archivé reçoit les fichiers écrits depuis. Le dossier `Archive` a
 les droits du partage : le Tier 0 et les lecteurs le lisent. La rétention est écrite dans le
 journal lui-même (`PurgeAuditLog`).
+
+Les fichiers d'[OADUC](#les-modifications-doaduc) ont la même rétention, dans des archives à part,
+`Archive\audit-oaduc-<aaaa-MM>.zip` (celles qu'OADUC a faites reçoivent les fichiers écrits depuis) : sur
+le partage de HGPM, et dans le dossier d'OADUC quand il a le sien, où le compte de la rétention a besoin des
+mêmes droits (un purgeur du journal d'OADUC). Un dossier d'OADUC qui ne peut pas être archivé est une
+erreur, le journal de HGPM archivé quand même.
 
 Seuls les administrateurs du domaine et les purgeurs suppriment des fichiers du partage.
 Planifiez-la avec un purgeur, pas avec un administrateur : mettez un compte dédié dans un groupe de

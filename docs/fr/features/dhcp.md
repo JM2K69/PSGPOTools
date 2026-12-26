@@ -23,6 +23,10 @@ Les secrets ne sont jamais écrits dans la configuration : le mot de passe de l'
 secret de la clé OMAPI sont demandés par la console (**Informations d'identification...** dans le
 menu du serveur), gardés pour la session seulement.
 
+Les serveurs Kea et ISC dhcpd qu'[OADUC](../getting-started/from-oaduc.md) a laissés dans sa configuration
+du domaine y sont aussi, jusqu'à ce que la première modification d'un serveur ou d'un rôle les copie dans
+celle de HGPM.
+
 ## L'arborescence et la liste
 
 L'arborescence : les serveurs, leurs étendues, les **Options de serveur**, les **Stratégies**, les

@@ -37,42 +37,38 @@ est [`Get-PSGPOObject`](../reference/commands/get-psgpoobject.md), `New-OADUCUse
 
 ## La configuration du domaine
 
-HGPM ne lit pas la configuration d'OADUC (`SYSVOL\<domaine>\OADUC\Configuration.psd1`) : il a la sienne,
-`SYSVOL\<domaine>\PSGPOTools\Configuration.psd1`. Un administrateur du domaine recopie une fois les rôles de
-la délégation et les serveurs DHCP, avec le nom du domaine dans la première ligne :
+HGPM retrouve les rôles de la délégation et les serveurs DHCP qu'OADUC a écrits dans le domaine, dans
+`SYSVOL\<domaine>\OADUC\Configuration.psd1`, et les utilise avec ceux de sa propre configuration,
+`SYSVOL\<domaine>\PSGPOTools\Configuration.psd1` : il n'y a rien à recopier.
+
+- **Le même nom dans les deux** : le rôle, ou le serveur, de HGPM est celui utilisé (`-Verbose` nomme
+  celui d'OADUC laissé de côté).
+- **La première modification d'un rôle ou d'un serveur DHCP** dans HGPM, par un administrateur du domaine,
+  copie tous les rôles et tous les serveurs d'OADUC dans la configuration de HGPM, qui ne lit plus ceux
+  d'OADUC (`Oaduc.Read` vaut alors `$false`) : un rôle supprimé ne revient pas. `-WhatIf` le dit avant.
+- **HGPM n'écrit jamais la configuration d'OADUC** : OADUC la retrouve, s'il sert encore quelque part.
+- **Une configuration d'OADUC illisible**, ou qui contient une valeur fausse, est laissée de côté en
+  entier : un avertissement, et les consoles, disent pourquoi ; ceux de HGPM servent comme avant.
 
 ```powershell
-$old = Import-PowerShellDataFile '\\corp.contoso.com\SYSVOL\corp.contoso.com\OADUC\Configuration.psd1'
-
-foreach ($role in $old.Delegation.Roles) {
-    $tasks = @($role.Tasks | Where-Object { $_ })
-    $permissions = @($role.Permissions | Where-Object { $_ })
-    New-PSGPODelegationRole -Name $role.Name -Description "$($role.Description)" -Task $tasks -Permission $permissions
-}
-
-foreach ($server in $old.Dhcp.Servers) {
-    $entry = @{ Name = $server.Name }
-    $names = if ($server.Kind -eq 'Kea') { @{ Uri = 'KeaUri'; UserName = 'UserName' } }
-        else { @{ Host = 'OmapiHost'; Port = 'OmapiPort'; KeyName = 'KeyName'; ConfigurationPath = 'ConfigurationPath'; LeasesPath = 'LeasesPath' } }
-    foreach ($key in $names.Keys) { if ($server[$key]) { $entry[$names[$key]] = $server[$key] } }
-    Register-PSGPODhcpServer @entry
-}
+(Get-PSGPOConfiguration).Oaduc                             # ce que HGPM a trouvé, ou pourquoi il ne le lit pas
+Get-PSGPODelegationRole | Format-Table Name, Source        # Source : HGPM ou OADUC
 ```
 
-Un rôle du même nom déjà dans HGPM est refusé, et reste tel qu'il est. Les rôles déjà accordés dans le
-domaine ne demandent rien : ce sont des autorisations de l'annuaire, HGPM les retrouve dès qu'il connaît
-leurs rôles. Les mots de passe de Kea et les clés d'ISC dhcpd ne sont dans aucune des deux
+Les rôles déjà accordés dans le domaine ne demandent rien : ce sont des autorisations de l'annuaire, HGPM
+retrouve qui les a. Les mots de passe de Kea et les clés d'ISC dhcpd ne sont dans aucune des deux
 configurations : ils sont redemandés.
 
-Sous Linux, SYSVOL n'est pas un chemin : copiez d'abord le fichier depuis le contrôleur de domaine, et
-donnez son chemin local.
-
-Les autres paramètres (le journal d'audit, les tiers, ce qu'une console masque) se règlent dans
-[la fenêtre de la configuration](../features/configuration.md).
+Les autres paramètres d'OADUC (son journal d'audit, ses tiers, ce qu'une console masque) ne sont pas lus :
+ils se règlent dans [la fenêtre de la configuration](../features/configuration.md).
 
 ## Le journal d'audit et les add-ons
 
-- Le journal d'audit d'OADUC (ses fichiers `-oaduc.jsonl`) n'est pas affiché par HGPM : gardez les fichiers,
-  ou OADUC, tant que vous devez les lire. HGPM [les laisse où ils sont](../features/audit-log.md), même sur
-  un partage commun.
+- Les modifications écrites par OADUC sont affichées avec celles de HGPM, par [la fenêtre du journal
+  d'audit](../features/audit-log.md#les-modifications-doaduc) et par
+  [`Get-PSGPOAuditLog`](../reference/commands/get-psgpoauditlog.md) : **Module** dit lequel des deux a
+  écrit une modification. HGPM les lit sur un partage commun aux deux, et dans le dossier d'OADUC quand il
+  a le sien.
+- [La rétention](../features/audit-log.md#retention-et-archives) de HGPM archive aussi les anciens mois
+  d'OADUC, dans des archives à part.
 - Un add-on d'OADUC n'est pas chargé par HGPM : il est fait pour l'un des deux.

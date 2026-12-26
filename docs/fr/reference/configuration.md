@@ -125,7 +125,7 @@ moins la longueur minimale de sa stratégie de mot de passe, quels que soient ce
 
 La console [Délégation et rôles](../features/delegation-and-roles.md) et `New-`, `Set-` et
 `Remove-PSGPODelegationRole` les écrivent (un administrateur du domaine), les autres réglages tels
-qu'ils sont ; `Grant-PSGPODelegation -Role` les attribue. Un rôle a un nom qu'aucun autre rôle n'a,
+qu'ils sont, avec ceux [d'OADUC](#oaduc) la première fois ; `Grant-PSGPODelegation -Role` les attribue. Un rôle a un nom qu'aucun autre rôle n'a,
 une tâche ou une autorisation au moins.
 
 ```powershell
@@ -160,6 +160,19 @@ Dhcp = @{
     )
 }
 ```
+
+## Oaduc
+
+Ce qu'[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HGPM, a laissé dans le
+domaine.
+
+| Réglage | Par défaut | |
+|---|---|---|
+| `Oaduc.Read` | `$true` | les rôles et les serveurs DHCP de `SYSVOL\<domaine>\OADUC\Configuration.psd1` sont utilisés avec ceux de HGPM, dont le rôle ou le serveur l'emporte quand les deux ont le même nom. La première modification d'un rôle ou d'un serveur les copie tous ici et écrit `$false` |
+| `Oaduc.AuditPath` | vide | le dossier du journal d'audit d'OADUC, quand ce n'est pas celui d'`Audit.Path` : ses modifications sont affichées avec celles de HGPM, ses anciens mois archivés. Vide : le dossier que nomme la configuration d'OADUC, sinon le sien sur l'ordinateur |
+
+HGPM n'écrit jamais la configuration d'OADUC. `(Get-PSGPOConfiguration).Oaduc` dit ce qui y a été trouvé,
+ou pourquoi elle ne sert pas.
 
 ## AddOns
 

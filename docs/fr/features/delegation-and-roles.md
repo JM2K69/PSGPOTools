@@ -46,6 +46,10 @@ Les rôles sont écrits dans la configuration du domaine dans SYSVOL, que seuls 
 modifient ; les autres comptes les voient, et les délèguent là où ils peuvent modifier les
 autorisations.
 
+Les rôles qu'[OADUC](../getting-started/from-oaduc.md) a laissés dans le domaine sont dans la liste, avec
+*d'OADUC* sous leur nom : ils s'attribuent comme les autres. La première modification d'un rôle les copie
+tous dans la configuration de HGPM.
+
 ### Les rôles prédéfinis { #roles-predefinis }
 
 Un domaine commence sans rôle. **Ajouter les rôles prédéfinis** (ou

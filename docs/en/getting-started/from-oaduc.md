@@ -36,40 +36,38 @@ A command keeps its verb and its parameters: `OADUC` is `PSGPO` in its name. `Ge
 
 ## The configuration of the domain
 
-HGPM does not read the configuration of OADUC (`SYSVOL\<domain>\OADUC\Configuration.psd1`): it has its
-own, `SYSVOL\<domain>\PSGPOTools\Configuration.psd1`. An administrator of the domain copies the roles of
-the delegation and the DHCP servers once, with the name of the domain in the first line:
+HGPM finds the roles of the delegation and the DHCP servers OADUC wrote in the domain, in
+`SYSVOL\<domain>\OADUC\Configuration.psd1`, and uses them with those of its own configuration,
+`SYSVOL\<domain>\PSGPOTools\Configuration.psd1`: there is nothing to copy.
+
+- **The same name in both**: the role, or the server, of HGPM is the one used (`-Verbose` names the
+  one of OADUC left out).
+- **The first change of a role or of a DHCP server** in HGPM, by an administrator of the domain, copies
+  all the roles and all the servers of OADUC to the configuration of HGPM, which reads those of OADUC no
+  more (`Oaduc.Read` is then `$false`): a role deleted does not come back. `-WhatIf` says it before.
+- **HGPM never writes the configuration of OADUC**: OADUC still finds it, if it is still used somewhere.
+- **A configuration of OADUC that cannot be read**, or that holds a wrong value, is left out whole: a
+  warning, and the consoles, say why; those of HGPM are used as before.
 
 ```powershell
-$old = Import-PowerShellDataFile '\\corp.contoso.com\SYSVOL\corp.contoso.com\OADUC\Configuration.psd1'
-
-foreach ($role in $old.Delegation.Roles) {
-    $tasks = @($role.Tasks | Where-Object { $_ })
-    $permissions = @($role.Permissions | Where-Object { $_ })
-    New-PSGPODelegationRole -Name $role.Name -Description "$($role.Description)" -Task $tasks -Permission $permissions
-}
-
-foreach ($server in $old.Dhcp.Servers) {
-    $entry = @{ Name = $server.Name }
-    $names = if ($server.Kind -eq 'Kea') { @{ Uri = 'KeaUri'; UserName = 'UserName' } }
-        else { @{ Host = 'OmapiHost'; Port = 'OmapiPort'; KeyName = 'KeyName'; ConfigurationPath = 'ConfigurationPath'; LeasesPath = 'LeasesPath' } }
-    foreach ($key in $names.Keys) { if ($server[$key]) { $entry[$names[$key]] = $server[$key] } }
-    Register-PSGPODhcpServer @entry
-}
+(Get-PSGPOConfiguration).Oaduc                             # what HGPM found, or why not
+Get-PSGPODelegationRole | Format-Table Name, Source        # Source: HGPM or OADUC
 ```
 
-A role of the same name already in HGPM is refused, and stays as it is. The roles already granted in the
-domain need nothing: they are permissions of the directory, HGPM finds them as soon as it has their roles.
-The passwords of Kea and the keys of ISC dhcpd are in neither configuration: they are asked again.
+The roles already granted in the domain need nothing: they are permissions of the directory, HGPM finds
+who holds them. The passwords of Kea and the keys of ISC dhcpd are in neither configuration: they are
+asked again.
 
-On Linux, SYSVOL is not a path: copy the file from the domain controller first, and give its local path.
-
-The other settings (the audit log, the tiers, what a console hides) are set in
+The other settings of OADUC (its audit log, its tiers, what a console hides) are not read: they are set in
 [the window of the configuration](../features/configuration.md).
 
 ## The audit log and the add-ons
 
-- The audit log of OADUC (its files `-oaduc.jsonl`) is not shown by HGPM: keep the files, or OADUC, as long
-  as you have to read them. HGPM [leaves them where they are](../features/audit-log.md), on a share they have
-  in common too.
+- The changes OADUC wrote are shown with those of HGPM, by [the window of the audit
+  log](../features/audit-log.md#the-changes-of-oaduc) and by
+  [`Get-PSGPOAuditLog`](../reference/commands/get-psgpoauditlog.md): **Module** says which of the two
+  wrote a change. HGPM reads them on a share both have in common, and in the folder of OADUC when it has
+  its own.
+- [The retention](../features/audit-log.md#retention-and-archives) of HGPM archives the old months of
+  OADUC too, in archives of their own.
 - An add-on of OADUC is not loaded by HGPM: it is made for one of them.

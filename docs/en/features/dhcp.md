@@ -23,6 +23,9 @@ The secrets are never written to the configuration: the password of the API of K
 of the key of OMAPI are asked by the console (**Credentials...** in the menu of the server), kept for
 the session only.
 
+The Kea and ISC dhcpd servers [OADUC](../getting-started/from-oaduc.md) left in its configuration of the
+domain are there too, until the first change of a server or of a role copies them to the one of HGPM.
+
 ## The tree and the list
 
 The tree: the servers, their scopes, **Server Options**, **Policies**, **Option Definitions** and, on

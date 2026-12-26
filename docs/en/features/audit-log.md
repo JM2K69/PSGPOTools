@@ -31,6 +31,7 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
 | **Tier** | the folder of the central log it is in: Tier 0, 1, 2, Unassigned |
 | **Check** | whether the change is the one its account wrote: *Verified*, *Altered*, *Tier differs*, *Owner differs*, *Not chained* ([below](#a-log-you-can-trust)) |
 | **Computer**, **Domain** | from where, on which domain |
+| **Module** | which of HGPM and OADUC wrote it; there only when a change is [of OADUC](#the-changes-of-oaduc) |
 
 - **The period**: the last 24 hours, 7 days, 30 days (at first) or everything.
 - **The domain** and **the action**: those the log holds.
@@ -69,6 +70,25 @@ is in the table of the [event IDs](#the-log-of-the-system-for-a-siem).
 ![The audit log, the changes of GPOs and of objects](../assets/screenshots/94-audit-log.png)
 
 ![The details of a change](../assets/screenshots/95-audit-log-details.png)
+
+### The changes of OADUC
+
+[OADUC](../getting-started/from-oaduc.md), now part of HGPM, had an audit log of its own. Its changes are
+shown with those of HGPM, marked *OADUC* in the column **Module** (the search finds them with `oaduc`),
+checked and filtered the same way:
+
+- those of its files (`-oaduc.jsonl`) in the folder of the log of HGPM, when both write to the same share;
+- those of its own folder, when it had one: `Oaduc.AuditPath` of the [configuration of the
+  domain](../reference/configuration.md#oaduc), else the folder the configuration of OADUC names, else the one
+  it wrote on this computer without a central log. They are read with the folder of the configuration of
+  HGPM, not with another one chosen (`-Path`, **Browse...**).
+
+`Get-PSGPOAuditLog` gives them too, their `Module` with each one, and the CSV file has a column `Module`.
+A folder of OADUC that cannot be reached is said, the changes of HGPM shown all the same.
+
+```powershell
+Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
+```
 
 ## Where the log is
 
@@ -171,9 +191,8 @@ Audit = @{
 `Initialize-PSGPOAuditShare` makes the folders of the tiers and adds their permissions from the
 roles to those already there (the same entry is not doubled). Again each time the groups of the
 tiers change: the files are kept, the new groups added; the permissions of a group taken out of the
-configuration stay, to remove by hand. The share can also be the audit log of
-[OADUC](https://jm2k69.github.io/OADUC/en/features/audit-log/): its permissions stay, as
-`Initialize-OADUCAuditShare` leaves those of HGPM.
+configuration stay, to remove by hand. The share can also be the one of the audit log of
+[OADUC](#the-changes-of-oaduc): its files and its permissions stay.
 
 ```powershell
 Initialize-PSGPOAuditShare -WhatIf
@@ -191,7 +210,8 @@ Import-PSGPOAuditLog -Path "$HOME/PSGPOTools Backups/Audit" -Remove
 ```
 
 Each change goes to the file of its account, computer and month, in the folder of the tier of its
-account; a change already there is not written twice, and `-Remove` deletes the files read.
+account; a change already there is not written twice, and `-Remove` deletes the files read. Only the
+files HGPM wrote are taken: one of OADUC stays where it is, a warning names it.
 
 ## A log you can trust
 
@@ -226,12 +246,17 @@ reach of the technicians. [Hardening](../technical/hardening.md#audit-log) says 
 ## Retention and archives
 
 The central log keeps `Audit.RetentionMonths` months (13 by default; `0` keeps everything): this
-month and the ones before it. `Invoke-PSGPOAuditRetention` puts the files of HGPM of an older month,
+month and the ones before it. `Invoke-PSGPOAuditRetention` puts the files of an older month,
 from every tier, in `Archive\audit-<yyyy-MM>.zip` (their folder in it), checks the archive holds
-them, then deletes them (on a log shared with OADUC, its files, `-oaduc`, and its archives,
-`audit-oaduc-<yyyy-MM>.zip`, are left to its own retention); a month already archived gets the files written since. The folder `Archive` has
+them, then deletes them; a month already archived gets the files written since. The folder `Archive` has
 the permissions of the share: Tier 0 and the readers read it. The retention is written to the log
 itself (`PurgeAuditLog`).
+
+The files of [OADUC](#the-changes-of-oaduc) have the same retention, in archives of their own,
+`Archive\audit-oaduc-<yyyy-MM>.zip` (those OADUC made get the files written since): on the share of HGPM,
+and in the folder of OADUC when it has its own, where the account of the retention needs the same rights
+(a purger of the log of OADUC). A folder of OADUC that cannot be archived is an error, the log of HGPM
+archived all the same.
 
 Only the administrators of the domain and the purgers delete files of the share. Plan it as a
 purger, not as an administrator: put a dedicated account in a group of `Audit.Purgers`, then run

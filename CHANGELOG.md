@@ -1,5 +1,21 @@
 # HGPM Release History
 
+## 0.4.2
+
+### Added
+
+* What OADUC left in a domain is found again without copying anything ([Coming from OADUC](https://jm2k69.github.io/PSGPOTools/en/getting-started/from-oaduc/)): the **roles** of the delegation and the **DHCP servers** of its configuration (`SYSVOL\<domain>\OADUC\Configuration.psd1`) are used by the consoles and the commands with those of HGPM, whose role or server wins when both have the same name. The first change of a role or of a server copies them all to the configuration of HGPM, which then reads those of OADUC no more (`Oaduc.Read`): a role deleted does not come back. The configuration of OADUC is never written; one that cannot be read or holds a wrong value is left out, with a warning. `(Get-PSGPOConfiguration).Oaduc` says what was found, `Get-PSGPODelegationRole` where a role comes from (`Source`)
+
+* The **changes OADUC wrote** are in the audit log window and in `Get-PSGPOAuditLog`, those of a share both use and those of the folder OADUC had (`Oaduc.AuditPath`, else the one its configuration names, else its own on the computer), checked and filtered as those of HGPM; the column **Module** of the window, of the command and of the CSV file says which of the two wrote each one
+
+### Changed
+
+* `Invoke-PSGPOAuditRetention` archives the old months of OADUC as well, on the share and in the folder of OADUC, apart (`Archive\audit-oaduc-<yyyy-MM>.zip`), their files deleted once the archive holds them; its output says the `Module` of each archive. It left them to the retention of OADUC, which is not developed any more
+
+### Fixed
+
+* `Import-PSGPOAuditLog -Remove` on a folder where OADUC wrote too deleted the files of OADUC without importing them: only the files of HGPM are read and deleted, the others are named by a warning
+
 ## 0.4.1
 
 ### Added

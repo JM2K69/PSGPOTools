@@ -123,7 +123,7 @@ password policy, whatever these settings say.
 
 The console [Delegation and Roles](../features/delegation-and-roles.md) and `New-`, `Set-` and
 `Remove-PSGPODelegationRole` write them (an administrator of the domain), the other settings as they
-are; `Grant-PSGPODelegation -Role` grants them. A role has a name no other role has, a task or a
+are, with those [of OADUC](#oaduc) the first time; `Grant-PSGPODelegation -Role` grants them. A role has a name no other role has, a task or a
 permission at least.
 
 ```powershell
@@ -158,6 +158,18 @@ Dhcp = @{
     )
 }
 ```
+
+## Oaduc
+
+What [OADUC](../getting-started/from-oaduc.md), now part of HGPM, left in the domain.
+
+| Setting | Default | |
+|---|---|---|
+| `Oaduc.Read` | `$true` | the roles and the DHCP servers of `SYSVOL\<domain>\OADUC\Configuration.psd1` are used with those of HGPM, whose role or server wins when both have the same name. The first change of a role or of a server copies them all here and writes `$false` |
+| `Oaduc.AuditPath` | empty | the folder of the audit log of OADUC, when it is not the one of `Audit.Path`: its changes are shown with those of HGPM, its old months archived. Empty: the folder the configuration of OADUC names, else its own on the computer |
+
+HGPM never writes the configuration of OADUC. `(Get-PSGPOConfiguration).Oaduc` says what was found there,
+or why it is not used.
 
 ## AddOns
 

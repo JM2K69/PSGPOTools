@@ -43,6 +43,10 @@ A right-click on the list opens its menu:
 The roles are written to the configuration of the domain in SYSVOL, which only its administrators
 change; the other accounts see them, and delegate them where they may change the permissions.
 
+The roles [OADUC](../getting-started/from-oaduc.md) left in the domain are in the list, *from OADUC* below
+their name: they are granted as the others. The first change of a role copies them all to the
+configuration of HGPM.
+
 ### The predefined roles { #predefined-roles }
 
 A domain starts with no role. **Add the predefined roles** (or `New-PSGPODelegationRole -Predefined`)
