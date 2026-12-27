@@ -421,7 +421,7 @@ function Write-PSGPOGpoReportSecurityTemplate {
             $choice = @($setting.Choices | Where-Object { $_ -and $_.Value -eq "$raw".Trim('"') })[0]
             if ("$type".Trim() -eq '7') {
                 $Writer.OpenElement('DisplayStrings')
-                foreach ($text in @("$raw" -split ',' | Where-Object { $_ })) { $Writer.Value('Value', $text.Trim('"')) }
+                foreach ($text in [GPOToolsSecuritySetting]::SplitMultiText("$raw")) { $Writer.Value('Value', $text) }
                 $Writer.CloseElement()
             } elseif ($choice) { $Writer.Value('DisplayString', $choice.Text) }
             elseif ($setting.Display -eq 'Boolean') { $Writer.Value('DisplayBoolean', [bool]$value) }

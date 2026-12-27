@@ -13,8 +13,8 @@
       Accounts       comma-separated accounts, a SID prefixed with * ([Privilege Rights])
       RegistryValue  "<type>,<data>" for the registry value Key ([Registry Values]); its
                      RegistryType (1 REG_SZ, 2 REG_EXPAND_SZ, 3 REG_BINARY, 4 REG_DWORD,
-                     7 REG_MULTI_SZ) and how it is shown (Display: Boolean, Number, Text,
-                     Choice, MultiText, Bitmask)
+                     7 REG_MULTI_SZ: strings separated by commas, see JoinMultiText) and how it is
+                     shown (Display: Boolean, Number, Text, Choice, MultiText, Bitmask)
 #>
 
 class GPOToolsSecurityChoice {
@@ -56,7 +56,7 @@ class GPOToolsSecuritySetting {
                 $Data = if ($Comma -ge 0) { $Raw.Substring($Comma + 1) } else { '' }
                 switch ($this.RegistryType) {
                     { $_ -in 1, 2 } { return [GPOToolsSecuritySetting]::Unquote($Data) }
-                    7 { return [string[]]@($Data -split ',' | Where-Object { $_ -ne '' }) }
+                    7 { return [GPOToolsSecuritySetting]::SplitMultiText($Data) }
                     # REG_DWORD, or REG_BINARY shown as a boolean (Audit the use of Backup and Restore privilege)
                     { $_ -eq 4 -or ($_ -eq 3 -and $this.Display -eq 'Boolean') } {
                         $Number = [long]$Data
@@ -85,7 +85,7 @@ class GPOToolsSecuritySetting {
             'RegistryValue' {
                 switch ($this.RegistryType) {
                     { $_ -in 1, 2 } { return "$($this.RegistryType),$([GPOToolsSecuritySetting]::Quote("$Value"))" }
-                    7 { return "7,$((@($Value) | Where-Object { "$_" -ne '' }) -join ',')" }
+                    7 { return "7,$([GPOToolsSecuritySetting]::JoinMultiText($Value))" }
                     { $_ -eq 4 -or ($_ -eq 3 -and $this.Display -eq 'Boolean') } {
                         $Number = if ($Value -is [bool]) { [long][int]$Value } else { [long]$Value }
                         $this.AssertRange($Number)
@@ -131,6 +131,37 @@ class GPOToolsSecuritySetting {
         $Value = $Text.Trim()
         if ($Value.Length -ge 2 -and $Value.StartsWith('"') -and $Value.EndsWith('"')) { $Value = $Value.Substring(1, $Value.Length - 2).Replace('""', '"') }
         return $Value
+    }
+
+    # The strings of a REG_MULTI_SZ, as the INF parser of Windows reads them: a comma ends a string,
+    # except between quotes, where "" is a quote ('one"," two,three': 'one, two' and 'three').
+    static [string[]] SplitMultiText([string]$Data) {
+        $Items = [System.Collections.Generic.List[string]]::new()
+        $Text = [System.Text.StringBuilder]::new()
+        $Quoted = $false
+        for ($Index = 0; $Index -lt $Data.Length; $Index++) {
+            $Character = $Data[$Index]
+            if ($Character -eq '"') {
+                if ($Quoted -and $Index + 1 -lt $Data.Length -and $Data[$Index + 1] -eq '"') { [void]$Text.Append('"'); $Index++ }
+                else { $Quoted = -not $Quoted }
+            } elseif ($Character -eq ',' -and -not $Quoted) {
+                $Items.Add($Text.ToString())
+                [void]$Text.Clear()
+            } else { [void]$Text.Append($Character) }
+        }
+        $Items.Add($Text.ToString())
+        return [string[]]@($Items | Where-Object { $_ -ne '' })
+    }
+
+    # The data of a REG_MULTI_SZ: what the INF parser would not keep in a string is quoted, a comma
+    # as Windows writes it ('one"," two'), a semicolon (a comment follows it), a quote and a
+    # backslash at the end (the next line follows it).
+    static [string] JoinMultiText([object[]]$Items) {
+        $Strings = foreach ($Item in $Items) {
+            if ("$Item" -eq '') { continue }
+            [regex]::Replace("$Item", '[,;"]+\\*$|[,;"]+|\\+$', { param($Match) [GPOToolsSecuritySetting]::Quote($Match.Value) })
+        }
+        return @($Strings) -join ','
     }
 
     # Text of a value, as the Group Policy editor and the GPMC report show it.

@@ -1,5 +1,11 @@
 # HGPM Release History
 
+## 0.5.2
+
+### Fixed
+
+* A comma, a semicolon or a quote in a security setting of several lines (`Interactive logon: Message text for users attempting to log on`) is saved as Windows writes it in `GptTmpl.inf`, `one"," two`. The comma cut the line in two, Windows ignored all that follows a semicolon, and the quotes were lost. The editor, the reports and Policy Analyzer read these lines whole, those of the Group Policy editor of Windows too. A message saved by an earlier version with one of these characters is to be typed again
+
 ## 0.5.1
 
 ### Changed

@@ -884,6 +884,15 @@ InModuleScope -ModuleName HGPM {
                 $Registry.RegistrySetting.Value.Number | Should -Be '1'
             }
 
+            It 'Gives each line of a multi-line text whole, with its commas' {
+                $Template = [GPOToolsSecurityTemplate]::new()
+                $Template.SetValue('Registry Values', 'MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeText', '7,Tier 2"," logged access,Line two')
+                $Directory.WriteSecurityTemplate($Source, $Template.ToBytes())
+                $Report = [xml](Get-GPOReport -Name $Source.DisplayName -ReportType Xml)
+                $Option = @($Report.GPO.Computer.ExtensionData | Where-Object Name -EQ 'Security').Extension.SecurityOptions
+                @($Option.Display.DisplayStrings.Value) | Should -BeExactly @('Tier 2, logged access', 'Line two')
+            }
+
             It 'Gives one report for each name of the pipeline' {
                 @($Kiosks, 'U - Lyon - Printers' | Get-GPOReport -ReportType Xml | ForEach-Object { ([xml]$_).GPO.Name }) | Should -Be $Kiosks, 'U - Lyon - Printers'
             }

@@ -71,6 +71,18 @@ InModuleScope -ModuleName HGPM {
             $Service.GetLineKey() | Should -Be 'Spooler'
             $Service.GetLineValue() | Should -Be '4,"D:AR(A;;RPWPCCDCLCSWRCWDWOGA;;;BA)"'
         }
+
+        It 'Compares the strings of a multi-line text in any order, a comma in a string is not the one between two' {
+            $Comparable = foreach ($Data in 'one"," two,three', 'three,"one, two"', 'one, two,three') {
+                $Rule = [GPOToolsPolicyRule]::new()
+                $Rule.Kind = 'SecurityTemplate'
+                $Rule.Section = 'Registry Values'
+                $Rule.LineItem = "MACHINE\Software\Test\Text=7,$Data"
+                $Rule.GetComparable()
+            }
+            $Comparable[0] | Should -BeExactly $Comparable[1]
+            $Comparable[2] | Should -Not -Be $Comparable[0]
+        }
     }
 
     Describe 'Rule sets made from GPOs' {
@@ -395,6 +407,7 @@ InModuleScope -ModuleName HGPM {
                     @{ Kind = 'Registry'; Scope = 'User'; Key = 'Software\Policies\List'; ValueName = '**delvals.'; RegType = 'REG_SZ'; RegData = ' ' }
                     @{ Kind = 'Registry'; Scope = 'User'; Key = 'Software\Policies\List'; ValueName = '1'; RegType = 'REG_MULTI_SZ'; RegData = 'a\0b' }
                     @{ Kind = 'SecurityTemplate'; Section = 'Registry Values'; LineItem = 'MACHINE\System\Lsa\NoLMHash=4,1' }
+                    @{ Kind = 'SecurityTemplate'; Section = 'Registry Values'; LineItem = 'MACHINE\System\Lsa\Text=7,one"," two,three' }
                     @{ Kind = 'SecurityTemplate'; Section = 'Service General Setting'; LineItem = '"Spooler",4,""' }
                     @{ Kind = 'SecurityTemplate'; Section = 'Privilege Rights'; LineItem = 'SeBackupPrivilege=*S-1-5-32-544' }
                     @{ Kind = 'SecurityTemplate'; Section = 'Privilege Rights'; LineItem = 'SeTcbPrivilege=' }
@@ -408,7 +421,10 @@ InModuleScope -ModuleName HGPM {
                 switch ("$Scope|$Key") {
                     'Computer|Software\Policies\Test' { $Values['Enabled'] = [GPOToolsPolEntry]::new($Key, 'Enabled', 'DWord', [BitConverter]::GetBytes([int]0)) }
                     'User|Software\Policies\List' { $Values['1'] = [GPOToolsPolEntry]::new($Key, '1', 'MultiString', [System.Text.Encoding]::Unicode.GetBytes("b`0a`0`0")) }
-                    'Computer|System\Lsa' { $Values['NoLMHash'] = [GPOToolsPolEntry]::new($Key, 'NoLMHash', 'DWord', [BitConverter]::GetBytes([int]1)) }
+                    'Computer|System\Lsa' {
+                        $Values['NoLMHash'] = [GPOToolsPolEntry]::new($Key, 'NoLMHash', 'DWord', [BitConverter]::GetBytes([int]1))
+                        $Values['Text'] = [GPOToolsPolEntry]::new($Key, 'Text', 'MultiString', [System.Text.Encoding]::Unicode.GetBytes("one, two`0three`0`0"))
+                    }
                     'Computer|SYSTEM\CurrentControlSet\Services\Spooler' { $Values['Start'] = [GPOToolsPolEntry]::new($Key, 'Start', 'DWord', [BitConverter]::GetBytes([int]2)) }
                     default { return }
                 }
@@ -431,6 +447,7 @@ InModuleScope -ModuleName HGPM {
                 'user|registry|software\policies\list|**delvals.|[[[Delete all values]]]'
                 'user|registry|software\policies\list|1|REG_MULTI_SZ|a,b'
                 'computer|securitytemplate|registry values|machine\system\lsa\nolmhash|4,1'
+                'computer|securitytemplate|registry values|machine\system\lsa\text|7,one"," two,three'
                 'computer|securitytemplate|service general setting|spooler|2,""'
                 'computer|securitytemplate|privilege rights|sebackupprivilege|*S-1-5-32-544,*S-1-5-32-551'
                 'computer|securitytemplate|privilege rights|setcbprivilege|'
@@ -452,7 +469,7 @@ InModuleScope -ModuleName HGPM {
             $State.Skipped | Should -Be 3
             $State.RuleSet.Name | Should -Match '^EffectiveState_.+_\d{8}-\d{6}$'
             @($State.RuleSet.Rules | Where-Object { $_.Section -eq 'Privilege Rights' -or $_.Kind -like 'Audit*' }) | Should -BeNullOrEmpty
-            @($State.RuleSet.Rules).Count | Should -Be 6
+            @($State.RuleSet.Rules).Count | Should -Be 7
             Should -Invoke Get-PSGPOEffectiveSecurityTemplate -Times 0 -Exactly
             Should -Invoke Get-PSGPOEffectiveAuditPolicy -Times 0 -Exactly
             $Output = Get-PSGPOPolicyRuleSet -EffectiveState -RuleSet $Baseline -SetName 'Mine' 3>&1

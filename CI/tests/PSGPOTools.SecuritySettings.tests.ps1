@@ -144,6 +144,32 @@ InModuleScope -ModuleName HGPM {
             $Setting.FormatValue($Read) | Should -Be $Text
         }
 
+        # Each raw value is the one the INF parser of Windows (SetupAPI) reads as these strings. Written
+        # as they are, a comma cuts the string, a semicolon starts a comment, a quote is dropped and a
+        # backslash at the end takes the next line.
+        It 'Keeps <Case> in a string of a multi-line text' -ForEach @(
+            @{ Case = 'a comma'; Raw = '7,Tier 2"," logged access,Line two'; Value = [string[]]@('Tier 2, logged access', 'Line two') }
+            @{ Case = 'two commas'; Raw = '7,a",,"b'; Value = [string[]]@('a,,b') }
+            @{ Case = 'a comma at both ends'; Raw = '7,","a",",b'; Value = [string[]]@(',a,', 'b') }
+            @{ Case = 'a semicolon'; Raw = '7,Hello";" welcome,Line two'; Value = [string[]]@('Hello; welcome', 'Line two') }
+            @{ Case = 'quotes'; Raw = '7,Read """"the rules"""",Line two'; Value = [string[]]@('Read "the rules"', 'Line two') }
+            @{ Case = 'a quote before a comma'; Raw = '7,Read """"the rules"""," then sign'; Value = [string[]]@('Read "the rules", then sign') }
+            @{ Case = 'a backslash at the end'; Raw = '7,C:\Temp"\",System\CurrentControlSet'; Value = [string[]]@('C:\Temp\', 'System\CurrentControlSet') }
+        ) {
+            $Setting = Get-Setting 'Registry Values' 'MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeText'
+            $Setting.ConvertToRaw($Value) | Should -BeExactly $Raw
+            $Read = $Setting.ConvertFromRaw($Raw)
+            $Read.Count | Should -Be $Value.Count
+            $Read | Should -BeExactly $Value
+        }
+
+        It 'Reads a multi-line text whose strings are quoted whole, and an empty one' {
+            $Setting = Get-Setting 'Registry Values' 'MACHINE\Software\Microsoft\Windows\CurrentVersion\Policies\System\LegalNoticeText'
+            $Setting.ConvertFromRaw('7,"a, b","c ""d"""') | Should -BeExactly @('a, b', 'c "d"')
+            @($Setting.ConvertFromRaw('7,')).Count | Should -Be 0
+            $Setting.ConvertToRaw([string[]]@()) | Should -BeExactly '7,'
+        }
+
         It 'Shows the special values with their meaning' {
             (Get-Setting 'System Access' 'MaximumPasswordAge').FormatValue(-1) | Should -Be 'Password will not expire'
             (Get-Setting 'System Access' 'LockoutBadCount').FormatValue(0) | Should -Be 'Account will not lock out'

@@ -123,7 +123,7 @@ function Get-PSGPOEffectiveRegistryValueLine {
         'DWord' { "4,$data" }
         'String' { "1,`"$data`"" }
         'ExpandString' { "2,`"$data`"" }
-        'MultiString' { '7,' + (($data -split '\\0') -join ',') }
+        'MultiString' { '7,' + [GPOToolsSecuritySetting]::JoinMultiText(($data -split '\\0')) }
         'Binary' { "3,$($data.Replace(',', ''))" }
         'QWord' { "11,$data" }
     }

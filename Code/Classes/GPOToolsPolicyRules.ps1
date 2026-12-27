@@ -123,7 +123,11 @@ class GPOToolsPolicyRule {
                     if ($Comma -lt 0) { return $Value }
                     $Type = $Value.Substring(0, $Comma).Trim()
                     $Data = $Value.Substring($Comma + 1).Trim()
-                    if ($Type -eq '7') { return '7,' + [GPOToolsPolicyRule]::SortList(($Data -split ','), $false) }
+                    if ($Type -eq '7') {
+                        # Each string as written alone: 'a, b' is not 'a' and 'b'.
+                        $Strings = @([GPOToolsSecuritySetting]::SplitMultiText($Data) | ForEach-Object { [GPOToolsSecuritySetting]::JoinMultiText($_.Trim()) })
+                        return '7,' + [GPOToolsPolicyRule]::SortList($Strings, $false)
+                    }
                     return "$Type,$([GPOToolsPolicyRule]::Unquote($Data))"
                 }
                 if ($this.Section -in [GPOToolsPolicyRule]::ListSections) { return $Value }
