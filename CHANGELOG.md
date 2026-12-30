@@ -6,7 +6,7 @@
 
 * A DNS zone stored in Active Directory moves between its three partitions (`ForestDnsZones`, `DomainDnsZones`, `CN=MicrosoftDNS,CN=System`), with its records and their permissions: **Change Replication Scope...** in the menu and the properties of a zone, and `Move-PSGPODnsZone` ([where a zone is stored](https://jm2k69.github.io/PSGPOTools/en/features/dns/#where-a-zone-is-stored)). On a domain controller of Windows its DNS server does it (`Set-DnsServerPrimaryZone` from Windows, its RPC from Linux). On one of Samba, whose DNS server cannot, HGPM does it over LDAP: the last changes of the other domain controllers taken, the zone copied, checked, replicated to them, then the old one deleted; undone when one of them does not send its changes or does not get the copy (`-IgnoreReplicationError` goes on). A zone the domain needs to work is moved only once the box is checked, or with `-Force`
 
-* A primary zone goes out of Active Directory to a file of the DNS server, and back: **Change Zone Type...**, and `Convert-PSGPODnsZone`. The zones in files are shown in the tree (`Get-PSGPODnsZone -FileBacked`). A DNS server of Windows only: the one of Samba keeps every primary zone in Active Directory, and HGPM says so
+* A primary zone goes out of Active Directory to a file of the DNS server, and back: **Change Zone Type...**, and `Convert-PSGPODnsZone`. The zones in files are shown in the tree (`Get-PSGPODnsZone -FileBacked`). A DNS server of Windows only: the one of Samba keeps every primary zone in Active Directory, and HGPM says so. In its file, the zone takes no dynamic updates: the DNS server makes *Secure only* into *Nonsecure and secure* there, which lets anybody change its names, and HGPM turns them off
 
 * Sites and Services forces the replication: **Replicate Now** on a connection, a domain controller, a site or the whole forest, in a window that shows what comes of each one, and `Sync-PSGPOReplication` ([replicate now](https://jm2k69.github.io/PSGPOTools/en/features/sites-and-services/#replicate-now)). For Windows and Samba AD, from Windows (`ntdsapi.dll`) and Linux (`python3-samba`)
 
@@ -15,8 +15,6 @@
 * The import of a GPO says which accounts of the backup the domain does not have, when there is no migration table or when it does not name them: the console lists them before it imports anything, with the tables beside the backup; `Import-PSGPO` and `Import-GPO` warn. A table that is still a model (`%domain%` in its destinations) is named as such
 
 The zones were moved and converted on a domain controller of Windows Server 2025, from Windows, and moved on Samba; the replication was forced between two domain controllers of Samba. Not tested yet: several domain controllers of Windows, and the DNS server of Windows from Linux
-
-A zone taken to a file takes no dynamic updates: the DNS server of Windows makes *Secure only* into *Nonsecure and secure* there, which lets anybody change its names, and HGPM turns them off
 
 ### Fixed
 
