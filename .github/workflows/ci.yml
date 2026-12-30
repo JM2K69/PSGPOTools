@@ -338,6 +338,123 @@ jobs:
           name: test-results-samba-${{ matrix.image }}
           path: TestResults-samba.xml
 
+  test-replication:
+    # The replication forced, one object replicated and a DNS zone moved between its partitions,
+    # between two domain controllers of Samba AD on the runner, each in namespaces of its own.
+    needs: build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    env:
+      # A throwaway domain, only on this runner.
+      CI_ADMIN_PASSWORD: 'Ci-Passw0rd-Samba'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the module
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module
+          path: HGPM
+
+      - name: Install Pester
+        shell: pwsh
+        run: ./CI/Install-CIModule.ps1 -Name Pester -RequiredVersion 6.2.0
+
+      - name: Install Samba, Kerberos, the SASL GSSAPI module of LDAP, dig and msitools
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y samba samba-ad-dc samba-dsdb-modules samba-vfs-modules smbclient python3-samba krb5-user libsasl2-modules-gssapi-mit bind9-dnsutils msitools
+          sudo systemctl disable --now smbd nmbd winbind samba-ad-dc 2>/dev/null || true
+
+      - name: Cache the package of the ADMX files
+        # The package of Microsoft (an .msi): downloaded once for each package pinned.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/package
+          key: admx-${{ runner.os }}-${{ hashFiles('HGPM/Resources/PolicyDefinitions.json') }}
+
+      - name: Get the ADMX files of Windows
+        # Not in the repository (the files of Microsoft): installed from the package it pins,
+        # checked, as Install-PSGPOAdmx does for a user.
+        shell: pwsh
+        run: ./CI/Get-AdmxSource.ps1
+
+      - name: Two domain controllers of REPL.TEST
+        run: sudo ./CI/Start-SambaReplicationLab.sh "$RUNNER_TEMP/repl" "$CI_ADMIN_PASSWORD"
+
+      - name: Test the replication
+        # Beside the first domain controller, as the user of the runner, with a Kerberos ticket.
+        # What this job is for must run: a variable misnamed would skip it, green.
+        run: |
+          cat > "$RUNNER_TEMP/test.sh" <<'TEST'
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          echo "$CI_ADMIN_PASSWORD" | kinit administrator@REPL.TEST
+          pwsh -NoProfile -File ./CI/Invoke-Tests.ps1 -NoBuild -Path ./CI/tests/PSGPOTools.Replication.tests.ps1 -OutputPath TestResults-replication.xml -RequireRun 'Replication between two domain controllers'
+          TEST
+          sudo nsenter -t "$(cat "$RUNNER_TEMP/repl/dc1/pid")" -n -m -u \
+            sudo -u "$USER" env "PATH=$PATH" "HOME=$HOME" "GITHUB_WORKSPACE=$GITHUB_WORKSPACE" "CI_ADMIN_PASSWORD=$CI_ADMIN_PASSWORD" \
+            PSGPOTOOLS_TEST_REPLICATION_SERVERS=dc1.repl.test,dc2.repl.test bash "$RUNNER_TEMP/test.sh"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-replication
+          path: TestResults-replication.xml
+
+  test-windows-dns:
+    # What HGPM asks the DNS server of Windows and ntdsapi.dll, on the DNS server of the runner: not a
+    # domain controller, which the runner cannot become (it would have to restart).
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the module
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module
+          path: HGPM
+
+      - name: Install Pester
+        shell: pwsh
+        run: ./CI/Install-CIModule.ps1 -Name Pester -RequiredVersion 6.2.0
+
+      - name: Cache the package of the ADMX files
+        # The package of Microsoft (an .msi): downloaded once for each package pinned.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/package
+          key: admx-${{ runner.os }}-${{ hashFiles('HGPM/Resources/PolicyDefinitions.json') }}
+
+      - name: Get the ADMX files of Windows
+        # Not in the repository (the files of Microsoft): installed from the package it pins,
+        # checked, as Install-PSGPOAdmx does for a user.
+        shell: pwsh
+        run: ./CI/Get-AdmxSource.ps1
+
+      - name: Install the DNS server of Windows
+        shell: powershell
+        run: |
+          Install-WindowsFeature -Name DNS -IncludeManagementTools | Format-List Success, RestartNeeded, ExitCode
+          Start-Service -Name DNS
+          Get-DnsServer -WarningAction SilentlyContinue | Out-Null
+
+      - name: Test the DNS server
+        shell: pwsh
+        run: |
+          $env:PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER = $env:COMPUTERNAME
+          ./CI/Invoke-Tests.ps1 -NoBuild -Path ./CI/tests/PSGPOTools.DnsServer.tests.ps1 -OutputPath TestResults-dns.xml -RequireRun 'A DNS server of Windows'
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-windows-dns
+          path: TestResults-dns.xml
+
   test-dhcp:
     # The tests against DHCP servers: Kea over the REST API of its control agent, ISC dhcpd over
     # OMAPI and its files, on dummy interfaces of the runner (no client of a network asks them).
