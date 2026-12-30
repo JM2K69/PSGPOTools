@@ -32,17 +32,10 @@ function Initialize-PSGPOManagerRestrictedGroupView {
     # The names of the accounts of the domain written as their SID, read in the domain once.
     function Resolve-RestrictedGroupName {
         param([string[]]$Account)
-        $unknown = @($Account | Where-Object { $_ -match '^\*S-1-5-21-' } | ForEach-Object { $_.Substring(1) } |
-                Where-Object { -not $restrictedGroups.Names.ContainsKey($_) -and -not [GPOToolsWellKnownSid]::FindBySid($_) } | Select-Object -Unique)
-        if (-not $unknown.Count -or $Directory -isnot [GPOToolsLdapDirectory]) { return }
-        $domain = ($Directory.DomainName -split '\.')[0].ToUpperInvariant()
-        try {
-            $connection = New-PSGPODirectoryConnection -Directory $Directory
-            try { $names = Resolve-PSGPODomainSid -Connection $connection -DomainDistinguishedName $Directory.Domain.DistinguishedName -Sid $unknown } finally { $connection.Dispose() }
-            foreach ($sid in $unknown) { if ($names[$sid] -and $names[$sid] -ne $sid) { $restrictedGroups.Names[$sid] = "$domain\$($names[$sid])" } }
-        } catch {
-            Write-PSGPOLogEntry -Level Warning -Source 'Restricted groups' -Message 'The names of the accounts are not read: their SID is shown.' -ErrorRecord $_
-        }
+        $unknown = @($Account | Where-Object { $_ -match '^\*S-1-5-21-' -and -not $restrictedGroups.Names.ContainsKey($_.Substring(1)) } | Select-Object -Unique)
+        if (-not $unknown.Count) { return }
+        $names = Get-PSGPOAccountName -Directory $Directory -Text $unknown
+        if ($names) { foreach ($sid in $names.Keys) { $restrictedGroups.Names[$sid] = $names[$sid] } }
     }
 
     function Set-RestrictedGroupStatus {
@@ -100,7 +93,7 @@ function Initialize-PSGPOManagerRestrictedGroupView {
     function Open-RestrictedGroupForm {
         param($Group)
         $restrictedGroups.Group = $Group
-        $restrictedGroupsFormTitleTextBlock.Text = if ($Group) { Get-PSGPOText 'Restricted group: {0}' (Format-PSGPORestrictedAccount $Group.Group) } else { Get-PSGPOText 'New restricted group' }
+        $restrictedGroupsFormTitleTextBlock.Text = if ($Group) { Get-PSGPOText 'Restricted group: {0}' (Format-RestrictedGroupEntry $Group.Group) } else { Get-PSGPOText 'New restricted group' }
         $restrictedGroupNameTextBox.Text = if ($Group) { $Group.Group } else { '' }
         $restrictedGroupMembersCheckBox.IsChecked = -not $Group -or $null -ne $Group.Members
         foreach ($list in @(@{ State = $restrictedGroups.Members; Accounts = $(if ($Group) { $Group.Members }) }, @{ State = $restrictedGroups.MemberOf; Accounts = $(if ($Group) { $Group.MemberOf }) })) {

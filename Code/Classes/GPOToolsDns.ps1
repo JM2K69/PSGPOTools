@@ -10,7 +10,8 @@ class GPOToolsDnsZone {
     [string]$Name
     [string]$DistinguishedName
     # Domain (DomainDnsZones: every DNS server of the domain), Forest (ForestDnsZones: of the
-    # forest), Legacy (CN=MicrosoftDNS,CN=System: every domain controller of the domain)
+    # forest), Legacy (CN=MicrosoftDNS,CN=System: every domain controller of the domain); File: not
+    # stored in Active Directory
     [string]$Partition
     # Forward, Reverse; RootHints (RootDNSServers) and TrustAnchors are not zones of the console
     [string]$Kind
@@ -25,6 +26,11 @@ class GPOToolsDnsZone {
     # The DNS servers that may scavenge it: all of them when empty
     [string[]]$ScavengingServers = @()
     [Nullable[datetime]]$WhenCreated
+    # Stored in Active Directory; else a zone the DNS server of Windows (DnsServer) keeps in its
+    # file ZoneFile, which it alone has
+    [bool]$IsDsIntegrated = $true
+    [string]$ZoneFile
+    [string]$DnsServer
     # In memory: its owner, its inheritance and the permissions set on it, as the JSON description
     # gives them (owner, permissions, inheritanceDisabled of the zone).
     hidden [hashtable]$MemorySecurity

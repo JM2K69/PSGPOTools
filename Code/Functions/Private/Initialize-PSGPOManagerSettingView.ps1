@@ -129,7 +129,7 @@ function Initialize-PSGPOManagerSettingView {
                     $editing.Template = $copy
                 }
                 $editing.Saved = Get-SecuritySignature
-                $applyStatusTextBlock.Text = Get-PSGPOText 'Saved: {0} in {1} (version {2}).' (ConvertTo-PSGPODisplayText $setting.FormatValue($value)) (Get-SecurityFileName $setting) $editing.Gpo.GetComputerVersion()
+                $applyStatusTextBlock.Text = Get-PSGPOText 'Saved: {0} in {1} (version {2}).' (ConvertTo-PSGPODisplayText $setting.FormatValue($value, (Get-PSGPOAccountName -Directory $Directory -Text @($value | ForEach-Object { "$_" })))) (Get-SecurityFileName $setting) $editing.Gpo.GetComputerVersion()
             } catch {
                 $applyStatusTextBlock.Text = Get-PSGPOText 'Not saved: {0}' $_.Exception.GetBaseException().Message
             }

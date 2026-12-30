@@ -4,7 +4,9 @@
     Inter-Site Transports (IP, SMTP), its Subnets, each site, its Servers, each server and its NTDS
     Settings; the list: what the node selected holds, its columns by the kind of the node (a
     double-click on a folder, a site, a transport, a server or its NTDS Settings opens it). Refresh
-    (F5) reads the forest again.
+    (F5) reads the forest again. Replicate Now, on a connection, a domain controller, a site or the
+    sites, makes the domain controllers take the changes of their partners
+    (New-PSGPOReplicationWindow).
 
     The functions and handlers live in the scope of this function, its state in the hashtable
     $sites (a handler that assigns a variable changes only its own copy of it). Its variables have
@@ -274,6 +276,65 @@ function Start-PSGPOSitesWindow {
         @{ Node = $node; Place = $place; Kind = $kind; Item = $item; Rows = $rows; Transport = $transport; Server = $server }
     }
 
+    # What Replicate Now does where a menu is opened: its Header; Destination, the domain controllers
+    # that take the changes; Source, those they are taken from (none: the partners of each one).
+    # $null where there is nothing to replicate.
+    function Get-SiteReplicationTarget {
+        param([hashtable]$Target)
+        $servers = @($sites.Topology.Servers | Where-Object IsDomainController)
+        $kind = $Target.Kind
+        # A click beside the rows: on what the list shows.
+        if (-not $kind -and -not $Target.Rows.Count) { $kind = $Target.Place }
+        switch ($kind) {
+            'Connection' {
+                $parent = [GPOToolsDirectory]::GetParentDistinguishedName($Target.Item.DistinguishedName)
+                $to = @($servers | Where-Object NtdsSettingsDistinguishedName -EQ $parent)
+                $from = @($servers | Where-Object NtdsSettingsDistinguishedName -EQ $Target.Item.FromServerDistinguishedName)
+                if ($to.Count -and $from.Count) { return @{ Header = Get-PSGPOText 'Replicate Now'; Title = Get-PSGPOText '{0} replicates from {1}' $to[0].Name $from[0].Name; Destination = $to; Source = $from } }
+            }
+            { $_ -in 'Server', 'NtdsSettings' } {
+                $item = if ($Target.Item) { $Target.Item } else { $Target.Server }
+                $to = @($servers | Where-Object { $item -and $_.DistinguishedName -eq $item.DistinguishedName })
+                if ($to.Count -and $servers.Count -gt 1) { return @{ Header = Get-PSGPOText 'Replicate Now from All Its Partners'; Title = Get-PSGPOText '{0} replicates from all its partners' $to[0].Name; Destination = $to; Source = @() } }
+            }
+            { $_ -in 'Site', 'Servers' } {
+                $site = if ($Target.Item -is [GPOToolsReplicationSite]) { $Target.Item } elseif ($Target.Node -is [AvaloniaTreeNode]) { $Target.Node.Tag.Site }
+                $to = @($servers | Where-Object { $site -and $_.Site -eq $site.Name })
+                if ($to.Count -and $servers.Count -gt 1) { return @{ Header = Get-PSGPOText 'Replicate Now All the Domain Controllers of the Site'; Title = Get-PSGPOText 'The domain controllers of {0} replicate from all their partners' $site.Name; Destination = $to; Source = @() } }
+            }
+            { $_ -in 'Root', 'Sites' } {
+                if ($servers.Count -gt 1) { return @{ Header = Get-PSGPOText 'Replicate Now All the Domain Controllers'; Title = Get-PSGPOText 'Every domain controller of the forest replicates from all its partners'; Destination = $servers; Source = @() } }
+            }
+        }
+        $null
+    }
+
+    # Replicate Now: what to ask worked out from the topology, then the window that asks for it.
+    function Open-SiteReplication {
+        param([hashtable]$Replication)
+        if (-not $Replication) { return }
+        if ($sites.ActionWindow -and $sites.ActionWindow.IsVisible) { $sites.ActionWindow.Activate(); return }
+        Show-SiteStatus -Text ''
+        try { $request = [GPOToolsReplicationRequest[]]@(Get-PSGPOReplicationRequest -Directory $sites.Directory -Destination $Replication.Destination -Source $Replication.Source) }
+        catch {
+            Write-PSGPOLogEntry -Level Error -Source 'Sites' -Message 'What to replicate cannot be worked out.' -ErrorRecord $_
+            Show-SiteStatus -Text $_.Exception.GetBaseException().Message -Problem
+            return
+        }
+        if (-not $request.Count) { Show-SiteStatus -Text (Get-PSGPOText 'There is nothing to replicate: no other domain controller has the same naming contexts.') -Problem; return }
+        # The add-ons of the window may refuse it (BeforeChange): asked here, before those of the worker.
+        try { $sites.Directory.AssertWritable() } catch { Show-SiteStatus -Text $_.Exception.GetBaseException().Message -Problem; return }
+        $window = New-PSGPOReplicationWindow -Directory $sites.Directory -Request $request -Title $Replication.Title -OnDone {
+            param($Result)
+            # The configuration may have been replicated: the sites read again.
+            Update-SiteAfterChange -Key $(if ($sites.Node) { $sites.Node.Tag.Key }) -Text (Get-PSGPOReplicationSummary -Result $Result)
+            if (@($Result | Where-Object Status -EQ 'Failed').Count -or -not @($Result | Where-Object Status -EQ 'Success').Count) { Show-SiteStatus -Text (Get-PSGPOReplicationSummary -Result $Result) -Problem }
+        }
+        $sites.ActionWindow = $window
+        $window.add_Closed({ param($closed) if ([object]::ReferenceEquals($sites.ActionWindow, $closed)) { $sites.ActionWindow = $null } })
+        $window.Show($siteWindow)
+    }
+
     # The items of a menu for where it is opened: the new objects where they go, what can be done
     # to the object clicked; $false when it has nothing to show.
     function Update-SiteMenu {
@@ -286,6 +347,10 @@ function Start-PSGPOSitesWindow {
         $siteUi["$($Prefix)NewSiteLinkMenuItem"].IsVisible = $writable -and $one -and [bool]$target.Transport
         $siteUi["$($Prefix)NewSiteLinkBridgeMenuItem"].IsVisible = $writable -and $one -and [bool]$target.Transport
         $siteUi["$($Prefix)NewConnectionMenuItem"].IsVisible = $writable -and $one -and [bool]$target.Server
+        # Replicate Now: a connection, a domain controller from all its partners, those of a site, all.
+        $replicated = if ($one) { Get-SiteReplicationTarget -Target $target }
+        $siteUi["$($Prefix)ReplicateMenuItem"].IsVisible = $writable -and [bool]$replicated
+        if ($replicated) { $siteUi["$($Prefix)ReplicateMenuItem"].Header = $replicated.Header }
         $siteUi["$($Prefix)MoveMenuItem"].IsVisible = $writable -and $target.Kind -eq 'Server'
         $siteUi["$($Prefix)RenameMenuItem"].IsVisible = $writable -and $target.Kind -in 'Site', 'SiteLink', 'SiteLinkBridge', 'Connection'
         $siteUi["$($Prefix)DeleteMenuItem"].IsVisible = $writable -and $target.Kind -in 'Site', 'Subnet', 'SiteLink', 'SiteLinkBridge', 'Connection'
@@ -396,6 +461,7 @@ function Start-PSGPOSitesWindow {
             'NewSiteLink' { Open-SiteObjectWindow -Kind SiteLink -Context $target.Transport.Name }
             'NewSiteLinkBridge' { Open-SiteObjectWindow -Kind SiteLinkBridge -Context $target.Transport.Name }
             'NewConnection' { Open-SiteObjectWindow -Kind Connection -Context $target.Server }
+            'Replicate' { Open-SiteReplication -Replication (Get-SiteReplicationTarget -Target $target) }
             'Move' { Open-SiteObjectWindow -Kind MoveServer -Item $target.Item }
             'Rename' { Show-SiteRename -Kind $target.Kind -Item $target.Item }
             'Delete' { Show-SiteDelete -Kind $target.Kind -Item $target.Item }
@@ -416,7 +482,7 @@ function Start-PSGPOSitesWindow {
     foreach ($prefix in 'tree', 'row') {
         $siteUi["$($prefix)ContextMenu"].Tag = $prefix
         $siteUi["$($prefix)ContextMenu"].add_Opening({ param($menu, $e) if (-not (Update-SiteMenu -Prefix $menu.Tag)) { $e.Cancel = $true } })
-        foreach ($action in 'NewSite', 'NewSubnet', 'NewSiteLink', 'NewSiteLinkBridge', 'NewConnection', 'Move', 'Rename', 'Delete', 'Properties') {
+        foreach ($action in 'NewSite', 'NewSubnet', 'NewSiteLink', 'NewSiteLinkBridge', 'NewConnection', 'Replicate', 'Move', 'Rename', 'Delete', 'Properties') {
             $item = $siteUi["$prefix$($action)MenuItem"]
             $item.Tag = @{ Prefix = $prefix; Action = $action }
             $item.Add_Click({ param($control) Invoke-SiteMenu -Prefix $control.Tag.Prefix -Action $control.Tag.Action })

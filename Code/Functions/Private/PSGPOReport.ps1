@@ -19,7 +19,8 @@ function Get-PSGPOReportData {
 
     $problems = [System.Collections.Generic.List[string]]::new()
     $files = $Directory.ReadGpoFolder($Gpo)
-    $settings = Get-PSGPOFolderSetting -Files $files -MachineExtensionNames $Gpo.MachineExtensionNames -UserExtensionNames $Gpo.UserExtensionNames
+    $settings = Get-PSGPOFolderSetting -Files $files -MachineExtensionNames $Gpo.MachineExtensionNames -UserExtensionNames $Gpo.UserExtensionNames `
+        -AccountName (Get-PSGPOAccountName -Directory $Directory -Files $files)
     # Its comment (GPO.cmt), from the files read already.
     $commentFile = @($files.Keys | Where-Object { $_ -ieq 'GPO.cmt' })[0]
     $comment = if ($commentFile) { ConvertFrom-PSGPOCommentByte -Bytes ([byte[]]$files[$commentFile]) } else { '' }

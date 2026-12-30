@@ -474,12 +474,12 @@ InModuleScope -ModuleName HGPM {
             $Directory.FindGpo('U - Lyon - Printers') | Should -Not -BeNullOrEmpty -Because '-WhatIf deletes nothing'
 
             $Removed = Remove-PSGPO -Name 'U - Lyon - Printers' -Directory $Directory -BackupPath $Root -Confirm:$false
-            $Removed.Links | Should -Be @($Users.DistinguishedName)
+            $Removed.Links | Should -Be @($Users.DistinguishedName, 'CN=Lyon-Site,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com') -Because 'its link to a site goes with it'
             $Directory.FindGpo('U - Lyon - Printers') | Should -BeNullOrEmpty
             $Deleted = @(Get-PSGPOBackup -Path $Root -Deleted -Directory $Directory)
             $Deleted.Count | Should -Be 1
             $Deleted[0].Id | Should -Be $Gpo.Id
-            $Deleted[0].Comment | Should -BeLike 'GPO deleted on * by CORP\bob.'
+            $Deleted[0].Comment | Should -BeLike 'GPO deleted on * by CORP\bob. It was linked to the sites Lyon-Site: *'
             $Deleted[0].Path | Should -Be $Removed.Backup
 
             $Restored = $Deleted[0] | Restore-PSGPO -Directory $Directory -RestoreLink -Confirm:$false

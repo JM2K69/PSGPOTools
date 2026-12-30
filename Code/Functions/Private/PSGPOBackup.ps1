@@ -157,15 +157,18 @@ function Get-PSGPOFileHash {
 
 # What a backup keeps of a GPO besides its files. -Permission: its owner and its permissions too,
 # as the Delegation tab lists them (Sid, Name, Permission, Inherited, Denied), $null when they
-# cannot be read.
+# cannot be read. -Link: its links in the domain (Som, Link) as read just now, else those of the
+# directory in memory.
 function Get-PSGPOBackupProperty {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsGpo]$Gpo,
-        [switch]$Permission
+        [switch]$Permission,
+        [AllowNull()] [AllowEmptyCollection()] [object[]]$Link
     )
 
+    if ($null -eq $Link) { $Link = @($Directory.GetLinksOf($Gpo)) }
     # Not "if (...) { @(...) }": the output of if unrolls an empty list into $null.
     $filtering = $null
     if ($null -ne $Gpo.SecurityFiltering) { $filtering = [string[]]@($Gpo.SecurityFiltering) }
@@ -186,7 +189,7 @@ function Get-PSGPOBackupProperty {
             $filter = $Directory.GetWmiFilter($Gpo)
             if ($filter) { [ordered]@{ Id = $filter.Id.ToString(); Name = $filter.Name; Queries = $filter.GetQueryText() } }
             elseif ($null -ne $Gpo.WmiFilterId) { [ordered]@{ Id = $Gpo.WmiFilterId.ToString(); Name = $null; Queries = $null } })
-        Links = @(foreach ($pair in @($Directory.GetLinksOf($Gpo) | Sort-Object { $_.Som.DistinguishedName })) {
+        Links = @(foreach ($pair in @($Link | Sort-Object { $_.Som.DistinguishedName })) {
                 [ordered]@{ Container = $pair.Som.DistinguishedName; Enabled = $pair.Link.Enabled; Enforced = $pair.Link.Enforced; Order = $pair.Link.Order }
             })
     }
@@ -306,7 +309,7 @@ function ConvertTo-PSGPOBackupEntry {
 
 # Writes a backup of the GPO in $Path, unless the last one is the same (Result 'Unchanged'), with
 # a comment and labels. When the GPO did not change, the last backup is the GPO as it is: it gets
-# the labels, not the comment (Set-PSGPOBackup changes it).
+# the labels, not the comment (Set-PSGPOBackup changes it). -Link: see Get-PSGPOBackupProperty.
 function Save-PSGPOBackup {
     [CmdletBinding()]
     param(
@@ -315,7 +318,8 @@ function Save-PSGPOBackup {
         [Parameter(Mandatory)] [string]$Path,
         [string]$Comment,
         [string[]]$Label,
-        [switch]$Force
+        [switch]$Force,
+        [AllowNull()] [AllowEmptyCollection()] [object[]]$Link
     )
 
     $Comment = "$Comment".Trim()
@@ -324,7 +328,7 @@ function Save-PSGPOBackup {
     # The GPO as it is now: it may have changed since the directory was read.
     $Directory.RefreshGpo($Gpo)
     $files = $Directory.ReadGpoFolder($Gpo)
-    $properties = Get-PSGPOBackupProperty -Directory $Directory -Gpo $Gpo -Permission
+    $properties = Get-PSGPOBackupProperty -Directory $Directory -Gpo $Gpo -Permission -Link $Link
     $fileList = @(foreach ($name in $files.Keys) {
             [ordered]@{ Path = $name; Size = $files[$name].Length; Sha256 = Get-PSGPOFileHash -Bytes $files[$name] }
         })
@@ -459,7 +463,9 @@ function Get-PSGPOFolderSetting {
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [System.Collections.IDictionary]$Files,
         [AllowEmptyString()] [AllowNull()] [string]$MachineExtensionNames,
-        [AllowEmptyString()] [AllowNull()] [string]$UserExtensionNames
+        [AllowEmptyString()] [AllowNull()] [string]$UserExtensionNames,
+        # The names of the accounts of the domain, by SID (Get-PSGPOAccountName), to show the settings.
+        [AllowNull()] [System.Collections.IDictionary]$AccountName
     )
 
     $known = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -473,7 +479,7 @@ function Get-PSGPOFolderSetting {
             $template = [GPOToolsDirectory]::SecurityTemplatePath
             [void]$known.Add($template)
             if ($Files.Contains($template)) {
-                foreach ($row in @(Get-PSGPOConfiguredSecuritySetting -Template ([GPOToolsSecurityTemplate]::Parse([byte[]]$Files[$template])))) { $rows.Add($row.psobject.BaseObject) }
+                foreach ($row in @(Get-PSGPOConfiguredSecuritySetting -Template ([GPOToolsSecurityTemplate]::Parse([byte[]]$Files[$template])) -AccountName $AccountName)) { $rows.Add($row.psobject.BaseObject) }
             }
             # The advanced audit policy (GPMC writes the folders in lower case: Machine\microsoft\windows nt).
             $audit = @($Files.Keys | Where-Object { $_ -ieq [GPOToolsDirectory]::AuditPolicyPath }) | Select-Object -First 1
@@ -564,7 +570,9 @@ function Get-PSGPOSettingReport {
         New-ReportRow 'GPO' 'Client-side extensions' $group.Group[0].Name "$scopes, not interpreted by HGPM" '' $group.Name
     }
 
-    $settings = Get-PSGPOFolderSetting -Files $Files -MachineExtensionNames $Property.MachineExtensionNames -UserExtensionNames $Property.UserExtensionNames
+    # No name of the domain: compared by SID, a group renamed is the same; and Domain Admins of another
+    # domain are not those of this one.
+    $settings = Get-PSGPOFolderSetting -Files $Files -MachineExtensionNames $Property.MachineExtensionNames -UserExtensionNames $Property.UserExtensionNames -AccountName @{}
     foreach ($scope in 'Machine', 'User') {
         $label = if ($scope -eq 'Machine') { 'Computer' } else { 'User' }
         foreach ($row in $settings.$scope) {
@@ -794,7 +802,10 @@ function Remove-PSGPOWithBackup {
         [switch]$NoBackup
     )
 
-    $links = @($Directory.GetLinksOf($Gpo) | ForEach-Object { $_.Som.DistinguishedName })
+    # As the domain has them now: the backup keeps those of the domain, to link the GPO again when it
+    # is created again.
+    $pairs = @($Directory.FindLinksOf($Gpo))
+    $links = @($pairs | ForEach-Object { $_.Som })
     $backup = $null
     if (-not $NoBackup -and -not (Test-PSGPOBackupAllowed -Directory $Directory)) {
         Write-Warning "The backups of $($Directory.DomainName) are for Tier 0: '$($Gpo.DisplayName)' is not backed up before it is deleted."
@@ -802,19 +813,24 @@ function Remove-PSGPOWithBackup {
     }
     if (-not $NoBackup) {
         New-PSGPOFolder -Path $Path
-        $backup = Save-PSGPOBackup -Directory $Directory -Gpo $Gpo -Path $Path
+        $backup = Save-PSGPOBackup -Directory $Directory -Gpo $Gpo -Path $Path -Link @($pairs | Where-Object { $_.Som.Kind -ne [GPOToolsSomKind]::Site })
     }
-    $Directory.RemoveGpo($Gpo)
+    $left = @($Directory.RemoveGpo($Gpo))
+    $isSite = { $_.Kind -eq [GPOToolsSomKind]::Site }
+    $sites = @($links | Where-Object $isSite | Where-Object { $_.Name -notin $left })
     if ($backup) {
         $by = if ($Directory.Account) { $Directory.Account } else { [Environment]::UserName }
         $text = "GPO deleted on $([datetime]::Now.ToString('g')) by $by."
+        if ($sites.Count) { $text += " It was linked to the sites $($sites.Name -join ', '): these links are not created again with it." }
         $backup = Save-PSGPOBackupNote -Backup $backup -Comment ((@($backup.Comment, $text) | Where-Object { $_ }) -join [Environment]::NewLine) -Label $backup.Labels -Account $Directory.Account
     }
     [pscustomobject]@{
         PSTypeName = 'PSGPOTools.RemovedGpo'
         DisplayName = $Gpo.DisplayName
         Id = $Gpo.Id
-        Links = $links
+        Links = @(@($links | Where-Object { -not (& $isSite) }) + $sites | ForEach-Object { $_.DistinguishedName })
+        # The sites whose link the account cannot delete.
+        SitesLeft = $left
         Backup = if ($backup) { $backup.Path }
     }
 }

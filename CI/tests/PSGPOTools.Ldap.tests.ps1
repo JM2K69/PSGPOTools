@@ -654,6 +654,12 @@ InModuleScope -ModuleName HGPM {
             # Its folder read first (gPCFileSysPath, not redirected), then the GPO still there.
             Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = $Gpo.DistinguishedName; Attributes = @{} } }
             { Remove-PSGPODomainGpo -Directory $Directory -Gpo $Gpo } | Should -Throw -ExpectedMessage "*'X' is still in the domain after its deletion*"
+            Mock Invoke-PSGPOSambaTool { throw 'samba-tool gpo del failed (255): its folder.' }
+            { Remove-PSGPODomainGpo -Directory $Directory -Gpo $Gpo } | Should -Throw -ExpectedMessage '*failed (255): its folder.' -Because 'the GPO is still there'
+            # Its container gone, not its folder: the GPO is deleted, its links to the sites go too.
+            Mock Invoke-PSGPOLdapSearch { }
+            Remove-PSGPODomainGpo -Directory $Directory -Gpo $Gpo -WarningVariable Warnings 3>$null
+            "$Warnings" | Should -BeLike "The GPO 'X' is deleted, but its folder * may remain: samba-tool gpo del failed (255): its folder."
         }
     }
 

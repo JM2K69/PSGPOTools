@@ -77,11 +77,16 @@ function Import-PSGPO {
     if (-not $gpo -and -not $CreateIfNeeded) { throw "No GPO named '$TargetName' in $($Directory.DomainName): give -CreateIfNeeded to create it." }
     $what = "import the settings of '$($source.DisplayName)' ($($source.Kind) backup of $(if ($source.BackedUp) { $source.BackedUp.ToLocalTime().ToString('g') }))$(if ($MigrationTable) { " with the migration table $MigrationTable" })"
     if (-not $PSCmdlet.ShouldProcess("GPO '$TargetName' of $($Directory.DomainName)", $what)) { return }
-    if (-not $gpo) { $gpo = $Directory.NewGpo($TargetName) }
+    if (-not $gpo) {
+        # A destination of the table that cannot be found stops the import: before a GPO is created.
+        $null = Get-PSGPOImportPlan -Directory $Directory -Source $source -MigrationTable $MigrationTable -Exclusive:$Exclusive
+        $gpo = $Directory.NewGpo($TargetName)
+    }
     $import = @{ Directory = $Directory; Source = $source; Gpo = $gpo; Exclusive = $Exclusive; NoBackup = $NoBackup }
     if ($MigrationTable) { $import.MigrationTable = $MigrationTable }
     if ($BackupPath) { $import.BackupPath = $BackupPath }
     $result = Invoke-PSGPOImport @import
+    Write-PSGPOForeignAccountWarning -Result $result -Directory $Directory -MigrationTable $import.MigrationTable
     foreach ($item in @($result.Migration | Where-Object Mode -EQ 'None')) {
         if (@($item.Files | Where-Object { $_ -notmatch '\.inf$|\\Preferences\\' }).Count) { Write-Warning "'$($item.Source)' is kept where only a list or a member can lose it: $(@($item.Files) -join ', ')." }
     }

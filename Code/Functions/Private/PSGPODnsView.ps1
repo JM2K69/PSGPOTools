@@ -53,6 +53,7 @@ function Get-PSGPODnsZoneTypeText {
     [OutputType([string])]
     param([Parameter(Mandatory)] [GPOToolsDnsZone]$Zone)
 
+    if (-not $Zone.IsDsIntegrated) { return (Get-PSGPOText $(switch ($Zone.ZoneType) { 'Primary' { 'Primary' } 'Secondary' { 'Secondary' } 'Stub' { 'Stub' } 'Forwarder' { 'Conditional Forwarder' } default { 'Cache' } })) }
     Get-PSGPOText $(switch ($Zone.ZoneType) {
             'Primary' { 'Active Directory-Integrated Primary' }
             'Stub' { 'Active Directory-Integrated Stub' }
@@ -75,6 +76,17 @@ function Get-PSGPODnsPartitionText {
         })
 }
 
+# Where a zone is: to which servers it is replicated, or the server and the file that have it.
+function Get-PSGPODnsPlaceText {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [GPOToolsDnsZone]$Zone)
+
+    if ($Zone.IsDsIntegrated) { return (Get-PSGPODnsPartitionText -Partition $Zone.Partition) }
+    if ($Zone.ZoneFile) { return (Get-PSGPOText 'File {0} of {1}, not replicated' $Zone.ZoneFile $Zone.DnsServer) }
+    Get-PSGPOText 'On {0} only, not replicated' $Zone.DnsServer
+}
+
 # The dynamic updates of a zone, as its properties name them.
 function Get-PSGPODnsUpdateText {
     [CmdletBinding()]
@@ -92,10 +104,21 @@ function Get-PSGPODnsZoneSummary {
 
     @(
         Get-PSGPODnsZoneTypeText -Zone $Zone
-        Get-PSGPODnsPartitionText -Partition $Zone.Partition
+        Get-PSGPODnsPlaceText -Zone $Zone
         Get-PSGPOText 'Dynamic updates: {0}' (Get-PSGPODnsUpdateText -DynamicUpdate $Zone.DynamicUpdate)
         $(if ($Zone.AgingEnabled) { Get-PSGPOText 'Aging: no-refresh {0} h, refresh {1} h' $Zone.NoRefreshInterval $Zone.RefreshInterval } else { Get-PSGPOText 'Aging: off' })
     ) -join ' - '
+}
+
+# The name of a zone; with its place when another one of $Among has the same name (two partitions, or
+# Active Directory and a file).
+function Get-PSGPODnsZoneLabel {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [AllowEmptyCollection()] [GPOToolsDnsZone[]]$Among = @())
+
+    if (@($Among | Where-Object Name -EQ $Zone.Name).Count -lt 2) { return $Zone.Name }
+    "$($Zone.Name) ($(switch ($Zone.Partition) { 'Domain' { 'DomainDnsZones' } 'Forest' { 'ForestDnsZones' } 'Legacy' { 'System' } default { $Zone.ZoneFile } }))"
 }
 
 # The tree of the DNS of a domain: the domain, its forward and reverse lookup zones (each node its
@@ -112,7 +135,7 @@ function New-PSGPODnsTree {
         $node = [AvaloniaTreeNode]@{ Header = Get-PSGPOText $group[1]; IsExpanded = $true; Parent = $root; Tag = @{ Kind = 'Group'; Group = $group[0]; Zones = $zones } }
         Set-PSGPOTreeNodeIcon -Node $node -Name 'folder'
         foreach ($each in $zones) {
-            $child = [AvaloniaTreeNode]@{ Header = $each.Name; Parent = $node; ToolTip = Get-PSGPODnsZoneSummary -Zone $each; Tag = @{ Kind = 'Zone'; Zone = $each; Folder = '' } }
+            $child = [AvaloniaTreeNode]@{ Header = Get-PSGPODnsZoneLabel -Zone $each -Among $zones; Parent = $node; ToolTip = Get-PSGPODnsZoneSummary -Zone $each; Tag = @{ Kind = 'Zone'; Zone = $each; Folder = '' } }
             Set-PSGPOTreeNodeIcon -Node $child -Name 'globe'
             $node.Children.Add($child)
         }
@@ -151,7 +174,7 @@ function Get-PSGPODnsRow {
     switch ($Tag.Kind) {
         { $_ -in 'Root', 'Group' } {
             foreach ($zone in @($Tag.Zones)) {
-                [AvaloniaDnsRow]@{ IconData = Get-PSGPOIconData -Name 'globe'; IconBrush = $script:PSGPOIconBrush['globe']; Name = $zone.Name; Type = Get-PSGPODnsZoneTypeText -Zone $zone; Data = Get-PSGPODnsPartitionText -Partition $zone.Partition; Kind = 'Zone'; Item = $zone }
+                [AvaloniaDnsRow]@{ IconData = Get-PSGPOIconData -Name 'globe'; IconBrush = $script:PSGPOIconBrush['globe']; Name = $zone.Name; Type = Get-PSGPODnsZoneTypeText -Zone $zone; Data = Get-PSGPODnsPlaceText -Zone $zone; Kind = 'Zone'; Item = $zone }
             }
         }
         default {

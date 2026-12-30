@@ -231,6 +231,8 @@ function Read-PSGPOLdapDnsZone {
         $zones = foreach ($partition in $partitions.Keys) {
             foreach ($entry in @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $partitions[$partition] -Scope Subtree -Filter '(objectClass=dnsZone)' -Attribute 'name', 'dNSProperty', 'whenCreated' -BinaryAttribute 'dNSProperty' -AllowMissing)) {
                 $name = Get-PSGPOLdapValue -Entry $entry -Name 'name'
+                # A zone being moved, or a deleted one, under the name a move gives it.
+                if ($name -like '..InProgress-*' -or $name -like '..Deleted-*') { continue }
                 $zone = [GPOToolsDnsZone]@{ Name = $name; DistinguishedName = $entry.DistinguishedName; Partition = $partition; Kind = Get-PSGPODnsZoneKind -Name $name }
                 $created = Get-PSGPOLdapValue -Entry $entry -Name 'whenCreated'
                 if ($created) { $zone.WhenCreated = ConvertFrom-PSGPOGeneralizedTime -Value $created }

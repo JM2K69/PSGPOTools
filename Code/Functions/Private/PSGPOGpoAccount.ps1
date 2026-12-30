@@ -9,24 +9,26 @@ $script:PSGPOGpoAccounts = @{}
 # What a domain is, by DNS name: it does not change.
 $script:PSGPOGpoDomainIdentities = @{}
 
-# The NetBIOS name of a domain (CONTOSO), from its crossRef; $null when it is not found.
+# The NetBIOS name of a domain (CONTOSO), from its crossRef; $null when it is not found. -Connection:
+# the one open on the domain controller, with its account and its port, else one of the session.
 function Get-PSGPONetBiosName {
     [CmdletBinding()]
     [OutputType([string])]
     param(
         [Parameter(Mandatory)] [string]$Server,
         [Parameter(Mandatory)] [string]$DistinguishedName,
-        [AllowEmptyString()] [string]$Configuration
+        [AllowEmptyString()] [string]$Configuration,
+        $Connection
     )
 
     if (-not $Configuration) { return }
-    $connection = New-PSGPOLdapConnection -Server $Server
+    $opened = if (-not $Connection) { New-PSGPOLdapConnection -Server $Server }
     try {
-        $entry = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Partitions,$Configuration" -Scope OneLevel `
+        $entry = @(Invoke-PSGPOLdapSearch -Connection $(if ($opened) { $opened } else { $Connection }) -SearchBase "CN=Partitions,$Configuration" -Scope OneLevel `
                 -Filter "(&(objectClass=crossRef)(nCName=$(ConvertTo-PSGPOLdapFilterValue $DistinguishedName)))" -Attribute 'nETBIOSName')[0]
         if ($entry) { Get-PSGPOLdapValue $entry 'nETBIOSName' }
     } finally {
-        $connection.Dispose()
+        if ($opened) { $opened.Dispose() }
     }
 }
 
@@ -48,11 +50,12 @@ function Get-PSGPOGpoDomainIdentity {
         $domain = @(Invoke-PSGPOLdapBinarySearch -Connection $connection -SearchBase $Directory.Domain.DistinguishedName -Scope Base -Attribute 'objectSid', 'objectGUID')[0]
         if ($domain.Values['objectSid']) { $identity.Sid = ConvertFrom-PSGPOBinarySid -Bytes ([byte[]]$domain.Values['objectSid'][0]) }
         if ($domain.Values['objectGUID']) { $identity.ObjectGuid = [guid]::new([byte[]]$domain.Values['objectGUID'][0]) }
+        $name = Get-PSGPONetBiosName -Server $Directory.Server -DistinguishedName $Directory.Domain.DistinguishedName -Connection $connection `
+            -Configuration (Get-PSGPOLdapValue $root 'configurationNamingContext')
+        if ($name) { $identity.NetBiosName = $name }
     } finally {
         $connection.Dispose()
     }
-    $name = Get-PSGPONetBiosName -Server $Directory.Server -DistinguishedName $Directory.Domain.DistinguishedName -Configuration (Get-PSGPOLdapValue $root 'configurationNamingContext')
-    if ($name) { $identity.NetBiosName = $name }
     $script:PSGPOGpoDomainIdentities[$key] = $identity
     $identity
 }

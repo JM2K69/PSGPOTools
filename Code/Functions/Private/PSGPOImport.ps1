@@ -354,12 +354,27 @@ function Save-PSGPOMigrationTable {
 
 # --- Migration -----------------------------------------------------------------------------------
 
+# Refuses the destination of a table made from a model, whose values were not written: %domaindns%.
+# A path keeps the variables Windows replaces in a server name (\\%USERDNSDOMAIN%\share), and those
+# of its folders.
+function Assert-PSGPOMigrationDestination {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [string]$Destination)
+
+    $text = if ($Destination -match '^\\\\([^\\]*)') { $Matches[1] } else { $Destination }
+    foreach ($match in [regex]::Matches($text, '%([^%\s]+)%')) {
+        if ($Destination.StartsWith('\\') -and $match.Groups[1].Value -in 'USERDNSDOMAIN', 'USERDOMAIN', 'LOGONSERVER', 'LogonDomain', 'DomainName', 'COMPUTERNAME', 'CLIENTNAME', 'USERNAME') { continue }
+        throw "the destination '$Destination' still has $($match.Value) in it: the migration table is a model, use the one made for this domain."
+    }
+}
+
 # A destination of a migration table, as an account of the domain of the import: its Name and Sid.
 # A name of another domain is refused: the console resolves the destinations in its domain.
 function Resolve-PSGPOMigrationDestination {
     [CmdletBinding()]
     param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory, [Parameter(Mandatory)] [string]$Name)
 
+    Assert-PSGPOMigrationDestination -Destination $Name
     $account = $Name
     $domain = $null
     if ($Name -match '^([^\\]+)\\(.+)$') { $domain = $Matches[1]; $account = $Matches[2] }
@@ -401,6 +416,7 @@ function Resolve-PSGPOMigrationPlan {
                 $relative = if ($item.Name) { ($item.Name -split '\\')[-1] } else { ($entry.Source -split '@')[0] -replace '^.*\\', '' }
                 $destination = Resolve-PSGPOMigrationDestination -Directory $Directory -Name $relative
             } elseif ($mode -eq 'Explicit' -and $item.Type -eq 'UNCPath') {
+                Assert-PSGPOMigrationDestination -Destination $entry.Destination
                 # The part of the path the entry names, replaced; the rest kept.
                 $unc = $entry.Destination.TrimEnd('\') + $item.Source.Substring($entry.Source.TrimEnd('\').Length)
                 $destination = [pscustomobject]@{ Name = $unc; Sid = $null; QualifiedName = $unc }
@@ -550,6 +566,55 @@ function Select-PSGPOImportSource {
     @($sources | Sort-Object BackedUp -Descending)[0]
 }
 
+# What an import of a backup does, before it is done: its Files, the Plan of its accounts and paths
+# (Resolve-PSGPOMigrationPlan), and those of its accounts kept as they are that are not of the domain
+# of the import (Foreign, as the backup names them): without a migration table, or one that does not
+# name them, the settings name accounts the computers do not find.
+function Get-PSGPOImportPlan {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [Parameter(Mandatory)] $Source,
+        [string]$MigrationTable,
+        [switch]$Exclusive
+    )
+
+    $files = Read-PSGPOImportFile -Source $Source
+    $references = @(Get-PSGPOMigrationReference -Files $files -SecurityGroups $Source.SecurityGroups)
+    $table = if ($MigrationTable) { @(Read-PSGPOMigrationTable -Path $MigrationTable) } else { @() }
+    $plan = @(Resolve-PSGPOMigrationPlan -Reference $references -Table $table -Directory $Directory -Exclusive:$Exclusive)
+    $kept = @($plan | Where-Object { $_.Mode -eq 'NotInTable' -and $_.Sid -match '^S-1-5-21-' })
+    $names = if ($kept.Count) { Get-PSGPOAccountName -Directory $Directory -Text @($kept.Sid) }
+    # Those the settings write by name (MODEL\svc-backup): of the domain of the backup, another one.
+    $byName = @(if ($Directory -is [GPOToolsLdapDirectory]) {
+            $there = @(@($Source.Domain) + @($Source.SecurityGroups | ForEach-Object { $_.NetBIOSDomain; $_.DnsDomain }) | Where-Object { $_ -and $_ -notin $Directory.DomainName, 'BUILTIN', 'NT AUTHORITY' } | Select-Object -Unique)
+            $written = @($plan | Where-Object { $_.Mode -eq 'NotInTable' -and -not $_.Sid -and $_.Type -ne 'UNCPath' -and $_.Name -match '^([^\\]+)\\' -and $Matches[1] -in $there })
+            $netBios = if ($written.Count) { (Get-PSGPOGpoDomainIdentity -Directory $Directory).NetBiosName }
+            $written | Where-Object { ($_.Name -split '\\')[0] -ne $netBios }
+        })
+    [pscustomobject]@{
+        Files = $files
+        Plan = $plan
+        # $null names: not known (a directory in memory, a domain controller that does not answer).
+        Foreign = [string[]]@(@(if ($null -ne $names) { $kept | Where-Object { -not $names[$_.Sid] } }) + $byName | ForEach-Object { $_.Source })
+    }
+}
+
+# What a command says of the accounts of another domain an import kept (Foreign).
+function Write-PSGPOForeignAccountWarning {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] $Result,
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [string]$MigrationTable
+    )
+
+    $foreign = @($Result.Foreign)
+    if (-not $foreign.Count) { return }
+    $why = if ($MigrationTable) { 'the migration table does not name them' } else { 'give a migration table to replace them' }
+    Write-Warning "The settings imported into '$($Result.Gpo.DisplayName)' name accounts $($Directory.DomainName) does not have, kept as they are ($why): $($foreign -join ', ')."
+}
+
 # Imports the settings of a backup into a GPO, as GPMC "Import Settings": the GPO backed up first
 # (unless -NoBackup), its files replaced by those of the backup with the migration table applied,
 # its version increased; its links, permissions, status and WMI filter do not change, nor its comment when
@@ -567,10 +632,9 @@ function Invoke-PSGPOImport {
         [switch]$NoBackup
     )
 
-    $files = Read-PSGPOImportFile -Source $Source
-    $references = @(Get-PSGPOMigrationReference -Files $files -SecurityGroups $Source.SecurityGroups)
-    $table = if ($MigrationTable) { @(Read-PSGPOMigrationTable -Path $MigrationTable) } else { @() }
-    $plan = @(Resolve-PSGPOMigrationPlan -Reference $references -Table $table -Directory $Directory -Exclusive:$Exclusive)
+    $import = Get-PSGPOImportPlan -Directory $Directory -Source $Source -MigrationTable $MigrationTable -Exclusive:$Exclusive
+    $files = $import.Files
+    $plan = $import.Plan
     $migrated = Convert-PSGPOMigratedFile -Files $files -Plan $plan
     # The comment of the GPO is not one of its settings: a backup without a comment does not empty it.
     if (-not $migrated.Contains('GPO.cmt')) {
@@ -607,6 +671,9 @@ function Invoke-PSGPOImport {
         Source = $Source
         BackupBefore = $before
         Migration = $plan
+        # The accounts kept as they are that the domain does not have: the settings that name them do
+        # nothing there.
+        Foreign = $import.Foreign
         Version = $Gpo.Version
     }
 }

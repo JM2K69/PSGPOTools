@@ -69,14 +69,15 @@ function Remove-PSGPORestrictedGroup {
     }
 }
 
-# A group or an account as the editor shows it: its name, a well-known SID by its name.
+# A group or an account as the editor shows it: its name, a well-known SID by its name; with the
+# names of the accounts of the domain (Get-PSGPOAccountName), those too.
 function Format-PSGPORestrictedAccount {
     [CmdletBinding()]
     [OutputType([string])]
-    param([AllowEmptyString()] [string]$Account)
+    param([AllowEmptyString()] [string]$Account, [AllowNull()] [System.Collections.IDictionary]$AccountName)
 
-    $name = [GPOToolsSecuritySetting]::FormatAccount($Account)
-    if ($Account.StartsWith('*') -and $name -ne $Account.Substring(1)) { "$name ($Account)" } else { $name }
+    $name = [GPOToolsSecuritySetting]::FormatAccount($Account, $AccountName)
+    if ($Account.StartsWith('*') -and -not $name.Contains($Account.Substring(1))) { "$name ($Account)" } else { $name }
 }
 
 # The restricted groups as the Settings tab of GPMC lists them: the group, its members, and the
@@ -84,16 +85,19 @@ function Format-PSGPORestrictedAccount {
 function Get-PSGPOConfiguredRestrictedGroup {
     [CmdletBinding()]
     [OutputType([AvaloniaSettingRow])]
-    param([Parameter(Mandatory)] [GPOToolsSecurityTemplate]$Template)
+    param(
+        [Parameter(Mandatory)] [GPOToolsSecurityTemplate]$Template,
+        [AllowNull()] [System.Collections.IDictionary]$AccountName
+    )
 
     foreach ($group in @(Get-PSGPORestrictedGroup -Template $Template)) {
         $row = [AvaloniaSettingRow]::new()
         $row.Path = 'Policies > Windows Settings > Security Settings > Restricted Groups'
-        $row.Name = Format-PSGPORestrictedAccount $group.Group
+        $row.Name = Format-PSGPORestrictedAccount $group.Group $AccountName
         $row.State = if ($null -eq $group.Members) { 'Members: not defined' }
             elseif (-not $group.Members.Count) { 'Members: none (the computers remove every member)' }
-            else { "Members: $(@($group.Members | ForEach-Object { Format-PSGPORestrictedAccount $_ }) -join ', ')" }
-        $row.Options = if ($group.MemberOf.Count) { "Member of: $(@($group.MemberOf | ForEach-Object { Format-PSGPORestrictedAccount $_ }) -join ', ')" }
+            else { "Members: $(@($group.Members | ForEach-Object { Format-PSGPORestrictedAccount $_ $AccountName }) -join ', ')" }
+        $row.Options = if ($group.MemberOf.Count) { "Member of: $(@($group.MemberOf | ForEach-Object { Format-PSGPORestrictedAccount $_ $AccountName }) -join ', ')" }
         $row
     }
 }

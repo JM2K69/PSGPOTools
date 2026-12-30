@@ -32,7 +32,9 @@ function Initialize-PSGPOManagerReportView {
             try {
                 # Windows Settings first (scripts, security settings), then the policies of
                 # Registry.pol, then the preferences, as GPMC lists them.
-                $settings = Get-PSGPOFolderSetting -Files $Directory.ReadGpoFolder($gpo) -MachineExtensionNames $gpo.MachineExtensionNames -UserExtensionNames $gpo.UserExtensionNames
+                $files = $Directory.ReadGpoFolder($gpo)
+                $settings = Get-PSGPOFolderSetting -Files $files -MachineExtensionNames $gpo.MachineExtensionNames -UserExtensionNames $gpo.UserExtensionNames `
+                    -AccountName (Get-PSGPOAccountName -Directory $Directory -Files $files)
                 foreach ($part in 'Machine', 'User', 'Uninterpreted') { $cached[$part] = $settings.$part }
             } catch {
                 $cached.Error = Get-PSGPOText 'The settings of the GPO cannot be read: {0}' $_.Exception.GetBaseException().Message
@@ -127,6 +129,7 @@ function Initialize-PSGPOManagerReportView {
         $copy.Path = ConvertTo-PSGPODisplayText $Row.Path
         $copy.Name = ConvertTo-PSGPODisplayText $Row.Name
         $copy.State = ConvertTo-PSGPODisplayText $Row.State
+        if ("$($copy.State)".Length -gt 40) { $copy.LongState = $copy.State } else { $copy.ShortState = $copy.State }
         # A preference: its attributes (hive = HKEY_LOCAL_MACHINE) by the labels of its type, as
         # its form shows them (Hive: HKEY_LOCAL_MACHINE).
         $labels = @{}

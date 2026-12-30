@@ -6,15 +6,16 @@ Function Remove-GPO {
         Same name and parameters as Remove-GPO of the GroupPolicy module of Microsoft: the links of the
         GPO in its domain are deleted, then its container in the directory and its folder in SYSVOL.
         A link the account has no right to delete remains, with a warning, and the GPO is deleted all
-        the same; the links of the sites and of the other domains remain too.
+        the same.
 
         As with Microsoft's command the GPO is not backed up first: Remove-PSGPO does it, and lets the
         GPO be created again.
 
         No confirmation is asked, as with Microsoft's command: use -WhatIf or -Confirm.
 
-        What differs: the Default Domain Policy and the Default Domain Controllers Policy are never
-        deleted.
+        What differs: the links of the GPO to the sites of the forest are deleted too, when the account
+        can; those in the other domains remain, as with Microsoft's command. The Default Domain Policy
+        and the Default Domain Controllers Policy are never deleted.
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
     .PARAMETER Name
@@ -64,7 +65,12 @@ Function Remove-GPO {
         $directory = Resolve-PSGPOGpoDirectory -Cmdlet $PSCmdlet -Domain $Domain -Server $Server
         $gpo = Resolve-PSGPOGpo -Cmdlet $PSCmdlet -Directory $directory -Guid $PSBoundParameters['Guid'] -Name $Name
         if (-not $gpo) { return }
-        $links = @($directory.GetLinksOf($gpo)).Count
+        try {
+            $links = @($directory.FindLinksOf($gpo)).Count
+        } catch {
+            $PSCmdlet.WriteError((ConvertTo-PSGPOGpoError -ErrorRecord $_ -Id 'RemoveGpoFailed' -Target $gpo.DisplayName))
+            return
+        }
         $what = if ($KeepLinks) { 'Delete it, but not its links' } else { "Delete it and its $links link$(if ($links -ne 1) { 's' })" }
         if (-not $PSCmdlet.ShouldProcess("GPO '$($gpo.DisplayName)' of $($directory.DomainName)", $what)) { return }
         try {

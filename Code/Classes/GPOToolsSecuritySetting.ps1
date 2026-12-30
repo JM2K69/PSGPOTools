@@ -116,12 +116,18 @@ class GPOToolsSecuritySetting {
     # Name of an account of a user right ('*S-1-5-32-544' -> 'BUILTIN\Administrators'): a name as
     # written, a SID by its well-known name (GPOToolsWellKnownSid, an account of a domain without
     # its domain: Domain Admins), else the SID.
-    static [string] FormatAccount([string]$Account) {
+    static [string] FormatAccount([string]$Account) { return [GPOToolsSecuritySetting]::FormatAccount($Account, $null) }
+
+    # The same with the names of the accounts of the domain, by SID (Get-PSGPOAccountName). One they
+    # do not have is not of the domain, or not anymore: its SID is shown, and Domain Admins of
+    # another domain are not taken for those of this one: Domain Admins (S-1-5-21-...-512).
+    static [string] FormatAccount([string]$Account, [System.Collections.IDictionary]$Names) {
         if (-not $Account.StartsWith('*')) { return $Account }
         $Sid = $Account.Substring(1)
+        if ($null -ne $Names -and $Names[$Sid]) { return $Names[$Sid] }
         $Known = [GPOToolsWellKnownSid]::FindBySid($Sid)
         if (-not $Known) { return $Sid }
-        if ($Known.IsDomainAccount()) { return $Known.Name }
+        if ($Known.IsDomainAccount()) { if ($null -eq $Names) { return $Known.Name } else { return "$($Known.Name) ($Sid)" } }
         return $Known.GetQualifiedName('')
     }
 
@@ -165,7 +171,10 @@ class GPOToolsSecuritySetting {
     }
 
     # Text of a value, as the Group Policy editor and the GPMC report show it.
-    [string] FormatValue([object]$Value) {
+    [string] FormatValue([object]$Value) { return $this.FormatValue($Value, $null) }
+
+    # The same with the names of the accounts of the domain (FormatAccount).
+    [string] FormatValue([object]$Value, [System.Collections.IDictionary]$Names) {
         if ($null -eq $Value) { return 'Not Defined' }
         $Choice = @($this.Choices | Where-Object { $_.Value -eq "$Value" }) | Select-Object -First 1
         switch ($this.Kind) {
@@ -176,7 +185,7 @@ class GPOToolsSecuritySetting {
                 return (@(if ($Number -band 1) { 'Success' }) + @(if ($Number -band 2) { 'Failure' })) -join ', '
             }
             'Accounts' {
-                if (@($Value).Count) { return (@($Value) | ForEach-Object { [GPOToolsSecuritySetting]::FormatAccount($_) }) -join ', ' }
+                if (@($Value).Count) { return (@($Value) | ForEach-Object { [GPOToolsSecuritySetting]::FormatAccount($_, $Names) }) -join ', ' }
                 return '(no one)'
             }
         }

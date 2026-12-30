@@ -413,6 +413,23 @@ class GPOToolsAdDirectory {
         $this.ChangeEntries($Action, $Target, $ObjectClass, $ObjectName, $Change, $Details)
     }
 
+    # Asks domain controllers to replicate now ($Request: Get-PSGPOReplicationRequest); what came of
+    # each request. The audit log says SyncReplication of each destination; the topology is read
+    # again on its next use, the configuration may have been replicated.
+    [GPOToolsReplicationResult[]] SyncReplication([GPOToolsReplicationRequest[]]$Request) {
+        if (-not @($Request).Count) { throw 'There is nothing to replicate.' }
+        $this.AssertWritable()
+        $Result = [GPOToolsReplicationResult[]]@($this.RunReplicationSync($Request))
+        Write-PSGPOReplicationAudit -Directory $this -Result $Result
+        $this.ReplicationTopology = $null
+        return $Result
+    }
+
+    # In memory, there is nothing to replicate: every request succeeds.
+    hidden [GPOToolsReplicationResult[]] RunReplicationSync([GPOToolsReplicationRequest[]]$Request) {
+        return [GPOToolsReplicationResult[]]@(foreach ($Each in $Request) { [GPOToolsReplicationResult]@{ Destination = $Each.Destination; Source = $Each.Source; DestinationHostName = $Each.DestinationHostName; SourceHostName = $Each.SourceHostName; Partition = $Each.Partition; Status = 'Success' } })
+    }
+
     # Changes entries of any naming context, as ADSI Edit does: $Change (New-PSGPOEntryChange)
     # written in order, those done undone when one is refused; never in the schema. The audit log
     # says $Action of $Target; the topology of the replication is read again on its next use.
@@ -484,6 +501,59 @@ class GPOToolsAdDirectory {
         $this.AssertWritable()
         return $this.SaveDnsZone($Zone, 'Set', $Setting, $null)
     }
+
+    # Moves a zone stored in Active Directory to another partition (Domain, Forest, Legacy) with its
+    # records and their permissions. $Critical: also one the domain needs to work;
+    # $IgnoreReplicationError: also when a domain controller of Samba did not send its last changes,
+    # or did not get the zone in its new partition. What the user must know after: DnsNotes.
+    [GPOToolsDnsZone] MoveDnsZone([GPOToolsDnsZone]$Zone, [string]$Partition, [bool]$Critical, [bool]$IgnoreReplicationError) {
+        if ($null -eq $Zone) { throw 'The zone is required.' }
+        $Why = Test-PSGPODnsZoneStorage -Directory $this -Zone $Zone -Partition $Partition
+        if ($Why) { throw $Why }
+        if (-not $Critical -and (Test-PSGPODnsCriticalZone -Directory $this -Zone $Zone)) { throw (Get-PSGPOText 'The zone {0} is what the domain needs to work: it is moved only with -Force.' $Zone.Name) }
+        $this.AssertWritable()
+        $this.DnsNotes = @()
+        $From = $Zone.DistinguishedName
+        $Details = [ordered]@{ Zone = $Zone.Name; From = $Zone.Partition; To = $Partition }
+        return $this.PlaceDnsZone('MoveDnsZone', $From, $Details, $Zone, $Partition, '', $IgnoreReplicationError)
+    }
+
+    # Converts a primary zone: taken out of Active Directory to a file of the DNS server ($ZoneFile),
+    # or put in a partition ($Partition). Only the DNS server of Windows does it. $Critical: also one
+    # the domain needs to work.
+    [GPOToolsDnsZone] ConvertDnsZone([GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile, [bool]$Critical) {
+        if ($null -eq $Zone) { throw 'The zone is required.' }
+        if ([bool]$Partition -eq [bool]$ZoneFile) { throw 'Give the partition of the zone, or its file.' }
+        $Why = Test-PSGPODnsZoneStorage -Directory $this -Zone $Zone -Partition $Partition -ZoneFile $ZoneFile -Convert
+        if ($Why) { throw $Why }
+        if (-not $Critical -and $ZoneFile -and (Test-PSGPODnsCriticalZone -Directory $this -Zone $Zone)) { throw (Get-PSGPOText 'The zone {0} is what the domain needs to work: it is taken out of Active Directory only with -Force.' $Zone.Name) }
+        $this.AssertWritable()
+        $this.DnsNotes = @()
+        $Target = if ($Zone.DistinguishedName) { $Zone.DistinguishedName } else { $Zone.Name }
+        $Details = [ordered]@{ Zone = $Zone.Name; From = $(if ($Zone.IsDsIntegrated) { $Zone.Partition } else { $Zone.ZoneFile }); To = $(if ($ZoneFile) { $ZoneFile } else { $Partition }) }
+        return $this.PlaceDnsZone('ConvertDnsZone', $Target, $Details, $Zone, $Partition, $ZoneFile, $false)
+    }
+
+    # The change, then its entry in the audit log: also when something fails after the zone changed
+    # its place, or when what was done could not be undone (DnsZoneAudit, set by the change).
+    hidden [GPOToolsDnsZone] PlaceDnsZone([string]$Action, [string]$Target, [System.Collections.IDictionary]$Details, [GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile, [bool]$IgnoreReplicationError) {
+        $Placed = $null
+        $this.DnsZoneAudit = $null
+        try {
+            $Placed = $this.SaveDnsZonePlace($Zone, $Partition, $ZoneFile, $IgnoreReplicationError)
+            if ($null -eq $this.DnsZoneAudit) { $this.DnsZoneAudit = @{} }
+        } finally {
+            if ($null -ne $this.DnsZoneAudit) {
+                foreach ($Key in $this.DnsZoneAudit.Keys) { $Details[$Key] = $this.DnsZoneAudit[$Key] }
+                Write-PSGPOAuditEntry -Directory $this -Action $Action -Target $Target -ObjectClass 'dnsZone' -ObjectName $Zone.Name -Details $Details
+            }
+        }
+        return $Placed
+    }
+
+    # The zones the DNS server of the domain controller keeps out of Active Directory, read each
+    # time: none with Samba, which has none.
+    [GPOToolsDnsZone[]] ReadDnsFileZones() { return [GPOToolsDnsZone[]]@($this.LoadDnsFileZones()) }
 
     # Deletes a zone with its records.
     [void] RemoveDnsZone([GPOToolsDnsZone]$Zone) {
@@ -1074,6 +1144,13 @@ class GPOToolsAdDirectory {
     }
     hidden [GPOToolsDnsZone] SaveDnsZone([GPOToolsDnsZone]$Zone, [string]$Change, [hashtable]$Setting, [string]$PrimaryServer) {
         return Set-PSGPOMemoryDnsZone -Directory $this -Zone $Zone -Change $Change -Setting $Setting -PrimaryServer $PrimaryServer
+    }
+    hidden [GPOToolsDnsZone[]]$DnsFileZones = @()
+    hidden [string[]]$DnsNotes = @()
+    hidden [hashtable]$DnsZoneAudit
+    hidden [GPOToolsDnsZone[]] LoadDnsFileZones() { return $this.DnsFileZones }
+    hidden [GPOToolsDnsZone] SaveDnsZonePlace([GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile, [bool]$IgnoreReplicationError) {
+        return Move-PSGPOMemoryDnsZone -Directory $this -Zone $Zone -Partition $Partition -ZoneFile $ZoneFile
     }
     hidden [hashtable] LoadSchemaGuids() { return Get-PSGPOMemorySchemaGuid -Directory $this }
     hidden [void] LoadManagedState([object[]]$Items) { Read-PSGPOMemoryManagedState -Directory $this -Item $Items }

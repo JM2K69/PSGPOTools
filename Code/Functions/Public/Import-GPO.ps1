@@ -129,6 +129,7 @@ Function Import-GPO {
             $import = @{ Directory = $directory; Source = $source; Gpo = $gpo; NoBackup = $true }
             if ($table) { $import.MigrationTable = $table }
             $result = Invoke-PSGPOImport @import
+            Write-PSGPOForeignAccountWarning -Result $result -Directory $directory -MigrationTable $table
             foreach ($item in @($result.Migration | Where-Object Mode -EQ 'None')) {
                 if (@($item.Files | Where-Object { $_ -notmatch '\.inf$|\\Preferences\\' }).Count) { Write-Warning "'$($item.Source)' is kept where only a list or a member can lose it: $(@($item.Files) -join ', ')." }
             }

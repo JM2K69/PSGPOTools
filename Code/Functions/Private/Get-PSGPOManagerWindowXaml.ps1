@@ -949,8 +949,10 @@ $(Get-PSGPOWindowResourceXaml)
                                                         <TextBlock Text='{Binding Path}' FontSize='11' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
                                                         <Grid ColumnDefinitions='*,Auto'>
                                                             <SelectableTextBlock Grid.Column='0' Text='{Binding Name}' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                                            <TextBlock Grid.Column='1' Text='{Binding State}' Margin='12,0,0,0'/>
+                                                            <TextBlock Grid.Column='1' Text='{Binding ShortState}' Margin='12,0,0,0'/>
                                                         </Grid>
+                                                        <SelectableTextBlock Text='{Binding LongState}' TextWrapping='Wrap' Margin='12,2,0,0'
+                                                                             IsVisible='{Binding LongState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                         <SelectableTextBlock Text='{Binding Options}' TextWrapping='Wrap' Margin='12,2,0,0'
                                                                              IsVisible='{Binding Options, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                     </StackPanel>
@@ -967,8 +969,10 @@ $(Get-PSGPOWindowResourceXaml)
                                                         <TextBlock Text='{Binding Path}' FontSize='11' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
                                                         <Grid ColumnDefinitions='*,Auto'>
                                                             <SelectableTextBlock Grid.Column='0' Text='{Binding Name}' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                                            <TextBlock Grid.Column='1' Text='{Binding State}' Margin='12,0,0,0'/>
+                                                            <TextBlock Grid.Column='1' Text='{Binding ShortState}' Margin='12,0,0,0'/>
                                                         </Grid>
+                                                        <SelectableTextBlock Text='{Binding LongState}' TextWrapping='Wrap' Margin='12,2,0,0'
+                                                                             IsVisible='{Binding LongState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                         <SelectableTextBlock Text='{Binding Options}' TextWrapping='Wrap' Margin='12,2,0,0'
                                                                              IsVisible='{Binding Options, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                     </StackPanel>
@@ -991,8 +995,10 @@ $(Get-PSGPOWindowResourceXaml)
                                                                 <TextBlock Text='{Binding Path}' FontSize='11' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
                                                                 <Grid ColumnDefinitions='*,Auto'>
                                                                     <SelectableTextBlock Grid.Column='0' Text='{Binding Name}' FontWeight='SemiBold' TextWrapping='Wrap'/>
-                                                                    <TextBlock Grid.Column='1' Text='{Binding State}' Margin='12,0,0,0'/>
+                                                                    <TextBlock Grid.Column='1' Text='{Binding ShortState}' Margin='12,0,0,0'/>
                                                                 </Grid>
+                                                                <SelectableTextBlock Text='{Binding LongState}' TextWrapping='Wrap' Margin='12,2,0,0'
+                                                                                     IsVisible='{Binding LongState, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                                 <SelectableTextBlock Text='{Binding Options}' TextWrapping='Wrap' Margin='12,2,0,0'
                                                                                      IsVisible='{Binding Options, Converter={x:Static StringConverters.IsNotNullOrEmpty}}'/>
                                                             </StackPanel>

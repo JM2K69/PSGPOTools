@@ -9,6 +9,11 @@ function Remove-PSGPO {
         samba-tool and Kerberos). The Default Domain Policy and the Default Domain Controllers
         Policy are never deleted.
 
+        The links are read again from the domain, so that none is forgotten. The links to the sites
+        of the forest are deleted too, which GPMC does not do; when the account has no right there,
+        a warning names the sites and the GPO is deleted all the same. The links in the other domains
+        of the forest remain.
+
         Each GPO is backed up first in -BackupPath (unless -NoBackup), and its last backup says
         when and by whom it was deleted: Get-PSGPOBackup -Deleted lists it, Restore-PSGPO creates
         it again.
@@ -61,14 +66,18 @@ function Remove-PSGPO {
             $found = @($Directory.Gpos | Where-Object { Test-PSGPONameMatch -Name $_.DisplayName -Pattern $pattern })
             if (-not $found) { Write-Error "No GPO named '$pattern' in $($Directory.DomainName)."; continue }
             foreach ($gpo in $found) {
-                $links = @($Directory.GetLinksOf($gpo)).Count
+                try {
+                    $links = @($Directory.FindLinksOf($gpo)).Count
+                } catch {
+                    Write-Error "The GPO '$($gpo.DisplayName)' is not deleted: its links cannot be read, $($_.Exception.GetBaseException().Message)"
+                    continue
+                }
                 $what = "Delete it and its $links link$(if ($links -ne 1) { 's' })$(if ($NoBackup) { ', without backup' } else { ", backed up in $BackupPath" })"
                 if (-not $PSCmdlet.ShouldProcess("GPO '$($gpo.DisplayName)'", $what)) { continue }
-                # The links of the sites are not the domain's: they stay, to a GPO not found.
-                $sites = @($Directory.GetSiteLinksOf($gpo) | ForEach-Object { $_.Som.Name })
                 try {
-                    Remove-PSGPOWithBackup -Directory $Directory -Gpo $gpo -Path $BackupPath -NoBackup:$NoBackup
-                    if ($sites.Count) { Write-Warning "The GPO '$($gpo.DisplayName)' is deleted, but the sites $($sites -join ', ') keep their link to it: the administrators of the forest delete these links with GPMC." }
+                    $removed = Remove-PSGPOWithBackup -Directory $Directory -Gpo $gpo -Path $BackupPath -NoBackup:$NoBackup
+                    $removed
+                    if ($removed.SitesLeft.Count) { Write-Warning "The GPO '$($gpo.DisplayName)' is deleted, but the account cannot delete its links to the sites $($removed.SitesLeft -join ', '): an administrator of the forest deletes them." }
                 } catch {
                     Write-Error "The GPO '$($gpo.DisplayName)' is not deleted: $($_.Exception.GetBaseException().Message)"
                 }

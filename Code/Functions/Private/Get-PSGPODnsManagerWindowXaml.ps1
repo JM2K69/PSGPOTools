@@ -3,7 +3,7 @@
     the tree (the domain, its forward and reverse lookup zones, the folders of a zone) and the list
     of the node selected (the zones of a group, the folders and records of a zone or of a folder:
     Name, Type, Data, Timestamp). A right-click gives what can be done where it is clicked: New Zone,
-    the new records, Delegate Control, Delete, Properties. The header has Refresh and the theme; the status bar the
+    the new records, Delegate Control, Change Replication Scope, Change Zone Type, Delete, Properties. The header has Refresh and the theme; the status bar the
     computer, the domain and the domain controller read.
 #>
 
@@ -59,7 +59,10 @@ $(Get-PSGPOWindowResourceXaml)
             <!-- The tree of the DNS of the domain -->
             <Border Grid.Column='0' Background='{DynamicResource BackgroundBrush}' Margin='16,16,8,16' CornerRadius='8'
                     BorderThickness='1' BorderBrush='{DynamicResource BorderBrush}' BoxShadow='0 2 10 0 #1A000000'>
-                <Grid RowDefinitions='Auto,*'>
+                <Grid RowDefinitions='Auto,*,Auto'>
+                    <!-- Why the zones the DNS server keeps in files are not in the tree -->
+                    <TextBlock Grid.Row='2' Name='fileZoneTextBlock' IsVisible='False' Margin='16,4,16,12' FontSize='12' TextWrapping='Wrap' MaxHeight='160'
+                               ToolTip.Tip='{Binding Text, RelativeSource={RelativeSource Self}}' Foreground='{DynamicResource SecondaryTextBrush}'/>
                     <Border Grid.Row='0' Background='{DynamicResource HeaderBackgroundBrush}' Padding='16,12' CornerRadius='8,8,0,0'>
                         <StackPanel Orientation='Horizontal' Spacing='8'>
                             <PathIcon Data='{StaticResource Icon.globe}' Foreground='{DynamicResource HeaderTextBrush}'/>
@@ -85,6 +88,13 @@ $(Get-PSGPOWindowResourceXaml)
                                 <Separator/>
                                 <MenuItem Name='treeDelegateMenuItem' Header='Delegate Control...'>
                                     <MenuItem.Icon><PathIcon Data='{StaticResource Icon.shield}' Width='14' Height='14'/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
+                                <MenuItem Name='treeScopeMenuItem' Header='Change Replication Scope...'>
+                                    <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-export}' Width='14' Height='14'/></MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Name='treeZoneTypeMenuItem' Header='Change Zone Type...'>
+                                    <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-sync}' Width='14' Height='14'/></MenuItem.Icon>
                                 </MenuItem>
                                 <Separator/>
                                 <MenuItem Name='treeDeleteMenuItem' Header='Delete'>
@@ -159,6 +169,13 @@ $(Get-PSGPOWindowResourceXaml)
                             <Separator/>
                             <MenuItem Name='recordDelegateMenuItem' Header='Delegate Control...'>
                                 <MenuItem.Icon><PathIcon Data='{StaticResource Icon.shield}' Width='14' Height='14'/></MenuItem.Icon>
+                            </MenuItem>
+                            <Separator/>
+                            <MenuItem Name='recordScopeMenuItem' Header='Change Replication Scope...'>
+                                <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-export}' Width='14' Height='14'/></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Name='recordZoneTypeMenuItem' Header='Change Zone Type...'>
+                                <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-sync}' Width='14' Height='14'/></MenuItem.Icon>
                             </MenuItem>
                             <Separator/>
                             <MenuItem Name='recordDeleteMenuItem' Header='Delete'>

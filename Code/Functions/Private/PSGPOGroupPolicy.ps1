@@ -528,8 +528,8 @@ function Read-PSGPOGpoFolderDetail {
 }
 
 # Deletes a GPO, as Remove-GPO of Microsoft: its links in the domain first, those the account can
-# delete, then the GPO; with -KeepLinks, no link. Returns the names of the scopes whose link remains,
-# to a GPO that does not exist anymore.
+# delete, then the GPO, then its links to the sites of the forest; with -KeepLinks, no link. Returns
+# the names of the scopes whose link remains, to a GPO that does not exist anymore.
 function Remove-PSGPOGpoObject {
     [CmdletBinding()]
     [OutputType([string[]])]
@@ -546,33 +546,51 @@ function Remove-PSGPOGpoObject {
     }
     if (-not $Gpo.CanEdit) { throw "The account $($Directory.Account) cannot delete the GPO '$($Gpo.DisplayName)'." }
 
+    # As the domain has them now: a link nobody knows of would stay without a word.
+    $links = @($Directory.FindLinksOf($Gpo))
     $left = [System.Collections.Generic.List[object]]::new()
-    foreach ($pair in @($Directory.GetLinksOf($Gpo))) {
-        if ($KeepLinks -or -not $pair.Som.CanLink) { $left.Add($pair); continue }
-        try {
-            $Directory.RemoveLink($pair.Som, $pair.Link)
-        } catch {
-            Write-Verbose "The link of $($pair.Som.Name) is not deleted: $($_.Exception.GetBaseException().Message)"
-            $left.Add($pair)
+    $dropped = [System.Collections.Generic.List[string]]::new()
+    # What the deletion needs, before a link is touched: a GPO that stays keeps its links.
+    if (-not $KeepLinks) { $Directory.AssertGpoRemoval() }
+    try {
+        foreach ($pair in $links) {
+            if ($pair.Som.Kind -eq [GPOToolsSomKind]::Site) { continue }
+            if ($KeepLinks -or -not $pair.CanDelete) { $left.Add($pair); continue }
+            try {
+                $Directory.DropLink($pair.Som, $pair.Link)
+                $dropped.Add($pair.Som.Name)
+            } catch {
+                Write-Verbose "The link of $($pair.Som.Name) is not deleted: $($_.Exception.GetBaseException().Message)"
+                $left.Add($pair)
+            }
         }
-    }
-    if ($left.Count -and $Directory -is [GPOToolsLdapDirectory]) {
-        # samba-tool and RSAT delete the links themselves, or refuse.
-        Remove-PSGPOGpoContainer -Directory $Directory -Gpo $Gpo
-    } else {
-        $Directory.SaveRemovedGpo($Gpo)
+        if ($left.Count -and $Directory -is [GPOToolsLdapDirectory]) {
+            # samba-tool and RSAT delete the links themselves, or refuse.
+            Remove-PSGPOGpoContainer -Directory $Directory -Gpo $Gpo -KeepLinks:$KeepLinks
+        } else {
+            $Directory.SaveRemovedGpo($Gpo)
+        }
+    } catch {
+        if (-not $dropped.Count) { throw }
+        throw "$($_.Exception.GetBaseException().Message) Its links to $($dropped -join ', ') are deleted already: link it there again, or delete it again."
     }
     [void]$Directory.Gpos.Remove($Gpo)
-    foreach ($pair in @($left) + @($Directory.GetSiteLinksOf($Gpo))) { $pair.Link.Gpo = $null }
-    @($left | ForEach-Object { $_.Som.Name })
+    foreach ($pair in $links) {
+        if ($pair.Som.Kind -ne [GPOToolsSomKind]::Site) { continue }
+        if ($KeepLinks -or -not $Directory.TryDropLink($pair)) { $left.Add($pair) }
+    }
+    foreach ($pair in $left) { $pair.Link.Gpo = $null }
+    @($left | ForEach-Object { if ($_.Som.Kind -eq [GPOToolsSomKind]::Site) { "the site $($_.Som.Name)" } else { $_.Som.Name } })
 }
 
 # Deletes a GPO of the domain without its links: its container, then its folder in SYSVOL.
+# -KeepLinks: asked, for the audit log.
 function Remove-PSGPOGpoContainer {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
-        [Parameter(Mandatory)] [GPOToolsGpo]$Gpo
+        [Parameter(Mandatory)] [GPOToolsGpo]$Gpo,
+        [switch]$KeepLinks
     )
 
     # Its folder and no other one: a redirected GPO gets its own back first, as when samba-tool deletes it.
@@ -589,7 +607,7 @@ function Remove-PSGPOGpoContainer {
     } finally {
         $connection.Dispose()
     }
-    Write-PSGPOAuditEntry -Directory $Directory -Action 'RemoveGpo' -Target $Gpo.DistinguishedName -Gpo $Gpo -Details @{ KeepLinks = $true }
+    Write-PSGPOAuditEntry -Directory $Directory -Action 'RemoveGpo' -Target $Gpo.DistinguishedName -Gpo $Gpo -Details @{ KeepLinks = [bool]$KeepLinks }
     try {
         Remove-PSGPOSysvolTree -Directory $Directory -Share $location.Share -Path $location.Path
     } catch {

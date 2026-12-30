@@ -57,6 +57,10 @@ class AvaloniaSettingRow {
     [string]$Path
     [string]$Name
     [string]$State
+    # The state where the Settings tab shows it: beside the name, or below it when it is long (the
+    # accounts of a user right), where it does not push the name out
+    [string]$ShortState
+    [string]$LongState
     # One 'Label: value' line per option
     [string]$Options
     # A registry value no policy of the loaded ADMX explains, or a setting the console does not interpret
@@ -359,6 +363,16 @@ class AvaloniaAttributeRow {
     [string]$Name
     [string]$Value
     [bool]$IsSet
+}
+
+# A line of the window of a forced replication (New-PSGPOReplicationWindow): a naming context taken
+# by a domain controller from another one, and what came of it.
+class AvaloniaReplicationRow {
+    [string]$Destination
+    [string]$Source
+    [string]$Partition
+    [string]$Status
+    [string]$StatusBrush = '#808080'
 }
 
 # A row of the list of the console of the DHCP (Show-DhcpManagerAvalonia): a server, a scope, a folder

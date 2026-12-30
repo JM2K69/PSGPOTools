@@ -25,7 +25,7 @@ InModuleScope -ModuleName HGPM {
             'Get-ADReplicationSite', 'New-ADReplicationSite', 'Set-ADReplicationSite', 'Remove-ADReplicationSite', 'Get-ADReplicationSubnet', 'New-ADReplicationSubnet', 'Set-ADReplicationSubnet', 'Remove-ADReplicationSubnet',
             'Get-ADReplicationSiteLink', 'New-ADReplicationSiteLink', 'Set-ADReplicationSiteLink', 'Remove-ADReplicationSiteLink',
             'Get-ADReplicationSiteLinkBridge', 'New-ADReplicationSiteLinkBridge', 'Set-ADReplicationSiteLinkBridge', 'Remove-ADReplicationSiteLinkBridge',
-            'Get-ADReplicationConnection', 'Set-ADReplicationConnection', 'Move-ADDirectoryServer', 'Get-ADReplicationPartnerMetadata', 'Get-ADReplicationUpToDatenessVectorTable',
+            'Get-ADReplicationConnection', 'Set-ADReplicationConnection', 'Move-ADDirectoryServer', 'Get-ADReplicationPartnerMetadata', 'Get-ADReplicationUpToDatenessVectorTable', 'Sync-ADObject',
             'Get-ADOptionalFeature', 'Get-ADServiceAccount', 'Get-ADComputerServiceAccount', 'Get-ADTrust', 'Get-ADAccountAuthorizationGroup', 'Get-ADDomainControllerPasswordReplicationPolicy'
         ) | ForEach-Object { @{ Command = $_ } }
         # The commands of Microsoft's module and their parameters, from its documentation: name ([] when
@@ -63,8 +63,10 @@ InModuleScope -ModuleName HGPM {
         It '<Command> is a command of HGPM, with its help and the parameters of the connection' -ForEach $Commands {
             $Found = Get-Command -Name $Command -Module HGPM
             $Found.CommandType | Should -Be 'Function'
-            # The commands that ask several domain controllers have -EnumerationServer, as Microsoft's.
-            foreach ($Name in $(if ($Command -match 'PartnerMetadata|UpToDateness') { 'EnumerationServer' } else { 'Server' }), 'Credential', 'AuthType') { $Found.Parameters.ContainsKey($Name) | Should -BeTrue -Because "scripts pass -$Name" }
+            # The commands that ask several domain controllers have -EnumerationServer, as Microsoft's;
+            # the one that replicates to a domain controller, -Destination (its alias is -Server).
+            $ServerParameter = switch -Regex ($Command) { 'PartnerMetadata|UpToDateness' { 'EnumerationServer' } '^Sync-' { 'Destination' } default { 'Server' } }
+            foreach ($Name in $ServerParameter, 'Credential', 'AuthType') { $Found.Parameters.ContainsKey($Name) | Should -BeTrue -Because "scripts pass -$Name" }
             # Read in its source: Get-Help takes seconds in a module of this size.
             $Source = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..' '..' 'Code' 'Functions' 'Public' "$Command.ps1"), [ref]$null, [ref]$null)
             $Help = $Source.EndBlock.Statements[0].GetHelpContent()
@@ -129,7 +131,8 @@ InModuleScope -ModuleName HGPM {
             @($Problems | Where-Object { $_ }) | Should -BeNullOrEmpty
         }
 
-        It '<Command> asks before it changes something: -WhatIf, -Confirm' -ForEach ($Commands | Where-Object { $_.Command -notmatch '^(Get|Search)-' }) {
+        # Sync-ADObject changes nothing of the directory: Microsoft's has neither -WhatIf nor -Confirm.
+        It '<Command> asks before it changes something: -WhatIf, -Confirm' -ForEach ($Commands | Where-Object { $_.Command -notmatch '^(Get|Search|Sync)-' }) {
             (Get-Command -Name $Command -Module HGPM).Parameters.Keys | Should -Contain 'WhatIf'
             $Impact = [regex]::Match((Get-Command -Name $Command -Module HGPM).Definition, "ConfirmImpact = '(\w+)'").Groups[1].Value
             $Impact | Should -Be $(if ($Command -like 'Remove-*') { 'High' } else { '' }) -Because 'as Microsoft''s module'

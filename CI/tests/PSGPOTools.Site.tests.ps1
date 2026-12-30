@@ -1,8 +1,8 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
 # The sites of the forest and their links, as GPMC shows them under Sites (PSGPOSite.ps1): read from
-# the directory or the JSON description, never changed; in the tree, the details, the search, and
-# when a GPO linked to a site is deleted. The sites of a real forest are tested in
+# the directory or the JSON description, not changed; in the tree, the details, the search, and
+# when a GPO linked to a site is deleted, its link with it. The sites of a real forest are tested in
 # PSGPOTools.Ldap.tests.ps1.
 BeforeDiscovery {
     $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
@@ -50,14 +50,18 @@ InModuleScope -ModuleName HGPM {
             @($Directory.GetLinksOf($Gpo).Som.Kind) | Should -Not -Contain ([GPOToolsSomKind]::Site)
         }
 
-        It 'Keeps the links of the sites to a GPO deleted, to a GPO not found, and says so' {
+        It 'Deletes the links of the sites to a GPO deleted, and says so in its backup' {
             $Gpo = $Directory.FindGpo('U - Paris - Printers')
-            Remove-PSGPO -Directory $Directory -Name 'U - Paris - Printers' -NoBackup -Confirm:$false -WarningVariable Warnings 3>$null
+            $Root = Join-Path $TestDrive "site-$([guid]::NewGuid())"
+            $Removed = Remove-PSGPO -Directory $Directory -Name 'U - Paris - Printers' -BackupPath $Root -Confirm:$false -WarningVariable Warnings
+            $Warnings | Should -BeNullOrEmpty
             $Directory.FindGpo('U - Paris - Printers') | Should -BeNullOrEmpty
-            $Paris.Links.Count | Should -Be 2
-            $Paris.Links[0].Gpo | Should -BeNullOrEmpty
-            $Paris.Links[0].GpoDistinguishedName | Should -Be $Gpo.DistinguishedName
-            "$Warnings" | Should -BeLike '*the sites Paris-Site keep their link to it*'
+            $Paris.Links.Count | Should -Be 1
+            $Paris.Links[0].GpoDistinguishedName | Should -Not -Be $Gpo.DistinguishedName
+            $Paris.Links[0].Order | Should -Be 1
+            $Removed.Links | Should -Contain $Paris.DistinguishedName
+            $Removed.SitesLeft | Should -BeNullOrEmpty
+            @(Get-PSGPOBackup -Path $Root -Deleted -Directory $Directory).Comment | Should -BeLike '*It was linked to the sites Paris-Site: these links are not created again with it.'
         }
 
         It 'Refuses a site without a name in the JSON description' {

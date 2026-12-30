@@ -263,3 +263,55 @@ function Invoke-PSGPOReplicationQuery {
         $results
     }
 }
+
+# The distinguished name of an object to replicate: the one given, else that of the object with
+# this GUID, on the destination or on the source (it may not be on the destination yet).
+function Resolve-PSGPOReplicatedObject {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory, [Parameter(Mandatory)] [object]$Identity, [string]$Source, [hashtable]$Connection = @{})
+
+    if ($Identity -isnot [string]) {
+        $property = $Identity.PSObject.Properties['DistinguishedName']
+        if ($property -and "$($property.Value)") { return "$($property.Value)" }
+    }
+    $text = "$Identity".Trim()
+    if ($text -match '^[A-Za-z][\w-]*\s*=.+') { return $text }
+    $found = Find-PSGPOActiveDirectoryEntry -Directory $Directory -Identity $text
+    if (-not $found -and $Source) { $found = Find-PSGPOActiveDirectoryEntry -Directory (Get-PSGPOActiveDirectory -BoundParameters ($Connection + @{ Server = $Source })) -Identity $text }
+    if ($found) { return $found.DistinguishedName }
+    throw (New-PSGPOIdentityNotFoundException -Directory $Directory -Identity $Identity -Type Object)
+}
+
+# An object replicated now to a domain controller from its source, or from the first partner that
+# has its naming context.
+function Sync-PSGPOActiveDirectoryObject {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [Parameter(Mandatory)] [string]$Destination,
+        [string]$Source,
+        [Parameter(Mandatory)] [string]$DistinguishedName,
+        [switch]$SecretsOnly
+    )
+
+    # The topology in the memory of the session may be older than a new domain controller.
+    $topology = $Directory.ReadReplicationTopology()
+    $find = {
+        param([string]$Name)
+        $found = Find-PSGPOReplicationServer -Directory $Directory -Identity ($Name -replace ':\d+$')
+        $server = if ($found) { @($topology.Servers | Where-Object DistinguishedName -EQ $found.DistinguishedName)[0] }
+        if (-not $server -or -not $server.IsDomainController) { throw (New-PSGPOActiveDirectoryException -Type 'ADIdentityNotFoundException' -Message "'$Name' is not a domain controller of the forest of $($Directory.DomainName).") }
+        $server
+    }
+    $to = & $find $Destination
+    if ($Source) { $from = & $find $Source } else {
+        $context = Get-PSGPONamingContextOf -Directory $Directory -DistinguishedName $DistinguishedName
+        $partner = @(Get-PSGPOReplicationRequest -Directory $Directory -Destination $to -Partition $context)[0]
+        if (-not $partner) { throw (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message "$($to.Name) has no partner to take $context from: give -Source.") }
+        $from = @($topology.Servers | Where-Object { $_.Name -eq $partner.Source -and $_.Site -eq $partner.SourceSite })[0]
+    }
+    if ($from.DistinguishedName -eq $to.DistinguishedName) { throw (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message "The source and the destination are the same domain controller, $($to.Name).") }
+    # In memory, there is nothing to replicate.
+    if ($Directory -is [GPOToolsLdapDirectory]) { Sync-PSGPOLdapObject -Directory $Directory -Destination $to -Source $from -DistinguishedName $DistinguishedName -SecretsOnly:$SecretsOnly }
+}

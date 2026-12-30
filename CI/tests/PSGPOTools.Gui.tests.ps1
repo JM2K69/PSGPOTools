@@ -938,6 +938,68 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        It 'Names the accounts the domain does not have before it imports anything, and again when the choices change' {
+            $Fixture = Join-Path $PSScriptRoot 'Fixtures' 'GpmcBackup'
+            $script:Foreign = @('Admins-T1@model.example', 'Admins-T2@model.example')
+            Mock Get-PSGPOImportPlan { [pscustomobject]@{ Files = $null; Plan = @(); Foreign = [string[]]$script:Foreign } }
+            Mock Invoke-PSGPOImport { $script:Imported++; [pscustomobject]@{ Gpo = $Gpo; Migration = @() } }
+            $script:Imported = 0
+            Start-PSGPOManagerWindow -Directory $Directory -OnShown {
+                param($Ui)
+                $Ui.historyPathTextBox.Text = Join-Path $TestDrive "import-$([guid]::NewGuid())"
+                $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects', 'C - Servers - Security Baseline'
+                Invoke-Click $Ui.importGpoMenuItem
+                $Ui.importGpoPathTextBox.Text = $Fixture
+                Invoke-Click $Ui.importGpoReadButton
+                Invoke-Click $Ui.importGpoConfirmButton
+                $Ui.importGpoErrorTextBlock.Text | Should -BeLike '*Admins-T1@model.example, Admins-T2@model.example*test.migtable*Nothing is imported yet*'
+                $script:Imported | Should -Be 0
+
+                # The table corrected, for one of the two: asked again, for the other one.
+                $script:Foreign = @('Admins-T2@model.example')
+                Invoke-Click $Ui.importGpoConfirmButton
+                $Ui.importGpoErrorTextBlock.Text | Should -Not -BeLike '*Admins-T1*'
+                $script:Imported | Should -Be 0
+                # Another backup, then the folder read again: asked again.
+                $Ui.importGpoSourceComboBox.SelectedIndex = 1
+                Invoke-Click $Ui.importGpoConfirmButton
+                $script:Imported | Should -Be 0
+                Invoke-Click $Ui.importGpoReadButton
+                $Ui.importGpoErrorTextBlock.Text | Should -BeNullOrEmpty
+                $Ui.importGpoSourceComboBox.SelectedIndex = 1
+                Invoke-Click $Ui.importGpoConfirmButton
+                $script:Imported | Should -Be 0
+
+                # The same choices, accepted.
+                Invoke-Click $Ui.importGpoConfirmButton
+                $script:Imported | Should -Be 1
+                $Ui.importGpoPanel.IsVisible | Should -BeFalse
+            }
+        }
+
+        It 'Shows a long value below the name of its setting, whole, where it does not hide it' {
+            $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
+            $Accounts = @(1..12 | ForEach-Object { "CORP\Administrators-of-Tier-$_" })
+            $Text = @('[Unicode]', 'Unicode=yes', '[Privilege Rights]', "SeDenyInteractiveLogonRight = $($Accounts -join ',')", 'SeBackupPrivilege = *S-1-5-32-551', '[Version]', 'signature="$CHICAGO$"', 'Revision=1') -join "`r`n"
+            $Directory.WriteSecurityTemplate($Gpo, [byte[]](@(0xFF, 0xFE) + [System.Text.Encoding]::Unicode.GetBytes($Text)))
+            Start-PSGPOManagerWindow -Directory $Directory -OnShown {
+                param($Ui)
+                $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects', 'C - Servers - Security Baseline'
+                $Ui.directoryTabs.SelectedItem = $Ui.settingsTab
+                $Ui.Window.UpdateLayout()
+                $Drawn = @([Avalonia.VisualTree.VisualExtensions]::GetVisualDescendants($Ui.computerSettingsList) | Where-Object { $_ -is [Avalonia.Controls.TextBlock] -and $_.Text -and $_.IsVisible })
+                $Name = $Drawn | Where-Object Text -EQ 'Deny log on locally'
+                $Value = $Drawn | Where-Object Text -EQ ($Accounts -join ', ')
+                $Value.Count | Should -Be 1 -Because 'every account is in one text'
+                $Name.Bounds.Width | Should -BeGreaterThan 100 -Because 'the name of the right is not pushed out'
+                $Value.Bounds.Width | Should -BeLessOrEqual $Ui.computerSettingsList.Bounds.Width -Because 'it wraps'
+                $Value.Bounds.Height | Should -BeGreaterThan $Name.Bounds.Height
+                $Short = @($Ui.computerSettingsList.ItemsSource) | Where-Object Name -EQ 'Back up files and directories'
+                $Short.ShortState | Should -Be 'BUILTIN\Backup Operators'
+                $Short.LongState | Should -BeNullOrEmpty
+            }
+        }
+
         It 'Changes the security filtering and the delegation of a GPO in its Delegation tab' {
             Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
@@ -2096,14 +2158,14 @@ InModuleScope -ModuleName HGPM {
                     $Ui.deleteGpoMenuItem.IsVisible | Should -BeTrue
                     Invoke-Click $Ui.deleteGpoMenuItem
                     $Ui.deleteGpoPanel.IsVisible | Should -BeTrue
-                    # Its link to the site of Lyon stays: the forest, not the domain.
-                    $Ui.deleteGpoTextBlock.Text | Should -BeLike "Delete the GPO 'U - Lyon - Printers'? Its 1 link (Users) is deleted too. Its links to the sites Lyon-Site stay: the administrators of the forest delete them with GPMC. It is backed up first in $Root*"
+                    # Its link to the site of Lyon goes with it.
+                    $Ui.deleteGpoTextBlock.Text | Should -BeLike "Delete the GPO 'U - Lyon - Printers'? Its 1 link (Users) is deleted too. Its links to the sites Lyon-Site are deleted too. It is backed up first in $Root*"
                     Invoke-Click $Ui.deleteGpoCancelButton
                     $Ui.Directory.FindGpo('U - Lyon - Printers') | Should -Not -BeNullOrEmpty
                     Invoke-Click $Ui.deleteGpoMenuItem
                     Invoke-Click $Ui.deleteGpoConfirmButton
                     $Ui.Directory.FindGpo('U - Lyon - Printers') | Should -BeNullOrEmpty
-                    $Ui.directoryResultTextBlock.Text | Should -Be "GPO 'U - Lyon - Printers' deleted, with its 1 link. Its backup is in Deleted GPOs, to restore it."
+                    $Ui.directoryResultTextBlock.Text | Should -Be "GPO 'U - Lyon - Printers' deleted, with its 2 links. Its backup is in Deleted GPOs, to restore it."
                     (Get-DomainNode $Ui 'Sites', 'Lyon', 'Users').Children.Header | Should -Not -Contain 'U - Lyon - Printers'
 
                     # In the recycle bin: its details, then restored with its link.
@@ -4496,6 +4558,76 @@ InModuleScope -ModuleName HGPM {
             $State.Result[3] | Should -Not -Be ([System.Threading.Thread]::CurrentThread.ManagedThreadId) -Because 'another thread runs it'
             $State.Result[4] | Should -BeLike 'CN=PSO - Worker,*' -Because 'the window takes the calls of the worker to the methods of the classes'
             $State.Ticks | Should -BeGreaterThan 20 -Because 'the window answers meanwhile'
+        }
+
+        It 'Makes the domain of the window again in the worker: its methods do not stop the window, and what they return outlives the worker' {
+            $State = @{ Result = $null; Failed = $null; Ticks = 0; Window = $null }
+            $Own = New-PSGPOWindowWorker
+            $Domain = [GPOToolsLdapDirectory]::new('test.labo', 'DC=test,DC=labo', 'dc1.test.labo', 'Active Directory')
+            $Domain.NetBiosName = 'TEST'
+            $Domain.IsReadOnly = $true
+            Invoke-TestOperationWindow -State $State -Start {
+                Start-PSGPOWindowOperation -Worker $Own -OwnDirectory -ArgumentList $Domain, @(1, 2) -ScriptBlock {
+                    param($Directory, $List)
+                    # What a zone in a file takes to be read
+                    function script:Read-PSGPODnsServerFileZone { param($Directory) Start-Sleep -Milliseconds 1500; [GPOToolsDnsZone]@{ Name = 'files.test.labo'; DnsServer = $Directory.Server; ZoneFile = "$([System.Threading.Thread]::CurrentThread.ManagedThreadId)" } }
+                    $Directory.ReadDnsFileZones()
+                    @{ Zone = [GPOToolsDnsZone]@{ Name = 'table.test.labo' }; Text = "$($Directory.NetBiosName) $($Directory.IsReadOnly) $($Directory.Domain.DistinguishedName) $($List.Count)" }
+                } -Done { param($Result) $State.Result = $Result; $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+            }
+            Remove-PSGPOWindowWorker -Worker $Own
+            $State.Failed | Should -BeNullOrEmpty
+            @($State.Result[0].DnsServer, "$($State.Result[0])", "$($State.Result[1].Zone)") | Should -Be @('dc1.test.labo', 'files.test.labo', 'table.test.labo') -Because 'their methods still run'
+            $State.Result[0].ZoneFile | Should -Not -Be "$([System.Threading.Thread]::CurrentThread.ManagedThreadId)" -Because 'the thread of the worker runs it'
+            $State.Result[1].Text | Should -Be 'TEST True DC=test,DC=labo 2'
+            $State.Ticks | Should -BeGreaterThan 20 -Because 'the window answers meanwhile'
+        }
+
+        It 'Gives the add-ons of the worker the values typed in the fields of the window, and the state of the window to -Done' {
+            $State = @{ Result = $null; Failed = $null; Ticks = 0; Window = $null; Context = $null }
+            $Own = New-PSGPOWindowWorker
+            $AddOnsBefore = $script:PSGPOAddOn
+            $Domain = [GPOToolsLdapDirectory]::new('test.labo', 'DC=test,DC=labo', 'dc1.test.labo', 'Active Directory')
+            # An add-on that refuses a change without a ticket, typed in its field: the same one is
+            # loaded in the worker, which has a memory of its own.
+            $Load = {
+                $script:TestTicket = ''
+                $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
+                Add-PSGPOAddOnItem -Name 'HGPM.TestTicket' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { if (-not $script:TestTicket) { throw 'Type the ticket.' } } -ConsoleField @(
+                    ConvertTo-PSGPOAddOnConsoleField -Field @{ Name = 'Ticket'; Label = 'Ticket'; Get = { $script:TestTicket }; Set = { param($Text) $script:TestTicket = $Text } })
+            }
+            $Change = { param($Directory) try { $Directory.AssertWritable(); "changed with $script:TestTicket" } catch { $_.Exception.GetBaseException().Message } }
+            try {
+                . $Load
+                Invoke-TestOperationWindow -State $State -Start {
+                    Start-PSGPOWindowOperation -Worker $Own -ScriptBlock $Load -Done { param($Result) $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+                }
+                $Answers = foreach ($Ticket in '', 'CHG-1234') {
+                    $script:TestTicket = $Ticket
+                    Invoke-TestOperationWindow -State $State -Start {
+                        Start-PSGPOWindowOperation -Worker $Own -OwnDirectory -ArgumentList $Domain -Context "window $Ticket" -ScriptBlock $Change -Done { param($Result, $Context) $State.Result = $Result; $State.Context = $Context; $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+                    }
+                    "$($State.Result) - $($State.Context)"
+                }
+            } finally {
+                $script:PSGPOAddOn = $AddOnsBefore
+                Remove-Variable -Scope Script -Name TestTicket -ErrorAction Ignore
+                Remove-PSGPOWindowWorker -Worker $Own
+            }
+            $State.Failed | Should -BeNullOrEmpty
+            $Answers | Should -Be @('Type the ticket. - window ', 'changed with CHG-1234 - window CHG-1234')
+        }
+
+        It 'Closes a window without waiting for what its worker runs' {
+            $Own = New-PSGPOWindowWorker
+            # Its import asks the runspace of the test for the classes: it answers between two commands.
+            while (-not $Own.Handle.IsCompleted) { Start-Sleep -Milliseconds 5 }
+            $null = $Own.PowerShell.EndInvoke($Own.Handle)
+            $Own.PowerShell.Commands.Clear()
+            $null = $Own.PowerShell.AddScript('[System.Threading.Thread]::Sleep(3000)').BeginInvoke()
+            $Clock = [System.Diagnostics.Stopwatch]::StartNew()
+            Remove-PSGPOWindowWorker -Worker $Own
+            $Clock.ElapsedMilliseconds | Should -BeLessThan 1500
         }
 
         It 'Gives the error of the operation' {

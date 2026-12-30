@@ -58,8 +58,14 @@ $(Get-PSGPOWindowResourceXaml)
 
         <!-- General: the zone shown -->
         <StackPanel Name='zoneGeneralPanel' Spacing='4'>
-            <TextBlock Name='zoneTypeTextBlock' TextWrapping='Wrap'/>
-            <TextBlock Name='zoneReplicationTextBlock' TextWrapping='Wrap'/>
+            <Grid ColumnDefinitions='*,Auto'>
+                <TextBlock Name='zoneTypeTextBlock' TextWrapping='Wrap' VerticalAlignment='Center'/>
+                <Button Grid.Column='1' Name='zoneChangeTypeButton' Content='Change...' Margin='8,0,0,0' IsVisible='False'/>
+            </Grid>
+            <Grid ColumnDefinitions='*,Auto'>
+                <TextBlock Name='zoneReplicationTextBlock' TextWrapping='Wrap' VerticalAlignment='Center'/>
+                <Button Grid.Column='1' Name='zoneChangeScopeButton' Content='Change...' Margin='8,0,0,0' IsVisible='False'/>
+            </Grid>
         </StackPanel>
 
         <TextBlock Text='Dynamic updates:'/>
@@ -139,14 +145,17 @@ $script:PSGPODnsUpdateChoice = [ordered]@{
 }
 
 # The window of a zone, not shown: the console shows it owned by its window. $Zone: its properties;
-# else New Zone ($Reverse: a reverse lookup zone first). $OnSaved runs with the zone created or changed.
+# else New Zone ($Reverse: a reverse lookup zone first). $OnSaved runs with the zone created or changed;
+# $OnStorage, once the window is closed, when the user asks to change where the zone is stored (with
+# the zone and Type or Scope: New-PSGPODnsZoneStorageWindow).
 function New-PSGPODnsZoneWindow {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
         [AllowNull()] [GPOToolsDnsZone]$Zone,
         [switch]$Reverse,
-        [scriptblock]$OnSaved
+        [scriptblock]$OnSaved,
+        [scriptblock]$OnStorage
     )
 
     $xaml = Get-PSGPODnsZoneWindowXaml
@@ -157,7 +166,7 @@ function New-PSGPODnsZoneWindow {
 
     $soa = if ($Zone) { @($Directory.ReadDnsRecords($Zone) | Where-Object { $_.Type -eq 'SOA' -and $_.Name -eq '@' })[0] }
     $servers = if ($Zone) { @($Directory.ReadDnsRecords($Zone) | Where-Object { $_.Type -eq 'NS' -and $_.Name -eq '@' } | ForEach-Object { $_.Target }) } else { @() }
-    $state = @{ Window = $window; Ui = $ui; Directory = $Directory; Zone = $Zone; Soa = $soa; OnSaved = $OnSaved; Saved = $null }
+    $state = @{ Window = $window; Ui = $ui; Directory = $Directory; Zone = $Zone; Soa = $soa; OnSaved = $OnSaved; OnStorage = $OnStorage; Saved = $null }
     $window.Tag = $state
 
     $ui.zonePartitionComboBox.ItemsSource = @(foreach ($key in $script:PSGPODnsPartitionChoice.Keys) { Get-PSGPOText $script:PSGPODnsPartitionChoice[$key] })
@@ -210,6 +219,21 @@ function New-PSGPODnsZoneWindow {
         $ui.zoneErrorTextBlock.Text = Get-PSGPOText 'The directory is read only: nothing is changed.'
     }
 
+    $changeable = -not $isNew -and $OnStorage -and -not $Directory.IsReadOnly
+    $ui.zoneChangeScopeButton.IsVisible = $changeable
+    $ui.zoneChangeTypeButton.IsVisible = $changeable -and $Zone.ZoneType -eq 'Primary'
+    $ui.zoneChangeScopeButton.Tag = 'Scope'
+    $ui.zoneChangeTypeButton.Tag = 'Type'
+    foreach ($button in $ui.zoneChangeScopeButton, $ui.zoneChangeTypeButton) {
+        $button.Add_Click({
+                param($control)
+                $changed = [Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag
+                # What was typed is not lost without a word.
+                if ((Get-PSGPODnsZoneWindowChange -State $changed).Count) { $changed.Ui.zoneErrorTextBlock.Text = Get-PSGPOText 'You changed the properties of the zone: save them first with OK, or close this window with Cancel.'; return }
+                $changed.Window.Close()
+                & $changed.OnStorage $changed.Zone $control.Tag
+            })
+    }
     foreach ($box in $ui.zoneForwardRadio, $ui.zoneReverseRadio, $ui.zoneAgingCheckBox) {
         $box.add_IsCheckedChanged({ param($control) Update-PSGPODnsZoneWindowState -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     }

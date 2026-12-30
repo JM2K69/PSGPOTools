@@ -291,11 +291,13 @@ function Initialize-PSGPOManagerGpoFormView {
 
     # Import Settings... of a GPO, as GPMC: the settings of a backup of GPMC or of HGPM, of this
     # domain or another, with a migration table; the GPO backed up first in the folder of the History tab.
-    $importGpo = @{ Gpo = $null; Sources = @() }
+    # Accepted: the import whose accounts of another domain were shown, imported as they are if asked again.
+    $importGpo = @{ Gpo = $null; Sources = @(); Accepted = $null }
     function Open-ImportGpoForm {
         $gpo = Get-SelectedGpo
         if (-not $gpo) { return }
         $importGpo.Gpo = $gpo
+        $importGpo.Accepted = $null
         $importGpoTitleTextBlock.Text = Get-PSGPOText "Import settings into the GPO '{0}'" $gpo.DisplayName
         if (-not "$($importGpoPathTextBox.Text)".Trim()) { $importGpoPathTextBox.Text = Get-HistoryRoot }
         $importGpoTextBlock.Text = Get-PSGPOText 'Its settings are replaced by those of the backup, with the migration table applied; it is backed up first in {0}. Its links, permissions, status and WMI filter do not change.' (Get-HistoryRoot)
@@ -309,6 +311,7 @@ function Initialize-PSGPOManagerGpoFormView {
     # The backups of the folder typed, to choose the one to import.
     function Read-ImportSource {
         $importGpo.Sources = @()
+        $importGpo.Accepted = $null
         $importGpoErrorTextBlock.Text = ''
         try {
             $importGpo.Sources = @(Get-PSGPOImportSource -Path "$($importGpoPathTextBox.Text)".Trim() 3>$null)
@@ -331,6 +334,25 @@ function Initialize-PSGPOManagerGpoFormView {
         try {
             $import = @{ Directory = $Directory; Source = $source; Gpo = $gpo; Exclusive = [bool]$importGpoExclusiveCheckBox.IsChecked; BackupPath = (Get-HistoryRoot) }
             if ($table) { $import.MigrationTable = $table }
+            # Accounts the domain does not have would be kept in the settings, which then do nothing:
+            # said before anything changes, with the tables of the folder or of the backup, once for
+            # the same choices and the same accounts (the table may be corrected in between).
+            $check = @{ Directory = $Directory; Source = $source; Exclusive = $import.Exclusive }
+            if ($table) { $check.MigrationTable = $table }
+            $foreign = @((Get-PSGPOImportPlan @check).Foreign)
+            if ($foreign.Count) {
+                $choice = "$($gpo.Id)|$($source.Path)|$($source.BackupId)|$table|$($import.Exclusive)|$($foreign -join '|')"
+                if ($importGpo.Accepted -ne $choice) {
+                    $importGpo.Accepted = $choice
+                    $lines = [System.Collections.Generic.List[string]]::new()
+                    $lines.Add((Get-PSGPOText $(if ($table) { 'The migration table does not name these accounts of the backup, which {0} does not have: {1}.' } else { 'Without a migration table, the settings keep these accounts of the backup, which {0} does not have: {1}.' }) $Directory.DomainName ($foreign -join ', ')))
+                    $tables = @("$($importGpoPathTextBox.Text)".Trim(), $source.Path | Get-ChildItem -Filter '*.migtable' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName } | Where-Object { $_ -ne $table } | Select-Object -Unique)
+                    if ($tables.Count) { $lines.Add((Get-PSGPOText 'Migration tables beside this backup: {0}' ($tables -join ', '))) }
+                    $lines.Add((Get-PSGPOText 'Nothing is imported yet: click Import again to import them as they are.'))
+                    $importGpoErrorTextBlock.Text = $lines -join [Environment]::NewLine
+                    return
+                }
+            }
             $result = Invoke-PSGPOImport @import
         } catch {
             $importGpoErrorTextBlock.Text = $_.Exception.GetBaseException().Message
@@ -357,13 +379,24 @@ function Initialize-PSGPOManagerGpoFormView {
         $gpo = if ($domainTreeView.SelectedItem) { $domainTreeView.SelectedItem.Tag }
         if ($gpo -isnot [GPOToolsGpo]) { return }
         $deleteGpo.Gpo = $gpo
-        $links = @($Directory.GetLinksOf($gpo))
+        # Read again from the domain: what is said here is what is deleted.
+        try {
+            $found = @($Directory.FindLinksOf($gpo))
+        } catch {
+            Hide-DirectoryForm
+            Show-DirectoryResult -Text (Get-PSGPOText "The links of the GPO '{0}' cannot be read: {1}" $gpo.DisplayName $_.Exception.GetBaseException().Message) -Problem
+            return
+        }
+        $links = @($found | Where-Object { $_.Som.Kind -ne [GPOToolsSomKind]::Site })
         $linkNames = @($links | ForEach-Object { $_.Som.Name }) -join ', '
-        # The links of the sites are not the domain's: they stay, to a GPO not found.
-        $siteNames = @($Directory.GetSiteLinksOf($gpo) | ForEach-Object { $_.Som.Name }) -join ', '
+        $sites = @($found | Where-Object { $_.Som.Kind -eq [GPOToolsSomKind]::Site })
+        $siteNames = @($sites | Where-Object CanDelete | ForEach-Object { $_.Som.Name }) -join ', '
+        # The sites are not the domain's: without a right there, the link stays, to a GPO not found.
+        $sitesLeft = @($sites | Where-Object { -not $_.CanDelete } | ForEach-Object { $_.Som.Name }) -join ', '
         $deleteGpoTextBlock.Text = (Get-PSGPOText "Delete the GPO '{0}'? " $gpo.DisplayName) +
             $(if ($links.Count -gt 1) { Get-PSGPOText 'Its {0} links ({1}) are deleted too. ' $links.Count $linkNames } elseif ($links.Count) { Get-PSGPOText 'Its 1 link ({0}) is deleted too. ' $linkNames } else { Get-PSGPOText 'It is not linked. ' }) +
-            $(if ($siteNames) { Get-PSGPOText 'Its links to the sites {0} stay: the administrators of the forest delete them with GPMC. ' $siteNames }) +
+            $(if ($siteNames) { Get-PSGPOText 'Its links to the sites {0} are deleted too. ' $siteNames }) +
+            $(if ($sitesLeft) { Get-PSGPOText 'Its links to the sites {0} stay: the account cannot delete them, an administrator of the forest does. ' $sitesLeft }) +
             (Get-PSGPOText 'It is backed up first in {0}: Deleted GPOs keeps it, to restore it.' (Get-HistoryRoot))
         Hide-DirectoryForm
         $directoryResultTextBlock.Text = ''
@@ -386,9 +419,11 @@ function Initialize-PSGPOManagerGpoFormView {
         Update-BackupList -Force
         Update-DirectoryTree -Select $Directory.Domain
         $count = @($removed.Links).Count
-        Show-DirectoryResult -Text $(if ($count -gt 1) { Get-PSGPOText "GPO '{0}' deleted, with its {1} links. Its backup is in Deleted GPOs, to restore it." $gpo.DisplayName $count }
+        $text = $(if ($count -gt 1) { Get-PSGPOText "GPO '{0}' deleted, with its {1} links. Its backup is in Deleted GPOs, to restore it." $gpo.DisplayName $count }
             elseif ($count) { Get-PSGPOText "GPO '{0}' deleted, with its 1 link. Its backup is in Deleted GPOs, to restore it." $gpo.DisplayName }
             else { Get-PSGPOText "GPO '{0}' deleted. Its backup is in Deleted GPOs, to restore it." $gpo.DisplayName })
+        if ($removed.SitesLeft.Count) { $text += [Environment]::NewLine + (Get-PSGPOText 'Its links to the sites {0} stay: the account cannot delete them, an administrator of the forest does. ' ($removed.SitesLeft -join ', ')).TrimEnd() }
+        Show-DirectoryResult -Text $text -Problem:([bool]$removed.SitesLeft.Count)
     }
 
     # A deleted GPO created again from its newest backup; linked again where it was, when its

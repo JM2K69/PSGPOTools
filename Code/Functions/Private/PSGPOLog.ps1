@@ -36,8 +36,10 @@ $script:PSGPOAuditEventId = @{
     ReadLapsPassword = 1141; SetLapsPasswordExpiration = 1142
     # The permissions of an object: an entry added or removed, its owner, its inheritance.
     AddPermission = 1151; RemovePermission = 1152; SetOwner = 1153; SetInheritance = 1154
-    # The DNS: a record added, changed, deleted; a zone created, changed, deleted.
+    # The DNS: a record added, changed, deleted; a zone created, changed, deleted, moved to another
+    # partition, converted (stored in Active Directory or in a file of the DNS server).
     AddDnsRecord = 1161; SetDnsRecord = 1162; RemoveDnsRecord = 1163; NewDnsZone = 1164; SetDnsZone = 1165; RemoveDnsZone = 1166
+    MoveDnsZone = 1167; ConvertDnsZone = 1168
     # The DHCP: a scope created, changed, deleted; a reservation added, changed, deleted; a lease
     # deleted; an option set, deleted; a server authorized in the domain, or no longer; an option
     # defined, its definition changed, deleted; a class added, changed, deleted; a policy created,
@@ -48,11 +50,11 @@ $script:PSGPOAuditEventId = @{
     NewDhcpPolicy = 1188; SetDhcpPolicy = 1189; RemoveDhcpPolicy = 1190
     # The sites: a site, a subnet, a site link, a site link bridge created, changed, deleted; a
     # server moved to another site, changed; a connection created, changed, deleted; an inter-site
-    # transport changed.
+    # transport changed; a domain controller asked to replicate now.
     NewReplicationSite = 1201; SetReplicationSite = 1202; RemoveReplicationSite = 1203; NewReplicationSubnet = 1204; SetReplicationSubnet = 1205; RemoveReplicationSubnet = 1206
     NewReplicationSiteLink = 1207; SetReplicationSiteLink = 1208; RemoveReplicationSiteLink = 1209
     NewReplicationSiteLinkBridge = 1210; SetReplicationSiteLinkBridge = 1211; RemoveReplicationSiteLinkBridge = 1212; MoveReplicationServer = 1213; SetReplicationServer = 1214
-    NewReplicationConnection = 1215; SetReplicationConnection = 1216; RemoveReplicationConnection = 1217; SetReplicationTransport = 1218
+    NewReplicationConnection = 1215; SetReplicationConnection = 1216; RemoveReplicationConnection = 1217; SetReplicationTransport = 1218; SyncReplication = 1219
     # The Directory Editor: an entry created (renamed, moved, deleted: as the objects, 1121-1123).
     NewDirectoryObject = 1221
 }

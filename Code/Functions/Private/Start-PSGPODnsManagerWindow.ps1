@@ -4,8 +4,12 @@
     lookup zones, the folders of a zone (read when the zone is selected); the list: the zones of a
     group, the folders and records of a zone or of a folder (a double-click on a zone or a folder
     opens it). A right-click gives what can be done where it is clicked: New Zone, the new records,
-    Delegate Control, Delete, Properties (New-PSGPODnsRecordWindow, New-PSGPODnsZoneWindow). Refresh (F5) reads the
+    Delegate Control, Change Replication Scope and Change Zone Type (New-PSGPODnsZoneStorageWindow),
+    Delete, Properties (New-PSGPODnsRecordWindow, New-PSGPODnsZoneWindow). Refresh (F5) reads the
     domain again.
+
+    With a domain controller of Windows, its DNS server is asked for the zones it keeps in files, in
+    the background once the window is shown: they join the tree, without their records.
 
     The functions and handlers live in the scope of this function, its state in the hashtable $dns
     (a handler that assigns a variable changes only its own copy of it). Its variables have names of
@@ -61,6 +65,8 @@ function Start-PSGPODnsManagerWindow {
     $dns = @{
         Directory = $Directory; DirectoryError = $DirectoryError; DomainParameters = $DomainParameters; Zones = @(); ReadError = $null
         Layouts = @{}; Root = $null; Node = $null; VersionItems = @(Get-PSGPOVersionStatusItem)
+        # The zones out of Active Directory, and what reads them in the background.
+        FileZones = @(); Worker = $null
     }
 
     # The zones of the domain, or why not.
@@ -70,10 +76,40 @@ function Start-PSGPODnsManagerWindow {
         $dns.Layouts = @{}
         if (-not $dns.Directory) { $dns.ReadError = $dns.DirectoryError; return }
         try {
-            $dns.Zones = @($dns.Directory.GetDnsZones() | Where-Object Kind -In 'Forward', 'Reverse')
+            # In memory, the zones in files are there; those of a domain come later (Read-DnsFileZoneList).
+            if ($dns.Directory -isnot [GPOToolsLdapDirectory]) { $dns.FileZones = @($dns.Directory.ReadDnsFileZones()) }
+            $dns.Zones = @(@($dns.Directory.GetDnsZones()) + @($dns.FileZones) | Where-Object Kind -In 'Forward', 'Reverse' | Sort-Object Kind, Name)
         } catch {
             $dns.ReadError = $_.Exception.GetBaseException().Message
             Write-PSGPOLogEntry -Level Error -Source 'DNS' -Message "The DNS zones of $($dns.Directory.DomainName) cannot be read." -ErrorRecord $_
+        }
+    }
+
+    # The zones the DNS server of a domain controller of Windows keeps in files, asked in the
+    # background, then added to the tree; why not, below the tree.
+    function Read-DnsFileZoneList {
+        $dnsUi.fileZoneTextBlock.IsVisible = $false
+        if ($dns.Directory -isnot [GPOToolsLdapDirectory] -or -not (Test-PSGPOWindowsDnsServer -Directory $dns.Directory)) { return }
+        if (-not $dns.Worker) { $dns.Worker = New-PSGPOWindowWorker }
+        if ($dns.Worker.Operation) { return }
+        Start-PSGPOWindowOperation -Worker $dns.Worker -ScriptBlock { param($Directory) $Directory.ReadDnsFileZones() } -ArgumentList $dns.Directory -OwnDirectory -Language $Language -Done {
+            param($Result)
+            $found = [GPOToolsDnsZone[]]@($Result | Where-Object { $_ -is [GPOToolsDnsZone] })
+            $before = @($dns.FileZones | ForEach-Object { "$($_.Name)|$($_.ZoneFile)|$($_.ZoneType)" }) -join "`n"
+            $dns.FileZones = $found
+            if ((@($found | ForEach-Object { "$($_.Name)|$($_.ZoneFile)|$($_.ZoneType)" }) -join "`n") -eq $before) { return }
+            $dns.Zones = @(@($dns.Zones | Where-Object IsDsIntegrated) + @($found | Where-Object Kind -In 'Forward', 'Reverse') | Sort-Object Kind, Name)
+            $zoneNode = if ($dns.Node) { Get-DnsZoneNode -Node $dns.Node }
+            $group = if ($dns.Node -and $dns.Node.Tag.Kind -eq 'Group') { $dns.Node.Tag.Group }
+            $said = @($dnsUi.errorBannerTextBlock.Text, $dnsUi.errorBannerTextBlock.Foreground)
+            Update-DnsTree -ZoneName $(if ($zoneNode) { Get-DnsZoneKey -Zone $zoneNode.Tag.Zone }) -Folder $(if ($dns.Node -and $dns.Node.Tag.Kind -eq 'Folder') { $dns.Node.Tag.Folder }) -Group $group
+            # What the window said before the tree was built again.
+            if ($said[0]) { Show-DnsStatus -Text $said[0]; $dnsUi.errorBannerTextBlock.Foreground = $said[1] }
+        } -Failed {
+            param($Failure)
+            Write-PSGPOLogEntry -Level Warning -Source 'DNS' -Message "The zones $($dns.Directory.Server) keeps in files are not read." -ErrorRecord $Failure
+            $dnsUi.fileZoneTextBlock.Text = Get-PSGPOText 'The zones {0} keeps out of Active Directory are not shown: {1}' $dns.Directory.Server $Failure.Exception.GetBaseException().Message
+            $dnsUi.fileZoneTextBlock.IsVisible = $true
         }
     }
 
@@ -93,13 +129,25 @@ function Start-PSGPODnsManagerWindow {
         $current
     }
 
-    # The records of the zone of a node read once, its folders added below it.
+    # What tells a zone from the others: its DN (two partitions may have a zone of the same name);
+    # its name, for one in a file.
+    function Get-DnsZoneKey {
+        param([GPOToolsDnsZone]$Zone)
+        if ($Zone.DistinguishedName) { $Zone.DistinguishedName } else { "file:$($Zone.Name)" }
+    }
+
+    # The records of the zone of a node read once, its folders added below it (again when the tree
+    # was built again).
     function Read-DnsZoneRecord {
         param([AvaloniaTreeNode]$ZoneNode)
-        $name = $ZoneNode.Tag.Zone.Name
-        if ($dns.Layouts.ContainsKey($name)) { return $dns.Layouts[$name] }
+        $key = Get-DnsZoneKey -Zone $ZoneNode.Tag.Zone
+        if ($dns.Layouts.ContainsKey($key)) {
+            if (-not $ZoneNode.Children.Count) { Add-PSGPODnsFolderNode -ZoneNode $ZoneNode -Layout $dns.Layouts[$key] }
+            return $dns.Layouts[$key]
+        }
         $layout = Get-PSGPODnsFolderLayout -Record @($dns.Directory.ReadDnsRecords($ZoneNode.Tag.Zone))
-        $dns.Layouts[$name] = $layout
+        $layout.ZoneName = $ZoneNode.Tag.Zone.Name
+        $dns.Layouts[$key] = $layout
         Add-PSGPODnsFolderNode -ZoneNode $ZoneNode -Layout $layout
         $layout
     }
@@ -118,7 +166,8 @@ function Start-PSGPODnsManagerWindow {
         }
         $layout = $null
         $zoneNode = Get-DnsZoneNode -Node $Node
-        if ($zoneNode) {
+        $inFile = $zoneNode -and -not $zoneNode.Tag.Zone.IsDsIntegrated
+        if ($zoneNode -and -not $inFile) {
             try {
                 $layout = Read-DnsZoneRecord -ZoneNode $zoneNode
             } catch {
@@ -132,17 +181,22 @@ function Start-PSGPODnsManagerWindow {
         $dnsUi.nodePathTextBlock.Text = switch ($Node.Tag.Kind) {
             'Zone' { Get-PSGPODnsZoneSummary -Zone $Node.Tag.Zone }
             'Folder' { "$($Node.Tag.Folder).$($Node.Tag.Zone.Name)" }
-            'Group' { Get-PSGPOText '{0} zones integrated in Active Directory' @($Node.Tag.Zones).Count }
+            'Group' {
+                $stored = @($Node.Tag.Zones | Where-Object IsDsIntegrated).Count
+                $files = @($Node.Tag.Zones).Count - $stored
+                (Get-PSGPOText '{0} zones integrated in Active Directory' $stored) + $(if ($files) { ' - ' + (Get-PSGPOText '{0} zones in files of the DNS server' $files) })
+            }
             default { if ($dns.Directory -is [GPOToolsLdapDirectory]) { $dns.Directory.Server } else { $dns.Directory.Source } }
         }
         $dnsUi.rowCountTextBlock.Text = Get-PSGPOText '{0} item(s)' $rows.Count
-        $dnsUi.rowEmptyTextBlock.IsVisible = -not $rows.Count -and $Node.Tag.Kind -in 'Root', 'Group'
-        $dnsUi.rowEmptyTextBlock.Text = Get-PSGPOText 'No DNS zone integrated in Active Directory here, or the account may not read them.'
+        $dnsUi.rowEmptyTextBlock.IsVisible = $inFile -or (-not $rows.Count -and $Node.Tag.Kind -in 'Root', 'Group')
+        $dnsUi.rowEmptyTextBlock.Text = if ($inFile -and $zoneNode.Tag.Zone.ZoneType -ne 'Primary') { Get-PSGPOText 'This zone is not stored in Active Directory: its records are not shown here.' } elseif ($inFile) { Get-PSGPOText 'This zone is not stored in Active Directory: its records are not shown here. Change Zone Type, in its menu, puts it in Active Directory.' } else { Get-PSGPOText 'No DNS zone integrated in Active Directory here, or the account may not read them.' }
     }
 
-    # The tree built again from the zones read; the node of the same zone and folder selected again.
+    # The tree built again from the zones read; the node of the same zone and folder, or of the same
+    # group, selected again.
     function Update-DnsTree {
-        param([string]$ZoneName, [string]$Folder)
+        param([string]$ZoneName, [string]$Folder, [string]$Group)
         $dns.Root = if ($dns.Directory -and -not $dns.ReadError) { New-PSGPODnsTree -DomainName $dns.Directory.DomainName -Zone @($dns.Zones) }
         # Typed: a node that went through a pipeline is wrapped (a PSObject), which the tree cannot bind.
         $dnsUi.dnsTreeView.ItemsSource = [AvaloniaTreeNode[]]@(if ($dns.Root) { $dns.Root })
@@ -150,6 +204,7 @@ function Start-PSGPODnsManagerWindow {
         $dnsUi.treeEmptyTextBlock.Text = if ($dns.ReadError) { Get-PSGPOText 'The DNS could not be read: {0}' $dns.ReadError } else { '' }
         $target = $dns.Root
         if ($ZoneName -and $dns.Root) { $found = Select-DnsZone -Name $ZoneName -Folder $Folder; if ($found) { return } }
+        if ($Group -and $dns.Root) { foreach ($each in $dns.Root.Children) { if ($each.Tag.Group -eq $Group) { $target = $each } } }
         if ($target) { $dnsUi.dnsTreeView.SelectedItem = $target } else { Show-DnsNode -Node $null }
     }
 
@@ -166,14 +221,19 @@ function Start-PSGPODnsManagerWindow {
         }
     }
 
-    # A zone (and one of its folders) selected in the tree; $null when the domain has not it.
+    # A zone (its name, or its key) and one of its folders selected in the tree; $null when the domain
+    # has not it. A key that is no longer there (the zone moved) finds the zone of its name.
     function Select-DnsZone {
         param([string]$Name, [string]$Folder)
         if (-not $dns.Root) { return $null }
+        $wanted = $Name.TrimEnd('.')
+        $exact = $false
+        foreach ($group in $dns.Root.Children) { foreach ($node in $group.Children) { if ((Get-DnsZoneKey -Zone $node.Tag.Zone) -eq $wanted) { $exact = $true } } }
+        if (-not $exact) { $wanted = if ($wanted -like 'file:*') { $wanted.Substring(5) } elseif ($wanted -like 'DC=*,*') { [GPOToolsDirectory]::GetRdnValue($wanted) } else { $wanted } }
         foreach ($group in $dns.Root.Children) {
             foreach ($node in $group.Children) {
-                if (-not [string]::Equals($node.Tag.Zone.Name, $Name.TrimEnd('.'), [System.StringComparison]::OrdinalIgnoreCase)) { continue }
-                $null = Read-DnsZoneRecord -ZoneNode $node
+                if ($(if ($exact) { Get-DnsZoneKey -Zone $node.Tag.Zone } else { $node.Tag.Zone.Name }) -ne $wanted) { continue }
+                if ($node.Tag.Zone.IsDsIntegrated) { $null = Read-DnsZoneRecord -ZoneNode $node }
                 $target = $node
                 if ($Folder) {
                     $stack = [System.Collections.Generic.Stack[AvaloniaTreeNode]]::new()
@@ -197,7 +257,7 @@ function Start-PSGPODnsManagerWindow {
         param([AvaloniaDnsRow]$Row)
         if (-not $Row -or -not $dns.Node) { return }
         switch ($Row.Kind) {
-            'Zone' { $null = Select-DnsZone -Name $Row.Item.Name }
+            'Zone' { $null = Select-DnsZone -Name (Get-DnsZoneKey -Zone $Row.Item) }
             'Folder' {
                 $node = @($dns.Node.Children | Where-Object { $_.Tag.Kind -eq 'Folder' -and $_.Tag.Folder -eq $Row.Item })[0]
                 if ($node) { Expand-DnsTreeNode -Node $dns.Node; $dnsUi.dnsTreeView.SelectedItem = $node }
@@ -222,7 +282,7 @@ function Start-PSGPODnsManagerWindow {
     # the folder shown stay.
     function Invoke-DnsRefresh {
         $zoneNode = if ($dns.Node) { Get-DnsZoneNode -Node $dns.Node }
-        $zoneName = if ($zoneNode) { $zoneNode.Tag.Zone.Name }
+        $zoneName = if ($zoneNode) { Get-DnsZoneKey -Zone $zoneNode.Tag.Zone }
         $folder = if ($dns.Node -and $dns.Node.Tag.Kind -eq 'Folder') { $dns.Node.Tag.Folder }
         $directory = $dns.Directory
         if (-not $directory -or $directory -is [GPOToolsLdapDirectory]) {
@@ -250,6 +310,7 @@ function Start-PSGPODnsManagerWindow {
         Read-DnsZoneList
         Update-DnsHeader
         Update-DnsTree -ZoneName $zoneName -Folder $folder
+        Read-DnsFileZoneList
         if (-not $dns.ReadError) {
             Show-DnsStatus -Text (Get-PSGPOText 'The domain is read again from {0}, at {1}.' $(if ($dns.Directory -is [GPOToolsLdapDirectory]) { $dns.Directory.Server } else { $dns.Directory.Source }) (Get-Date).ToString('T'))
         }
@@ -278,7 +339,10 @@ function Start-PSGPODnsManagerWindow {
         $rows = @($target.Rows)
         $zoneRow = $rows.Count -eq 1 -and $rows[0].Kind -eq 'Zone'
         $records = @($rows | Where-Object Kind -EQ 'Record')
-        $inZone = [bool]$target.Zone -and -not $zoneRow
+        # The zone clicked: what is stored in a file of the DNS server is only converted here.
+        $clicked = if ($zoneRow) { $rows[0].Item } elseif ($Prefix -eq 'tree' -and $target.Kind -eq 'Zone') { $target.Zone }
+        $inFile = ($clicked -and -not $clicked.IsDsIntegrated) -or ($target.Zone -and -not $target.Zone.IsDsIntegrated)
+        $inZone = [bool]$target.Zone -and -not $zoneRow -and -not $inFile
         $dnsUi["$($Prefix)NewZoneMenuItem"].IsVisible = $writable -and $target.Kind -in 'Root', 'Group' -and ($Prefix -eq 'tree' -or -not $rows.Count -or $zoneRow)
         foreach ($name in 'NewHost', 'NewAlias', 'NewMail', 'NewOther') { $dnsUi["$Prefix$($name)MenuItem"].IsVisible = $writable -and $inZone -and -not $records.Count }
         # A reverse zone: New Pointer, no mail exchanger, as the DNS Manager.
@@ -286,17 +350,25 @@ function Start-PSGPODnsManagerWindow {
         $dnsUi["$($Prefix)NewHostMenuItem"].Header = Get-PSGPOText $(if ($reverse) { 'New Pointer (PTR)...' } else { 'New Host (A or AAAA)...' })
         if ($reverse) { $dnsUi["$($Prefix)NewMailMenuItem"].IsVisible = $false }
         $deletable = if ($Prefix -eq 'tree') { $target.Kind -eq 'Zone' } else { $zoneRow -or ($records.Count -and $records.Count -eq $rows.Count -and @($records | Where-Object { $_.Item.Type -ne 'SOA' }).Count) }
-        $dnsUi["$($Prefix)DeleteMenuItem"].IsVisible = $writable -and [bool]$deletable
+        $dnsUi["$($Prefix)DeleteMenuItem"].IsVisible = $writable -and [bool]$deletable -and -not $inFile
+        # Where the zone clicked is stored: its partition; Active Directory or a file. The DNS server
+        # of Samba has no zones in files: the menu says why (Open-DnsStorageWindow).
+        $dnsUi["$($Prefix)ScopeMenuItem"].IsVisible = $writable -and [bool]$clicked -and -not $inFile
+        $dnsUi["$($Prefix)ZoneTypeMenuItem"].IsVisible = $writable -and [bool]$clicked -and $clicked.ZoneType -eq 'Primary'
         # Delegate Control: on a zone, and on the domain for the zones of its partition (CN=MicrosoftDNS).
-        $dnsUi["$($Prefix)DelegateMenuItem"].IsVisible = $writable -and $(if ($Prefix -eq 'tree') { $target.Kind -in 'Zone', 'Root' } else { $zoneRow -or ($target.Kind -eq 'Root' -and -not $rows.Count) })
-        $dnsUi["$($Prefix)PropertiesMenuItem"].IsVisible = if ($Prefix -eq 'tree') { $target.Kind -eq 'Zone' } else { $zoneRow -or ($records.Count -eq 1 -and $rows.Count -eq 1) }
+        $dnsUi["$($Prefix)DelegateMenuItem"].IsVisible = $writable -and -not $inFile -and $(if ($Prefix -eq 'tree') { $target.Kind -in 'Zone', 'Root' } else { $zoneRow -or ($target.Kind -eq 'Root' -and -not $rows.Count) })
+        $dnsUi["$($Prefix)PropertiesMenuItem"].IsVisible = if ($inFile) { $false } elseif ($Prefix -eq 'tree') { $target.Kind -eq 'Zone' } else { $zoneRow -or ($records.Count -eq 1 -and $rows.Count -eq 1) }
         Update-PSGPOMenuSeparator -Menu $dnsUi["$($Prefix)ContextMenu"]
     }
 
     # The zone and the node shown read again after a change; what was done said.
     function Update-DnsAfterChange {
-        param([string]$ZoneName, [string]$Folder, [string]$Text, [switch]$Zones)
-        if ($Zones) { Read-DnsZoneList } else { $dns.Layouts.Remove($ZoneName) }
+        param([string]$ZoneName, [string]$Folder, [string]$Text, [switch]$Zones, [switch]$Storage)
+        if ($Zones) {
+            # Read again from the domain, whatever window changed them (F5 gives the console another object).
+            if ($dns.Directory -is [GPOToolsLdapDirectory]) { $dns.Directory.DnsZones = $null }
+            Read-DnsZoneList
+        } else { foreach ($key in @($dns.Layouts.Keys)) { if ($dns.Layouts[$key].ZoneName -eq $ZoneName) { $dns.Layouts.Remove($key) } } }
         $node = if ($dns.Node -and -not $Zones) { $dns.Node }
         $listed = if ($node -and $node.Tag.Kind -eq 'Folder') { $node.Tag.Folder } elseif ($Folder) { $Folder }
         if ($Zones) { Update-DnsTree -ZoneName $ZoneName -Folder $listed }
@@ -304,11 +376,11 @@ function Start-PSGPODnsManagerWindow {
             $zoneNode = if ($node) { Get-DnsZoneNode -Node $node }
             if ($zoneNode -and $zoneNode.Tag.Zone.Name -eq $ZoneName) {
                 $null = Read-DnsZoneRecord -ZoneNode $zoneNode
-                $found = Select-DnsZone -Name $ZoneName -Folder $(if ($node.Tag.Kind -eq 'Folder') { $node.Tag.Folder })
+                $found = Select-DnsZone -Name (Get-DnsZoneKey -Zone $zoneNode.Tag.Zone) -Folder $(if ($node.Tag.Kind -eq 'Folder') { $node.Tag.Folder })
                 if ($found) { Show-DnsNode -Node $found }
             } elseif ($node) { Show-DnsNode -Node $node }
         }
-        if (Test-PSGPOWindowsDnsServer -Directory $dns.Directory) { $Text = "$Text $(Get-PSGPOText 'The DNS servers of Windows answer the change once they read the directory again, within 3 minutes by default.')" }
+        if (-not $Storage -and (Test-PSGPOWindowsDnsServer -Directory $dns.Directory)) { $Text = "$Text $(Get-PSGPOText 'The DNS servers of Windows answer the change once they read the directory again, within 3 minutes by default.')" }
         Show-DnsStatus -Text $Text
     }
 
@@ -339,10 +411,36 @@ function Start-PSGPODnsManagerWindow {
             $window = New-PSGPODnsZoneWindow -Directory $dns.Directory -Zone $Zone -Reverse:$Reverse -OnSaved {
                 param($Saved)
                 Update-DnsAfterChange -ZoneName $Saved.Name -Text (Get-PSGPOText 'Saved: {0}.' $Saved.Name) -Zones
+            } -OnStorage {
+                param($Changed, $Kind)
+                Open-DnsStorageWindow -Zone $Changed -Kind $Kind
             }
         } catch {
             Show-DnsStatus -Text (Get-PSGPOText 'The records of {0} cannot be read: {1}' $Zone.Name $_.Exception.GetBaseException().Message) -Problem
             return
+        }
+        $dns.EditorWindow = $window
+        $window.add_Closed({ param($closed) if ([object]::ReferenceEquals($dns.EditorWindow, $closed)) { $dns.EditorWindow = $null } })
+        $window.Show($dnsWindow)
+    }
+
+    # The window that changes where a zone is stored: its partition (Scope), or Active Directory or a
+    # file of the DNS server (Type).
+    function Open-DnsStorageWindow {
+        param([GPOToolsDnsZone]$Zone, [string]$Kind)
+        if (-not $Zone) { return }
+        if ($dns.EditorWindow -and $dns.EditorWindow.IsVisible) { $dns.EditorWindow.Activate(); return }
+        Show-DnsStatus -Text ''
+        if ($Kind -eq 'Type') {
+            $why = Test-PSGPODnsZoneStorage -Directory $dns.Directory -Zone $Zone -Convert -Partition $(if (-not $Zone.IsDsIntegrated) { 'Domain' }) -ZoneFile $(if ($Zone.IsDsIntegrated) { 'zone.dns' })
+            if ($why) { Show-DnsStatus -Text $why -Problem; return }
+        }
+        $window = New-PSGPODnsZoneStorageWindow -Directory $dns.Directory -Zone $Zone -Kind $Kind -OnSaved {
+            param($Saved, $Notes)
+            # The list of the zones in files follows a conversion.
+            $dns.FileZones = @(@($dns.FileZones | Where-Object Name -NE $Saved.Name) + @($Saved | Where-Object { -not $_.IsDsIntegrated }) | Sort-Object Name)
+            $text = Get-PSGPOText 'The zone {0} is changed: {1} - {2}.' $Saved.Name (Get-PSGPODnsZoneTypeText -Zone $Saved) (Get-PSGPODnsPlaceText -Zone $Saved)
+            Update-DnsAfterChange -ZoneName (Get-DnsZoneKey -Zone $Saved) -Text (@(@($text) + @($Notes) | Where-Object { $_ }) -join ' ') -Zones -Storage
         }
         $dns.EditorWindow = $window
         $window.add_Closed({ param($closed) if ([object]::ReferenceEquals($dns.EditorWindow, $closed)) { $dns.EditorWindow = $null } })
@@ -383,7 +481,7 @@ function Start-PSGPODnsManagerWindow {
             return
         }
         $action = New-PSGPOObjectActionWindow -Kind Confirm -Icon 'delete' -Title (Get-PSGPOText 'DNS') -Context $Zone `
-            -Message (Get-PSGPOText 'Do you want to delete the zone {0} from Active Directory? Its records are deleted with it, on every DNS server it is replicated to.' $Zone.Name) `
+            -Message (Get-PSGPOText 'Do you want to delete the zone {0} from Active Directory? Its records are deleted with it, on every DNS server it is replicated to.' (Get-PSGPODnsZoneLabel -Zone $Zone -Among $dns.Zones)) `
             -OnAccept {
                 param($Answer, $Context)
                 $dns.Directory.RemoveDnsZone($Context)
@@ -430,6 +528,10 @@ function Start-PSGPODnsManagerWindow {
                 $zone = if ($zoneRow) { $zoneRow } elseif ($Prefix -eq 'tree' -and $target.Kind -eq 'Zone') { $target.Zone }
                 Open-DnsDelegation -DistinguishedName $(if ($zone) { $zone.DistinguishedName } else { "CN=MicrosoftDNS,DC=DomainDnsZones,$($dns.Directory.Domain.DistinguishedName)" })
             }
+            { $_ -in 'Scope', 'ZoneType' } {
+                $zone = if ($zoneRow) { $zoneRow } elseif ($Prefix -eq 'tree' -and $target.Kind -eq 'Zone') { $target.Zone }
+                Open-DnsStorageWindow -Zone $zone -Kind $(if ($Action -eq 'Scope') { 'Scope' } else { 'Type' })
+            }
             'Delete' {
                 if ($Prefix -eq 'tree') { if ($target.Kind -eq 'Zone') { Show-DnsZoneDelete -Zone $target.Zone } }
                 elseif ($zoneRow) { Show-DnsZoneDelete -Zone $zoneRow }
@@ -460,7 +562,7 @@ function Start-PSGPODnsManagerWindow {
     foreach ($prefix in 'tree', 'record') {
         $dnsUi["$($prefix)ContextMenu"].Tag = $prefix
         $dnsUi["$($prefix)ContextMenu"].add_Opening({ param($menu, $e) if (-not (Update-DnsMenu -Prefix $menu.Tag)) { $e.Cancel = $true } })
-        foreach ($action in 'NewZone', 'NewHost', 'NewAlias', 'NewMail', 'NewOther', 'Delegate', 'Delete', 'Properties') {
+        foreach ($action in 'NewZone', 'NewHost', 'NewAlias', 'NewMail', 'NewOther', 'Delegate', 'Scope', 'ZoneType', 'Delete', 'Properties') {
             $item = $dnsUi["$prefix$($action)MenuItem"]
             $item.Tag = @{ Prefix = $prefix; Action = $action }
             $item.Add_Click({ param($control) Invoke-DnsMenu -Prefix $control.Tag.Prefix -Action $control.Tag.Action })
@@ -470,7 +572,9 @@ function Start-PSGPODnsManagerWindow {
     Read-DnsZoneList
     Update-DnsHeader
     Update-DnsTree -ZoneName $Zone
+    $dnsWindow.add_Closed({ Remove-PSGPOWindowWorker -Worker $dns.Worker })
     Show-PSGPOWindow -Window $dnsWindow
+    Read-DnsFileZoneList
 
     $onShownState = @{ Error = $null }
     if ($OnShown) {

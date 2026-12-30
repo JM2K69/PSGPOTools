@@ -131,11 +131,17 @@ function New-PSGPOSecurityEditor {
             $Items = [System.Collections.Generic.List[string]]::new()
             $Entries = [System.Collections.ObjectModel.ObservableCollection[string]]::new()
             $Show = if ($Display -eq 'Accounts') {
+                # The functions as variables: the handlers, closures, do not see those of the module.
+                $FormatAccount = ${function:Format-PSGPORestrictedAccount}
+                $GetAccountName = ${function:Get-PSGPOAccountName}
+                $Names = if ($Directory) { & $GetAccountName -Directory $Directory -Text @($Value | ForEach-Object { "$_" }) }
                 {
-                    param([string]$Account)
-                    $Name = [GPOToolsSecuritySetting]::FormatAccount($Account)
-                    if ($Name -ne $Account.TrimStart('*')) { "$Name ($Account)" } else { $Account }
-                }
+                    param([string]$Account, [bool]$Added)
+                    # One added since the form opened: its name read then.
+                    $Known = if ($Added -and $Directory -and $Account -match 'S-1-5-21-' -and -not ($Names -and $Names[$Account.TrimStart('*')])) { & $GetAccountName -Directory $Directory -Text $Account } else { $Names }
+                    $Name = & $FormatAccount $Account $Known
+                    if ($Name -eq $Account.TrimStart('*')) { $Account } else { $Name }
+                }.GetNewClosure()
             } else { { param([string]$Item) $Item } }
             foreach ($Item in @($Value | Where-Object { "$_" -ne '' })) {
                 $Items.Add("$Item")
@@ -162,7 +168,7 @@ function New-PSGPOSecurityEditor {
                 $Entry = "$($NameInput.Text)".Trim()
                 if ($Entry -eq '' -or $Items.Contains($Entry)) { return }
                 $Items.Add($Entry)
-                $Entries.Add((& $Show $Entry))
+                $Entries.Add((& $Show $Entry $true))
                 $NameInput.Text = ''
                 if ($NameInput -is [Avalonia.Controls.AutoCompleteBox]) {
                     # As Clear-PSGPOSuggestionBox, which this handler does not see: its Text alone comes back.

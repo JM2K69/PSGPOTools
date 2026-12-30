@@ -478,6 +478,159 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
+    Describe 'Replication forced' {
+        BeforeAll {
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        }
+        BeforeEach {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            $script:Audit = [System.Collections.Generic.List[object]]::new()
+            Mock Write-PSGPOAuditEntry { $script:Audit.Add(@{ Action = $Action; Name = $ObjectName; Details = $Details }) }
+            Mock Write-PSGPOLogEntry { }
+        }
+
+        It 'Replicates every domain controller from its partners, the schema and the configuration first; a line of the audit log by destination' {
+            $Result = @(Sync-PSGPOReplication -Directory $Directory)
+            @($Result | ForEach-Object { "$($_.Source)>$($_.Destination)" } | Select-Object -Unique) | Should -Be @('DC02>DC01', 'DC01>DC02')
+            @($Result | Where-Object Destination -EQ 'DC02' | ForEach-Object Partition)[0, 1, 2] | Should -Be @('CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com', 'CN=Configuration,DC=corp,DC=contoso,DC=com', 'DC=corp,DC=contoso,DC=com')
+            @($Result.Status | Select-Object -Unique) | Should -Be @('Success')
+            @($script:Audit | ForEach-Object { "$($_.Action) $($_.Name) $($_.Details.Source) $($_.Details.Failed)" }) | Should -Be @('SyncReplication DC01 DC02 0', 'SyncReplication DC02 DC01 0')
+        }
+
+        It 'Replicates what is asked for: a destination by its DNS name or piped, a source, a naming context' {
+            $One = @(Sync-PSGPOReplication -Directory $Directory -DomainController 'dc02.corp.contoso.com' -Source DC01 -Partition 'DC=corp,DC=contoso,DC=com')
+            @($One | ForEach-Object { "$_" }) | Should -Be @('DC01 -> DC02 (DC=corp,DC=contoso,DC=com): Success')
+            $Piped = @(Get-PSGPOReplicationServer -Directory $Directory -Name DC01 | Sync-PSGPOReplication -Directory $Directory -Partition 'CN=Configuration,DC=corp,DC=contoso,DC=com')
+            @($Piped | ForEach-Object { "$($_.Source)>$($_.Destination)" }) | Should -Be @('DC02>DC01')
+            $script:Audit.Clear()
+            Sync-PSGPOReplication -Directory $Directory -WhatIf
+            $script:Audit.Count | Should -Be 0
+            { Sync-PSGPOReplication -Directory $Directory -Partition 'DC=nowhere' } | Should -Throw '*DC=nowhere is not a naming context*'
+            { Sync-PSGPOReplication -Directory $Directory -DomainController 'DC09' } | Should -Throw '*DC09*'
+        }
+
+        It 'Asks nothing of the whole forest when what it is given is empty' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            Get-PSGPOReplicationServer -Directory $Directory | Where-Object Site -EQ 'No such site' | Sync-PSGPOReplication -Directory $Directory | Should -BeNullOrEmpty
+            foreach ($Name in 'DomainController', 'Source', 'Partition') {
+                $Empty = @{ $Name = $null }
+                { Sync-PSGPOReplication -Directory $Directory @Empty } | Should -Throw "The parameter -$Name is empty*"
+            }
+            $script:Audit.Count | Should -Be 0
+        }
+
+        It 'Counts apart what two domain controllers do not replicate from each other' {
+            $Result = [GPOToolsReplicationResult[]]@(foreach ($Status in 'Success', 'NotReplicated', 'NotReplicated') { [GPOToolsReplicationResult]@{ Status = $Status } })
+            Get-PSGPOReplicationSummary -Result $Result | Should -BeLike '1 replication(s) done. 2 not replicated*'
+            Get-PSGPOReplicationSummary -Result (@($Result) + [GPOToolsReplicationResult]@{ Status = 'Failed' }) | Should -BeLike '1 replication(s) done, 1 failed. 2 not replicated*'
+        }
+
+        Context 'A change taken from partner to partner' {
+            BeforeAll {
+                # A chain of four, A - B - C - D: each one replicates from its neighbours only.
+                $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'a.hardenbox.labo', 'Samba AD')
+                $Topology = [GPOToolsReplicationTopology]::new()
+                $Topology.Servers = [GPOToolsReplicationServer[]]@(foreach ($Name in 'A', 'B', 'C', 'D') { [GPOToolsReplicationServer]@{ Name = $Name; DnsHostName = "$($Name.ToLowerInvariant()).hardenbox.labo"; DistinguishedName = "CN=$Name"; NtdsSettingsDistinguishedName = "CN=NTDS Settings,CN=$Name"; IsDomainController = $true } })
+                $Links = 'A<B', 'B<A', 'B<C', 'C<B', 'C<D', 'D<C'
+                $Topology.Connections = [GPOToolsReplicationConnection[]]@(foreach ($Link in $Links) { $To, $From = $Link -split '<'; [GPOToolsReplicationConnection]@{ Name = $Link; DistinguishedName = "CN=$To$From,CN=NTDS Settings,CN=$To"; FromServerDistinguishedName = "CN=NTDS Settings,CN=$From"; Enabled = $true } })
+                $Agents = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+                foreach ($Server in $Topology.Servers) { $Agents[$Server.NtdsSettingsDistinguishedName] = @{ Server = $Server; Guid = [guid]::NewGuid(); Master = @('DC=zones'); Full = @(); Partial = @() } }
+                Mock Read-PSGPOReplicationAgent { $Agents }
+                Mock Write-PSGPOLogEntry { }
+                Mock Invoke-PSGPOLdapReplicationSync {
+                    foreach ($Each in $Request) {
+                        $Link = "$($Each.Destination)<$($Each.Source)"
+                        $script:Asked.Add($Link)
+                        [GPOToolsReplicationResult]@{ Destination = $Each.Destination; Source = $Each.Source; DestinationHostName = $Each.DestinationHostName; SourceHostName = $Each.SourceHostName; Partition = $Each.Partition
+                            Status = $(if ($Link -notin $Links) { 'NotReplicated' } elseif ($Link -in $script:Broken) { 'Failed' } else { 'Success' }); Message = "$Link refused"
+                        }
+                    }
+                }
+            }
+            BeforeEach { $script:Asked = [System.Collections.Generic.List[string]]::new(); $script:Broken = @(); $Ldap.ReplicationTopology = $Topology }
+
+            It 'Reaches those that are not partners of the domain controller of the change' {
+                (Send-PSGPODnsPartition -Directory $Ldap -From 'CN=NTDS Settings,CN=A' -Partition 'DC=zones').Count | Should -Be 0
+                @($script:Asked | Where-Object { $_ -in $Links }) | Should -Be @('B<A', 'C<B', 'D<C')
+            }
+
+            It 'Leaves out a global catalog of another domain: its partial copy has no zones' {
+                $Other = [GPOToolsReplicationServer]@{ Name = 'GC'; DnsHostName = 'gc.child.hardenbox.labo'; DistinguishedName = 'CN=GC'; NtdsSettingsDistinguishedName = 'CN=NTDS Settings,CN=GC'; IsDomainController = $true }
+                $More = [GPOToolsReplicationTopology]::new()
+                $More.Servers = [GPOToolsReplicationServer[]]@(@($Topology.Servers) + $Other)
+                $More.Connections = $Topology.Connections
+                $Ldap.ReplicationTopology = $More
+                $Known = $Agents.Clone()
+                $Known[$Other.NtdsSettingsDistinguishedName] = @{ Server = $Other; Guid = [guid]::NewGuid(); Master = @('DC=child'); Full = @(); Partial = @('DC=zones') }
+                Mock Read-PSGPOReplicationAgent { $Known }
+                (Send-PSGPODnsPartition -Directory $Ldap -From 'CN=NTDS Settings,CN=A' -Partition 'DC=zones').Count | Should -Be 0
+                @($script:Asked | Where-Object { $_ -like '*GC*' }) | Should -BeNullOrEmpty
+            }
+
+            It 'Says those that did not get it, and those behind them' {
+                $script:Broken = @('C<B')
+                $Problems = Send-PSGPODnsPartition -Directory $Ldap -From 'CN=NTDS Settings,CN=A' -Partition 'DC=zones'
+                @($Problems.Keys | Sort-Object) | Should -Be @('c.hardenbox.labo', 'd.hardenbox.labo')
+                $Problems['c.hardenbox.labo'] | Should -Be 'C<B refused'
+            }
+
+            It 'Brings the changes of all of them, the farthest first' {
+                (Receive-PSGPODnsPartition -Directory $Ldap -To 'CN=NTDS Settings,CN=A' -Partition 'DC=zones').Count | Should -Be 0
+                @($script:Asked) | Should -Be @('C<D', 'B<C', 'A<B')
+                $script:Broken = @('C<D')
+                (Receive-PSGPODnsPartition -Directory $Ldap -To 'CN=NTDS Settings,CN=A' -Partition 'DC=zones')['d.hardenbox.labo'] | Should -Be 'c.hardenbox.labo: C<D refused'
+            }
+        }
+
+        It 'Says what a domain controller refuses, one by one, and goes on with the others' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')
+            $Request = [GPOToolsReplicationRequest[]]@(foreach ($Name in 'A', 'B', 'C') { [GPOToolsReplicationRequest]@{ Destination = $Name; DestinationHostName = "$Name.hardenbox.labo"; Source = 'S'; SourceGuid = [guid]::NewGuid(); Partition = 'DC=hardenbox,DC=labo' } })
+            Mock Invoke-PSGPOReplicaSync {
+                switch -Wildcard ($Server) {
+                    'A.*' { @{ Ok = $true; Code = 0; Message = ''; Seconds = 0.2 } }
+                    'B.*' { @{ Ok = $false; Code = 8452; Message = 'no replica'; Seconds = 0.1 } }
+                    default { throw 'The RPC server is unavailable.' }
+                }
+            }
+            @(Invoke-PSGPOLdapReplicationSync -Directory $Ldap -Request $Request | ForEach-Object { "$($_.Destination) $($_.Status) $($_.ErrorCode) $($_.Message)" }) | Should -Be @('A Success 0 ', 'B NotReplicated 8452 no replica', 'C Failed 0 The RPC server is unavailable.')
+        }
+
+        It 'Asks a domain controller of Windows for one object over LDAP, and one of Samba for its naming context' {
+            $To = [GPOToolsReplicationServer]@{ Name = 'DC2'; NtdsSettingsDistinguishedName = 'CN=NTDS Settings,CN=DC2' }
+            $From = [GPOToolsReplicationServer]@{ Name = 'DC1'; NtdsSettingsDistinguishedName = 'CN=NTDS Settings,CN=DC1' }
+            $script:Sent = [System.Collections.Generic.List[string]]::new()
+            Mock New-PSGPODirectoryConnection {
+                [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru |
+                    Add-Member -MemberType ScriptMethod -Name SendRequest -Value { param($Sent) if ($null -eq $Sent.DistinguishedName) { throw 'A null name stops the LDAP library of Linux.' }; $script:Sent.Add("[$($Sent.DistinguishedName)] $($Sent.Modifications[0].Name)=$($Sent.Modifications[0][0])") } -PassThru
+            }
+            $Windows = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc2.hardenbox.labo', 'Active Directory')
+            Mock Test-PSGPOWindowsDnsServer { $Directory.Server -eq 'dc2.hardenbox.labo' }
+            Sync-PSGPOLdapObject -Directory $Windows -Destination $To -Source $From -DistinguishedName 'CN=John,DC=hardenbox,DC=labo'
+            Sync-PSGPOLdapObject -Directory $Windows -Destination $To -Source $From -DistinguishedName 'CN=John,DC=hardenbox,DC=labo' -SecretsOnly
+            @($script:Sent) | Should -Be @('[] replicateSingleObject=CN=NTDS Settings,CN=DC1:CN=John,DC=hardenbox,DC=labo', '[] replicateSingleObject=CN=NTDS Settings,CN=DC1:CN=John,DC=hardenbox,DC=labo:SECRETS_ONLY')
+            $script:Audit.Count | Should -Be 2
+            $script:Sent.Clear()
+            Mock Write-PSGPOReplicationAudit { }
+            $Samba = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc3.hardenbox.labo', 'Samba AD')
+            Mock Get-PSGPONamingContextOf { 'DC=hardenbox,DC=labo' }
+            Mock Get-PSGPOReplicationRequest { [GPOToolsReplicationRequest]@{ Destination = 'DC2'; DestinationHostName = 'dc2'; Source = 'DC1'; SourceGuid = [guid]::NewGuid(); Partition = $Partition } }
+            $script:Code = 0
+            Mock Invoke-PSGPOReplicaSync { @{ Ok = -not $script:Code; Code = $script:Code; Message = 'no replica'; Seconds = 0.1 } }
+            Sync-PSGPOLdapObject -Directory $Samba -Destination $To -Source $From -DistinguishedName 'CN=John,DC=hardenbox,DC=labo'
+            $script:Sent.Count | Should -Be 0
+            $script:Code = 8452
+            { Sync-PSGPOLdapObject -Directory $Samba -Destination $To -Source $From -DistinguishedName 'CN=John,DC=hardenbox,DC=labo' } | Should -Throw '*not replicated from DC1 to DC2: no replica*'
+            { Sync-PSGPOLdapObject -Directory $Samba -Destination $To -Source $From -DistinguishedName 'CN=John,DC=hardenbox,DC=labo' -SecretsOnly } | Should -Throw '*samba-tool rodc preload*'
+        }
+
+        It 'Asks a domain controller that does not answer without waiting for long, and says why' {
+            $Answer = @(Invoke-PSGPOReplicaSync -Server '127.0.0.1' -Request @{ Partition = 'DC=hardenbox,DC=labo'; Source = [guid]::NewGuid(); Writable = $true })
+            $Answer.Count | Should -Be 1
+            $Answer[0].Ok | Should -BeFalse
+            $Answer[0].Message | Should -Not -BeNullOrEmpty
+        }
+    }
+
     Describe 'Changes of the topology over LDAP' {
         BeforeAll {
             $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')

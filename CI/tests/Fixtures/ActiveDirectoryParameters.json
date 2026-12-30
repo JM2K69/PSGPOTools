@@ -1142,6 +1142,15 @@
       "UserPrincipalName|Identity",
       "WhatIf"
     ],
+    "Sync-ADObject": [
+      "AuthType|*||Negotiate,Basic",
+      "Credential|*",
+      "Destination|* 2 mandatory|Server,HostName,IPv4Address",
+      "Object|* 0 mandatory pipeline",
+      "PassThru|*",
+      "PasswordOnly|*",
+      "Source|* 1"
+    ],
     "Unlock-ADAccount": [
       "AuthType|*||Negotiate,Basic",
       "Confirm",
@@ -1224,7 +1233,6 @@
     "Set-ADServiceAccount",
     "Show-ADAuthenticationPolicyExpression",
     "Start-ADServiceAccountMigration",
-    "Sync-ADObject",
     "Test-ADServiceAccount",
     "Undo-ADServiceAccountMigration",
     "Uninstall-ADServiceAccount"

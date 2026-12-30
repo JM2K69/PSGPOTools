@@ -2175,6 +2175,84 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        It 'Changes the replication scope of a zone from its menu or its properties, and its type to a file and back' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            New-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com'
+            Mock Write-PSGPOAuditEntry { }
+            Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'apps.corp.contoso.com' -OnShown {
+                param($Ui)
+                $Shown = {
+                    param($Prefix)
+                    $null = & $Ui.UpdateMenu -Prefix $Prefix
+                    @(foreach ($Name in 'NewHost', 'Delegate', 'Scope', 'ZoneType', 'Delete', 'Properties') { if ($Ui["$Prefix$($Name)MenuItem"].IsVisible) { $Name } })
+                }
+                & $Shown 'tree' | Should -Be @('NewHost', 'Delegate', 'Scope', 'ZoneType', 'Delete', 'Properties')
+                Invoke-Click $Ui.treeScopeMenuItem
+                $Window = $Ui.Dns.EditorWindow
+                $Storage = $Window.Tag.Ui
+                @($Window.Title, $Storage.storageTitleTextBlock.Text, $Storage.storageCurrentTextBlock.Text) | Should -Be @('Change Zone Replication Scope', 'apps.corp.contoso.com', 'Active Directory-Integrated Primary - All DNS servers in this domain')
+                @([bool]$Storage.storageDomainRadio.IsChecked, [bool]$Storage.storageFilePanel.IsVisible, [bool]$Storage.storageCriticalCheckBox.IsVisible) | Should -Be @($true, $false, $false)
+                # The partition it is in: said in the window, which stays open.
+                Invoke-Click $Storage.storageOkButton
+                $Storage.storageErrorTextBlock.Text | Should -BeLike '*in this partition already*'
+                $Storage.storageForestRadio.IsChecked = $true
+                Invoke-Click $Storage.storageOkButton
+                @([bool]$Window.Tag.Running, [bool]$Storage.storageProgressPanel.IsVisible, [bool]$Storage.storageOkButton.IsEnabled) | Should -Be @($true, $true, $false)
+                $Window.Close()
+                $Window.IsVisible | Should -BeTrue -Because 'a change that runs is not left halfway'
+                Invoke-UiLoop -Until { -not $Window.IsVisible }
+                $Window.IsVisible | Should -BeFalse
+                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The zone apps.corp.contoso.com is changed: Active Directory-Integrated Primary - All DNS servers in this forest.*'
+                $Ui.nodePathTextBlock.Text | Should -BeLike '*All DNS servers in this forest*'
+                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com').Partition | Should -Be 'Forest'
+
+                # Its properties lead to both windows.
+                Invoke-Click $Ui.treePropertiesMenuItem
+                $Properties = $Ui.Dns.EditorWindow
+                Invoke-Click $Properties.Tag.Ui.zoneChangeTypeButton
+                $Properties.IsVisible | Should -BeFalse
+                $Window = $Ui.Dns.EditorWindow
+                $Storage = $Window.Tag.Ui
+                @($Window.Title, $Storage.storageFileTextBox.Text, [bool]$Storage.storagePartitionPanel.IsVisible) | Should -Be @('Change Zone Type', 'apps.corp.contoso.com.dns', $false)
+                $Storage.storageFileTextBox.Text = 'C:\apps.dns'
+                Invoke-Click $Storage.storageOkButton
+                $Storage.storageErrorTextBlock.Text | Should -BeLike '*is not a name of a file*'
+                $Storage.storageFileTextBox.Text = 'apps.dns'
+                Invoke-Click $Storage.storageOkButton
+                Invoke-UiLoop -Until { -not $Window.IsVisible }
+
+                # A zone in a file: in the tree, its records not shown, only its type changed.
+                $Ui.nodeTitleTextBlock.Text | Should -Be 'apps.corp.contoso.com'
+                $Ui.nodePathTextBlock.Text | Should -BeLike 'Primary - File apps.dns of dc01.corp.contoso.com, not replicated*'
+                $Ui.rowEmptyTextBlock.IsVisible | Should -BeTrue
+                $Ui.rowEmptyTextBlock.Text | Should -BeLike 'This zone is not stored in Active Directory*'
+                & $Shown 'tree' | Should -Be @('ZoneType')
+                & $Shown 'record' | Should -BeNullOrEmpty
+                Invoke-Click $Ui.treeZoneTypeMenuItem
+                $Window = $Ui.Dns.EditorWindow
+                $Storage = $Window.Tag.Ui
+                @([bool]$Storage.storagePartitionPanel.IsVisible, [bool]$Storage.storageFilePanel.IsVisible, [bool]$Storage.storageDomainRadio.IsChecked) | Should -Be @($true, $false, $true)
+                Invoke-Click $Storage.storageOkButton
+                Invoke-UiLoop -Until { -not $Window.IsVisible }
+                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com').Partition | Should -Be 'Domain'
+                & $Shown 'tree' | Should -Be @('NewHost', 'Delegate', 'Scope', 'ZoneType', 'Delete', 'Properties')
+
+                # A zone the domain needs: the box is to be checked.
+                $null = & $Ui.SelectZone -Name '_msdcs.corp.contoso.com'
+                Invoke-Click $Ui.treeScopeMenuItem
+                $Window = $Ui.Dns.EditorWindow
+                $Storage = $Window.Tag.Ui
+                $Storage.storageCriticalCheckBox.IsVisible | Should -BeTrue
+                $Storage.storageDomainRadio.IsChecked = $true
+                Invoke-Click $Storage.storageOkButton
+                $Storage.storageErrorTextBlock.Text | Should -BeLike '*is what the domain needs to work: check the box*'
+                $Storage.storageCriticalCheckBox.IsChecked = $true
+                Invoke-Click $Storage.storageOkButton
+                Invoke-UiLoop -Until { -not $Window.IsVisible }
+                (Get-PSGPODnsZone -Directory $Directory -Name '_msdcs.corp.contoso.com').Partition | Should -Be 'Domain'
+            }
+        }
+
         It 'Makes, changes and deletes records from the menus where they are clicked, the pointer of a host with it' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODnsManagerWindow -Directory $Directory -OnShown {
@@ -3064,6 +3142,61 @@ InModuleScope -ModuleName HGPM {
                 $Directory.IsReadOnly = $true
                 $null = & $Ui.UpdateMenu -Prefix 'tree'
                 & $Shown 'tree' | Should -Be @('Properties') -Because 'a directory read only is changed in no way'
+            }
+        }
+
+        It 'Replicates now from a connection, a domain controller, a site or the sites, and shows what came of it' {
+            $Directory = Import-PSGPODirectory -Path $SamplePath
+            Mock Write-PSGPOAuditEntry { }
+            Start-PSGPOSitesWindow -Directory $Directory -OnShown {
+                param($Ui)
+                $Settings = 'NtdsSettings|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $Header = {
+                    param([string]$Prefix)
+                    $null = & $Ui.UpdateMenu -Prefix $Prefix
+                    if ($Ui["$($Prefix)ReplicateMenuItem"].IsVisible) { $Ui["$($Prefix)ReplicateMenuItem"].Header }
+                }
+                & $Header 'tree' | Should -Be 'Replicate Now All the Domain Controllers' -Because 'the console opens on the sites'
+                $null = & $Ui.SelectNode -Key 'Subnets'
+                & $Header 'tree' | Should -BeNullOrEmpty
+                $null = & $Ui.SelectNode -Key 'Site|CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                & $Header 'tree' | Should -Be 'Replicate Now All the Domain Controllers of the Site'
+                $null = & $Ui.SelectNode -Key 'Site|CN=Lyon,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                & $Header 'tree' | Should -BeNullOrEmpty -Because 'the site has no domain controller'
+                $null = & $Ui.SelectNode -Key $Settings
+                & $Header 'tree' | Should -Be 'Replicate Now from All Its Partners'
+
+                # A connection: its two domain controllers only.
+                $Ui.siteGrid.SelectedItem = @($Ui.siteGrid.ItemsSource)[0]
+                & $Header 'row' | Should -Be 'Replicate Now'
+                Invoke-Click $Ui.rowReplicateMenuItem
+                $Window = $Ui.Sites.ActionWindow
+                $Replication = $Window.Tag.Ui
+                @($Window.Title, $Replication.replicationTitleTextBlock.Text) | Should -Be @('Replicate Now', 'DC02 replicates from DC01')
+                Invoke-UiLoop -Until { $Window.Tag.Results.Count -and -not $Window.Tag.Running }
+                $Rows = @($Replication.replicationGrid.ItemsSource)
+                @($Rows | ForEach-Object { "$($_.Source)>$($_.Destination) $($_.Status)" } | Select-Object -Unique) | Should -Be @('DC01>DC02 Replicated')
+                @($Rows.Partition)[0..2] | Should -Be @('CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com', 'CN=Configuration,DC=corp,DC=contoso,DC=com', 'DC=corp,DC=contoso,DC=com')
+                $Replication.replicationStatusTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done."
+                @([bool]$Replication.replicationProgressBar.IsVisible, [bool]$Replication.replicationStopButton.IsVisible) | Should -Be @($false, $false)
+                $Ui.errorBannerTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done."
+                $Ui.nodeTitleTextBlock.Text | Should -Be 'NTDS Settings' -Because 'the node shown stays'
+                Invoke-Click $Replication.replicationCloseButton
+                $Ui.Sites.ActionWindow | Should -BeNullOrEmpty
+
+                # Every domain controller, one of them refusing.
+                Mock Write-PSGPOReplicationAudit { if ($Result[0].Destination -eq 'DC01') { throw 'refused by DC01' } }
+                Mock Write-PSGPOLogEntry { }
+                $null = & $Ui.SelectNode -Key 'Sites'
+                & $Ui.InvokeMenu -Prefix 'tree' -Action 'Replicate'
+                $Window = $Ui.Sites.ActionWindow
+                Invoke-UiLoop -Until { $Window.Tag.Results.Count -and -not $Window.Tag.Running }
+                @($Window.Tag.Ui.replicationGrid.ItemsSource | ForEach-Object { "$($_.Destination) $($_.Status)" } | Select-Object -Unique) | Should -Be @('DC01 refused by DC01', 'DC02 Replicated')
+                $Window.Tag.Ui.replicationStatusTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done, $($Rows.Count) failed."
+                $Ui.errorBannerTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done, $($Rows.Count) failed."
+                $Window.Close()
+                $Directory.IsReadOnly = $true
+                & $Header 'tree' | Should -BeNullOrEmpty
             }
         }
 

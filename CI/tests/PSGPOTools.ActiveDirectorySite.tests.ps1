@@ -265,6 +265,34 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
+        Context 'An object replicated now' {
+            BeforeEach {
+                $script:Asked = [System.Collections.Generic.List[string]]::new()
+                Mock Sync-PSGPOLdapObject { $script:Asked.Add("$($Source.Name)>$($Destination.Name) $DistinguishedName$(if ($SecretsOnly) { ' secrets' })") }
+                $User = 'CN=PC1,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            }
+
+            It 'Goes from the source to the destination, or from the partner of the destination' {
+                Sync-ADObject -Object $User -Source dc1.corp.contoso.com -Destination dc2.corp.contoso.com | Should -BeNullOrEmpty
+                Sync-ADObject $User -Server dc2.corp.contoso.com
+                Get-ADObject -Identity $User | Sync-ADObject -Destination DC2 -Source DC1 -PasswordOnly
+                Sync-ADObject -Object (Get-ADObject -Identity $User).ObjectGUID -Source DC1 -Destination DC2
+                @($script:Asked) | Should -Be @("DC1>DC2 $User", "DC1>DC2 $User", "DC1>DC2 $User secrets", "DC1>DC2 $User")
+                (Sync-ADObject -Object $User -Source DC1 -Destination DC2 -PassThru).DistinguishedName | Should -Be $User
+            }
+
+            It 'Says what is wrong: <Case>' -ForEach @(
+                @{ Case = 'a source that is no domain controller'; Parameters = @{ Source = 'nowhere'; Destination = 'DC2' }; Message = "*'nowhere' is not a domain controller*" }
+                @{ Case = 'the same domain controller twice'; Parameters = @{ Source = 'DC1'; Destination = 'dc1.corp.contoso.com' }; Message = '*are the same domain controller*' }
+                @{ Case = 'an object that does not exist'; Parameters = @{ Object = "$([guid]::Empty)"; Source = 'DC1'; Destination = 'DC2' }; Message = '*' }
+            ) {
+                $Given = @{ Object = $User } + @{}
+                foreach ($Name in $Parameters.Keys) { $Given[$Name] = $Parameters[$Name] }
+                (Get-TestError { Sync-ADObject @Given -ErrorAction Stop }).Exception.Message | Should -BeLike $Message
+                $script:Asked.Count | Should -Be 0
+            }
+        }
+
         Context 'In memory' {
             BeforeEach {
                 $Sample = Import-PSGPODirectory -Path $SamplePath

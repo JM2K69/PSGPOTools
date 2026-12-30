@@ -85,6 +85,10 @@ $(Get-PSGPOWindowResourceXaml)
                                     <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-import}' Width='14' Height='14'/></MenuItem.Icon>
                                 </MenuItem>
                                 <Separator/>
+                                <MenuItem Name='treeReplicateMenuItem' Header='Replicate Now'>
+                                    <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-sync}' Width='14' Height='14'/></MenuItem.Icon>
+                                </MenuItem>
+                                <Separator/>
                                 <MenuItem Name='treeMoveMenuItem' Header='Move...'/>
                                 <MenuItem Name='treeRenameMenuItem' Header='Rename'>
                                     <MenuItem.Icon><PathIcon Data='{StaticResource Icon.rename}' Width='14' Height='14'/></MenuItem.Icon>
@@ -161,6 +165,10 @@ $(Get-PSGPOWindowResourceXaml)
                                     <MenuItem Name='rowNewSiteLinkBridgeMenuItem' Header='New Site Link Bridge...'/>
                                     <MenuItem Name='rowNewConnectionMenuItem' Header='New Active Directory Domain Services Connection...'>
                                         <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-import}' Width='14' Height='14'/></MenuItem.Icon>
+                                    </MenuItem>
+                                    <Separator/>
+                                    <MenuItem Name='rowReplicateMenuItem' Header='Replicate Now'>
+                                        <MenuItem.Icon><PathIcon Data='{StaticResource Icon.arrow-sync}' Width='14' Height='14'/></MenuItem.Icon>
                                     </MenuItem>
                                     <Separator/>
                                     <MenuItem Name='rowMoveMenuItem' Header='Move...'/>

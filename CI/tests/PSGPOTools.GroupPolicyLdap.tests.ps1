@@ -5,7 +5,7 @@
 # PSGPOTOOLS_TEST_LDAP_SERVER names one of the domain of this computer and PSGPOTOOLS_TEST_LDAP_WRITE=1
 # (with a Kerberos ticket on Linux). They write in one organizational unit only, made then deleted: OU=HGPM Tests at the root of
 # the domain, or OU=HGPM Tests below the unit PSGPOTOOLS_TEST_OU gives (its distinguished name); and GPOs
-# named 'HGPM Tests *', linked to that unit only.
+# named 'HGPM Tests *', linked to that unit and to a site made then deleted, HGPM-Tests-<process>.
 #   PSGPOTOOLS_TEST_LDAP_SERVER=dc.hardenbox.labo PSGPOTOOLS_TEST_LDAP_WRITE=1 PSGPOTOOLS_TEST_OU='OU=Lab,DC=hardenbox,DC=labo' \
 #       pwsh -File CI/Invoke-Tests.ps1 -Path CI/tests/PSGPOTools.GroupPolicyLdap.tests.ps1
 BeforeDiscovery {
@@ -267,6 +267,7 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
     }
     AfterAll {
         foreach ($Gpo in @(Get-GPO -All | Where-Object DisplayName -Match "^HGPM Tests [A-D] $PID$")) { Remove-GPO -Guid $Gpo.Id -Confirm:$false }
+        Get-ADReplicationSite -Filter "Name -eq 'HGPM-Tests-$PID'" | Remove-ADReplicationSite -Confirm:$false
         if ($Unit) { Remove-TestUnit $Unit }
     }
 
@@ -383,5 +384,38 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
         Get-GPO -Name $Second | Remove-GPO -Confirm:$false
         Get-GPO -Name $First -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
         Get-GPO -Name $Second -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+    }
+
+    It 'Deletes with a GPO the links the directory did not know of, the one of a site included: <_>' -ForEach 'Remove-PSGPO', 'Remove-GPO' {
+        $Gpo = New-GPO -Name $First
+        $Id = "$($Gpo.Id)".ToUpperInvariant()
+        $Links = { @((@(Get-ADOrganizationalUnit -Identity $Unit -Properties gPLink) + @(Get-ADObject -Identity $Site -Properties gPLink)).gPLink | Where-Object { $_ -like "*$Id*" }) }
+        # A site of the test, without subnet nor server, and another GPO linked to it.
+        $Kept = "[LDAP://cn={31B2F340-016D-11D2-945F-00C04FB984F9},cn=policies,cn=system,$((Get-ADDomain).DistinguishedName);1]"
+        New-ADReplicationSite -Name "HGPM-Tests-$PID"
+        $Site = (Get-ADReplicationSite -Identity "HGPM-Tests-$PID").DistinguishedName
+        Set-ADObject -Identity $Site -Replace @{ gPLink = $Kept }
+        $Directory = Get-PSGPODirectory
+        # As another administrator links it, the directory being read.
+        foreach ($Target in $Unit, $Site) {
+            $Old = "$((Get-ADObject -Identity $Target -Properties gPLink).gPLink)"
+            Set-ADObject -Identity $Target -Replace @{ gPLink = "[LDAP://cn={$Id},cn=policies,cn=system,$((Get-ADDomain).DistinguishedName);0]$Old" }
+        }
+        (& $Links).Count | Should -Be 2
+        if ($_ -eq 'Remove-PSGPO') { @((Remove-PSGPO -Name $First -Directory $Directory -NoBackup -Confirm:$false).Links).Count | Should -Be 2 }
+        else { Remove-GPO -Name $First -WarningVariable Warnings; $Warnings | Should -BeNullOrEmpty }
+        Get-GPO -Name $First -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+        & $Links | Should -BeNullOrEmpty
+        "$((Get-ADObject -Identity $Site -Properties gPLink).gPLink)" | Should -Be $Kept -Because 'the other links of the site stay'
+        Remove-ADReplicationSite -Identity "HGPM-Tests-$PID" -Confirm:$false
+    }
+
+    It 'Names the accounts of the settings as GPMC, and not those of another domain' {
+        $Group = Get-ADGroup -Identity 'hgpm-gp-apply'
+        $Domain = Get-ADDomain
+        $Names = & (Get-Module HGPM) { param($Text) Get-PSGPOAccountName -Directory (Get-PSGPODirectory) -Text $Text } @("*$($Group.SID),*$($Domain.DomainSID)-512", '*S-1-5-21-1-2-3-512')
+        $Names.Count | Should -Be 2
+        $Names["$($Group.SID)"] | Should -Be "$($Domain.NetBIOSName)\hgpm-gp-apply"
+        $Names["$($Domain.DomainSID)-512"] | Should -BeLike "$($Domain.NetBIOSName)\*"
     }
 }

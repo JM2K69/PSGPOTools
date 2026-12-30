@@ -15,6 +15,22 @@
     The changes use Kerberos (kinit on Linux): a password is never given to samba-tool.
 #>
 
+# The path of samba-tool, or how to install it.
+function Get-PSGPOSambaToolPath {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param()
+
+    $platform = Get-PSGPOPlatform
+    if (-not $platform.SambaToolPath) {
+        if ($IsWindows) {
+            throw 'This change needs samba-tool, which runs on Linux: make it from a Linux computer of the domain, or with the Group Policy Management Console.'
+        }
+        throw 'This change needs samba-tool on this computer (Debian/Ubuntu: apt install python3-samba; RHEL/Fedora: dnf install samba-tools).'
+    }
+    $platform.SambaToolPath
+}
+
 # Runs samba-tool and returns its output; throws with its error output when it fails. It never
 # asks for a password (--no-pass, no standard input): the changes use Kerberos.
 function Invoke-PSGPOSambaTool {
@@ -27,15 +43,7 @@ function Invoke-PSGPOSambaTool {
         [int]$TimeoutSeconds = 120
     )
 
-    $platform = Get-PSGPOPlatform
-    if (-not $platform.SambaToolPath) {
-        if ($IsWindows) {
-            throw 'This change needs samba-tool, which runs on Linux: make it from a Linux computer of the domain, or with the Group Policy Management Console.'
-        }
-        throw 'This change needs samba-tool on this computer (Debian/Ubuntu: apt install python3-samba; RHEL/Fedora: dnf install samba-tools).'
-    }
-
-    $result = Invoke-PSGPONativeCommand -FilePath $platform.SambaToolPath -ArgumentList (@($ArgumentList) + '--no-pass') -TimeoutSeconds $TimeoutSeconds
+    $result = Invoke-PSGPONativeCommand -FilePath (Get-PSGPOSambaToolPath) -ArgumentList (@($ArgumentList) + '--no-pass') -TimeoutSeconds $TimeoutSeconds
     if ($result.ExitCode -ne 0) {
         $message = "$($result.Error)".Trim()
         if (-not $message) { $message = "$($result.Output -join [Environment]::NewLine)".Trim() }
@@ -96,6 +104,17 @@ function Remove-PSGPOWindowsGpo {
     }
 }
 
+# What deleting a GPO of the domain needs on this computer: checked before its links are deleted.
+function Assert-PSGPODomainGpoRemoval {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory)
+
+    if ($Directory.Credential) {
+        throw "Deleting a GPO uses the identity of the session (Kerberos): $(if ($IsWindows) { 'read the domain' } else { "run kinit $($Directory.Credential.UserName), then read the domain" }) without -Credential."
+    }
+    if ($IsWindows) { Import-PSGPOGroupPolicyModule -Action 'Deleting a GPO' } else { $null = Get-PSGPOSambaToolPath }
+}
+
 # Deletes a GPO of the domain (GPOToolsDirectory.RemoveGpo, its links deleted before): its
 # container in the directory and its folder in SYSVOL, then checks it is gone.
 function Remove-PSGPODomainGpo {
@@ -105,25 +124,39 @@ function Remove-PSGPODomainGpo {
         [Parameter(Mandatory)] [GPOToolsGpo]$Gpo
     )
 
-    if ($Directory.Credential) {
-        throw "Deleting a GPO uses the identity of the session (Kerberos): $(if ($IsWindows) { 'read the domain' } else { "run kinit $($Directory.Credential.UserName), then read the domain" }) without -Credential."
-    }
+    # The identity only: samba-tool and RSAT say themselves when they are missing.
+    if ($Directory.Credential) { Assert-PSGPODomainGpoRemoval -Directory $Directory }
     # samba-tool and Remove-GPO delete the folder gPCFileSysPath gives, with the rights of the
     # account: read now (it may have changed since the domain was read), it is set back to the
     # folder of the GPO first, so that a redirected GPO does not delete another folder.
     Reset-PSGPODomainFileSysPath -Directory $Directory -Gpo $Gpo
-    if ($IsWindows) {
-        Remove-PSGPOWindowsGpo -Directory $Directory -Gpo $Gpo
-    } else {
-        $null = Invoke-PSGPOSambaTool -ArgumentList 'gpo', 'del', ('{' + $Gpo.Id.ToString().ToUpperInvariant() + '}'), '-H', "ldap://$($Directory.Server)", '--use-kerberos=required'
-    }
-    $connection = New-PSGPODirectoryConnection -Directory $Directory
+    $failure = $null
     try {
-        $entry = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Gpo.DistinguishedName -Scope Base -Attribute 'displayName' -AllowMissing
-    } finally {
-        $connection.Dispose()
+        if ($IsWindows) {
+            Remove-PSGPOWindowsGpo -Directory $Directory -Gpo $Gpo
+        } else {
+            $null = Invoke-PSGPOSambaTool -ArgumentList 'gpo', 'del', ('{' + $Gpo.Id.ToString().ToUpperInvariant() + '}'), '-H', "ldap://$($Directory.Server)", '--use-kerberos=required'
+        }
+    } catch {
+        $failure = $_
     }
-    if ($entry) { throw "The GPO '$($Gpo.DisplayName)' is still in the domain after its deletion." }
+    # Its container is deleted first: gone, the GPO is deleted even when its folder could not be.
+    try {
+        $connection = New-PSGPODirectoryConnection -Directory $Directory
+        try {
+            $entry = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Gpo.DistinguishedName -Scope Base -Attribute 'displayName' -AllowMissing
+        } finally {
+            $connection.Dispose()
+        }
+    } catch {
+        if ($failure) { throw $failure }
+        throw
+    }
+    if ($entry) {
+        if ($failure) { throw $failure }
+        throw "The GPO '$($Gpo.DisplayName)' is still in the domain after its deletion."
+    }
+    if ($failure) { Write-Warning "The GPO '$($Gpo.DisplayName)' is deleted, but its folder $($Gpo.FileSysPath) may remain: $($failure.Exception.GetBaseException().Message)" }
     Write-Verbose "GPO $($Gpo.DisplayName) deleted from $($Directory.Server)."
 }
 
@@ -471,6 +504,66 @@ function Set-PSGPOSomLinkFromDomain {
         $kept.Enforced = $read.Enforced
         $kept.Gpo = $read.Gpo
         $Som.Links[$i] = $kept
+    }
+}
+
+# Where a GPO is linked in the domain and in the sites of the forest now, as (Som, Link, CanDelete):
+# the links read with the directory are not enough to delete a GPO, another administrator may have
+# linked it meanwhile, and a link nobody deletes stays forever, to a GPO not found. The directory in
+# memory gets what is read; a scope it does not have (created since) is given without being added.
+function Find-PSGPODomainGpoLink {
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
+        [Parameter(Mandatory)] [GPOToolsGpo]$Gpo
+    )
+
+    # The name of the container of the GPO, CN={GUID}, whatever its case. The default GPOs have the
+    # same GUID in every domain: compared by distinguished name below.
+    $guid = '{' + $Gpo.Id.ToString().ToUpperInvariant() + '}'
+    $filter = "(&(|(objectClass=domainDNS)(objectClass=organizationalUnit)(objectClass=site))(gPLink=*$guid*))"
+    $attributes = 'name', 'gPLink', 'allowedAttributesEffective'
+    $connection = New-PSGPODirectoryConnection -Directory $Directory
+    try {
+        $entries = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $Directory.Domain.DistinguishedName -Filter $filter -Attribute $attributes)
+        $siteEntries = $null
+        try {
+            $root = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase '' -Scope Base -Attribute 'configurationNamingContext'
+            $configuration = Get-PSGPOLdapValue $root 'configurationNamingContext'
+            if ($configuration) { $siteEntries = @(Invoke-PSGPOLdapSearch -Connection $connection -SearchBase "CN=Sites,$configuration" -Scope OneLevel -Filter $filter -Attribute $attributes) }
+        } catch {
+            # Those read with the domain, which the account then tries to delete.
+            Write-Verbose "The links of the sites of the forest cannot be read again: $($_.Exception.GetBaseException().Message)"
+        }
+    } finally {
+        $connection.Dispose()
+    }
+
+    $found = @{}
+    foreach ($entry in $entries + @($siteEntries | Where-Object { $_ })) {
+        $som = $Directory.FindSom($entry.DistinguishedName)
+        if (-not $som) { $som = $Directory.FindSite($entry.DistinguishedName) }
+        if (-not $som) {
+            $som = [GPOToolsSom]::new()
+            $som.Name = Get-PSGPOLdapValue $entry 'name'
+            $som.DistinguishedName = $entry.DistinguishedName
+            $som.Kind = if ($siteEntries -contains $entry) { [GPOToolsSomKind]::Site } else { [GPOToolsSomKind]::OrganizationalUnit }
+        }
+        Set-PSGPOSomLinkFromDomain -Directory $Directory -Som $som -GpLink (Get-PSGPOLdapValue $entry 'gPLink')
+        $found[$som.DistinguishedName] = $true
+        # The rights of the domain, or those a caller set on what it read.
+        $canDelete = @($entry.Attributes['allowedAttributesEffective']) -contains 'gPLink' -and ($som.Kind -eq [GPOToolsSomKind]::Site -or $som.CanLink)
+        foreach ($link in @($som.Links | Where-Object { [string]::Equals($_.GpoDistinguishedName, $Gpo.DistinguishedName, [System.StringComparison]::OrdinalIgnoreCase) })) {
+            [pscustomobject]@{ Som = $som; Link = $link; CanDelete = $canDelete }
+        }
+    }
+    # The links the directory still has, which the domain does not.
+    foreach ($pair in @($Directory.GetLinksOf($Gpo)) + @($Directory.GetSiteLinksOf($Gpo))) {
+        if ($found[$pair.Som.DistinguishedName]) { continue }
+        if ($pair.Som.Kind -eq [GPOToolsSomKind]::Site -and $null -eq $siteEntries) { [pscustomobject]@{ Som = $pair.Som; Link = $pair.Link; CanDelete = $true }; continue }
+        [void]$pair.Som.Links.Remove($pair.Link)
+        $order = 1
+        foreach ($remaining in @($pair.Som.Links | Sort-Object Order)) { $remaining.Order = $order++ }
     }
 }
 

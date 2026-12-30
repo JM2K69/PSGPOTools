@@ -20,7 +20,11 @@ function Invoke-PSGPONativeCommand {
 
         # Stopped (and its child processes) after this time.
         [ValidateRange(1, 3600)]
-        [int]$TimeoutSeconds = 120
+        [int]$TimeoutSeconds = 120,
+
+        # Written on its standard input before it is closed: what must not be seen in the list of
+        # the processes nor in the technical log (a password), which shows the arguments.
+        [string]$InputText
     )
 
     $start = [System.Diagnostics.ProcessStartInfo]::new($FilePath)
@@ -33,10 +37,11 @@ function Invoke-PSGPONativeCommand {
 
     $process = [System.Diagnostics.Process]::Start($start)
     try {
-        # Nothing to read: a prompt gets the end of input.
-        $process.StandardInput.Close()
         $output = $process.StandardOutput.ReadToEndAsync()
         $errors = $process.StandardError.ReadToEndAsync()
+        if ($InputText) { try { $process.StandardInput.Write($InputText) } catch { Write-Verbose "$FilePath does not read its input: $($_.Exception.Message)" } }
+        # Nothing more to read: a prompt gets the end of input.
+        try { $process.StandardInput.Close() } catch { Write-Verbose "$FilePath ended before its input: $($_.Exception.Message)" }
         # The command as the technical log shows it: a script given to python3 by its length only.
         $name = [System.IO.Path]::GetFileName($FilePath)
         $shown = "$name $(@($ArgumentList | ForEach-Object { if ("$_".Length -gt 200) { "<$("$_".Length) characters>" } elseif ("$_" -match '\s') { "'$_'" } else { $_ } }) -join ' ')"

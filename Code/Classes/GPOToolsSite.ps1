@@ -229,3 +229,42 @@ class GPOToolsReplicationTopology {
     [GPOToolsReplicationServer[]]$Servers = @()
     [GPOToolsReplicationConnection[]]$Connections = @()
 }
+
+# A replication asked for now: a domain controller (Destination) takes the changes of a naming
+# context (Partition) from another one (Source).
+class GPOToolsReplicationRequest {
+    [string]$Destination
+    # The DNS name its RPC is called at
+    [string]$DestinationHostName
+    [string]$Source
+    [string]$SourceHostName
+    [string]$SourceSite
+    # The GUID of the NTDS Settings of the source: how the RPC names it
+    [guid]$SourceGuid
+    [string]$Partition
+    # The destination may change this naming context: not a partial copy (a global catalog), nor a
+    # read-only domain controller
+    [bool]$Writable = $true
+
+    [string] ToString() { return "$($this.Source) -> $($this.Destination) ($($this.Partition))" }
+}
+
+# What came of it.
+class GPOToolsReplicationResult {
+    [string]$Destination
+    [string]$Source
+    # Their DNS names: two domain controllers of a forest may have the same short name
+    [string]$DestinationHostName
+    [string]$SourceHostName
+    [string]$Partition
+    # Success, Failed, NotReplicated (the destination does not replicate this naming context from
+    # this source: nothing to do)
+    [string]$Status
+    # 0, or the error of Windows (8452...)
+    [long]$ErrorCode
+    [string]$Message
+    [double]$Seconds
+    [datetime]$When = [datetime]::Now
+
+    [string] ToString() { return "$($this.Source) -> $($this.Destination) ($($this.Partition)): $($this.Status)" }
+}

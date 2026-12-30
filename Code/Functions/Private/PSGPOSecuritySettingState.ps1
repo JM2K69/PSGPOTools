@@ -53,7 +53,9 @@ function Get-PSGPOConfiguredSecuritySetting {
     [CmdletBinding()]
     [OutputType([AvaloniaSettingRow])]
     param(
-        [Parameter(Mandatory)] [GPOToolsSecurityTemplate]$Template
+        [Parameter(Mandatory)] [GPOToolsSecurityTemplate]$Template,
+        # The names of the accounts of the domain, by SID (Get-PSGPOAccountName)
+        [AllowNull()] [System.Collections.IDictionary]$AccountName
     )
 
     $known = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
@@ -64,12 +66,12 @@ function Get-PSGPOConfiguredSecuritySetting {
         $row = [AvaloniaSettingRow]::new()
         $row.Path = (@('Policies', 'Windows Settings', 'Security Settings') + $setting.Path) -join ' > '
         $row.Name = $setting.Name
-        $row.State = if ($read.Problem) { "$($read.Raw) (cannot be read)" } else { $setting.FormatValue($read.Value) }
+        $row.State = if ($read.Problem) { "$($read.Raw) (cannot be read)" } else { $setting.FormatValue($read.Value, $AccountName) }
         $row
     }
     # Sort-Object wraps its output in PSObjects, which Avalonia cannot bind: the rows themselves.
     foreach ($row in @($rows | Sort-Object Path, Name)) { $row.psobject.BaseObject }
-    Get-PSGPOConfiguredRestrictedGroup -Template $Template
+    Get-PSGPOConfiguredRestrictedGroup -Template $Template -AccountName $AccountName
 
     foreach ($section in $Template.GetSectionNames()) {
         if ($section -in 'Unicode', 'Version', $script:PSGPORestrictedGroupSection) { continue }

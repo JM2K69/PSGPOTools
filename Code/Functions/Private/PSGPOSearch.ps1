@@ -78,14 +78,17 @@ function Find-PSGPOMatch {
             if (-not $rows.Count) { continue }
         }
         if ($Criteria.Setting) {
-            $settings = Get-PSGPOFolderSetting -Files $Directory.ReadGpoFolder($gpo) -MachineExtensionNames $gpo.MachineExtensionNames -UserExtensionNames $gpo.UserExtensionNames
-            $found = $false
+            $files = $Directory.ReadGpoFolder($gpo)
+            $settings = Get-PSGPOFolderSetting -Files $files -MachineExtensionNames $gpo.MachineExtensionNames -UserExtensionNames $gpo.UserExtensionNames -AccountName @{}
+            # An account by its SID, in the rows, or by its name.
+            $names = Get-PSGPOAccountName -Directory $Directory -Files $files
+            $found = [bool]($names -and @($names.Values | Where-Object { Test-PSGPOSearchText -Text $_ -Search $Criteria.Setting }).Count)
             foreach ($row in @($settings.Machine) + @($settings.User) + @($settings.Uninterpreted)) {
+                if ($found) { break }
                 if (-not $row) { continue }
                 foreach ($text in $row.Path, $row.Name, $row.State, $row.Options) {
                     if (Test-PSGPOSearchText -Text $text -Search $Criteria.Setting) { $found = $true; break }
                 }
-                if ($found) { break }
             }
             if (-not $found) { continue }
         }

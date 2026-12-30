@@ -207,15 +207,17 @@ function Initialize-PSGPOManagerHistoryView {
         if (-not $Node.Changes.Count) { $historyCompareTextBlock.Text += Get-PSGPOText ': no setting changed (the version or the files did)' }
         $scopes = @{ GPO = 'GPO'; Computer = Get-PSGPOText 'Computer Configuration'; User = Get-PSGPOText 'User Configuration'; Files = Get-PSGPOText 'Files' }
         $brushes = @{ Added = '#107C10'; Removed = '#D13438'; Changed = '#CA5010' }
+        # The changes name the accounts of the domain by SID: shown by name.
+        $names = Get-PSGPOAccountName -Directory $Directory -Text @($Node.Changes | ForEach-Object { $_.Name; $_.Before; $_.After })
         $historyChangesList.ItemsSource = @(foreach ($change in $Node.Changes) {
                 $row = [AvaloniaChangeRow]::new()
                 $row.Change = Get-PSGPOText $change.Change
                 $row.ChangeBrush = $brushes[$change.Change]
                 # The report of the changes is in English (Compare-PSGPOBackup shares it).
                 $row.Location = "$($scopes[$change.Scope]) > $(ConvertTo-PSGPODisplayText $change.Path)"
-                $row.Name = ConvertTo-PSGPODisplayText $change.Name
-                $row.Before = ConvertTo-PSGPODisplayText $change.Before
-                $row.After = ConvertTo-PSGPODisplayText $change.After
+                $row.Name = ConvertTo-PSGPODisplayText (Convert-PSGPOAccountText $change.Name $names)
+                $row.Before = ConvertTo-PSGPODisplayText (Convert-PSGPOAccountText $change.Before $names)
+                $row.After = ConvertTo-PSGPODisplayText (Convert-PSGPOAccountText $change.After $names)
                 $row.HasBefore = [bool]$change.Before
                 $row.HasAfter = [bool]$change.After
                 $row
