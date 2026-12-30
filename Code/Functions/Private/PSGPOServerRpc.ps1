@@ -107,6 +107,14 @@ def dns_convert(request):
                            dnsserver.DNSSRV_TYPEID_ZONE_CREATE, info)
     return None
 
+def dns_noupdate(request):
+    value = dnsserver.DNS_RPC_NAME_AND_PARAM()
+    value.pszNodeName = "AllowUpdate"
+    value.dwParam = dnsp.DNS_ZONE_UPDATE_OFF
+    dns().DnssrvOperation2(version, 0, server, request["zone"], 0, "ResetDwordProperty",
+                           dnsserver.DNSSRV_TYPEID_NAME_AND_PARAM, value)
+    return None
+
 def dns_info(name):
     return dns().DnssrvQuery2(version, 0, server, name, "ZoneInfo")[1]
 
@@ -127,7 +135,8 @@ def dns_list(request):
                       "norefresh": int(info.dwNoRefreshInterval), "refresh": int(info.dwRefreshInterval)})
     return found
 
-operations = {"sync": replica_sync, "move": dns_move, "convert": dns_convert, "list": dns_list}
+operations = {"sync": replica_sync, "move": dns_move, "convert": dns_convert, "noupdate": dns_noupdate,
+              "list": dns_list}
 for request in requests:
     try:
         answer({"ok": True, "result": operations[request["operation"]](request)})
@@ -293,7 +302,11 @@ function Invoke-PSGPOReplicaSync {
         $asked = @($Request | ForEach-Object { @{ operation = 'sync'; partition = $_.Partition; source = "$($_.Source)"; writable = [bool]$_.Writable } })
         $answers = @(Invoke-PSGPOServerRpc -Server $Server -Credential $Credential -Request $asked)
         $seconds = [Math]::Round($clock.Elapsed.TotalSeconds / $Request.Count, 1)
-        foreach ($answer in $answers) { @{ Ok = $answer.Ok; Code = $answer.Code; Message = $(if ($answer.Ok) { '' } else { Get-PSGPOServerRpcErrorText -Code $answer.Code -Message $answer.Message }); Seconds = $seconds } }
+        foreach ($answer in $answers) {
+            # A source it does not replicate from: 8452 for Windows, 2 for Samba (WERR_FILE_NOT_FOUND).
+            $said = if ($answer.Ok) { '' } elseif ($answer.Code -eq 2) { "$(Get-PSGPOText $script:PSGPOServerRpcErrorText[8452]) (2)." } else { Get-PSGPOServerRpcErrorText -Code $answer.Code -Message $answer.Message }
+            @{ Ok = $answer.Ok; Code = $answer.Code; Message = $said; Seconds = $seconds }
+        }
         return
     }
     if (-not ('PSGPONtdsApi' -as [type])) { Add-Type -TypeDefinition $script:PSGPONtdsApiSource }

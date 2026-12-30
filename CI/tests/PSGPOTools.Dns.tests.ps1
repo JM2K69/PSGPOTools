@@ -424,6 +424,7 @@ InModuleScope -ModuleName HGPM {
         BeforeEach {
             Mock Write-PSGPOAuditEntry { }
             Mock Write-PSGPOLogEntry { }
+            Mock Test-PSGPOOtherDomainController { $true }
             $script:Asked = [System.Collections.Generic.List[object]]::new()
             $Zone = [GPOToolsDnsZone]@{ Name = 'apps.hardenbox.labo'; DistinguishedName = 'DC=apps.hardenbox.labo,CN=MicrosoftDNS,DC=DomainDnsZones,DC=hardenbox,DC=labo'; Kind = 'Forward'; Partition = 'Domain'; DynamicUpdate = 'Secure' }
         }
@@ -447,6 +448,60 @@ InModuleScope -ModuleName HGPM {
             Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
             (Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Forest -PassThru -Confirm:$false -WarningAction SilentlyContinue).Partition | Should -Be 'Forest'
             @($script:Asked) | Should -Be @($(if ($IsWindows) { 'Set-DnsServerPrimaryZone apps.hardenbox.labo Forest' } else { 'move apps.hardenbox.labo ForestDnsZones.hardenbox.labo' }))
+        }
+
+        It 'Turns off the dynamic updates of a zone taken to a file, which the DNS server of Windows opens to anybody, and says it when it cannot' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Active Directory')
+            $script:Audited = [System.Collections.Generic.List[string]]::new()
+            Mock Write-PSGPOAuditEntry { $script:Audited.Add("$($Details.To) $($Details.DynamicUpdate)") }
+            Mock Test-PSGPOWindowsDnsServer { $true }
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = ''; Schema = ''; All = @() } }
+            # What a domain controller of Windows Server does: "Secure only" is "nonsecure and secure" in the file.
+            $script:Update = 'Secure'; $script:IsRefused = $false
+            Mock Read-PSGPOLdapDnsZone { if ($script:Update -eq 'Secure') { $Zone } }
+            Mock Invoke-PSGPODnsServerCmdlet {
+                if ($Name -eq 'Get-DnsServerZone') { return [pscustomobject]@{ ZoneName = 'apps.hardenbox.labo'; ZoneFile = 'apps.dns'; ZoneType = 'Primary'; DynamicUpdate = $script:Update; IsDsIntegrated = $false; IsAutoCreated = $false } }
+                $script:Asked.Add($(if ($Parameter.ZoneFile) { 'convert' } else { "update $($Parameter.DynamicUpdate)" }))
+                if ($Parameter.ZoneFile) { $script:Update = 'NonsecureAndSecure' } elseif ($script:IsRefused) { throw 'Access is denied.' } else { $script:Update = $Parameter.DynamicUpdate }
+            }
+            Mock Invoke-PSGPOServerRpc {
+                $Operation = $Request[0].operation
+                if ($Operation -eq 'list') { return @{ Ok = $true; Code = 0; Message = ''; Result = @(@{ name = 'apps.hardenbox.labo'; type = 1; file = 'apps.dns'; update = [int]($script:Update -ne 'None'); aging = $false; norefresh = 168; refresh = 168 }) } }
+                $script:Asked.Add($(if ($Operation -eq 'noupdate') { 'update None' } else { $Operation }))
+                if ($Operation -eq 'convert') { $script:Update = 'NonsecureAndSecure' } elseif ($script:IsRefused) { return @{ Ok = $false; Code = 5; Message = 'WERR_ACCESS_DENIED'; Result = $null } } else { $script:Update = 'None' }
+                @{ Ok = $true; Code = 0; Message = ''; Result = $null }
+            }
+            $File = Convert-PSGPODnsZone -Directory $Ldap -Zone $Zone -ZoneFile 'apps.dns' -PassThru -Confirm:$false -WarningVariable Notes -WarningAction SilentlyContinue -ErrorAction Stop
+            $File.DynamicUpdate | Should -Be 'None'
+            "$Notes" | Should -BeLike '*those of this one are turned off*'
+            @($script:Asked) | Should -Be @('convert', 'update None')
+
+            $script:Update = 'Secure'; $script:IsRefused = $true
+            $File = Convert-PSGPODnsZone -Directory $Ldap -Zone $Zone -ZoneFile 'apps.dns' -PassThru -Confirm:$false -WarningVariable Notes -WarningAction SilentlyContinue -ErrorAction Stop
+            $File.DynamicUpdate | Should -Be 'NonsecureAndSecure'
+            "$Notes" | Should -BeLike '*Anybody can change the names of the zone apps.hardenbox.labo now*access is denied*'
+            @($script:Audited) | Should -Be @('apps.dns None', 'apps.dns NonsecureAndSecure')
+        }
+
+        It 'Says that the DNS server of Windows does not have a new zone yet, and nothing of the other ones when there is none' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Active Directory')
+            Mock Test-PSGPOWindowsDnsServer { $true }
+            Mock Read-PSGPOLdapDnsZone { $Zone }
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = ''; Schema = ''; All = @() } }
+            # The error of the cmdlets, in the language of Windows: only its identifier has the code.
+            Mock Invoke-PSGPODnsServerCmdlet { throw [System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new("La zone est introuvable."), 'WIN32 9601', 'NotSpecified', $null) }
+            Mock Invoke-PSGPOServerRpc { @{ Ok = $false; Code = 9601; Message = 'WERR_DNS_ERROR_ZONE_DOES_NOT_EXIST'; Result = $null } }
+            { Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Forest -Confirm:$false -ErrorAction Stop } | Should -Throw 'The DNS server dc.hardenbox.labo does not have the zone apps.hardenbox.labo yet*Nothing was changed*'
+            { Convert-PSGPODnsZone -Directory $Ldap -Zone $Zone -ZoneFile 'apps.dns' -Confirm:$false -ErrorAction Stop } | Should -Throw 'The DNS server dc.hardenbox.labo does not have the zone apps.hardenbox.labo yet*'
+            Should -Invoke Write-PSGPOAuditEntry -Times 0 -Exactly
+
+            Mock Test-PSGPOOtherDomainController { $false }
+            $script:Place = 'Domain'
+            Mock Invoke-PSGPODnsServerCmdlet { $script:Place = 'Forest' }
+            Mock Invoke-PSGPOServerRpc { $script:Place = 'Forest'; @{ Ok = $true; Code = 0; Message = ''; Result = $null } }
+            Mock Read-PSGPOLdapDnsZone { [GPOToolsDnsZone]@{ Name = 'apps.hardenbox.labo'; DistinguishedName = "DC=apps.hardenbox.labo,CN=MicrosoftDNS,DC=$($script:Place)DnsZones,DC=hardenbox,DC=labo"; Kind = 'Forward'; Partition = $script:Place } }
+            Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Forest -Confirm:$false -WarningVariable Notes -WarningAction SilentlyContinue -ErrorAction Stop
+            @($Notes) | Should -BeNullOrEmpty -Because 'this domain controller is the only one'
         }
 
         It 'Says the error of the DNS server of Windows in words, and tries the other name of a partition' -Skip:$IsWindows {
@@ -536,7 +591,7 @@ InModuleScope -ModuleName HGPM {
             @($Found.Name, $Found.ZoneType, $Found.ZoneFile, $Found.IsDsIntegrated, $Found.Partition, $Found.DnsServer) | Should -Be @('files.hardenbox.labo', 'Primary', 'files.hardenbox.labo.dns', $false, 'File', 'dc.hardenbox.labo')
             $Stored = Convert-PSGPODnsZone -Directory $Ldap -Zone 'files.hardenbox.labo' -Partition Domain -PassThru -Confirm:$false -WarningVariable Notes -WarningAction SilentlyContinue
             @($Stored.IsDsIntegrated, $Stored.Partition) | Should -Be @($true, 'Domain')
-            "$($Notes[0])" | Should -BeLike '*The dynamic updates of the zone are not secure*'
+            "$($Notes[0])" | Should -BeLike '*The zone takes no dynamic updates*choose "Secure only"*'
             @($script:Asked) | Should -Be @($(if ($IsWindows) { 'ConvertTo-DnsServerPrimaryZone files.hardenbox.labo Domain' } else { 'convert files.hardenbox.labo Domain' }))
         }
     }
@@ -742,7 +797,10 @@ InModuleScope -ModuleName HGPM {
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq $script:TestZoneDn } {
                 [pscustomobject]@{ DistinguishedName = $script:TestZoneDn; Attributes = @{ dNSProperty = @(
                             , [Convert]::FromBase64String('AQAAAAAAAAAAAAAAAQAAAAIAAAACAAAAAA==')
-                            , [byte[]]([BitConverter]::GetBytes([uint32]8) + [BitConverter]::GetBytes([uint32]1) + [BitConverter]::GetBytes([uint32]0) + [BitConverter]::GetBytes([uint32]1) + [BitConverter]::GetBytes([uint32]0x11) + [BitConverter]::GetBytes([uint32]1) + [byte[]](10, 0, 0, 51) + [byte[]](0))) } }
+                            , [byte[]]([BitConverter]::GetBytes([uint32]8) + [BitConverter]::GetBytes([uint32]1) + [BitConverter]::GetBytes([uint32]0) + [BitConverter]::GetBytes([uint32]1) + [BitConverter]::GetBytes([uint32]0x11) + [BitConverter]::GetBytes([uint32]1) + [byte[]](10, 0, 0, 51) + [byte[]](0))
+                            # Two without data, as the DNS server of Windows Server 2025 writes them
+                            , [Convert]::FromHexString('000000000100000000000000010000009200000000000000')
+                            , [Convert]::FromHexString('0000000001000000000000000100000090000000B6000000')) } }
             }
             $null = $Ldap.SetDnsZone([GPOToolsDnsZone]@{ Name = 'hardenbox.labo'; DistinguishedName = $ZoneDn; Kind = 'Forward'; Partition = 'Domain'; DynamicUpdate = 'Secure'; NoRefreshInterval = 168; RefreshInterval = 168 }, @{ AgingEnabled = $true; RefreshInterval = 72; MinimumTimeToLive = 600 })
             $script:Requests.Count | Should -Be 2
@@ -751,6 +809,7 @@ InModuleScope -ModuleName HGPM {
             Set-PSGPODnsZoneProperty -Zone $Read -Property $Properties
             @($Read.AgingEnabled, $Read.NoRefreshInterval, $Read.RefreshInterval, $Read.DynamicUpdate) | Should -Be @($true, 168, 72, 'Secure')
             $Read.ScavengingServers | Should -Be @('10.0.0.51') -Because 'a property HGPM does not write is kept'
+            foreach ($Id in 0x90, 0x92) { $Properties.ContainsKey($Id) | Should -BeTrue; $Properties[$Id].Length | Should -Be 0 -Because 'a property without data is kept too' }
             [BitConverter]::ToUInt32($Properties[0x12], 0) | Should -BeGreaterThan 0 -Because 'when the aging was enabled'
             $Soa = ConvertFrom-PSGPODnsRecordValue -Bytes (@(Get-TestRequestValue $script:Requests[1] 'dnsRecord' 'Add')[0]) -Zone 'hardenbox.labo' -Name '@'
             @($Soa.SerialNumber, $Soa.MinimumTimeToLive, $Soa.Refresh) | Should -Be @(2, 600, 900)

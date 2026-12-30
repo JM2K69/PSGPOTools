@@ -14,9 +14,13 @@
 
 * The import of a GPO says which accounts of the backup the domain does not have, when there is no migration table or when it does not name them: the console lists them before it imports anything, with the tables beside the backup; `Import-PSGPO` and `Import-GPO` warn. A table that is still a model (`%domain%` in its destinations) is named as such
 
-What a DNS zone and the replication ask a domain controller of Windows for was tested on a DNS server of Windows and between two domain controllers of Samba, not on a domain controller of Windows yet
+The zones were moved and converted on a domain controller of Windows Server 2025, from Windows, and moved on Samba; the replication was forced between two domain controllers of Samba. Not tested yet: several domain controllers of Windows, and the DNS server of Windows from Linux
+
+A zone taken to a file takes no dynamic updates: the DNS server of Windows makes *Secure only* into *Nonsecure and secure* there, which lets anybody change its names, and HGPM turns them off
 
 ### Fixed
+
+* The properties of a DNS zone made by the DNS server of Windows (its dynamic updates, its aging) are changed again, by the console and `Set-PSGPODnsZone`: "Cannot bind argument to parameter 'Data' because it is null" stopped each change, as Windows writes properties without data in its zones
 
 * A GPO is deleted with all its links. They are read again from the domain (`Remove-PSGPO`, `Remove-GPO`, the console): one added since the domain was read stayed, to a GPO not found, or was not reported. Those of the sites of the forest are deleted too, or named when the account cannot. A GPO this computer cannot delete (another account, no `samba-tool` or RSAT) keeps its links: they were deleted first
 

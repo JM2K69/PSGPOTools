@@ -70,6 +70,12 @@ InModuleScope -ModuleName HGPM {
             if ($IsWindows) { (Get-DnsServerResourceRecord -ZoneName 'oaduc-file.test' -Name 'www' -RRType A).RecordData.IPv4Address.IPAddressToString | Should -Be '10.99.8.1' }
         }
 
+        It 'Turns off the dynamic updates of a zone in a file' {
+            @(Read-PSGPODnsServerFileZone -Directory $Ldap | Where-Object Name -EQ 'oaduc-file.test')[0].DynamicUpdate | Should -Be 'NonsecureAndSecure'
+            Disable-PSGPODnsZoneUpdate -Directory $Ldap -Name 'oaduc-file.test'
+            @(Read-PSGPODnsServerFileZone -Directory $Ldap | Where-Object Name -EQ 'oaduc-file.test')[0].DynamicUpdate | Should -Be 'None'
+        }
+
         It 'Asks for a replication through ntdsapi.dll, and reads its error in words' -Skip:(-not $IsWindows) {
             $Answer = @(Invoke-PSGPOReplicaSync -Server $Server -Request @{ Partition = 'DC=oaduc,DC=test'; Source = [guid]::NewGuid(); Writable = $true })
             $Answer.Count | Should -Be 1

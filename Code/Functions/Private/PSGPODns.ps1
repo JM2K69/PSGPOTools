@@ -159,7 +159,10 @@ function ConvertFrom-PSGPODnsProperty {
         if ($bytes.Length -lt 20) { continue }
         $length = [int][BitConverter]::ToUInt32($bytes, 0)
         $id = [int][BitConverter]::ToUInt32($bytes, 16)
-        $properties[$id] = if ($length -gt 0 -and 20 + $length -le $bytes.Length) { [byte[]]$bytes[20..(19 + $length)] } else { [byte[]]@() }
+        # The DNS server of Windows writes properties without data: an empty array, never $null (what
+        # an if gives of one).
+        $properties[$id] = [byte[]]::new(0)
+        if ($length -gt 0 -and 20 + $length -le $bytes.Length) { $properties[$id] = [byte[]]$bytes[20..(19 + $length)] }
     }
     $properties
 }

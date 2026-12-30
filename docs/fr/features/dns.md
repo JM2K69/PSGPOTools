@@ -159,13 +159,21 @@ sert.
 
 Une zone sortie d'Active Directory n'est que sur un serveur DNS : les autres contrôleurs de domaine
 n'y répondent plus, et ses mises à jour dynamiques sécurisées et les autorisations de ses
-enregistrements sont perdues. La zone du domaine et `_msdcs` de la forêt sont nécessaires au
-fonctionnement du domaine : les fenêtres demandent d'abord de cocher une case, les commandes exigent
-`-Force`.
+enregistrements sont perdues. Le serveur DNS de Windows règle les mises à jour d'une telle zone sur
+*Non sécurisées et sécurisées*, ce qui laisse n'importe qui modifier ses noms : HGPM les désactive.
+Une fois la zone revenue dans Active Directory, choisissez à nouveau *Sécurisées uniquement* dans ses
+propriétés. La zone du domaine et `_msdcs` de la forêt sont nécessaires au fonctionnement du domaine :
+les fenêtres demandent d'abord de cocher une case, les commandes exigent `-Force`.
 
-!!! warning "Attention"
-    Les opérations d'un serveur DNS de Windows n'ont pas encore été testées sur un contrôleur de
-    domaine Windows. Essayez-les d'abord sur une zone créée pour le test.
+Le serveur DNS de Windows découvre une zone créée en LDAP, comme le font HGPM et les autres
+contrôleurs de domaine, quand il relit l'annuaire (toutes les 3 minutes par défaut) : d'ici là il ne
+peut ni la déplacer ni la convertir, et HGPM le dit.
+
+!!! note "Remarque"
+    Testé depuis Windows sur un contrôleur de domaine Windows Server 2025, le seul de son domaine :
+    une zone de 155 enregistrements déplacée dans les trois partitions, vers un fichier et retour,
+    ses noms toujours résolus. Pas encore testé : la même chose depuis Linux, et avec plusieurs
+    contrôleurs de domaine Windows.
 
 ```powershell
 Move-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Forest

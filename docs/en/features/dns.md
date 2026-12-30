@@ -147,12 +147,19 @@ On Windows, the zone is made again on the other DNS servers once they replicate:
 
 A zone taken out of Active Directory is on one DNS server only: the other domain controllers no
 longer answer it, and its secure dynamic updates and the permissions of its records are lost. The
-zone of the domain and `_msdcs` of the forest are what the domain needs to work: the windows ask to
-check a box first, the commands need `-Force`.
+DNS server of Windows makes the updates of such a zone *Nonsecure and secure*, which lets anybody
+change its names: HGPM turns them off. Once the zone is back in Active Directory, choose *Secure
+only* again in its properties. The zone of the domain and `_msdcs` of the forest are what the domain
+needs to work: the windows ask to check a box first, the commands need `-Force`.
 
-!!! warning
-    The operations of a DNS server of Windows were not tested on a domain controller of Windows yet.
-    Try them on a zone made for the test first.
+The DNS server of Windows finds a zone made over LDAP, as HGPM and the other domain controllers do,
+when it reads the directory again (every 3 minutes by default): until then it cannot move it or
+convert it, and HGPM says so.
+
+!!! note
+    Tested from Windows on a domain controller of Windows Server 2025, the only one of its domain: a
+    zone of 155 records moved through the three partitions, to a file and back, its names answered
+    all along. Not tested yet: the same from Linux, and with several domain controllers of Windows.
 
 ```powershell
 Move-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Forest

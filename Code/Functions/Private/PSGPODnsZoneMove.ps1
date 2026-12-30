@@ -677,6 +677,39 @@ function Invoke-PSGPODnsServerRpc {
     $answer.Result
 }
 
+# Asks a DNS server of Windows for a change of a zone. One made in Active Directory a moment ago is
+# not loaded by the server yet, which answers that it does not exist (9601): said for what it is.
+function Invoke-PSGPODnsZoneRequest {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [Parameter(Mandatory)] [scriptblock]$Operation)
+
+    try { $null = & $Operation }
+    catch {
+        # The cmdlets of Microsoft give the code in the identifier of the error, whatever the language.
+        $code = if ($_.FullyQualifiedErrorId -match '^WIN32 (\d+)') { [int]$Matches[1] } else { $_.Exception.GetBaseException().Data['Code'] }
+        if ($code -ne 9601 -or -not $Zone.IsDsIntegrated) { throw }
+        throw (Get-PSGPOText 'The DNS server {0} does not have the zone {1} yet: it reads Active Directory again every 3 minutes by default. Nothing was changed: do it again later.' $Directory.Server $Zone.Name)
+    }
+}
+
+# Turns off the dynamic updates of a zone that is in a file of a DNS server of Windows.
+function Disable-PSGPODnsZoneUpdate {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [string]$Name)
+
+    if ($IsWindows) { $null = Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name 'Set-DnsServerPrimaryZone' -Parameter @{ Name = $Name; DynamicUpdate = 'None'; Confirm = $false } }
+    else { $null = Invoke-PSGPODnsServerRpc -Directory $Directory -Request @{ operation = 'noupdate'; zone = $Name } }
+}
+
+# Whether the forest has another domain controller than the one asked; yes when it cannot be read.
+function Test-PSGPOOtherDomainController {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)] [GPOToolsDirectory]$Directory)
+
+    try { @($Directory.GetReplicationTopology().Servers | Where-Object IsDomainController).Count -ne 1 } catch { $true }
+}
+
 # Waits until the directory says where a zone is, once the DNS server has written it: its DN in a
 # partition ($Partition), or nowhere.
 function Wait-PSGPOLdapDnsZone {
@@ -716,7 +749,7 @@ function Move-PSGPODnsServerZone {
     $places = Get-PSGPODnsPartitionName -DomainDistinguishedName $Directory.Domain.DistinguishedName -ForestDistinguishedName $Directory.GetNamingContexts().RootDomain
     if ($IsWindows) {
         $cmdlet = switch ($Zone.ZoneType) { 'Stub' { 'Set-DnsServerStubZone' } 'Forwarder' { 'Set-DnsServerConditionalForwarderZone' } default { 'Set-DnsServerPrimaryZone' } }
-        $null = Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name $cmdlet -Parameter @{ Name = $Zone.Name; ReplicationScope = $Partition; Confirm = $false }
+        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name $cmdlet -Parameter @{ Name = $Zone.Name; ReplicationScope = $Partition; Confirm = $false } }
     } else {
         $domain = $Directory.DomainName
         $forest = ConvertTo-PSGPODomainName -DistinguishedName $Directory.GetNamingContexts().RootDomain
@@ -725,7 +758,7 @@ function Move-PSGPODnsServerZone {
         # (9901), and changes nothing: the next one is tried.
         $names = @($(switch ($Partition) { 'Domain' { "DomainDnsZones.$domain" } 'Forest' { "ForestDnsZones.$forest" } }); $places[$Partition]; $(if ($Partition -eq 'Legacy') { $domain }) | Where-Object { $_ })
         for ($i = 0; $i -lt $names.Count; $i++) {
-            try { $null = Invoke-PSGPODnsServerRpc -Directory $Directory -Request @{ operation = 'move'; zone = $Zone.Name; partition = $names[$i] }; break }
+            try { Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerRpc -Directory $Directory -Request @{ operation = 'move'; zone = $Zone.Name; partition = $names[$i] } }; break }
             catch {
                 if ($_.Exception.GetBaseException().Data['Code'] -ne 9901 -or $i -eq $names.Count - 1) { throw }
             }
@@ -739,9 +772,11 @@ function Move-PSGPODnsServerZone {
     $Directory.DnsNotes = [string[]]@(
         if (-not $isRead) { Get-PSGPOText 'The DNS server accepted the change, but the directory cannot be read again: check where the zone {0} is.' $Zone.Name }
         elseif (-not $moved) { Get-PSGPOText 'The DNS server accepted the change, but the directory does not show the zone {0} in its new partition: look at the event log of the DNS server.' $Zone.Name }
-        Get-PSGPOText 'The other domain controllers follow once they have replicated both partitions: you can force the replication in Active Directory Sites and Services.'
-        # KB 4050194
-        Get-PSGPOText 'The zone is made again on the other DNS servers: those of Windows then lose the settings of its zone transfers (the servers allowed, the secondary servers). Set them again there if a secondary server uses them.'
+        if (Test-PSGPOOtherDomainController -Directory $Directory) {
+            Get-PSGPOText 'The other domain controllers follow once they have replicated both partitions: you can force the replication in Active Directory Sites and Services.'
+            # KB 4050194
+            Get-PSGPOText 'The zone is made again on the other DNS servers: those of Windows then lose the settings of its zone transfers (the servers allowed, the secondary servers). Set them again there if a secondary server uses them.'
+        }
     )
     if ($moved) { $moved.DistinguishedName } else { Get-PSGPODnsZoneName -Name $Zone.Name -PartitionName $places[$Partition] }
 }
@@ -801,13 +836,24 @@ function Convert-PSGPODnsServerZone {
     if ($IsWindows) {
         $given = @{ Name = $Zone.Name; Force = $true; Confirm = $false }
         if ($ZoneFile) { $given.ZoneFile = $ZoneFile } else { $given.ReplicationScope = $Partition }
-        $null = Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name 'ConvertTo-DnsServerPrimaryZone' -Parameter $given
+        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name 'ConvertTo-DnsServerPrimaryZone' -Parameter $given }
     } else {
         $request = @{ operation = 'convert'; zone = $Zone.Name }
         if ($ZoneFile) { $request.file = $ZoneFile } else { $request.partition = $Partition }
-        $null = Invoke-PSGPODnsServerRpc -Directory $Directory -Request $request
+        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerRpc -Directory $Directory -Request $request }
     }
     $Directory.DnsZoneAudit = @{}
+    # "Secure only" does not exist for a zone in a file: the DNS server of Windows makes it "nonsecure
+    # and secure" without a word, and anybody then changes the names of the zone. They are turned off.
+    $open = ''
+    if ($ZoneFile -and $Zone.DynamicUpdate -eq 'Secure') {
+        try { Disable-PSGPODnsZoneUpdate -Directory $Directory -Name $Zone.Name }
+        catch {
+            $open = $_.Exception.GetBaseException().Message
+            Write-PSGPOLogEntry -Level Warning -Source 'DNS' -Message "The dynamic updates of the zone $($Zone.Name) cannot be turned off." -ErrorRecord $_
+        }
+        $Directory.DnsZoneAudit = @{ DynamicUpdate = $(if ($open) { 'NonsecureAndSecure' } else { 'None' }) }
+    }
     $notes = [System.Collections.Generic.List[string]]::new()
     # Accepted: what cannot be checked is said, it is not an error.
     $converted = $null
@@ -821,16 +867,21 @@ function Convert-PSGPODnsServerZone {
         if (-not $isRead -or -not $isListed) { $notes.Add((Get-PSGPOText 'The DNS server accepted the change, but the directory cannot be read again: check where the zone {0} is.' $Zone.Name)) }
         elseif ($left) { $notes.Add((Get-PSGPOText 'The DNS server accepted the change, but the zone {0} is still in Active Directory: look at the event log of the DNS server.' $Zone.Name)) }
         elseif (-not $converted) { $notes.Add((Get-PSGPOText 'The zone {0} is no longer in Active Directory, but the DNS server does not list it: look at its event log and at the file {1}.' $Zone.Name $ZoneFile)) }
-        if (-not $converted) { $converted = New-PSGPODnsPlacedZone -Directory $Directory -Zone $Zone -ZoneFile $ZoneFile }
+        if (-not $converted) {
+            $converted = New-PSGPODnsPlacedZone -Directory $Directory -Zone $Zone -ZoneFile $ZoneFile
+            if ($Zone.DynamicUpdate -eq 'Secure') { $converted.DynamicUpdate = $Directory.DnsZoneAudit.DynamicUpdate }
+        }
         $notes.Add((Get-PSGPOText 'Only {0} has the zone now, in the file {1}: the other domain controllers no longer answer it once they have replicated.' $Directory.Server $ZoneFile))
-        if ($Zone.DynamicUpdate -eq 'Secure') { $notes.Add((Get-PSGPOText 'Secure dynamic updates exist only for a zone stored in Active Directory: the computers no longer register their names in this one.')) }
+        if ($open) { $notes.Add((Get-PSGPOText 'Anybody can change the names of the zone {0} now: secure dynamic updates exist only for a zone stored in Active Directory, the DNS server made them nonsecure, and they cannot be turned off ({1}). Set its dynamic updates to None on the DNS server.' $Zone.Name $open)) }
+        elseif ($Zone.DynamicUpdate -eq 'Secure') { $notes.Add((Get-PSGPOText 'Secure dynamic updates exist only for a zone stored in Active Directory: those of this one are turned off, and the computers no longer register their names in it.')) }
     } else {
         try { $converted = Wait-PSGPOLdapDnsZone -Directory $Directory -Name $Zone.Name -Partition $Partition; $isRead = $true } catch { & $unread $_ }
         if (-not $converted) {
             $notes.Add($(if ($isRead) { Get-PSGPOText 'The DNS server accepted the change, but the directory does not show the zone {0}: look at the event log of the DNS server.' $Zone.Name } else { Get-PSGPOText 'The DNS server accepted the change, but the directory cannot be read again: check where the zone {0} is.' $Zone.Name }))
             $converted = New-PSGPODnsPlacedZone -Directory $Directory -Zone $Zone -Partition $Partition -DistinguishedName (Get-PSGPODnsZoneName -Name $Zone.Name -PartitionName $places[$Partition])
         }
-        if ($converted.DynamicUpdate -ne 'Secure') { $notes.Add((Get-PSGPOText 'The dynamic updates of the zone are not secure: now that it is stored in Active Directory, you can choose "Secure only" in its properties.')) }
+        if ($converted.DynamicUpdate -eq 'None') { $notes.Add((Get-PSGPOText 'The zone takes no dynamic updates: now that it is stored in Active Directory, you can choose "Secure only" in its properties.')) }
+        elseif ($converted.DynamicUpdate -ne 'Secure') { $notes.Add((Get-PSGPOText 'The dynamic updates of the zone are not secure: now that it is stored in Active Directory, you can choose "Secure only" in its properties.')) }
     }
     $Directory.DnsNotes = $notes.ToArray()
     $converted

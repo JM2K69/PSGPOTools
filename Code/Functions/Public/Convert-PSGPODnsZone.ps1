@@ -12,7 +12,10 @@ function Convert-PSGPODnsZone {
 
         -ZoneFile takes the zone out of Active Directory: only the domain controller asked (-Server)
         has it then, the others no longer answer it, and the secure dynamic updates and the
-        permissions of its records are lost. -Partition puts the zone in Active Directory.
+        permissions of its records are lost. The DNS server would let anybody change the names of a
+        zone that had secure updates only: HGPM turns its dynamic updates off. -Partition puts the
+        zone in Active Directory: choose its secure updates again then
+        (Set-PSGPODnsZone -DynamicUpdate Secure).
 
         Only the DNS server of Windows does this. The one of Samba keeps every primary zone in
         Active Directory: the command says so and changes nothing.
