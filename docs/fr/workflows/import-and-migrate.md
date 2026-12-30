@@ -63,13 +63,19 @@ Un compte ou un chemin que la table ne nomme pas est copié tel quel ; avec **-E
 (« Utiliser exclusivement la table de migration » de GPMC), l'import s'arrête à la place. Une
 destination introuvable dans le domaine arrête l'import avant toute modification, comme dans
 GPMC ; les destinations sont cherchées dans le domaine de l'import (un nom d'un autre domaine est
-refusé).
+refusé). Une table restée à l'état de modèle, avec des valeurs comme `%domain%` dans ses
+destinations, est refusée aussi : utilisez celle qui a été faite pour le domaine.
 
 ## Importer
 
 Dans la console, **Importer des paramètres...** dans le menu contextuel d'une GPO : le dossier des
 sauvegardes, la sauvegarde à importer, la table de migration, et si elle est utilisée
 exclusivement. Le résultat dit ce qu'est devenue chaque référence.
+
+Quand les paramètres garderaient des comptes que le domaine n'a pas, faute de table ou parce qu'elle
+ne les nomme pas, la console les liste, avec les tables de migration à côté de la sauvegarde, et
+n'importe rien : **Importer** une seconde fois les importe tels quels. Les commandes importent et
+avertissent.
 
 ![Importer des paramètres](../assets/screenshots/26-import-settings.fr.png)
 
@@ -86,6 +92,10 @@ paramètres sont remplacés, comme AGPM le fait pour une GPO existante ; ses lie
 nouveau, et les extensions côté client sont celles de la sauvegarde (celles de ses fichiers quand
 la sauvegarde n'en déclare pas). L'import va dans le [journal d'audit](../features/backup-history.md),
 avec ce qui a été migré.
+
+Pour vérifier un import, ouvrez l'onglet **Paramètres** de la GPO : les groupes du domaine sont
+montrés par leur nom, `CONTOSO\Admins-T1`. Un compte montré par son SID, ou comme
+`Domain Admins (S-1-5-21-...-512)`, n'est pas un compte de ce domaine : la table ne l'a pas nommé.
 
 ## Sources
 

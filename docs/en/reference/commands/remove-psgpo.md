@@ -14,6 +14,8 @@ Remove-PSGPO [-Name] <string[]> [[-BackupPath] <string>] [[-Directory] <GPOTools
 
 Like GPMC "Delete": the links of the GPO in the domain are deleted first (the GPO is not deleted when the account cannot delete one of them), then the GPO, its container in the directory and its folder in SYSVOL (on Windows with Remove-GPO of RSAT, on Linux with samba-tool and Kerberos). The Default Domain Policy and the Default Domain Controllers Policy are never deleted.
 
+The links are read again from the domain, so that none is forgotten. The links to the sites of the forest are deleted too, which GPMC does not do; when the account has no right there, a warning names the sites and the GPO is deleted all the same. The links in the other domains of the forest remain.
+
 Each GPO is backed up first in -BackupPath (unless -NoBackup), and its last backup says when and by whom it was deleted: Get-PSGPOBackup -Deleted lists it, Restore-PSGPO creates it again.
 
 ## Parameters

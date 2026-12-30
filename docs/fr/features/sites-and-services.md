@@ -72,9 +72,47 @@ L'annuaire refuse ce que dssite.msc refuse, et HGPM le dit avant :
 
 Chaque modification est un plan de modifications d'entrées, écrit d'un coup : en LDAP celles faites
 sont défaites quand l'une est refusée, en mémoire tout ou rien. Elle est d'abord soumise aux modules
-complémentaires, puis écrite dans le journal d'audit (ID d'événement 1201-1218). **Répliquer
-maintenant** n'est pas proposé : c'est un appel au RPC du contrôleur de domaine, pas une modification
-de l'annuaire.
+complémentaires, puis écrite dans le journal d'audit (ID d'événement 1201-1218).
+
+## Répliquer maintenant { #repliquer-maintenant }
+
+La réplication se force depuis le menu d'un clic droit, comme **Répliquer maintenant** de dssite.msc :
+
+| Où | Ce qui réplique |
+|---|---|
+| Une connexion | le contrôleur de domaine de la connexion, depuis celui qu'elle nomme |
+| Un contrôleur de domaine, ou ses NTDS Settings | lui, depuis tous ses partenaires |
+| Un site, ou ses Serveurs | chaque contrôleur de domaine du site, depuis tous ses partenaires |
+| La forêt, ou Sites | chaque contrôleur de domaine de la forêt, depuis tous ses partenaires |
+
+Une fenêtre liste chaque réplication (le contrôleur de domaine qui prend les modifications, celui qui
+les envoie, le contexte de nommage) et son résultat, au fur et à mesure ; **Arrêter** ne demande pas
+les suivantes. Un échec n'arrête pas les autres : sa ligne donne l'erreur en mots. Le schéma et la
+configuration passent d'abord, puis le domaine, puis les partitions du DNS.
+
+![Répliquer maintenant](../assets/screenshots/168-sites-replicate-now.fr.png)
+
+Les contrôleurs de domaine sont sollicités par leur RPC ([MS-DRSR] `DsReplicaSync`), comme le font
+repadmin et `samba-tool drs replicate`, pour Windows et Samba AD de la même façon : depuis Linux avec
+`python3-samba`, depuis Windows avec `ntdsapi.dll`, que chaque Windows possède. Le compte a besoin du
+droit Synchronisation de la réplication sur les contextes de nommage (les administrateurs du domaine
+l'ont), et les ports TCP 135 et 49152-65535 de chaque contrôleur de domaine doivent être ouverts. Une
+modification qui traverse plusieurs sites avance d'un saut à chaque fois.
+
+[`Sync-PSGPOReplication`](../reference/commands/sync-psgporeplication.md) fait la même chose depuis
+PowerShell ; `Sync-ADObject`, du nom de la commande de Microsoft, réplique un seul objet. Chaque
+contrôleur de domaine sollicité est une ligne du journal d'audit (`SyncReplication`, ID d'événement
+1219).
+
+```powershell
+Sync-PSGPOReplication | Format-Table Destination, Source, Partition, Status, Message
+Sync-PSGPOReplication -DomainController DC02 -Source DC01 -Partition 'DC=corp,DC=contoso,DC=com'
+Sync-ADObject -Object 'CN=John Doe,OU=Users,DC=corp,DC=contoso,DC=com' -Source dc01.corp.contoso.com -Destination dc02.corp.contoso.com
+```
+
+!!! warning "Attention"
+    La réplication a été testée entre des contrôleurs de domaine Samba. Elle n'a pas encore été testée
+    sur un contrôleur de domaine Windows.
 
 ## Commandes
 

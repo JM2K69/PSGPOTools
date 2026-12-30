@@ -127,11 +127,11 @@ has it.
 **Sites**, beside the domain in the tree, shows the sites of the forest (`CN=Sites` of its
 configuration) and the GPOs linked to each, as GPMC does. The domain controllers and the computers
 of a site apply its GPOs before those of their domain and OUs. The console reads these links and
-does not change them: they are written in the configuration of the forest, by its administrators,
-with GPMC. A site has its **Linked Group Policy Objects** tab, without the arrows, but no Group
+does not change them, but when the GPO is deleted: they are written in the configuration of the
+forest, by its administrators, with GPMC. A site has its **Linked Group Policy Objects** tab, without the arrows, but no Group
 Policy Inheritance tab: what applies there depends on the OU of each computer. A GPO linked to a
-site shows the site among its links; deleting it leaves the link of the site, to a GPO not found,
-and the console says so. `Find-PSGPO -LinkedTo` takes the name of a site, and a GPO linked to a
+site shows the site among its links; [deleting it](#delete-a-gpo) deletes the link of the site
+too. `Find-PSGPO -LinkedTo` takes the name of a site, and a GPO linked to a
 site only is not one linked nowhere.
 
 ![The sites of the forest](../assets/screenshots/93-sites.png){ width="560" }
@@ -341,8 +341,9 @@ of it, or a pattern with `*` and `?`), the links (linked somewhere, or nowhere: 
 WMI filter, the GPO status and the approval are those of the domain read; the permission of an
 account or a group (by its name or its SID, any permission or one of them), a client-side extension
 (Registry, Security, Scripts, Drive Maps...), a text of the settings (as the Settings tab shows
-them: the policies, the registry keys and values) and a text of the comment are read for each GPO,
-in the background ([long operations](../technical/user-interface.md#long-operations-in-the-background)).
+them: the policies, the registry keys and values, the accounts by name or by SID) and a text of the
+comment are read for each GPO, in the background
+([long operations](../technical/user-interface.md#long-operations-in-the-background)).
 The results stay while one of them is shown in the tree (double-click or Enter), until **Close**.
 
 ![Search the GPOs](../assets/screenshots/91-gpo-search.png){ width="560" }
@@ -382,10 +383,14 @@ Set-PSGPO -Name 'C - Kiosks - Baseline' -Comment ''      # removes it
 
 1. The GPO is **backed up** first, in the folder of the History tab; its last backup says when and
    by whom it was deleted.
-2. Its **links** in the domain are deleted. If your account cannot delete one of them, nothing is
-   deleted.
+2. Its **links** in the domain are deleted: those the domain has at that moment, one added by
+   someone else since the console read it included. If your account cannot delete one of them,
+   nothing is deleted.
 3. The GPO, its container and its SYSVOL folder are deleted (**Remove-GPO** on Windows,
    **samba-tool gpo del** on Linux), and the console checks it is gone.
+4. Its **links to the sites** of the forest are deleted, which GPMC does not do. They are in the
+   configuration of the forest: an account without a right there (an administrator of a child
+   domain) deletes the GPO all the same, and the console names the sites whose link stays.
 
 The Default Domain Policy and the Default Domain Controllers Policy are never deleted.
 
@@ -394,8 +399,13 @@ Remove-PSGPO -Name 'U - Lyon - Printers' -BackupPath /srv/gpo-backups
 ```
 
 !!! note
-    The links of the sites (in the configuration partition) are not read by the console: a link
-    of a site to a deleted GPO stays there.
+    A link in another domain of the forest stays, as with GPMC. A link to a GPO that does not exist
+    anymore applies nothing: the console shows it as **GPO not found**, and **Delete link...**
+    deletes it from the domain or the OU.
+
+`Remove-GPO`, the command of the name of the one of Microsoft, does the same without the backup. As
+that one, it deletes the GPO even when a link of the domain cannot be deleted, and names each link
+that stays.
 
 ## The recycle bin
 

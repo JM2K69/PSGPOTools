@@ -130,11 +130,11 @@ Remove-PSGPOLink -Name 'U - Lyon - Printers' -Target Lyon
 **Sites**, à côté du domaine dans l'arborescence, montre les sites de la forêt (`CN=Sites` de sa
 configuration) et les GPO liées à chacun, comme GPMC. Les contrôleurs de domaine et les ordinateurs
 d'un site appliquent ses GPO avant celles de leur domaine et de leurs OU. La console lit ces liens
-et ne les modifie pas : ils sont écrits dans la configuration de la forêt, par ses administrateurs,
-avec GPMC. Un site a son onglet **Objets de stratégie de groupe liés**, sans les flèches, mais pas
+et ne les modifie pas, sauf quand la GPO est supprimée : ils sont écrits dans la configuration de la
+forêt, par ses administrateurs, avec GPMC. Un site a son onglet **Objets de stratégie de groupe liés**, sans les flèches, mais pas
 d'onglet Héritage de stratégie de groupe : ce qui s'y applique dépend de l'OU de chaque ordinateur.
-Une GPO liée à un site montre le site parmi ses liens ; la supprimer laisse le lien du site, vers
-une GPO introuvable, et la console le signale. `Find-PSGPO -LinkedTo` accepte le nom d'un site, et
+Une GPO liée à un site montre le site parmi ses liens ; [la supprimer](#supprimer-une-gpo) supprime
+aussi le lien du site. `Find-PSGPO -LinkedTo` accepte le nom d'un site, et
 une GPO liée seulement à un site n'est pas une GPO liée nulle part.
 
 ![Les sites de la forêt](../assets/screenshots/93-sites.fr.png){ width="560" }
@@ -360,7 +360,8 @@ nulle part : des GPO oubliées), le filtre WMI, l'état de la GPO et l'approbati
 domaine lu ; la permission d'un compte ou d'un groupe (par son nom ou son SID, toute permission ou
 l'une d'elles), une extension côté client (Registry, Security, Scripts, Drive Maps...), un texte des
 paramètres (tels que l'onglet Paramètres les montre : les stratégies, les clés et valeurs de
-registre) et un texte du commentaire sont lus pour chaque GPO, en arrière-plan
+registre, les comptes par leur nom ou leur SID) et un texte du commentaire sont lus pour chaque GPO,
+en arrière-plan
 ([opérations longues](../technical/user-interface.md#les-operations-longues-en-arriere-plan)).
 Les résultats restent pendant que l'un d'eux est affiché dans l'arborescence (double-clic ou
 Entrée), jusqu'à **Fermer**.
@@ -402,10 +403,14 @@ Set-PSGPO -Name 'C - Kiosks - Baseline' -Comment ''      # le supprime
 
 1. La GPO est d'abord **sauvegardée**, dans le dossier de l'onglet History ; sa dernière
    sauvegarde dit quand et par qui elle a été supprimée.
-2. Ses **liens** dans le domaine sont supprimés. Si votre compte ne peut pas en supprimer un, rien
-   n'est supprimé.
+2. Ses **liens** dans le domaine sont supprimés : ceux que le domaine a à ce moment-là, y compris un
+   lien ajouté par quelqu'un d'autre depuis que la console l'a lu. Si votre compte ne peut pas en
+   supprimer un, rien n'est supprimé.
 3. La GPO, son conteneur et son dossier SYSVOL sont supprimés (**Remove-GPO** sous Windows,
    **samba-tool gpo del** sous Linux), et la console vérifie qu'elle a bien disparu.
+4. Ses **liens aux sites** de la forêt sont supprimés, ce que GPMC ne fait pas. Ils sont dans la
+   configuration de la forêt : un compte sans droit à cet endroit (un administrateur d'un domaine
+   enfant) supprime quand même la GPO, et la console nomme les sites dont le lien reste.
 
 La Default Domain Policy et la Default Domain Controllers Policy ne sont jamais supprimées.
 
@@ -414,8 +419,13 @@ Remove-PSGPO -Name 'U - Lyon - Printers' -BackupPath /srv/gpo-backups
 ```
 
 !!! note
-    Les liens des sites (dans la partition de configuration) ne sont pas lus par la console : un
-    lien d'un site vers une GPO supprimée y reste.
+    Un lien dans un autre domaine de la forêt reste, comme avec GPMC. Un lien vers une GPO qui
+    n'existe plus n'applique rien : la console le montre comme **GPO introuvable**, et **Supprimer le
+    lien...** le supprime du domaine ou de l'OU.
+
+`Remove-GPO`, la commande qui porte le nom de celle de Microsoft, fait la même chose sans la
+sauvegarde. Comme celle-ci, elle supprime la GPO même quand un lien du domaine ne peut pas être
+supprimé, et nomme chaque lien qui reste.
 
 ## La corbeille
 

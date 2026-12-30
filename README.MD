@@ -42,7 +42,7 @@ It was named PSGPOTools: the module is published on the PowerShell Gallery as `H
   of the directory and its attributes, as ADSI Edit.
 - **Audit log**: what the consoles and the commands changed in the domain, who, when and from where.
 
-- **The commands of Microsoft**: those of the GroupPolicy module and 77 of the ActiveDirectory module
+- **The commands of Microsoft**: those of the GroupPolicy module and 78 of the ActiveDirectory module
   (`Get-GPO`, `New-GPO`, `Get-ADUser`, `New-ADUser`...), with their names and their parameters, for Samba
   AD and Active Directory, from Windows and Linux.
 

@@ -2,7 +2,31 @@
 
 ## 0.5.2
 
+### Added
+
+* A DNS zone stored in Active Directory moves between its three partitions (`ForestDnsZones`, `DomainDnsZones`, `CN=MicrosoftDNS,CN=System`), with its records and their permissions: **Change Replication Scope...** in the menu and the properties of a zone, and `Move-PSGPODnsZone` ([where a zone is stored](https://jm2k69.github.io/PSGPOTools/en/features/dns/#where-a-zone-is-stored)). On a domain controller of Windows its DNS server does it (`Set-DnsServerPrimaryZone` from Windows, its RPC from Linux). On one of Samba, whose DNS server cannot, HGPM does it over LDAP: the last changes of the other domain controllers taken, the zone copied, checked, replicated to them, then the old one deleted; undone when one of them does not send its changes or does not get the copy (`-IgnoreReplicationError` goes on). A zone the domain needs to work is moved only once the box is checked, or with `-Force`
+
+* A primary zone goes out of Active Directory to a file of the DNS server, and back: **Change Zone Type...**, and `Convert-PSGPODnsZone`. The zones in files are shown in the tree (`Get-PSGPODnsZone -FileBacked`). A DNS server of Windows only: the one of Samba keeps every primary zone in Active Directory, and HGPM says so
+
+* Sites and Services forces the replication: **Replicate Now** on a connection, a domain controller, a site or the whole forest, in a window that shows what comes of each one, and `Sync-PSGPOReplication` ([replicate now](https://jm2k69.github.io/PSGPOTools/en/features/sites-and-services/#replicate-now)). For Windows and Samba AD, from Windows (`ntdsapi.dll`) and Linux (`python3-samba`)
+
+* `Sync-ADObject`, of the name and with the parameters of the command of Microsoft: the 78th command of the module ActiveDirectory in HGPM
+
+* The import of a GPO says which accounts of the backup the domain does not have, when there is no migration table or when it does not name them: the console lists them before it imports anything, with the tables beside the backup; `Import-PSGPO` and `Import-GPO` warn. A table that is still a model (`%domain%` in its destinations) is named as such
+
+What a DNS zone and the replication ask a domain controller of Windows for was tested on a DNS server of Windows and between two domain controllers of Samba, not on a domain controller of Windows yet
+
 ### Fixed
+
+* A GPO is deleted with all its links. They are read again from the domain (`Remove-PSGPO`, `Remove-GPO`, the console): one added since the domain was read stayed, to a GPO not found, or was not reported. Those of the sites of the forest are deleted too, or named when the account cannot. A GPO this computer cannot delete (another account, no `samba-tool` or RSAT) keeps its links: they were deleted first
+
+* The Settings tab, the HTML report, the history and the editors show the accounts of the domain by name, `CONTOSO\Admins-T1`: the groups of a GPO imported with a migration table were shown by their SID, as if they had not been imported. An account the domain does not have keeps its SID, and Domain Admins of another domain are no longer shown as those of this one. The search finds a GPO by the name of an account of its settings
+
+* The Settings tab shows a long value, such as the groups of a user right, whole and below the name of its setting: it pushed the name out and was cut
+
+* `Import-PSGPO -CreateIfNeeded` creates no GPO when its migration table stops the import
+
+* A window closed while its background work waits for a domain controller closes at once: it waited for the answer
 
 * A comma, a semicolon or a quote in a security setting of several lines (`Interactive logon: Message text for users attempting to log on`) is saved as Windows writes it in `GptTmpl.inf`, `one"," two`. The comma cut the line in two, Windows ignored all that follows a semicolon, and the quotes were lost. The editor, the reports and Policy Analyzer read these lines whole, those of the Group Policy editor of Windows too. A message saved by an earlier version with one of these characters is to be typed again
 

@@ -143,7 +143,10 @@ Without an add-on that gives a field, the header stays as it is.
 `BeforeChange` is called for the domain only, not for a directory in memory (a sample, a file
 read). Unlike the other hooks, its error is the refusal: the change is not made, and its message is
 the one the account reads. A console runs its long operations in a runspace of its own: a value
-the add-on keeps for the process (an environment variable of the process) is seen by both.
+the add-on keeps for the process (an environment variable of the process) is seen by both. The move of
+a DNS zone and the replication load the add-ons again in that runspace: HGPM asks `BeforeChange` of the
+window first, then gives the values of the fields to the add-ons of the runspace (`Get`, then `Set`),
+so that one that keeps them in a variable of its module finds them there too.
 
 ### A column of the audit log
 

@@ -36,7 +36,9 @@ Une GPO a aussi deux onglets :
 
 - **Settings** : ses paramètres configurés, comme le rapport de GPMC : les scripts, les paramètres
   de sécurité, les stratégies par chemin de catégorie, les préférences, les valeurs de registre
-  qu'aucun ADMX n'explique. En dessous, dans un cadre à part, **les paramètres que la console
+  qu'aucun ADMX n'explique. Les comptes des attributions de droits et des groupes restreints sont
+  montrés par leur nom (`CONTOSO\Admins-T1`) ; un compte que le domaine n'a pas, supprimé ou d'un
+  autre domaine, garde son SID. En dessous, dans un cadre à part, **les paramètres que la console
   n'interprète pas** : une extension côté client dont elle ne lit pas les paramètres (Redirection de
   dossiers, Installation de logiciels...), un fichier de la GPO qu'aucun de ses lecteurs ne lit.
   Les ordinateurs les appliquent quand même : vérifiez-les avec GPMC, ou dans les fichiers de la

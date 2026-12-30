@@ -5,7 +5,7 @@ module runs with HGPM when it uses the commands below, on Windows and on Linux, 
 a Windows one. This page says, for each of the 151 commands of the module, whether HGPM has it, which
 command of HGPM does the work, and what is different.
 
-HGPM has 77 of them. The 74 others are in [Commands that are not written](#commands-that-are-not-written),
+HGPM has 78 of them. The 73 others are in [Commands that are not written](#commands-that-are-not-written),
 each with the reason.
 
 ## What is true of all the commands
@@ -151,6 +151,7 @@ each with the reason.
 | `Set-ADReplicationConnection` | `Set-PSGPOReplicationConnection` | A connection of the KCC becomes one made by hand. Microsoft has no command to make or to delete one: `New-PSGPOReplicationConnection` and `Remove-PSGPOReplicationConnection` do. |
 | `Get-ADReplicationPartnerMetadata` | `Get-PSGPOReplicationConnection` | Read from the attributes repsFrom and repsTo of each domain controller, with the rights of an administrator. `IntersiteTransport` is not given, and `Writable` is false on a Samba domain controller. |
 | `Get-ADReplicationUpToDatenessVectorTable` | `Get-PSGPOReplicationServer` | Read from the attribute replUpToDateVector, with the rights of an administrator. The former domain controllers are in it, without a partner. |
+| `Sync-ADObject` | `Sync-PSGPOReplication` | A domain controller of Samba replicates the whole naming context of the object, not the object alone. `-PasswordOnly` is an error there, and Linux needs python3-samba to ask it. |
 
 ## The password policy of the domain
 
@@ -214,7 +215,6 @@ name, and `…` the end of the name of your domain.
 | `Get-ADReplicationFailure` | `Get-ADReplicationPartnerMetadata` | Not written: the directory does not keep the time of the first failure over LDAP. The command beside gives the number of failures in a row and the last error. |
 | `Get-ADReplicationQueueOperation` | None. | Not written: the queue is in the memory of the domain controller, and Samba does not give it over LDAP. |
 | `Get-ADReplicationAttributeMetadata` | None. | Not written: HGPM does not read replPropertyMetaData. |
-| `Sync-ADObject` | Outside HGPM, on Samba: `samba-tool drs replicate`. | Not written: the replication is asked for by the DRS protocol, which HGPM does not speak. |
 
 ### Authentication policies and silos
 

@@ -290,6 +290,7 @@ Remove-Item -Recurse -Force ~/.cache/PSGPOTools/Admx              # Linux, witho
 |---|---|---|
 | A domain account | the console reads the domain with the identity of the session (Kerberos) | log on with it, or `-Credential` with `-UseSsl` |
 | RSAT Group Policy Management tools | create and delete GPOs (`New-GPO`, `Remove-GPO`) | `Add-WindowsCapability -Online -Name 'Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0'` (Windows 10/11), `Install-WindowsFeature GPMC` (Server) |
+| The module `DnsServer` of RSAT | [move or convert a DNS zone](../features/dns.md#where-a-zone-is-stored), show the zones in files, on a domain controller of Windows; nothing else of the DNS needs it | `Add-WindowsCapability -Online -Name 'Rsat.Dns.Tools~~~~0.0.1.0'` (Windows 10/11), `Install-WindowsFeature RSAT-DNS-Server` (Server) |
 | RSAT Active Directory tools | optional: only the test scripts use them | `Add-WindowsCapability -Online -Name 'Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0'` |
 
 The GroupPolicy module is a Windows PowerShell module: PowerShell 7 hides it from
@@ -312,7 +313,7 @@ identity of the session.
 | SASL GSSAPI module | Kerberos over LDAP | `apt install libsasl2-modules-gssapi-mit` | `dnf install cyrus-sasl-gssapi` |
 | Kerberos client | the ticket the console uses | `apt install krb5-user` | `dnf install krb5-workstation` |
 | `smbclient` | read and write SYSVOL | `apt install smbclient` | `dnf install samba-client` |
-| `samba-tool`, Samba Python bindings | create and delete GPOs, SYSVOL permissions | `apt install python3-samba samba-common-bin` | `dnf install samba-tools python3-samba` |
+| `samba-tool`, Samba Python bindings | create and delete GPOs, SYSVOL permissions; write the audit log on a share; reach the DHCP and DNS servers of Windows; force the replication (**Replicate Now**), move a DNS zone | `apt install python3-samba samba-common-bin` | `dnf install samba-tools python3-samba` |
 | `msitools`, `cabextract` | install the ADMX files: of Windows (`Install-PSGPOAdmx`), of Office and Edge (`Install-PSGPOProductAdmx`) | `apt install msitools cabextract` | `dnf install msitools cabextract` |
 | `cifs-utils`, `keyutils` | optional: read the central store in place, the SYSVOL share mounted; without it, `smbclient` copies it ([the central store on Linux](#central-store-linux)) | `apt install cifs-utils keyutils` | `dnf install cifs-utils keyutils` |
 | A graphical session | the window (X11 or Wayland with XWayland) | | |
@@ -335,6 +336,18 @@ A password is never given to `samba-tool` or `smbclient`, and never sent over pl
     session: if the session already reaches that server with another account, the console says so
     (`net use \\<dc>\* /delete` closes those connections). Creating and deleting a GPO use RSAT,
     which only knows the identity of the session: they are refused with `-Credential`.
+
+## The ports of the domain controllers
+
+HGPM reads and writes the domain over LDAP (TCP 389, or 636 with `-UseSsl`), with Kerberos (88), and
+SYSVOL over SMB (445). A domain controller does what follows only when its RPC asks for it:
+
+| What you do | What it needs more |
+|---|---|
+| [Moving a DNS zone](../features/dns.md#where-a-zone-is-stored), its conversion, the zones in files | the TCP ports 135 and 49152-65535 of the domain controller (of every one, with Samba) open; on Windows, the module `DnsServer` for a domain controller of Windows; on Linux, `python3-samba` |
+| [Replicate Now](../features/sites-and-services.md#replicate-now) | the TCP ports 135 and 49152-65535 of each domain controller open; on Linux, `python3-samba` |
+
+The zones integrated in Active Directory and their records are read and written over LDAP.
 
 ## Check the installation
 

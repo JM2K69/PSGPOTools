@@ -26,11 +26,14 @@ the files that open the windows, `-Suite Commands` all the others.
 | `PSGPOTools.Workflow.tests.ps1` | the approval workflow |
 | `PSGPOTools.Delegation.tests.ps1` | the rights read from the directory |
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (mocked), and against a domain controller |
+| `PSGPOTools.GpoAccountName.tests.ps1`, `GpoDeletedLink` | the accounts of the settings shown by name, those of a backup the domain does not have; a GPO deleted with its links, read again from the domain |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | the fine-grained password policies: the values of the directory, the checks, the PSO that applies and why, the commands |
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | the users, groups, computers and containers: read, created, changed, moved, deleted, their accounts, passwords and members |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | the permissions of an object, the delegations and the roles, the LAPS passwords |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | the DNS zones and records, the DHCP servers, the sites of the forest, the entries of the naming contexts |
 | `PSGPOTools.Gui.tests.ps1` | the window of HGPM on the Group Policy, the password policies and the audit log (`-OnShown`), an error no handler caught |
+| `PSGPOTools.DnsServer.tests.ps1` | what HGPM asks a DNS server of Windows, on a real one only: the zones it keeps in files, a zone converted, the errors read when it has no directory, `ntdsapi.dll` |
+| `PSGPOTools.Replication.tests.ps1` | the replication forced, one object replicated, a DNS zone moved to each partition, its names answered by both: between two domain controllers of a throwaway domain only (`CI/Start-SambaReplicationLab.sh`) |
 | `PSGPOTools.GuiConsole.tests.ps1` | the real windows of the other consoles: users and computers, delegation, DNS, DHCP, sites, directory editor, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | the objects, the DNS and the sites over LDAP, and against a domain controller |
 | `PSGPOTools.GuiMain.tests.ps1` | the one window (`Start-HGPM`): each tool in it with its own variables, left as it was, a tool that cannot open, the theme and the language of every tool, the command of each tool, About |
@@ -97,6 +100,13 @@ the DHCP need a server each: `PSGPOTOOLS_TEST_DHCP_WINDOWS` (Windows), `PSGPOTOO
 `PSGPOTOOLS_TEST_ISC_KEY_FILE`, `PSGPOTOOLS_TEST_ISC_CONFIGURATION` and `PSGPOTOOLS_TEST_ISC_LEASES`
 (ISC dhcpd); they write in the scope 192.168.250.0 of a lab only.
 
+Two files are for servers of their own. `PSGPOTOOLS_TEST_REPLICATION_SERVERS` gives the two domain
+controllers of a throwaway domain, separated by a comma, to `PSGPOTools.Replication.tests.ps1`:
+`CI/Start-SambaReplicationLab.sh` makes one (as root). `PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER` gives a DNS
+server of Windows to `PSGPOTools.DnsServer.tests.ps1`, which makes and deletes zones named
+`oaduc-*.test`; from Linux, `PSGPOTOOLS_TEST_WINDOWS_DNS_USER` and
+`PSGPOTOOLS_TEST_WINDOWS_DNS_PASSWORD` name an administrator of this server.
+
 ### What a job must run
 
 `CI/Invoke-Tests.ps1 -RequireRun` names the blocks (`Describe`, `Context`, wildcards) a run is
@@ -107,7 +117,7 @@ failed, skipped, not run) to the summary of its job on GitHub (`GITHUB_STEP_SUMM
 
 ## CI
 
-`.github/workflows/ci.yml` runs five jobs on each push to `master` and `main`, and on each pull request
+`.github/workflows/ci.yml` runs seven jobs on each push to `master` and `main`, and on each pull request
 (with the rights to read the repository only; the actions pinned to a commit, Pester, PSScriptAnalyzer
 and the site generator to a version):
 
@@ -117,6 +127,8 @@ and the site generator to a version):
 | `test` | builds the module again on Windows and checks it is the same bytes (the build is reproducible), PSScriptAnalyzer on `Code/` (`PSScriptAnalyzerSettings.psd1`: no error, no warning), then every test on `windows-latest`, those of the windows and all the others at the same time; the windows must run (`-RequireRun`) |
 | `test-linux` | every test on `ubuntu-latest` (Avalonia on Xvfb); the windows must run |
 | `test-samba` | the tests that write to a domain, against a Samba AD DC provisioned on the runner (`CI.TEST`), with a Kerberos ticket of its administrator; the reading of the domain, the scripts of the lab, the approval, the changes, the password policies, the objects and the commands of GroupPolicy and ActiveDirectory must run |
+| `test-replication` | `PSGPOTools.Replication.tests.ps1` between two Samba AD domain controllers on the runner (Ubuntu 26.04), each in network and mount namespaces of its own |
+| `test-windows-dns` | `PSGPOTools.DnsServer.tests.ps1` on the DNS server of Windows installed on the runner, which is not a domain controller: a zone moved between the partitions, or put in Active Directory, is not tested there |
 | `test-dhcp` | the tests against DHCP servers installed on the runner: Kea over the REST API of its control agent, ISC dhcpd over OMAPI and its files; both must run (the DHCP server of Windows is checked on the labs only) |
 
 The page of each public command (`docs/<language>/reference/commands/`, and its entry in the menu) is

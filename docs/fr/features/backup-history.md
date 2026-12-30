@@ -38,7 +38,9 @@ avec la valeur avant (barrée) et après.
 
 Les changements sont ceux de l'onglet Settings : les stratégies par chemin de catégorie, les
 paramètres de sécurité, les éléments de préférences (par leur `uid`), les autres fichiers par leur
-empreinte, et le nom, le statut, le filtrage de sécurité et les liens de la GPO.
+empreinte, et le nom, le statut, le filtrage de sécurité et les liens de la GPO. Les comptes sont
+comparés par SID : un groupe renommé n'est pas un changement, et les Admins du domaine d'un autre
+domaine ne sont pas ceux de celui-ci.
 
 ```powershell
 $Backups = Get-PSGPOBackup -Path /srv/gpo-backups -Name 'Default Domain Policy'

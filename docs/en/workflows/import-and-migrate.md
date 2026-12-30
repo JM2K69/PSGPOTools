@@ -59,13 +59,18 @@ Get-PSGPOMigrationTable -Path C:\backupGPO\production.migtable
 An account or path the table does not name is copied as it is; with **-Exclusive** ("Use migration
 table exclusively" of GPMC), the import stops instead. A destination that cannot be found in the
 domain stops the import before anything changes, as in GPMC; the destinations are found in the
-domain of the import (a name of another domain is refused).
+domain of the import (a name of another domain is refused). A table that is still a model, with
+values such as `%domain%` in its destinations, is refused too: use the one made for the domain.
 
 ## Import
 
 In the console, **Import Settings...** in the context menu of a GPO: the folder of the backups, the
 backup to import, the migration table, and whether it is used exclusively. The result says what
 each reference became.
+
+When the settings would keep accounts the domain does not have, because there is no table or because
+it does not name them, the console lists them, with the migration tables beside the backup, and
+imports nothing: **Import** again imports them as they are. The commands import and warn.
 
 ![Import Settings](../assets/screenshots/26-import-settings.png)
 
@@ -81,6 +86,10 @@ does it for an existing GPO; its links, permissions, status and WMI filter do no
 version increases so that the computers apply it again, and the client-side extensions are those
 of the backup (those of its files when the backup declares none). The import goes to the
 [audit log](../features/backup-history.md), with what was migrated.
+
+To check an import, open the **Settings** tab of the GPO: the groups of the domain are shown by
+name, `CONTOSO\Admins-T1`. An account shown by its SID, or as `Domain Admins (S-1-5-21-...-512)`, is
+not one of this domain: the table did not name it.
 
 ## Sources
 

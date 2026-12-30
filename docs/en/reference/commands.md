@@ -394,7 +394,7 @@ once it reads the directory again (every 3 minutes by default): a warning says s
 
 | Command | Does |
 |---|---|
-| [`Get-PSGPODnsZone`](commands/get-psgpodnszone.md) `[-Name] [-All]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | the zones: forward and reverse, where they are, their type, their dynamic updates, the aging of their records; the root hints and the trust anchors with `-All` |
+| [`Get-PSGPODnsZone`](commands/get-psgpodnszone.md) `[-Name] [-All] [-FileBacked]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | the zones: forward and reverse, where they are, their type, their dynamic updates, the aging of their records; the root hints and the trust anchors with `-All`; those a DNS server of Windows keeps in files with `-FileBacked` |
 | [`Get-PSGPODnsRecord`](commands/get-psgpodnsrecord.md) `-Zone [-Name] [-Type]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | the records of a zone: their name, type, data as the DNS console shows it, TTL, time stamp (none: static) |
 | [`Add-PSGPODnsRecord`](commands/add-psgpodnsrecord.md) `-Zone -Name -Type -Data [-Preference] [-Priority] [-Weight] [-Port] [-TimeToLive] [-AgeRecord] [-CreatePtr] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | adds a record: host (A, AAAA) and its pointer, alias (CNAME), mail exchanger (MX), service location (SRV), text (TXT), pointer (PTR), name server (NS); one there already, or an alias sharing its name, refused |
 | [`Set-PSGPODnsRecord`](commands/set-psgpodnsrecord.md) `-Record [-Data] [-Preference] [-Priority] [-Weight] [-Port] [-TimeToLive] [-AgeRecord] [-UpdatePtr] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | changes a record at once: only what is given changes; the pointer of a host moved with its address |
@@ -402,6 +402,8 @@ once it reads the directory again (every 3 minutes by default): a warning says s
 | [`New-PSGPODnsZone`](commands/new-psgpodnszone.md) `[-Name] [-NetworkId] [-Partition] [-DynamicUpdate] [-PrimaryServer] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | creates a primary zone integrated in Active Directory, forward or reverse (by its network), with its SOA and its NS |
 | [`Set-PSGPODnsZone`](commands/set-psgpodnszone.md) `-Zone [-DynamicUpdate] [-AgingEnabled] [-NoRefreshInterval] [-RefreshInterval] [-PrimaryServer] [-ResponsiblePerson] [-Refresh] [-Retry] [-Expire] [-MinimumTimeToLive] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | changes the properties of a zone: its dynamic updates, the aging of its records, its SOA |
 | [`Remove-PSGPODnsZone`](commands/remove-psgpodnszone.md) `-Zone [-Force]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | deletes a zone with its records; the zone of the domain and `_msdcs` only with `-Force` |
+| [`Move-PSGPODnsZone`](commands/move-psgpodnszone.md) `-Zone -Partition [-Force] [-IgnoreReplicationError] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | moves a zone stored in Active Directory to another partition (DomainDnsZones, ForestDnsZones, System) with its records and permissions; on Windows and Samba AD |
+| [`Convert-PSGPODnsZone`](commands/convert-psgpodnszone.md) `-Zone [-ZoneFile] [-Partition] [-Force] [-PassThru]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | takes a primary zone out of Active Directory to a file of the DNS server, or puts it back; a DNS server of Windows only |
 | [`Show-DnsManagerAvalonia`](commands/show-dnsmanageravalonia.md) `[-Server] [-Credential] [-UseSsl] [-Directory] [-Zone] [-Language]` | opens the console of the DNS, as the DNS Manager: the tree of the zones and of their folders, the records of the node selected |
 
 ```powershell
@@ -449,6 +451,7 @@ The schedules are in UTC, as the directory keeps them.
 | [`New-PSGPOReplicationConnection`](commands/new-psgporeplicationconnection.md) `-ReplicatingServer -FromServer [-Name] [-Enabled] [-Schedule] [-Description]` | creates a connection by hand: a domain controller replicates from another one |
 | [`Set-PSGPOReplicationConnection`](commands/set-psgporeplicationconnection.md) `-Identity [-ReplicatingServer] [-NewName] [-FromServer] [-Enabled] [-Schedule] [-Description] [-PassThru]` | changes a connection; one of the KCC becomes one made by hand |
 | [`Remove-PSGPOReplicationConnection`](commands/remove-psgporeplicationconnection.md) `-Identity [-ReplicatingServer]` | deletes a connection |
+| [`Sync-PSGPOReplication`](commands/sync-psgporeplication.md) `[-DomainController] [-Source] [-Partition]` `[-Directory] [-Server] [-Credential] [-UseSsl]` | forces the replication now: every domain controller from all its partners, or those given; one result by replication |
 
 ```powershell
 Get-PSGPOReplicationSite | Format-Table Name, Description, Subnets, Servers, SiteLinks
@@ -457,7 +460,7 @@ Get-PSGPOReplicationSiteLink | Format-Table Name, Sites, Cost, ReplicationInterv
 Get-PSGPOReplicationConnection | Format-Table Server, FromServer, FromSite, Transport, IsGenerated
 ```
 
-The changes are asked first to the add-ons, then written to the audit log (event IDs 1201-1218),
+The changes are asked first to the add-ons, then written to the audit log (event IDs 1201-1219),
 and reach the other domain controllers by the replication of the configuration partition:
 
 ```powershell
@@ -583,7 +586,7 @@ installed. The name of the module before the command chooses: `ActiveDirectory\G
 | `ADForest` | ActiveDirectory | [`Get-ADForest`](commands/get-adforest.md) |
 | `ADGroup` | ActiveDirectory | [`Get-ADGroup`](commands/get-adgroup.md), [`New-ADGroup`](commands/new-adgroup.md), [`Remove-ADGroup`](commands/remove-adgroup.md), [`Set-ADGroup`](commands/set-adgroup.md) |
 | `ADGroupMember` | ActiveDirectory | [`Add-ADGroupMember`](commands/add-adgroupmember.md), [`Get-ADGroupMember`](commands/get-adgroupmember.md), [`Remove-ADGroupMember`](commands/remove-adgroupmember.md) |
-| `ADObject` | ActiveDirectory | [`Get-ADObject`](commands/get-adobject.md), [`Move-ADObject`](commands/move-adobject.md), [`New-ADObject`](commands/new-adobject.md), [`Remove-ADObject`](commands/remove-adobject.md), [`Rename-ADObject`](commands/rename-adobject.md), [`Set-ADObject`](commands/set-adobject.md) |
+| `ADObject` | ActiveDirectory | [`Get-ADObject`](commands/get-adobject.md), [`Move-ADObject`](commands/move-adobject.md), [`New-ADObject`](commands/new-adobject.md), [`Remove-ADObject`](commands/remove-adobject.md), [`Rename-ADObject`](commands/rename-adobject.md), [`Set-ADObject`](commands/set-adobject.md), [`Sync-ADObject`](commands/sync-adobject.md) |
 | `ADOptionalFeature` | ActiveDirectory | [`Get-ADOptionalFeature`](commands/get-adoptionalfeature.md) |
 | `ADOrganizationalUnit` | ActiveDirectory | [`Get-ADOrganizationalUnit`](commands/get-adorganizationalunit.md), [`New-ADOrganizationalUnit`](commands/new-adorganizationalunit.md), [`Remove-ADOrganizationalUnit`](commands/remove-adorganizationalunit.md), [`Set-ADOrganizationalUnit`](commands/set-adorganizationalunit.md) |
 | `ADPrincipalGroupMembership` | ActiveDirectory | [`Add-ADPrincipalGroupMembership`](commands/add-adprincipalgroupmembership.md), [`Get-ADPrincipalGroupMembership`](commands/get-adprincipalgroupmembership.md), [`Remove-ADPrincipalGroupMembership`](commands/remove-adprincipalgroupmembership.md) |

@@ -33,10 +33,10 @@ different.
 | --- | --- | --- |
 | `Get-GPO` | `Get-PSGPODirectory`, `Find-PSGPO` | The methods `Import`, `CopyTo` and `SetSecurityInfo` do not exist: use `Import-GPO`, `Copy-GPO` and `Set-GPPermission`. `SysvolVersion` is 65535 when the folder cannot be read. Read in the winter with `-All`, a time of the summer may be an hour off with Microsoft's module, not with HGPM. |
 | `New-GPO` | `New-PSGPO` | None known. |
-| `Remove-GPO` | `Remove-PSGPO` | The Default Domain Policy and the Default Domain Controllers Policy are never deleted. |
+| `Remove-GPO` | `Remove-PSGPO` | The links to the sites are deleted too, when the account can. The Default Domain Policy and the Default Domain Controllers Policy are never deleted. |
 | `Rename-GPO` | `Set-PSGPO -NewName` | A name that another GPO has is refused. |
 | `Copy-GPO` | `Copy-PSGPO` | Between two domains, the WMI filter and the permissions of accounts that the target does not have are left out, with a warning. |
-| `Import-GPO` | `Import-PSGPO -NoBackup` | Also reads the backups of HGPM. The comment of the GPO stays when the backup has none. |
+| `Import-GPO` | `Import-PSGPO -NoBackup` | Also reads the backups of HGPM. The comment of the GPO stays when the backup has none. A warning names the accounts kept that the domain does not have. |
 | `Backup-GPO` | `Backup-PSGPO` | Writes the format of GPMC. The packages of the software installation are not saved, with a warning. |
 | `Restore-GPO` | `Restore-PSGPO` | The owner is not restored. With the approval workflow, the permissions are not restored either. A warning says so. |
 | `Get-GPOReport` | `Get-PSGPOReport` | See [below](#the-reports). |

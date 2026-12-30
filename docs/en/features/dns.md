@@ -19,8 +19,10 @@ attribute `dnsRecord` of a `dnsNode` object of the zone, its properties those of
 reads the directory at each query; the one of Windows reads it again regularly, every 3 minutes by
 default.
 
-HGPM writes the directory only, never through the RPC of the DNS server: a change is served at once
-by Samba AD, and by Windows once it reads the directory again. The console, its windows and the
+HGPM writes the records and the properties of the zones in the directory only, never through the RPC
+of the DNS server (two operations on a Windows domain are the exceptions:
+[where a zone is stored](#where-a-zone-is-stored)): a change is served at once by Samba AD, and by
+Windows once it reads the directory again. The console, its windows and the
 commands say so on a Windows domain. On the Windows lab, a new zone was served after 81 seconds, a
 change of its SOA after 3 minutes, a deleted zone no longer served after 6 minutes; the DNS server of
 Windows increments the serial of a zone itself when it loads it.
@@ -106,6 +108,62 @@ other properties of the zone (`dNSProperty`) are kept as they are. **Delete** a 
 its records, once confirmed; the zone of the domain and `_msdcs` of the forest are what the domain
 needs to work: the console keeps them, `Remove-PSGPODnsZone -Force` only deletes them.
 
+## Where a zone is stored
+
+**Change Replication Scope...** in the menu of a zone (or **Change...** beside its replication, in its
+properties) moves it between the three partitions: to all the DNS servers of the forest
+(`ForestDnsZones`), of the domain (`DomainDnsZones`), or to all the domain controllers of the domain
+(`CN=MicrosoftDNS,CN=System`, as Windows 2000). The records, the properties and the permissions of
+the zone go with it. The console stays usable meanwhile.
+
+![Change the replication scope of a zone](../assets/screenshots/167-dns-replication-scope.png)
+
+**Change Zone Type...** (or **Change...** beside the type) takes a primary zone out of Active
+Directory, to a file of one DNS server, or puts it back in the partition chosen. The zones a DNS
+server of Windows keeps in files are shown in the tree beside the others; their records are not, and
+the only action of a primary one is **Change Zone Type...**.
+
+What does the work depends on the domain controller the console is connected to:
+
+| | Domain controller of Windows | Domain controller of Samba |
+|---|---|---|
+| Move to another partition | its DNS server, asked with `Set-DnsServerPrimaryZone -ReplicationScope` from Windows, with the same operation of its RPC from Linux | HGPM, over LDAP |
+| Convert to a file, or back | its DNS server, asked with `ConvertTo-DnsServerPrimaryZone` from Windows, with the same operation of its RPC from Linux | not possible: the DNS server of Samba keeps every primary zone in Active Directory. HGPM says so and changes nothing |
+| Needs | the `DnsServer` module on Windows (with `-Credential`, WinRM too: TCP 5985), `python3-samba` on Linux; the TCP ports 135 and 49152-65535 of the domain controller open | `python3-samba` on Linux; the TCP ports 135, 49152-65535 and 389 (636 with `-UseSsl`) of every domain controller open |
+
+On Samba, HGPM first takes the last changes of the other domain controllers, copies the zone to its
+new partition, compares the copy with the zone, has the other domain controllers replicate it, and
+only then puts it in the place of the old one, which it deletes; the domain controllers replicate
+that too. When one of them does not send its changes or does not get the copy (it is off, its
+replication fails), the zone is not moved and the copy is deleted. `Move-PSGPODnsZone
+-IgnoreReplicationError` moves it all the same: that domain controller may not answer the names of
+the zone until it replicates, and the old copy is kept under another name when it may have changes
+the new one does not. On two domain controllers of Samba 4.25 a zone of 1500 names moved in 18
+seconds, its names not answered for less than a tenth of a second.
+
+On Windows, the zone is made again on the other DNS servers once they replicate: they
+[lose the settings of its zone transfers](https://learn.microsoft.com/troubleshoot/windows-server/networking/dns-zone-transfer-options-reset)
+(the servers allowed, the secondary servers). Note them first if a secondary server uses them.
+
+A zone taken out of Active Directory is on one DNS server only: the other domain controllers no
+longer answer it, and its secure dynamic updates and the permissions of its records are lost. The
+zone of the domain and `_msdcs` of the forest are what the domain needs to work: the windows ask to
+check a box first, the commands need `-Force`.
+
+!!! warning
+    The operations of a DNS server of Windows were not tested on a domain controller of Windows yet.
+    Try them on a zone made for the test first.
+
+```powershell
+Move-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Forest
+Get-PSGPODnsZone | Where-Object Partition -EQ Legacy | Move-PSGPODnsZone -Partition Domain -WhatIf
+
+# A domain controller of Windows only: to a file, the zones in files, back in Active Directory
+Convert-PSGPODnsZone -Zone apps.corp.contoso.com -ZoneFile apps.corp.contoso.com.dns -Server dc01.corp.contoso.com
+Get-PSGPODnsZone -FileBacked -Server dc01.corp.contoso.com
+Convert-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Domain -Server dc01.corp.contoso.com
+```
+
 ## Security
 
 The properties of a zone, and those of a record, have a **Security** page, as in the DNS Manager:
@@ -153,14 +211,14 @@ Get-PSGPODelegationTask -Target DnsZone
 ```
 
 Each change is asked first to the add-ons, then written to the audit log: `AddDnsRecord`,
-`SetDnsRecord`, `RemoveDnsRecord`, `NewDnsZone`, `SetDnsZone`, `RemoveDnsZone` (event IDs
-1161-1166).
+`SetDnsRecord`, `RemoveDnsRecord`, `NewDnsZone`, `SetDnsZone`, `RemoveDnsZone`, `MoveDnsZone`,
+`ConvertDnsZone` (event IDs 1161-1168).
 
 ## Commands
 
 | What | Commands |
 |---|---|
-| The zones | [`Get-PSGPODnsZone`](../reference/commands/get-psgpodnszone.md), [`New-PSGPODnsZone`](../reference/commands/new-psgpodnszone.md), [`Set-PSGPODnsZone`](../reference/commands/set-psgpodnszone.md), [`Remove-PSGPODnsZone`](../reference/commands/remove-psgpodnszone.md) |
+| The zones | [`Get-PSGPODnsZone`](../reference/commands/get-psgpodnszone.md), [`New-PSGPODnsZone`](../reference/commands/new-psgpodnszone.md), [`Set-PSGPODnsZone`](../reference/commands/set-psgpodnszone.md), [`Remove-PSGPODnsZone`](../reference/commands/remove-psgpodnszone.md), [`Move-PSGPODnsZone`](../reference/commands/move-psgpodnszone.md), [`Convert-PSGPODnsZone`](../reference/commands/convert-psgpodnszone.md) |
 | The records of a zone | [`Get-PSGPODnsRecord`](../reference/commands/get-psgpodnsrecord.md), [`Add-PSGPODnsRecord`](../reference/commands/add-psgpodnsrecord.md), [`Set-PSGPODnsRecord`](../reference/commands/set-psgpodnsrecord.md), [`Remove-PSGPODnsRecord`](../reference/commands/remove-psgpodnsrecord.md) |
 
 ```powershell

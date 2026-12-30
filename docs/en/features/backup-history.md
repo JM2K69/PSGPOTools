@@ -36,7 +36,8 @@ setting by setting, with the value before (struck out) and after.
 
 The changes are those of the Settings tab: the policies by category path, the security settings,
 the preference items (by their `uid`), the other files by their hash, and the name, status,
-security filtering and links of the GPO.
+security filtering and links of the GPO. The accounts are compared by SID: a group renamed is not a
+change, and Domain Admins of another domain are not those of this one.
 
 ```powershell
 $Backups = Get-PSGPOBackup -Path /srv/gpo-backups -Name 'Default Domain Policy'

@@ -70,8 +70,46 @@ The directory refuses what dssite.msc refuses, and HGPM says it before:
 
 Each change is one plan of changes of entries, written at once: over LDAP those done are undone when
 one is refused, in memory all or none. It is asked first to the add-ons, then written to the audit log
-(event IDs 1201-1218). **Replicate Now** is not offered: it is a call of the RPC of the domain
-controller, not a change of the directory.
+(event IDs 1201-1218).
+
+## Replicate now
+
+The replication is forced from the menu of a right-click, as **Replicate Now** of dssite.msc:
+
+| Where | What replicates |
+|---|---|
+| A connection | the domain controller of the connection, from the one it names |
+| A domain controller, or its NTDS Settings | it, from all its partners |
+| A site, or its Servers | every domain controller of the site, from all its partners |
+| The forest, or Sites | every domain controller of the forest, from all its partners |
+
+A window lists each replication (the domain controller that takes the changes, the one that sends
+them, the naming context) and what came of it, as it goes; **Stop** does not ask for the next ones.
+One that fails does not stop the others: its line gives the error in words. The schema and the
+configuration go first, then the domain, then the DNS partitions.
+
+![Replicate now](../assets/screenshots/168-sites-replicate-now.png)
+
+The domain controllers are asked over their RPC ([MS-DRSR] `DsReplicaSync`), as repadmin and
+`samba-tool drs replicate` do, for Windows and Samba AD alike: from Linux with `python3-samba`, from
+Windows with `ntdsapi.dll`, which every Windows has. The account needs the right Replication
+Synchronization on the naming contexts (the administrators of the domain have it), and the TCP ports
+135 and 49152-65535 of each domain controller must be open. A change that crosses several sites goes
+one hop further each time.
+
+[`Sync-PSGPOReplication`](../reference/commands/sync-psgporeplication.md) does the same from
+PowerShell; `Sync-ADObject`, of the name of the command of Microsoft, replicates one object. Each
+domain controller asked is a line of the audit log (`SyncReplication`, event ID 1219).
+
+```powershell
+Sync-PSGPOReplication | Format-Table Destination, Source, Partition, Status, Message
+Sync-PSGPOReplication -DomainController DC02 -Source DC01 -Partition 'DC=corp,DC=contoso,DC=com'
+Sync-ADObject -Object 'CN=John Doe,OU=Users,DC=corp,DC=contoso,DC=com' -Source dc01.corp.contoso.com -Destination dc02.corp.contoso.com
+```
+
+!!! warning
+    The replication was tested between domain controllers of Samba. It was not yet tested on a domain
+    controller of Windows.
 
 ## Commands
 

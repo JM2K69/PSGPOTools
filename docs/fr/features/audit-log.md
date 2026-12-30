@@ -339,44 +339,45 @@ HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 
 | ID | Action | ID | Action |
 |---|---|---|---|
-| 1001 | NewGpo | 1142 | SetLapsPasswordExpiration |
-| 1002 | RenameGpo | 1151 | AddPermission |
-| 1003 | SetGpoStatus | 1152 | RemovePermission |
-| 1004 | RemoveGpo | 1153 | SetOwner |
-| 1005 | RemoveDeletedGpoBackup | 1154 | SetInheritance |
-| 1006 | RestoreGpo | 1161 | AddDnsRecord |
-| 1007 | ImportGpo | 1162 | SetDnsRecord |
-| 1008 | SaveGpoFile | 1163 | RemoveDnsRecord |
-| 1009 | ImportPolicyRuleSet | 1164 | NewDnsZone |
-| 1010 | PendingGpo | 1165 | SetDnsZone |
-| 1011 | ApproveGpo | 1166 | RemoveDnsZone |
-| 1012 | SetGpoComment | 1171 | NewDhcpScope |
-| 1013 | SaveStarterGpo | 1172 | SetDhcpScope |
-| 1014 | RemoveStarterGpo | 1173 | RemoveDhcpScope |
-| 1020 | NewLink | 1174 | AddDhcpReservation |
-| 1021 | SetLink | 1175 | SetDhcpReservation |
-| 1022 | RemoveLink | 1176 | RemoveDhcpReservation |
-| 1023 | SetBlockInheritance | 1177 | RemoveDhcpLease |
-| 1030 | SetGpoPermission | 1178 | SetDhcpOption |
-| 1031 | SetGpoSecurityFiltering | 1179 | RemoveDhcpOption |
-| 1032 | NewFilteringGroups | 1180 | AuthorizeDhcpServer |
-| 1040 | SetWmiFilter | 1181 | UnauthorizeDhcpServer |
-| 1041 | NewWmiFilter | 1182 | AddDhcpOptionDefinition |
-| 1042 | EditWmiFilter | 1183 | SetDhcpOptionDefinition |
-| 1043 | RemoveWmiFilter | 1184 | RemoveDhcpOptionDefinition |
-| 1044 | SetWmiFilterPermission | 1185 | AddDhcpClass |
-| 1050 | NewPasswordPolicy | 1186 | SetDhcpClass |
-| 1051 | SetPasswordPolicy | 1187 | RemoveDhcpClass |
-| 1052 | RemovePasswordPolicy | 1188 | NewDhcpPolicy |
-| 1060 | SaveConfiguration | 1189 | SetDhcpPolicy |
-| 1061 | InstallAdmx | 1190 | RemoveDhcpPolicy |
-| 1062 | InitializeAuditShare | 1201 | NewReplicationSite |
-| 1063 | InitializeBackupShare | 1202 | SetReplicationSite |
-| 1064 | PurgeAuditLog | 1203 | RemoveReplicationSite |
-| 1101 | EnableAccount | 1204 | NewReplicationSubnet |
-| 1102 | DisableAccount | 1205 | SetReplicationSubnet |
-| 1103 | UnlockAccount | 1206 | RemoveReplicationSubnet |
-| 1104 | ResetPassword | 1207 | NewReplicationSiteLink |
+| 1001 | NewGpo | 1151 | AddPermission |
+| 1002 | RenameGpo | 1152 | RemovePermission |
+| 1003 | SetGpoStatus | 1153 | SetOwner |
+| 1004 | RemoveGpo | 1154 | SetInheritance |
+| 1005 | RemoveDeletedGpoBackup | 1161 | AddDnsRecord |
+| 1006 | RestoreGpo | 1162 | SetDnsRecord |
+| 1007 | ImportGpo | 1163 | RemoveDnsRecord |
+| 1008 | SaveGpoFile | 1164 | NewDnsZone |
+| 1009 | ImportPolicyRuleSet | 1165 | SetDnsZone |
+| 1010 | PendingGpo | 1166 | RemoveDnsZone |
+| 1011 | ApproveGpo | 1167 | MoveDnsZone |
+| 1012 | SetGpoComment | 1168 | ConvertDnsZone |
+| 1013 | SaveStarterGpo | 1171 | NewDhcpScope |
+| 1014 | RemoveStarterGpo | 1172 | SetDhcpScope |
+| 1020 | NewLink | 1173 | RemoveDhcpScope |
+| 1021 | SetLink | 1174 | AddDhcpReservation |
+| 1022 | RemoveLink | 1175 | SetDhcpReservation |
+| 1023 | SetBlockInheritance | 1176 | RemoveDhcpReservation |
+| 1030 | SetGpoPermission | 1177 | RemoveDhcpLease |
+| 1031 | SetGpoSecurityFiltering | 1178 | SetDhcpOption |
+| 1032 | NewFilteringGroups | 1179 | RemoveDhcpOption |
+| 1040 | SetWmiFilter | 1180 | AuthorizeDhcpServer |
+| 1041 | NewWmiFilter | 1181 | UnauthorizeDhcpServer |
+| 1042 | EditWmiFilter | 1182 | AddDhcpOptionDefinition |
+| 1043 | RemoveWmiFilter | 1183 | SetDhcpOptionDefinition |
+| 1044 | SetWmiFilterPermission | 1184 | RemoveDhcpOptionDefinition |
+| 1050 | NewPasswordPolicy | 1185 | AddDhcpClass |
+| 1051 | SetPasswordPolicy | 1186 | SetDhcpClass |
+| 1052 | RemovePasswordPolicy | 1187 | RemoveDhcpClass |
+| 1060 | SaveConfiguration | 1188 | NewDhcpPolicy |
+| 1061 | InstallAdmx | 1189 | SetDhcpPolicy |
+| 1062 | InitializeAuditShare | 1190 | RemoveDhcpPolicy |
+| 1063 | InitializeBackupShare | 1201 | NewReplicationSite |
+| 1064 | PurgeAuditLog | 1202 | SetReplicationSite |
+| 1101 | EnableAccount | 1203 | RemoveReplicationSite |
+| 1102 | DisableAccount | 1204 | NewReplicationSubnet |
+| 1103 | UnlockAccount | 1205 | SetReplicationSubnet |
+| 1104 | ResetPassword | 1206 | RemoveReplicationSubnet |
+| 1105 | ChangePassword | 1207 | NewReplicationSiteLink |
 | 1111 | NewUser | 1208 | SetReplicationSiteLink |
 | 1112 | NewGroup | 1209 | RemoveReplicationSiteLink |
 | 1113 | NewComputer | 1210 | NewReplicationSiteLinkBridge |
@@ -388,8 +389,9 @@ HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 | 1124 | SetDeletionProtection | 1216 | SetReplicationConnection |
 | 1125 | SetAttributes | 1217 | RemoveReplicationConnection |
 | 1131 | AddGroupMember | 1218 | SetReplicationTransport |
-| 1132 | RemoveGroupMember | 1221 | NewDirectoryObject |
-| 1141 | ReadLapsPassword |  |  |
+| 1132 | RemoveGroupMember | 1219 | SyncReplication |
+| 1141 | ReadLapsPassword | 1221 | NewDirectoryObject |
+| 1142 | SetLapsPasswordExpiration |  |  |
 | 2000, 3000 | un avertissement, une erreur | | |
 | 4000 | la posture : un résumé | 4001 | la posture : un constat *High* |
 

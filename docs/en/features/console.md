@@ -35,7 +35,9 @@ The details of a node depend on what it is:
 A GPO also has two tabs:
 
 - **Settings**: its configured settings, as the GPMC report: the scripts, the security settings,
-  the policies by category path, the preferences, the extra registry values no ADMX explains. Below
+  the policies by category path, the preferences, the extra registry values no ADMX explains. The
+  accounts of the user rights and of the restricted groups are shown by name (`CONTOSO\Admins-T1`);
+  one the domain does not have, deleted or of another domain, keeps its SID. Below
   them, in a box of their own, **the settings the console does not interpret**: a client-side
   extension whose settings it does not read (Folder Redirection, Software Installation...), a file
   of the GPO none of its readers reads. The computers apply them all the same: review them with

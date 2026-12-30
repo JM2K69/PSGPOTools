@@ -5,7 +5,7 @@ pour ce module fonctionne avec HGPM quand il utilise les commandes ci-dessous, s
 sur un domaine Samba ou Windows. Cette page dit, pour chacune des 151 commandes du module, si HGPM l'a,
 quelle commande de HGPM fait le travail, et ce qui change.
 
-HGPM en a 77. Les 74 autres sont dans [Commandes qui ne sont pas écrites](#commandes-qui-ne-sont-pas-ecrites),
+HGPM en a 78. Les 73 autres sont dans [Commandes qui ne sont pas écrites](#commandes-qui-ne-sont-pas-ecrites),
 chacune avec sa raison.
 
 ## Ce qui vaut pour toutes les commandes
@@ -152,6 +152,7 @@ chacune avec sa raison.
 | `Set-ADReplicationConnection` | `Set-PSGPOReplicationConnection` | Une connexion du KCC devient une connexion faite à la main. Microsoft n'a pas de commande pour en créer ou en supprimer une : `New-PSGPOReplicationConnection` et `Remove-PSGPOReplicationConnection` le font. |
 | `Get-ADReplicationPartnerMetadata` | `Get-PSGPOReplicationConnection` | Lecture dans les attributs repsFrom et repsTo de chaque contrôleur de domaine, avec les droits d'un administrateur. `IntersiteTransport` n'est pas donné, et `Writable` vaut faux sur un contrôleur de domaine Samba. |
 | `Get-ADReplicationUpToDatenessVectorTable` | `Get-PSGPOReplicationServer` | Lecture dans l'attribut replUpToDateVector, avec les droits d'un administrateur. Les anciens contrôleurs de domaine y figurent, sans partenaire. |
+| `Sync-ADObject` | `Sync-PSGPOReplication` | Un contrôleur de domaine Samba réplique tout le contexte de nommage de l'objet, pas l'objet seul. `-PasswordOnly` y est une erreur, et Linux a besoin de python3-samba pour le solliciter. |
 
 ## La stratégie de mot de passe du domaine
 
@@ -215,7 +216,6 @@ unique (distinguished name), et `…` la fin du nom de votre domaine.
 | `Get-ADReplicationFailure` | `Get-ADReplicationPartnerMetadata` | Pas écrite : l'annuaire ne garde pas en LDAP l'heure du premier échec. La commande ci-contre donne le nombre d'échecs de suite et la dernière erreur. |
 | `Get-ADReplicationQueueOperation` | Aucune. | Pas écrite : la file est dans la mémoire du contrôleur de domaine, et Samba ne la donne pas en LDAP. |
 | `Get-ADReplicationAttributeMetadata` | Aucune. | Pas écrite : HGPM ne lit pas replPropertyMetaData. |
-| `Sync-ADObject` | Hors de HGPM, sous Samba : `samba-tool drs replicate`. | Pas écrite : la réplication se demande par le protocole DRS, que HGPM ne parle pas. |
 
 ### Stratégies et silos d'authentification
 

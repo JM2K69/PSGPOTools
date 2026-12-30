@@ -147,7 +147,10 @@ fenêtre est étroite. Sans add-on qui donne un champ, l'en-tête reste tel quel
 fichier lu). Contrairement aux autres points d'accroche, son erreur est le refus : la modification
 n'est pas faite, et son message est celui que le compte lit. Une console fait ses longues
 opérations dans un runspace à elle : une valeur que l'add-on garde pour le processus (une variable
-d'environnement du processus) est vue des deux.
+d'environnement du processus) est vue des deux. Le déplacement d'une zone DNS et la réplication
+chargent à nouveau les add-ons dans ce runspace : HGPM demande d'abord au `BeforeChange` de la
+fenêtre, puis donne les valeurs des champs aux add-ons du runspace (`Get`, puis `Set`), pour qu'un
+add-on qui les garde dans une variable de son module les y trouve aussi.
 
 ### Une colonne du journal d'audit
 

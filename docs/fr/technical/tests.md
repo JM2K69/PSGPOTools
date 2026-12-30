@@ -28,11 +28,14 @@ tous les autres.
 | `PSGPOTools.Workflow.tests.ps1` | le workflow d'approbation |
 | `PSGPOTools.Delegation.tests.ps1` | les droits lus dans l'annuaire |
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (simulés), et face à un contrôleur de domaine |
+| `PSGPOTools.GpoAccountName.tests.ps1`, `GpoDeletedLink` | les comptes des paramètres affichés par leur nom, ceux d'une sauvegarde que le domaine n'a pas ; une GPO supprimée avec ses liens, relus dans le domaine |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | les stratégies de mot de passe affinées : les valeurs de l'annuaire, les vérifications, le PSO qui s'applique et pourquoi, les commandes |
 | `PSGPOTools.Gui.tests.ps1` | la fenêtre HGPM sur les stratégies de groupe, les stratégies de mot de passe et le journal d'audit (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | les utilisateurs, groupes, ordinateurs et conteneurs : lus, créés, modifiés, déplacés, supprimés, leurs comptes, mots de passe et membres |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | les autorisations d'un objet, les délégations et les rôles, les mots de passe LAPS |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | les zones et enregistrements DNS, les serveurs DHCP, les sites de la forêt, les entrées des contextes de nommage |
+| `PSGPOTools.DnsServer.tests.ps1` | ce que HGPM demande à un serveur DNS de Windows, sur un vrai seulement : les zones qu'il garde dans des fichiers, une zone convertie, les erreurs lues quand il n'a pas d'annuaire, `ntdsapi.dll` |
+| `PSGPOTools.Replication.tests.ps1` | la réplication forcée, un objet répliqué, une zone DNS déplacée vers chaque partition, les deux répondant à ses noms : entre deux contrôleurs de domaine d'un domaine jetable seulement (`CI/Start-SambaReplicationLab.sh`) |
 | `PSGPOTools.GuiConsole.tests.ps1` | les vraies fenêtres des autres consoles : utilisateurs et ordinateurs, délégation, DNS, DHCP, sites, éditeur de l'annuaire, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | les objets, le DNS et les sites en LDAP, et face à un contrôleur de domaine |
 | `PSGPOTools.GuiMain.tests.ps1` | la fenêtre unique (`Start-HGPM`) : chaque outil avec ses propres variables, laissé comme il était, un outil qui ne s'ouvre pas, le thème et la langue de tous les outils, la commande de chaque outil, À propos |
@@ -102,6 +105,13 @@ Les tests du DHCP ont chacun besoin d'un serveur : `PSGPOTOOLS_TEST_DHCP_WINDOWS
 `PSGPOTOOLS_TEST_ISC_KEY_FILE`, `PSGPOTOOLS_TEST_ISC_CONFIGURATION` et `PSGPOTOOLS_TEST_ISC_LEASES`
 (ISC dhcpd) ; ils n'écrivent que dans l'étendue 192.168.250.0 d'un labo.
 
+Deux fichiers demandent leurs propres serveurs. `PSGPOTOOLS_TEST_REPLICATION_SERVERS` donne les deux
+contrôleurs d'un domaine jetable, séparés par une virgule, à `PSGPOTools.Replication.tests.ps1` :
+`CI/Start-SambaReplicationLab.sh` en crée un (en root). `PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER` donne un
+serveur DNS de Windows à `PSGPOTools.DnsServer.tests.ps1`, qui crée et supprime des zones nommées
+`oaduc-*.test` ; depuis Linux, `PSGPOTOOLS_TEST_WINDOWS_DNS_USER` et
+`PSGPOTOOLS_TEST_WINDOWS_DNS_PASSWORD` nomment un administrateur de ce serveur.
+
 ### Ce qu'un job doit lancer
 
 `CI/Invoke-Tests.ps1 -RequireRun` nomme les blocs (`Describe`, `Context`, jokers) pour lesquels un
@@ -113,7 +123,7 @@ GitHub (`GITHUB_STEP_SUMMARY`).
 
 ## CI
 
-`.github/workflows/ci.yml` lance cinq jobs à chaque push sur `master` et `main`, et à chaque pull
+`.github/workflows/ci.yml` lance sept jobs à chaque push sur `master` et `main`, et à chaque pull
 request (avec le seul droit de lire le dépôt ; les actions épinglées à un commit, Pester,
 PSScriptAnalyzer et le générateur du site à une version) :
 
@@ -123,6 +133,8 @@ PSScriptAnalyzer et le générateur du site à une version) :
 | `test` | reconstruit le module sous Windows et vérifie qu'il a les mêmes octets (la construction est reproductible), PSScriptAnalyzer sur `Code/` (`PSScriptAnalyzerSettings.psd1` : aucune erreur, aucun avertissement), puis tous les tests sur `windows-latest`, ceux des fenêtres et tous les autres en même temps ; les fenêtres doivent tourner (`-RequireRun`) |
 | `test-linux` | tous les tests sur `ubuntu-latest` (Avalonia sur Xvfb) ; les fenêtres doivent tourner |
 | `test-samba` | les tests qui écrivent dans un domaine, contre un contrôleur Samba AD provisionné sur la machine de la CI (`CI.TEST`), avec un ticket Kerberos de son administrateur ; la lecture du domaine, les scripts du lab, l'approbation, les modifications, les stratégies de mot de passe, les objets et les commandes de GroupPolicy et d'ActiveDirectory doivent tourner |
+| `test-replication` | `PSGPOTools.Replication.tests.ps1` entre deux contrôleurs de domaine Samba AD sur la machine de la CI (Ubuntu 26.04), chacun dans ses propres espaces de noms (réseau et montages) |
+| `test-windows-dns` | `PSGPOTools.DnsServer.tests.ps1` sur le serveur DNS de Windows installé sur la machine de la CI, qui n'est pas un contrôleur de domaine : une zone déplacée entre les partitions, ou placée dans Active Directory, n'y est pas testée |
 | `test-dhcp` | les tests contre des serveurs DHCP installés sur la machine de la CI : Kea par l'API REST de son agent de contrôle, ISC dhcpd par OMAPI et ses fichiers ; les deux doivent tourner (le serveur DHCP de Windows n'est vérifié que sur les labos) |
 
 La page de chaque commande publique (`docs/<langue>/reference/commands/`, et son entrée dans le menu) est

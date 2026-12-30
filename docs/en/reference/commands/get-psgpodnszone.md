@@ -7,15 +7,17 @@ _The help of the command, as `Get-Help Get-PSGPODnsZone -Full` gives it._
 ## Syntax
 
 ```powershell
-Get-PSGPODnsZone [[-Name] <string[]>] [-All] [-Server <string>] [-Credential <pscredential>] [-UseSsl] [<CommonParameters>]
-Get-PSGPODnsZone [[-Name] <string[]>] -Directory <GPOToolsDirectory> [-All] [<CommonParameters>]
+Get-PSGPODnsZone [[-Name] <string[]>] [-All] [-FileBacked] [-Server <string>] [-Credential <pscredential>] [-UseSsl] [<CommonParameters>]
+Get-PSGPODnsZone [[-Name] <string[]>] -Directory <GPOToolsDirectory> [-All] [-FileBacked] [<CommonParameters>]
 ```
 
 ## Description
 
 The zones of the domain read over LDAP, for Windows and Samba AD domains alike: the dnsZone objects of the application partitions DomainDnsZones (replicated to every DNS server of the domain) and ForestDnsZones (of the forest), and of CN=MicrosoftDNS,CN=System of the domain (every domain controller of the domain, as Windows 2000 kept them). For each one its name, whether it is a forward or a reverse lookup zone, where it is, its type, its dynamic updates and the aging of its records (dNSProperty). The forward zones first, then the reverse ones, by name; the root hints (RootDNSServers) and the trust anchors with -All.
 
-Get-PSGPODnsRecord reads the records of a zone.
+-FileBacked gives the others: the zones the DNS server of a domain controller of Windows keeps in its files. The DNS server itself is asked, with Get-DnsServerZone from Windows and its RPC from Linux; the one of Samba has none.
+
+Get-PSGPODnsRecord reads the records of a zone stored in Active Directory.
 
 ## Parameters
 
@@ -30,6 +32,14 @@ Only these zones, by their name (wildcards).
 ### -All
 
 The root hints and the trust anchors too, as zones of their own kind.
+
+| Type | Required | Position | Default value | Accepts pipeline input |
+|---|---|---|---|---|
+| `SwitchParameter` | No | Named | None | No |
+
+### -FileBacked
+
+The zones the domain controller keeps out of Active Directory, instead of those stored in it.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -79,6 +89,12 @@ Get-PSGPODnsZone | Format-Table Name, Kind, Partition, DynamicUpdate, AgingEnabl
 
 ```powershell
 Get-PSGPODnsZone -Name '*.in-addr.arpa' -Server dc.hardenbox.labo
+```
+
+### Example 3
+
+```powershell
+Get-PSGPODnsZone -FileBacked -Server dc1.corp.contoso.com | Format-Table Name, ZoneType, ZoneFile
 ```
 
 ## Outputs
