@@ -7,8 +7,8 @@ function Get-ADOptionalFeature {
     .DESCRIPTION
         Finds the optional features of the forest -Filter or -LDAPFilter describe, or the one
         -Identity names: the recycle bin (Recycle Bin Feature), privileged access management.
-        EnabledScopes says where one is enabled: it is empty when it is not. HGPM only reads them.
-        HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba
+        EnabledScopes says where one is enabled: it is empty when it is not. HMAD only reads them.
+        HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba
         domain answers as a Windows one. The objects returned have the properties and the type names
         of Microsoft's (default properties, those of -Properties, * for all of them), but they are
         not instances of its classes.
@@ -50,7 +50,7 @@ function Get-ADOptionalFeature {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -71,7 +71,7 @@ function Get-ADOptionalFeature {
         The optional features of the forest.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adoptionalfeature/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adoptionalfeature/
 
     .LINK
         Get-PSGPOObject

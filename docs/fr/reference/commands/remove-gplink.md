@@ -17,7 +17,7 @@ Same name, parameters and output (the GPO) as Remove-GPLink of the GroupPolicy m
 
 No confirmation is asked, as with Microsoft's command: use -WhatIf or -Confirm.
 
-What differs: the links of the sites are read, not deleted, by HGPM.
+What differs: the links of the sites are read, not deleted, by HMAD.
 
 ## Paramètres
 

@@ -4,14 +4,14 @@
 # GPO: Get-, Set- and Remove-GPRegistryValue (Registry.pol), Get-, Set- and Remove-GPPrefRegistryValue
 # (the Registry preferences). On the sample directory changed in memory.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         # A command that must fail without stopping: its errors.
         function Get-CommandError {
             param([scriptblock]$Script)

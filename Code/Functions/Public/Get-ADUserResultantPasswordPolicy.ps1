@@ -7,7 +7,7 @@ function Get-ADUserResultantPasswordPolicy {
     .DESCRIPTION
         Gets the password settings object (PSO) that applies to a user, directly or by its groups,
         as the domain controller says it (msDS-ResultantPSO). Nothing is returned when none applies:
-        the user has the policy of the domain, Get-ADDefaultDomainPasswordPolicy. HGPM reads the
+        the user has the policy of the domain, Get-ADDefaultDomainPasswordPolicy. HMAD reads the
         directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers
         as a Windows one.
 
@@ -25,7 +25,7 @@ function Get-ADUserResultantPasswordPolicy {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -46,7 +46,7 @@ function Get-ADUserResultantPasswordPolicy {
         The policies the administrators have.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-aduserresultantpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-aduserresultantpasswordpolicy/
 
     .LINK
         Get-PSGPOResultantPasswordPolicy

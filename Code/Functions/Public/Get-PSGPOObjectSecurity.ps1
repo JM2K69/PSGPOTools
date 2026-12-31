@@ -34,7 +34,7 @@ function Get-PSGPOObjectSecurity {
     .OUTPUTS
         GPOToolsObjectSecurity
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoobjectsecurity/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoobjectsecurity/
     .LINK
         Get-PSGPOObjectPermission
     #>

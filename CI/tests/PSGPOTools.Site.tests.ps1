@@ -5,15 +5,15 @@
 # when a GPO linked to a site is deleted, its link with it. The sites of a real forest are tested in
 # PSGPOTools.Ldap.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapDirectory.ps1')
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
     }
 
     Describe 'Sites of a directory' {

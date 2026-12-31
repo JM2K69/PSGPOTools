@@ -13,9 +13,9 @@ Convert-PSGPODnsZone [-Zone] <Object> -Directory <GPOToolsDirectory> [-ZoneFile 
 
 ## Description
 
-A primary zone of a DNS server of Windows is stored in Active Directory, and every DNS server of its partition has it, or in a file of one DNS server. The DNS server converts it with its records: HGPM asks it with ConvertTo-DnsServerPrimaryZone from Windows (the DnsServer module must be there), and with the same operation of its RPC from Linux (python3-samba).
+A primary zone of a DNS server of Windows is stored in Active Directory, and every DNS server of its partition has it, or in a file of one DNS server. The DNS server converts it with its records: HMAD asks it with ConvertTo-DnsServerPrimaryZone from Windows (the DnsServer module must be there), and with the same operation of its RPC from Linux (python3-samba).
 
--ZoneFile takes the zone out of Active Directory: only the domain controller asked (-Server) has it then, the others no longer answer it, and the secure dynamic updates and the permissions of its records are lost. The DNS server would let anybody change the names of a zone that had secure updates only: HGPM turns its dynamic updates off. -Partition puts the zone in Active Directory: choose its secure updates again then (Set-PSGPODnsZone -DynamicUpdate Secure).
+-ZoneFile takes the zone out of Active Directory: only the domain controller asked (-Server) has it then, the others no longer answer it, and the secure dynamic updates and the permissions of its records are lost. The DNS server would let anybody change the names of a zone that had secure updates only: HMAD turns its dynamic updates off. -Partition puts the zone in Active Directory: choose its secure updates again then (Set-PSGPODnsZone -DynamicUpdate Secure).
 
 Only the DNS server of Windows does this. The one of Samba keeps every primary zone in Active Directory: the command says so and changes nothing.
 

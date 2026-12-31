@@ -34,11 +34,11 @@ function New-PSGPODhcpScope {
     .PARAMETER Inactive
         The scope created inactive, giving no address yet (Windows).
     .EXAMPLE
-        Get-PSGPODhcpServer -ComputerName dhcp1.contoso.com | New-PSGPODhcpScope -ScopeId 192.168.250.0 -PrefixLength 24 -StartRange 192.168.250.100 -EndRange 192.168.250.200 -Name 'HGPM Tests' -Exclusion 192.168.250.150-192.168.250.159
+        Get-PSGPODhcpServer -ComputerName dhcp1.contoso.com | New-PSGPODhcpScope -ScopeId 192.168.250.0 -PrefixLength 24 -StartRange 192.168.250.100 -EndRange 192.168.250.200 -Name 'HMAD Tests' -Exclusion 192.168.250.150-192.168.250.159
     .OUTPUTS
         GPOToolsDhcpScope
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpodhcpscope/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpodhcpscope/
     .LINK
         Set-PSGPODhcpScope
     .LINK

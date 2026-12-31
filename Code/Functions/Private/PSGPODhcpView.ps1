@@ -144,7 +144,7 @@ function Get-PSGPODhcpPolicyConditionName {
 }
 
 # The conditions of a policy in a line: Vendor Class = IP Phones AND MAC Address <> 00-15-5d*; the
-# test of a client class of Kea not written by HGPM as Kea has it.
+# test of a client class of Kea not written by HMAD as Kea has it.
 function Format-PSGPODhcpPolicyCondition {
     [CmdletBinding()]
     [OutputType([string])]

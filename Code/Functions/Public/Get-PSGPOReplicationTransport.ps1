@@ -26,7 +26,7 @@ function Get-PSGPOReplicationTransport {
     .OUTPUTS
         GPOToolsReplicationTransport
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeplicationtransport/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeplicationtransport/
     .LINK
         Get-PSGPOReplicationSiteLink
     .LINK

@@ -1,25 +1,25 @@
 <#
     What OADUC left in a domain. OADUC (the users and computers, the delegation, LAPS, DNS and DHCP)
-    is part of HGPM since 0.4.0: its former users find here their roles, their DHCP servers and their
+    is part of HMAD since 0.4.0: its former users find here their roles, their DHCP servers and their
     history, without copying anything.
 
-    Its configuration, SYSVOL\<domain>\OADUC\Configuration.psd1, has the form of the one of HGPM: its
+    Its configuration, SYSVOL\<domain>\OADUC\Configuration.psd1, has the form of the one of HMAD: its
     roles (Delegation.Roles), its DHCP servers (Dhcp.Servers) and the folder of its audit log
-    (Audit.Path) are read as they are, beside those of HGPM, which wins when both have a role or a
-    server of the same name. The first change of a role or of a server in HGPM copies them all in the
-    configuration of HGPM, with that change (Add-PSGPOOaducTakeOver): it reads those of OADUC no
+    (Audit.Path) are read as they are, beside those of HMAD, which wins when both have a role or a
+    server of the same name. The first change of a role or of a server in HMAD copies them all in the
+    configuration of HMAD, with that change (Add-PSGPOOaducTakeOver): it reads those of OADUC no
     more (Oaduc.Read), else a role deleted would come back.
 
-    HGPM never writes the configuration of OADUC. One that cannot be read, or that holds a wrong
-    value, is said and left out: the configuration of HGPM is used without it, and nothing is
+    HMAD never writes the configuration of OADUC. One that cannot be read, or that holds a wrong
+    value, is said and left out: the configuration of HMAD is used without it, and nothing is
     copied.
 
-    Its audit log has the form of the one of HGPM (PSGPOAudit.ps1), in the same folder most often.
+    Its audit log has the form of the one of HMAD (PSGPOAudit.ps1), in the same folder most often.
 #>
 
 # What the configuration of OADUC gives the domain of the configuration in use: Path, Read
 # (Oaduc.Read), Exists ($null when it is not read), Roles and Servers (as they are written, those a
-# role or a server of HGPM hides too), AuditPath, and Problem (why it is not used). Read when it is
+# role or a server of HMAD hides too), AuditPath, and Problem (why it is not used). Read when it is
 # first asked, once for a configuration of the domain read (its table Oaduc, shared with the worker
 # of the window).
 function Get-PSGPOOaducConfiguration {
@@ -32,7 +32,7 @@ function Get-PSGPOOaducConfiguration {
     $found = @{ Path = $null; Read = $false; Exists = $null; Roles = @(); Servers = @(); AuditPath = ''; Problem = $null }
     if (-not $directory) { return $found }
     $found.Path = $directory.GetOaducConfigurationPath()
-    # The configuration of HGPM that cannot be read does not say whether that of OADUC is still used.
+    # The configuration of HMAD that cannot be read does not say whether that of OADUC is still used.
     if ($state.Problem -or -not (Get-PSGPOConfigurationData).Oaduc.Read) { return $found }
     if ($null -eq $state.Oaduc) { $state.Oaduc = @{} }
     $last = $state.Oaduc.Last
@@ -71,13 +71,13 @@ function Get-PSGPOOaducConfiguration {
     $found
 }
 
-# The entries of OADUC (its roles or its servers) whose name HGPM does not have: HGPM wins.
+# The entries of OADUC (its roles or its servers) whose name HMAD does not have: HMAD wins.
 function Select-PSGPOOaducEntry {
     [CmdletBinding()]
     [OutputType([System.Collections.IDictionary])]
     param(
         [Parameter(Mandatory)] [AllowEmptyCollection()] [object[]]$Entry,
-        # The names HGPM has.
+        # The names HMAD has.
         [Parameter(Mandatory)] [AllowEmptyCollection()] [AllowEmptyString()] [string[]]$Name,
         # What they are, for the message.
         [Parameter(Mandatory)] [string]$Kind
@@ -86,14 +86,14 @@ function Select-PSGPOOaducEntry {
     $names = [System.Collections.Generic.HashSet[string]]::new($Name, [System.StringComparer]::OrdinalIgnoreCase)
     foreach ($each in $Entry) {
         $own = "$($each['Name'])".Trim()
-        if ($names.Contains($own)) { Write-Verbose "The $Kind '$own' of OADUC is left out: HGPM has one of the same name."; continue }
+        if ($names.Contains($own)) { Write-Verbose "The $Kind '$own' of OADUC is left out: HMAD has one of the same name."; continue }
         $each
     }
 }
 
 # Before a role or a DHCP server changed is saved: the values to write ($Value, by key) get the
 # others of OADUC, and that its configuration is read no more; its audit log stays shown
-# (Oaduc.AuditPath, when it is not in the folder of the one of HGPM). $Key: the list that is
+# (Oaduc.AuditPath, when it is not in the folder of the one of HMAD). $Key: the list that is
 # changed, whole in $Value already. Nothing when OADUC left none, or when it cannot be read.
 function Add-PSGPOOaducTakeOver {
     [CmdletBinding()]
@@ -114,7 +114,7 @@ function Add-PSGPOOaducTakeOver {
     }
     $Value['Oaduc.Read'] = $false
     if ($oaduc.AuditPath -and -not "$($Value['Oaduc.AuditPath'])".Trim() -and -not (Test-PSGPOFolderInside -Path $oaduc.AuditPath -Folder "$($Value['Audit.Path'])")) { $Value['Oaduc.AuditPath'] = $oaduc.AuditPath }
-    Write-Verbose "The roles and the DHCP servers of OADUC ($($oaduc.Path)) are copied in the configuration of HGPM, which reads them there no more."
+    Write-Verbose "The roles and the DHCP servers of OADUC ($($oaduc.Path)) are copied in the configuration of HMAD, which reads them there no more."
 }
 
 # What -WhatIf and -Confirm add for a change that copies the roles and the servers of OADUC.
@@ -148,9 +148,9 @@ function Test-PSGPOFolderInside {
     (& $form $Path).StartsWith((& $form $Folder), [System.StringComparison]::OrdinalIgnoreCase)
 }
 
-# The folder of the audit log OADUC wrote when it is not in the one of HGPM ($Path): the one of the
+# The folder of the audit log OADUC wrote when it is not in the one of HMAD ($Path): the one of the
 # configuration (Oaduc.AuditPath), else the one its configuration names, else that of the data of
-# the account (OADUC without a central log), when it is there. Nothing: HGPM reads it already, or
+# the account (OADUC without a central log), when it is there. Nothing: HMAD reads it already, or
 # there is none.
 function Get-PSGPOOaducAuditPath {
     [CmdletBinding()]
@@ -160,7 +160,7 @@ function Get-PSGPOOaducAuditPath {
     $folder = "$((Get-PSGPOConfigurationData).Oaduc.AuditPath)".Trim()
     if (-not $folder) { $folder = (Get-PSGPOOaducConfiguration).AuditPath }
     if (-not $folder) {
-        # OADUC_DATA_PATH: the tests of OADUC, and those of HGPM (CI/Invoke-Tests.ps1).
+        # OADUC_DATA_PATH: the tests of OADUC, and those of HMAD (CI/Invoke-Tests.ps1).
         $data = $env:OADUC_DATA_PATH
         if (-not $data) {
             $data = if ($IsWindows) { [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData) } elseif ($env:XDG_DATA_HOME) { $env:XDG_DATA_HOME } else { Join-Path $HOME '.local' 'share' }

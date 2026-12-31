@@ -26,7 +26,7 @@ function Remove-PSGPODnsZone {
     .EXAMPLE
         Remove-PSGPODnsZone -Zone apps.corp.contoso.com -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodnszone/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodnszone/
     .LINK
         New-PSGPODnsZone
     #>

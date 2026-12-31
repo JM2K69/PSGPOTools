@@ -59,7 +59,7 @@ function New-PSGPODhcpPolicy {
     .OUTPUTS
         GPOToolsDhcpPolicy
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpodhcppolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpodhcppolicy/
     .LINK
         Get-PSGPODhcpPolicy
     #>

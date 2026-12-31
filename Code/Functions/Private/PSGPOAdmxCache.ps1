@@ -2,7 +2,7 @@
     The ADMX files of a folder read once, then from a cache: parsing a PolicyDefinitions folder
     takes seconds (about a millisecond per policy), and each console opens in a process of its
     own. The cache holds what Initialize-PSGPOAdmx loads from a folder in a language: it is used
-    while the .admx and .adml files keep their names, sizes and dates, for the same HGPM.psm1.
+    while the .admx and .adml files keep their names, sizes and dates, for the same HMAD.psm1.
     <cache>/PSGPOTools/Admx/<hash>.json: %LOCALAPPDATA% on Windows, $XDG_CACHE_HOME or ~/.cache
     elsewhere ($env:PSGPOTOOLS_CACHE_PATH for the tests). The first line of a file is its stamp,
     the rest a GPOToolsAdmxCache as JSON. A load with an error, or with a file left out for a reason
@@ -26,7 +26,7 @@ function Get-PSGPOAdmxCacheFolder {
 }
 
 # The cache file of a folder in a language, and the stamp of what it was made from: the format,
-# HGPM.psm1, and the names, sizes and dates of the .admx files and of the .adml files the parser
+# HMAD.psm1, and the names, sizes and dates of the .admx files and of the .adml files the parser
 # may read (the language and en-US, for the templates without the language).
 function Get-PSGPOAdmxCacheEntry {
     [CmdletBinding()]
@@ -39,7 +39,7 @@ function Get-PSGPOAdmxCacheEntry {
     if (-not $folder) { return }
     $lines = [System.Collections.Generic.List[string]]::new()
     $lines.Add("$script:PSGPOAdmxCacheFormat|$Culture")
-    $module = Get-Item -LiteralPath (Join-Path $PSScriptRoot 'HGPM.psm1') -ErrorAction SilentlyContinue
+    $module = Get-Item -LiteralPath (Join-Path $PSScriptRoot 'HMAD.psm1') -ErrorAction SilentlyContinue
     if ($module) { $lines.Add("$($module.Length)|$($module.LastWriteTimeUtc.Ticks)") }
     # The language folders as the ADML files are found, their names without regard to case (fr-FR
     # and fr-fr side by side on Linux), the hidden files too.

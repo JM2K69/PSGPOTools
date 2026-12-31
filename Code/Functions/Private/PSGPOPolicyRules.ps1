@@ -1,7 +1,7 @@
 <#
     The Policy Analyzer of the Microsoft Security Compliance Toolkit, on any platform: the
     settings of GPOs as rule sets (.PolicyRules, GPOToolsPolicyRuleSet), from the files of GPOs
-    (of the domain, of backups of HGPM or GPMC), and their comparison setting by setting.
+    (of the domain, of backups of HMAD or GPMC), and their comparison setting by setting.
 
     A rule set holds the settings of any number of GPOs. Compared, each setting is a row with a
     cell per set: absent, set, set several times to the same value (in several GPOs), or set to
@@ -549,7 +549,7 @@ function Get-PSGPOPolicyRuleColumnName {
 }
 
 # The rule set of the backups of a folder: GPMC backups (a folder of them as Backup-GPO writes it,
-# the GPOs folder of a security baseline, or one backup), and those of HGPM (Backup-PSGPO: their
+# the GPOs folder of a security baseline, or one backup), and those of HMAD (Backup-PSGPO: their
 # folder, the newest backup of each GPO; the folder of a GPO, its newest; one backup, or its Files
 # folder). As GPO2PolicyRules: the GPOs by name, the newest backup of each.
 function New-PSGPOPolicyRuleSetFromBackupFolder {
@@ -564,16 +564,16 @@ function New-PSGPOPolicyRuleSetFromBackupFolder {
     $full = [System.IO.Path]::GetFullPath($Path).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
     if (-not (Test-Path -LiteralPath $full -PathType Container)) { throw "No folder $Path." }
     $same = { param($A, $B) [string]::Equals([System.IO.Path]::GetFullPath($A).TrimEnd('\', '/'), [System.IO.Path]::GetFullPath($B).TrimEnd('\', '/'), [System.StringComparison]::OrdinalIgnoreCase) }
-    # The Files folder of a backup of HGPM: the backup.
+    # The Files folder of a backup of HMAD: the backup.
     if ([System.IO.Path]::GetFileName($full) -ieq 'Files' -and (Test-Path -LiteralPath (Join-Path ([System.IO.Path]::GetDirectoryName($full)) 'manifest.json'))) { $full = [System.IO.Path]::GetDirectoryName($full) }
 
     $own = @()
     if (Test-Path -LiteralPath (Join-Path $full 'manifest.json')) {
-        # One backup of HGPM: read with the others of its folder of backups.
+        # One backup of HMAD: read with the others of its folder of backups.
         $root = [System.IO.Path]::GetDirectoryName([System.IO.Path]::GetDirectoryName($full))
         $own = @(Get-PSGPOBackupEntry -Path $root | Where-Object { & $same $_.Path $full })
     } elseif (@(Get-ChildItem -LiteralPath $full -Directory | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'manifest.json') }).Count) {
-        # The folder of a GPO of HGPM, its backups by date: the newest.
+        # The folder of a GPO of HMAD, its backups by date: the newest.
         $root = [System.IO.Path]::GetDirectoryName($full)
         $own = @(Get-PSGPOBackupEntry -Path $root | Where-Object { & $same ([System.IO.Path]::GetDirectoryName($_.Path)) $full })
     } else {
@@ -582,7 +582,7 @@ function New-PSGPOPolicyRuleSetFromBackupFolder {
     $gpmc = @(Get-PSGPOGpmcBackupEntry -Path $full -WarningAction SilentlyContinue)
     $match = { param($DisplayName) -not $Name -or @($Name | Where-Object { Test-PSGPONameMatch -Name $DisplayName -Pattern $_ }).Count }
     $sources = @(@($gpmc) + @($own) | Where-Object { & $match $_.DisplayName } | Sort-Object { if ($_.BackedUp) { $_.BackedUp } else { [datetime]::MinValue } } -Descending | Group-Object Id | ForEach-Object { $_.Group[0] } | Sort-Object DisplayName)
-    if (-not $sources.Count) { throw "No backup of GPMC nor of HGPM$(if ($Name) { " of '$($Name -join "', '")'" }) in $Path." }
+    if (-not $sources.Count) { throw "No backup of GPMC nor of HMAD$(if ($Name) { " of '$($Name -join "', '")'" }) in $Path." }
 
     $set = [GPOToolsPolicyRuleSet]::new($(if ($SetName) { $SetName } elseif ($sources.Count -eq 1) { $sources[0].DisplayName } else { [System.IO.Path]::GetFileName($full) }))
     $set.Path = $full

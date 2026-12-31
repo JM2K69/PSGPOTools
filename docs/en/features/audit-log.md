@@ -1,6 +1,6 @@
 # Audit log
 
-`Show-AuditLogAvalonia` (or **Audit Log** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) shows the audit log of HGPM:
+`Show-AuditLogAvalonia` (or **Audit Log** in the [window of HMAD](start-hmad.md), `Start-HMAD`) shows the audit log of HMAD:
 each change the domain accepted, from a console or a command, newest first. Who, when, from which
 computer, on which domain controller, what and on which GPO, OU or setting. It needs no right on the
 domain: only the read of the folder of the log.
@@ -31,13 +31,13 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
 | **Tier** | the folder of the central log it is in: Tier 0, 1, 2, Unassigned |
 | **Check** | whether the change is the one its account wrote: *Verified*, *Altered*, *Tier differs*, *Owner differs*, *Not chained* ([below](#a-log-you-can-trust)) |
 | **Computer**, **Domain** | from where, on which domain |
-| **Module** | which of HGPM and OADUC wrote it; there only when a change is [of OADUC](#the-changes-of-oaduc) |
+| **Module** | which of HMAD and OADUC wrote it; there only when a change is [of OADUC](#the-changes-of-oaduc) |
 
 - **The period**: the last 24 hours, 7 days, 30 days (at first) or everything.
 - **The domain** and **the action**: those the log holds.
 - **The search** reads every text of a change, its details included: each word must be found
   (`registry.pol tiers1`).
-- **The columns of the add-ons**, when one is installed with HGPM: after *GPO or object* (a ticket
+- **The columns of the add-ons**, when one is installed with HMAD: after *GPO or object* (a ticket
   of change, for instance), each with a list of its values, the newest first, that filters the
   changes ([add-ons](../technical/add-ons.md#a-column-of-the-audit-log)).
 - **The details** of the selected change: everything the log keeps of it, as the domain controller,
@@ -73,20 +73,20 @@ is in the table of the [event IDs](#the-log-of-the-system-for-a-siem).
 
 ### The changes of OADUC
 
-[OADUC](../getting-started/from-oaduc.md), now part of HGPM, had an audit log of its own. Its changes are
-shown with those of HGPM, marked *OADUC* in the column **Module** (the search finds them with `oaduc`),
+[OADUC](../getting-started/from-oaduc.md), now part of HMAD, had an audit log of its own. Its changes are
+shown with those of HMAD, marked *OADUC* in the column **Module** (the search finds them with `oaduc`),
 checked and filtered the same way:
 
-- those of its files (`-oaduc.jsonl`) in the folder of the log of HGPM, when both write to the same share;
+- those of its files (`-oaduc.jsonl`) in the folder of the log of HMAD, when both write to the same share;
 - those of its own folder, when it had one: `Oaduc.AuditPath` of the [configuration of the
   domain](../reference/configuration.md#oaduc), else the folder the configuration of OADUC names, else the one
   it wrote on this computer without a central log. They are read with the folder of the configuration of
-  HGPM, not with another one chosen (`-Path`, **Browse...**).
+  HMAD, not with another one chosen (`-Path`, **Browse...**).
 
 `Get-PSGPOAuditLog` gives them too, their `Module` with each one, and the CSV file has a column `Module`.
-A folder of OADUC that cannot be reached is said, the changes of HGPM shown all the same.
+A folder of OADUC that cannot be reached is said, the changes of HMAD shown all the same.
 
-![The changes of OADUC with those of HGPM](../assets/screenshots/164-audit-log-oaduc.png)
+![The changes of OADUC with those of HMAD](../assets/screenshots/164-audit-log-oaduc.png)
 
 ```powershell
 Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
@@ -213,7 +213,7 @@ Import-PSGPOAuditLog -Path "$HOME/PSGPOTools Backups/Audit" -Remove
 
 Each change goes to the file of its account, computer and month, in the folder of the tier of its
 account; a change already there is not written twice, and `-Remove` deletes the files read. Only the
-files HGPM wrote are taken: one of OADUC stays where it is, a warning names it.
+files HMAD wrote are taken: one of OADUC stays where it is, a warning names it.
 
 ## A log you can trust
 
@@ -255,9 +255,9 @@ the permissions of the share: Tier 0 and the readers read it. The retention is w
 itself (`PurgeAuditLog`).
 
 The files of [OADUC](#the-changes-of-oaduc) have the same retention, in archives of their own,
-`Archive\audit-oaduc-<yyyy-MM>.zip` (those OADUC made get the files written since): on the share of HGPM,
+`Archive\audit-oaduc-<yyyy-MM>.zip` (those OADUC made get the files written since): on the share of HMAD,
 and in the folder of OADUC when it has its own, where the account of the retention needs the same rights
-(a purger of the log of OADUC). A folder of OADUC that cannot be archived is an error, the log of HGPM
+(a purger of the log of OADUC). A folder of OADUC that cannot be archived is an error, the log of HMAD
 archived all the same.
 
 Only the administrators of the domain and the purgers delete files of the share. Plan it as a
@@ -277,9 +277,9 @@ months and write the archives, with no other right in the domain.
 
     Invoke-PSGPOAuditRetention -WhatIf
     # Each month, as the gMSA: -LogonType Password with no password, Windows gets it
-    $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HGPM; Invoke-PSGPOAuditRetention"'
+    $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention"'
     $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-purge$' -LogonType Password
-    Register-ScheduledTask -TaskName 'HGPM audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
+    Register-ScheduledTask -TaskName 'HMAD audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
     ```
 
 === "Linux (a keytab)"
@@ -296,7 +296,7 @@ months and write the archives, with no other right in the domain.
     sudo install -o hgpm -g hgpm -m 600 hgpm-purge.keytab /etc/hgpm/hgpm-purge.keytab
 
     # Each month
-    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HGPM; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
+    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
     ```
 
 ## The log of the system, for a SIEM
@@ -307,18 +307,18 @@ log also goes to the log of the system, where a SIEM collects it (the changes ma
 
 | | Windows | Linux |
 |---|---|---|
-| Where | the event log **Application**, source **HGPM** | syslog / journald, tag **hgpm** (`logger`) |
+| Where | the event log **Application**, source **HMAD** | syslog / journald, tag **hgpm** (`logger`) |
 | A change | Information, the event ID of its action | `user.notice`, `[<event ID>]` |
 | A warning, an error | Warning 2000, Error 3000 | `user.warning`, `user.err` |
 | The [posture](../technical/hardening.md#posture) (`Test-PSGPOSecurityPosture -SystemLog`) | 4000 a summary (Information; Warning with a *High* finding), Warning 4001 each *High* finding | `[4000]`, `[4001]` |
 | Once per computer | `Register-PSGPOEventSource`, as an administrator | nothing |
 
-![The events of HGPM in the Event Viewer](../assets/screenshots/67-event-viewer.png)
+![The events of HMAD in the Event Viewer](../assets/screenshots/67-event-viewer.png)
 
 The message says what, by whom, from where and on what, then the entry of the audit log as JSON:
 
 ```text
-HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 - Servers - Proxy - CN={AFE8...}
+HMAD audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 - Servers - Proxy - CN={AFE8...}
 {"Format":"PSGPOTools.Audit/1","Time":"2026-10-24T15:44:02Z","Domain":"hardenbox.labo",...}
 ```
 
@@ -382,12 +382,17 @@ HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 
 ```powershell
 Register-PSGPOEventSource                                                # Windows, once, as an administrator
-Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'HGPM' } -MaxEvents 20
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'HMAD' } -MaxEvents 20
 ```
 
 ```bash
-journalctl -t hgpm --since today                                         # Linux
+journalctl -t hmad --since today                                         # Linux
 ```
+
+Up to 0.5.2 the module was named HGPM: its events had the source `HGPM` and the tag `hgpm`. A computer
+of Windows where only the source `HGPM` is registered goes on writing with it, so that nothing is
+lost, until `Register-PSGPOEventSource` registers `HMAD` there; a rule of a SIEM that filters on the
+source or the tag takes both meanwhile.
 
 ## The technical log
 

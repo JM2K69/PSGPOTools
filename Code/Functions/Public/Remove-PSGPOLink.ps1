@@ -17,7 +17,7 @@ function Remove-PSGPOLink {
     .EXAMPLE
         Remove-PSGPOLink -Name 'U - Lyon - Printers' -Target Lyon
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpolink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpolink/
     .LINK
         New-PSGPOLink
     #>

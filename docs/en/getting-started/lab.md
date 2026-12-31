@@ -16,7 +16,7 @@ approval workflow and central shares.
 | Approval workflow | enabled: approvers `Domain Admins`, creators `GPO-Tier1-Admins`, `GPO-Tier2-Admins` | the same |
 | Central audit log | `\\dc.hardenbox.labo\gpo-audit` (Samba share on the domain controller) | `\\CLI.powershell.labo\gpo-audit` (`C:\Shares\gpo-audit`) |
 | Central backups | `\\dc.hardenbox.labo\gpo-backups`, mounted on `/mnt/gpo-backups` | `\\CLI.powershell.labo\gpo-backups` (`C:\Shares\gpo-backups`) |
-| Log of the system | journald (`journalctl -t hgpm`) | the event log Application, source HGPM |
+| Log of the system | journald (`journalctl -t hmad`) | the event log Application, source HMAD |
 
 === "hardenbox.labo (Samba AD)"
 
@@ -30,7 +30,7 @@ approval workflow and central shares.
 
     ![The audit log of powershell.labo](../assets/screenshots/66-audit-log-active-directory.png)
 
-    ![The events of HGPM in the Event Viewer](../assets/screenshots/67-event-viewer.png)
+    ![The events of HMAD in the Event Viewer](../assets/screenshots/67-event-viewer.png)
 
 ## Make your own
 
@@ -115,7 +115,7 @@ and own it ([hardening](../technical/hardening.md#posture)).
     [Download windows/Grant-PSGPOTierDelegation.ps1](../assets/scripts/windows/Grant-PSGPOTierDelegation.ps1){ download }
 
     ```powershell
-    Import-Module HGPM
+    Import-Module HMAD
     .\Grant-PSGPOTierDelegation.ps1 -WhatIf
     .\Grant-PSGPOTierDelegation.ps1
     ```
@@ -131,7 +131,7 @@ and own it ([hardening](../technical/hardening.md#posture)).
     [Download linux/Grant-PSGPOTierDelegation.ps1](../assets/scripts/linux/Grant-PSGPOTierDelegation.ps1){ download }
 
     ```powershell
-    Import-Module HGPM
+    Import-Module HMAD
     ./Grant-PSGPOTierDelegation.ps1 -Server dc.hardenbox.labo -WhatIf
     ./Grant-PSGPOTierDelegation.ps1 -Server dc.hardenbox.labo
     ```

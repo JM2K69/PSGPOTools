@@ -1,6 +1,6 @@
 # Créateur de filtres WMI
 
-`Show-WmiFilterCreatorAvalonia` (ou **Créateur de filtres WMI** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) écrit les
+`Show-WmiFilterCreatorAvalonia` (ou **Créateur de filtres WMI** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) écrit les
 filtres WMI des GPO : à partir de requêtes prêtes à l'emploi ou d'un générateur de requête, chaque
 requête vérifiée à la saisie, le filtre testé sur l'ordinateur, puis exporté en fichier `.mof` au
 format de la GPMC ou créé dans le domaine. Écrire, vérifier et exporter un filtre ne demande aucun
@@ -8,7 +8,7 @@ domaine, sous Windows comme sous Linux.
 
 ```powershell
 Show-WmiFilterCreatorAvalonia
-Show-WmiFilterCreatorAvalonia -Path C:\Exports\Workstations.mof     # un .mof de la GPMC ou de HGPM
+Show-WmiFilterCreatorAvalonia -Path C:\Exports\Workstations.mof     # un .mof de la GPMC ou de HMAD
 Show-WmiFilterCreatorAvalonia -Server dc.contoso.com -Language fr-FR
 ```
 
@@ -92,8 +92,8 @@ Test-PSGPOWmiFilter -Path C:\Exports\Workstations.mof
 - **Exporter en .mof** écrit le filtre au format de la GPMC (UTF-16, `MSFT_SomFilter`), par défaut
   dans le dossier Documents, au nom du filtre ; un fichier existant est remplacé après
   confirmation. **Importer...** sur *Filtres WMI* le crée dans un domaine, dans la GPMC comme dans
-  HGPM (`Import-PSGPOWmiFilter`).
-- **Ouvrir un .mof...** ouvre un filtre exporté par la GPMC ou HGPM, pour le modifier ou partir de
+  HMAD (`Import-PSGPOWmiFilter`).
+- **Ouvrir un .mof...** ouvre un filtre exporté par la GPMC ou HMAD, pour le modifier ou partir de
   lui.
 - **Créer dans le domaine** crée le filtre comme *Nouveau...* sur *Filtres WMI*, avec les droits du
   compte (`-Server`, `-Credential`, sinon le domaine de l'ordinateur, lu à la première création).

@@ -1,6 +1,6 @@
 <#
     Copy-GPO between two domains, or with a migration table. In one domain and without a table, the
-    copy is the one of HGPM (Copy-PSGPOContent).
+    copy is the one of HMAD (Copy-PSGPOContent).
 #>
 
 # Copies the settings, the status, the WMI filter and, with -CopyAcl, the permissions of a GPO to a new
@@ -37,7 +37,7 @@ function Copy-PSGPOGpoContent {
 
 # What a copy writes, worked out before anything is created, since a migration table may be wrong: Files
 # (migrated), Permissions (the rows of the source, with the SIDs of the target), NotMapped (the
-# accounts the target does not have), SameDomain. $null when HGPM copies by itself.
+# accounts the target does not have), SameDomain. $null when HMAD copies by itself.
 function Get-PSGPOGpoCopyPlan {
     [CmdletBinding()]
     param(

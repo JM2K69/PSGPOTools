@@ -8,8 +8,8 @@ function Get-ADTrust {
         Finds the trusts of the domain -Filter or -LDAPFilter describe, the one -Identity names, or
         the one with the domain or the forest given to -InputObject. Direction, TrustType and the
         options of trustAttributes are read as Microsoft's module names them; TGTDelegation is true
-        when the trust lets the tickets be delegated (the bit that forbids it wins). HGPM only reads
-        them. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a
+        when the trust lets the tickets be delegated (the bit that forbids it wins). HMAD only reads
+        them. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a
         Samba domain answers as a Windows one. The objects returned have the properties and the type
         names of Microsoft's (default properties, those of -Properties, * for all of them), but they
         are not instances of its classes.
@@ -41,7 +41,7 @@ function Get-ADTrust {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -62,7 +62,7 @@ function Get-ADTrust {
         The trust with a domain.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adtrust/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adtrust/
 
     .LINK
         Get-PSGPOObject

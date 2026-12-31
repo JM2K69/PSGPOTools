@@ -31,12 +31,12 @@ the files that open the windows, `-Suite Commands` all the others.
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | the users, groups, computers and containers: read, created, changed, moved, deleted, their accounts, passwords and members |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | the permissions of an object, the delegations and the roles, the LAPS passwords |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | the DNS zones and records, the DHCP servers, the sites of the forest, the entries of the naming contexts |
-| `PSGPOTools.Gui.tests.ps1` | the window of HGPM on the Group Policy, the password policies and the audit log (`-OnShown`), an error no handler caught |
-| `PSGPOTools.DnsServer.tests.ps1` | what HGPM asks a DNS server of Windows, on a real one only: the zones it keeps in files, a zone converted, the errors read when it has no directory, `ntdsapi.dll` |
+| `PSGPOTools.Gui.tests.ps1` | the window of HMAD on the Group Policy, the password policies and the audit log (`-OnShown`), an error no handler caught |
+| `PSGPOTools.DnsServer.tests.ps1` | what HMAD asks a DNS server of Windows, on a real one only: the zones it keeps in files, a zone converted, the errors read when it has no directory, `ntdsapi.dll` |
 | `PSGPOTools.Replication.tests.ps1` | the replication forced, one object replicated, a DNS zone moved to each partition, its names answered by both: between two domain controllers of a throwaway domain only (`CI/Start-SambaReplicationLab.sh`) |
 | `PSGPOTools.GuiConsole.tests.ps1` | the real windows of the other consoles: users and computers, delegation, DNS, DHCP, sites, directory editor, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | the objects, the DNS and the sites over LDAP, and against a domain controller |
-| `PSGPOTools.GuiMain.tests.ps1` | the one window (`Start-HGPM`): each tool in it with its own variables, left as it was, a tool that cannot open, the theme and the language of every tool, the command of each tool, About |
+| `PSGPOTools.GuiMain.tests.ps1` | the one window (`Start-HMAD`): each tool in it with its own variables, left as it was, a tool that cannot open, the theme and the language of every tool, the command of each tool, About |
 | `PSGPOTools.CentralStore.tests.ps1` | the central store: when the console proposes it, its window, a product that fails, the menu of the domain |
 | `PSGPOTools.GroupPolicy.tests.ps1`, `GroupPolicyLink`, `GroupPolicyRegistry`, `GroupPolicyResult`, `GroupPolicyModule` | the commands of the GroupPolicy module: their parameters, their objects, what they do on a directory in memory, their backups read by GPMC |
 | `PSGPOTools.ActiveDirectory.tests.ps1`, `ActiveDirectoryFilter`, `ActiveDirectoryPolicy`, `ActiveDirectorySite` | the commands of the ActiveDirectory module: the language of `-Filter`, their parameters compared with those of Microsoft, their objects, the requests sent to a domain controller |
@@ -49,7 +49,7 @@ the files that open the windows, `-Suite Commands` all the others.
 | `PSGPOTools.WellKnownSid.tests.ps1` | the well-known accounts: their table, the names typed in English or French, the suggestions while typing and the completion of the commands |
 | `PSGPOTools.Release.tests.ps1` | the build reproducible, the package of a release (SHA256SUMS, signature, catalog), the rules of the workflows |
 | `PSGPOTools.Public.tests.ps1` | the commands exported |
-| `PSGPOTools.Update.tests.ps1` | the versions of HGPM and `Test-PSGPOUpdate` (the Gallery mocked) |
+| `PSGPOTools.Update.tests.ps1` | the versions of HMAD and `Test-PSGPOUpdate` (the Gallery mocked) |
 
 ## Against a domain controller
 
@@ -140,7 +140,7 @@ The repository keeps no file of Microsoft. The tests read the ADMX files of Wind
 `sources/PolicyDefinitions`, which is not in Git: `CI/Get-AdmxSource.ps1` installs them there with
 `Install-PSGPOAdmx -AllLanguages`, from the package of Microsoft the module pins, kept in
 `sources/package` (the CI caches it). `Install-PSGPOAdmx` installs only the package that
-`HGPM/Resources/PolicyDefinitions.json` pins (its address, size and SHA-256), and from it only the
+`HMAD/Resources/PolicyDefinitions.json` pins (its address, size and SHA-256), and from it only the
 files pinned (each set, the `.admx` files and each language: its number of files and a SHA-256, the
 case of the names aside). For a new package of Microsoft, `CI/Update-AdmxCatalog.ps1 -MsiPath`
 writes the catalog again; a test checks it.
@@ -152,7 +152,7 @@ Windows, with the rights it needs and those only:
 1. `CI/04_Publish.ps1` checks the version (the tag is the version of the manifest, `CHANGELOG.md` has its
    section, the gallery does not have it yet);
 2. `CI/05_Package.ps1` makes the package from the module the tests ran (the artifact `module`, never a
-   build of its own): signed with Authenticode, with its catalog `HGPM.cat`, when the secrets
+   build of its own): signed with Authenticode, with its catalog `HMAD.cat`, when the secrets
    `CODE_SIGNING_PFX` (the PFX in Base64) and `CODE_SIGNING_PASSWORD` are given; its archive, the
    [offline archives](../getting-started/offline.md) with the Avalonia runtime of each platform, and
    `SHA256SUMS`;

@@ -11,7 +11,7 @@ function Remove-PSGPODhcpPolicy {
     .EXAMPLE
         $scope | Get-PSGPODhcpPolicy -Name Phones | Remove-PSGPODhcpPolicy
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcppolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcppolicy/
     .LINK
         New-PSGPODhcpPolicy
     #>

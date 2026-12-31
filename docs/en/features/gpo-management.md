@@ -252,7 +252,7 @@ chooses another one, and a file there is replaced once confirmed.
 
 ![Export a WMI filter](../assets/screenshots/48-export-wmi-filter.png)
 
-**Import...** in the context menu of WMI Filters reads a `.mof` file exported by GPMC or by HGPM:
+**Import...** in the context menu of WMI Filters reads a `.mof` file exported by GPMC or by HMAD:
 **Read the file** shows its filter (its domain, description and queries), then **Import** creates
 it in the domain, under its name or another one. It gets a new Id, so a file of this domain is
 imported beside its filter; a name the domain has already is refused. As in GPMC, the console
@@ -260,9 +260,9 @@ imports a file of one filter; `Import-PSGPOWmiFilter` imports them all.
 
 ![Import a WMI filter](../assets/screenshots/49-import-wmi-filter.png)
 
-The files were checked on a Windows domain: a filter exported by HGPM is created again by Windows
+The files were checked on a Windows domain: a filter exported by HMAD is created again by Windows
 from its file (the `root\policy` provider of the filters, as GPMC), and a file of Windows is
-imported by HGPM, then read by GPMC.
+imported by HMAD, then read by GPMC.
 
 ```powershell
 Export-PSGPOWmiFilter -Name '*' -Path C:\Exports
@@ -287,7 +287,7 @@ the account has there. An inherited permission (on a filter, the full control of
 shown, not changed. Only the administrators of the domain change who creates filters, and an
 account changes the permissions of the filters it may change. Each change goes to the
 [audit log](backup-history.md) (`SetWmiFilterPermission`). Read and written both ways with the GPMC
-API on a Windows domain: what HGPM gives, GPMC reads at that level, and the other way.
+API on a Windows domain: what HMAD gives, GPMC reads at that level, and the other way.
 
 ![Who creates WMI filters](../assets/screenshots/51-wmi-filters-delegation.png)
 
@@ -464,7 +464,7 @@ which GPMC adds with the folder, read only; the **Custom** ones are those of the
   the comment of the GPO either.
 - **Delete Starter GPO...** deletes a Custom one; the GPOs created from it keep their settings.
 
-GPMC reads the Starter GPOs HGPM writes, and creates GPOs from them, as HGPM does from those of
+GPMC reads the Starter GPOs HMAD writes, and creates GPOs from them, as HMAD does from those of
 GPMC (checked on a Windows domain). The changes go to the [audit log](audit-log.md)
 (`SaveStarterGpo`, `RemoveStarterGpo`).
 

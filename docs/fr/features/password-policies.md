@@ -126,7 +126,7 @@ ne les concerne.
 
 Par défaut, seuls les administrateurs du domaine lisent et modifient les PSO : un autre compte voit
 un conteneur vide, et **Nouveau...** est grisé. Les modifications vont dans le journal d'audit de
-HGPM (`Get-PSGPOAuditLog`) : `NewPasswordPolicy`, `SetPasswordPolicy` (ce qui a changé, les sujets
+HMAD (`Get-PSGPOAuditLog`) : `NewPasswordPolicy`, `SetPasswordPolicy` (ce qui a changé, les sujets
 ajoutés et retirés), `RemovePasswordPolicy`.
 
 ## Les commandes

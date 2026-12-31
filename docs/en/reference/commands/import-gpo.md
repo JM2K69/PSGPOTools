@@ -13,11 +13,11 @@ Import-GPO -Path <string> [-BackupGpoName <string>] [-TargetGuid <guid>] [-Targe
 
 ## Description
 
-Same name, parameters and output as Import-GPO of the GroupPolicy module of Microsoft. It reads the backups of GPMC (Backup-GPO, of Microsoft or of HGPM) and those of HGPM (Backup-PSGPO).
+Same name, parameters and output as Import-GPO of the GroupPolicy module of Microsoft. It reads the backups of GPMC (Backup-GPO, of Microsoft or of HMAD) and those of HMAD (Backup-PSGPO).
 
 The settings of the target are replaced, all of them. Its name, its links, its permissions, its status and its WMI filter do not change. A migration table names the accounts and the UNC paths of this domain; it is read by its byte order mark, so a table rewritten in UTF-8 that still declares utf-16 is read. As with Microsoft's command, the target is not backed up first: Import-PSGPO does it.
 
-What differs: -BackupId also takes the name of the folder of a backup of HGPM.
+What differs: -BackupId also takes the name of the folder of a backup of HMAD.
 
 ## Parameters
 

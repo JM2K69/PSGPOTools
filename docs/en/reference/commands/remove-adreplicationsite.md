@@ -12,7 +12,7 @@ Remove-ADReplicationSite [-Identity] <Object> [-Server <string>] [-Credential <p
 
 ## Description
 
-Deletes a site, takes it out of its site links, and leaves its subnets in no site. A site that has domain controllers is refused, and so is the last one of the forest: Move-ADDirectoryServer moves the servers first. It asks for a confirmation; a script passes -Confirm:$false. The changes are written in order, and undone when one is refused. The change is written to the audit log of HGPM.
+Deletes a site, takes it out of its site links, and leaves its subnets in no site. A site that has domain controllers is refused, and so is the last one of the forest: Move-ADDirectoryServer moves the servers first. It asks for a confirmation; a script passes -Confirm:$false. The changes are written in order, and undone when one is refused. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -26,7 +26,7 @@ The site: a distinguished name, a GUID or a name, or an object another command r
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

@@ -8,14 +8,14 @@
       configuration says what it keeps; the files older than Log.RetentionDays are deleted the first
       time the console writes there.
     - The log of the system (Log.SystemLog), for a SIEM: each change of the audit log and each error
-      of the technical log, in the Windows event log (Application, source HGPM: an event ID per
-      action, Register-PSGPOEventSource once per computer) or in syslog/journald (logger, tag hgpm).
+      of the technical log, in the Windows event log (Application, source HMAD: an event ID per
+      action, Register-PSGPOEventSource once per computer) or in syslog/journald (logger, tag hmad).
 
     Writing a log never stops the console: a log that cannot be written is left aside.
 #>
 
 $script:PSGPOLogLevels = @{ Error = 1; Warning = 2; Information = 3; Verbose = 4 }
-$script:PSGPOLogState = @{ Purged = $false; EventSourceMissing = $false; InSystemLog = $false }
+$script:PSGPOLogState = @{ Purged = $false; EventSourceMissing = $false; EventSource = $null; InSystemLog = $false }
 
 # The event IDs of the system log: one per action of the audit log, 2000 the warnings, 3000 the
 # errors of the technical log. Never changed once given: a SIEM filters on them.
@@ -118,14 +118,31 @@ function Write-PSGPOLogEntry {
     }
     if ($Level -in 'Error', 'Warning') {
         $id = if ($Level -eq 'Error') { 3000 } else { 2000 }
-        $text = "HGPM $($Level.ToLowerInvariant()) ($Source): $Message"
+        $text = "HMAD $($Level.ToLowerInvariant()) ($Source): $Message"
         if ($ErrorRecord) { $text += " - $($ErrorRecord.Exception.GetBaseException().Message)" }
         Write-PSGPOSystemLog -Level $Level -EventId $id -Message $text
     }
 }
 
+# The source the events of the Windows event log are written with: HMAD, or HGPM on a computer where
+# only the source of the module up to 0.5.2 (named HGPM) is registered, so that nothing is lost until
+# an administrator runs Register-PSGPOEventSource there. $null: neither is registered.
+function Get-PSGPOEventSourceName {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param()
+
+    foreach ($name in 'HMAD', 'HGPM') {
+        # A standard account cannot search every log: a source it does not find is not registered.
+        try { if ([System.Diagnostics.EventLog]::SourceExists($name)) { return $name } }
+        catch { Write-Verbose "The event source $name is not found: $($_.Exception.Message)" }
+    }
+    $null
+}
+
 # Sends an event to the log of the system when Log.SystemLog is on: the Windows event log (source
-# HGPM, Application), else syslog/journald (logger -t hgpm).
+# HMAD, or HGPM where only it is registered: Get-PSGPOEventSourceName; Application), else
+# syslog/journald (logger -t hmad).
 function Write-PSGPOSystemLog {
     [CmdletBinding()]
     param(
@@ -144,20 +161,22 @@ function Write-PSGPOSystemLog {
         if ($IsWindows) {
             if ($script:PSGPOLogState.EventSourceMissing) { return }
             try {
+                if (-not $script:PSGPOLogState.EventSource) { $script:PSGPOLogState.EventSource = Get-PSGPOEventSourceName }
+                if (-not $script:PSGPOLogState.EventSource) { throw 'Neither the source HMAD nor the source HGPM is registered.' }
                 $type = [System.Diagnostics.EventLogEntryType]$Level
                 # 32766 characters at most in an event.
-                [System.Diagnostics.EventLog]::WriteEntry('HGPM', $Message.Substring(0, [Math]::Min($Message.Length, 31000)), $type, $EventId)
+                [System.Diagnostics.EventLog]::WriteEntry($script:PSGPOLogState.EventSource, $Message.Substring(0, [Math]::Min($Message.Length, 31000)), $type, $EventId)
             } catch {
                 # Not registered: only an administrator creates the source.
                 $script:PSGPOLogState.EventSourceMissing = $true
-                Write-PSGPOLogEntry -Level Information -Source 'Event log' -Message 'The event source HGPM is not registered on this computer: nothing goes to the event log until an administrator runs Register-PSGPOEventSource.' -Detail @{ Error = $_.Exception.GetBaseException().Message }
+                Write-PSGPOLogEntry -Level Information -Source 'Event log' -Message 'The event source HMAD is not registered on this computer: nothing goes to the event log until an administrator runs Register-PSGPOEventSource.' -Detail @{ Error = $_.Exception.GetBaseException().Message }
             }
             return
         }
         $logger = Get-Command -Name 'logger' -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
         if (-not $logger) { return }
         $priority = switch ($Level) { 'Error' { 'user.err' } 'Warning' { 'user.warning' } default { 'user.notice' } }
-        $null = Invoke-PSGPONativeCommand -FilePath $logger.Source -TimeoutSeconds 10 -ArgumentList '-t', 'hgpm', '-p', $priority, '--', "[$EventId] $Message"
+        $null = Invoke-PSGPONativeCommand -FilePath $logger.Source -TimeoutSeconds 10 -ArgumentList '-t', 'hmad', '-p', $priority, '--', "[$EventId] $Message"
     } catch {
         Write-Verbose "The log of the system is not written: $($_.Exception.Message)"
     } finally {

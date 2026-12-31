@@ -1,20 +1,20 @@
 # Venir d'OADUC
 
-OADUC (Open Active Directory Users and Computers) était un module à part, dérivé de HGPM pour les objets
-d'un domaine. Il fait maintenant partie de HGPM : ses consoles sont dans
-[la fenêtre HGPM](../features/start-hgpm.md), ses commandes à côté de celles des GPO. OADUC n'est plus développé
+OADUC (Open Active Directory Users and Computers) était un module à part, dérivé de HMAD pour les objets
+d'un domaine. Il fait maintenant partie de HMAD : ses consoles sont dans
+[la fenêtre HMAD](../features/start-hmad.md), ses commandes à côté de celles des GPO. OADUC n'est plus développé
 à part.
 
-## Installer HGPM
+## Installer HMAD
 
 ```powershell
-Install-PSResource -Name HGPM
-Import-Module HGPM
-Start-HGPM
+Install-PSResource -Name HMAD
+Import-Module HMAD
+Start-HMAD
 ```
 
 Les deux modules peuvent être installés ensemble, leurs commandes n'ont pas les mêmes noms. Une fois que
-vous avez dans HGPM ce qu'il vous faut : `Uninstall-PSResource -Name OADUC`.
+vous avez dans HMAD ce qu'il vous faut : `Uninstall-PSResource -Name OADUC`.
 
 ## Les commandes
 
@@ -22,9 +22,9 @@ Une commande garde son verbe et ses paramètres : `OADUC` devient `PSGPO` dans s
 est [`Get-PSGPOObject`](../reference/commands/get-psgpoobject.md), `New-OADUCUser` est
 [`New-PSGPOUser`](../reference/commands/new-psgpouser.md). Les consoles ont leurs propres noms :
 
-| OADUC | HGPM |
+| OADUC | HMAD |
 |---|---|
-| `Start-OADUC` | [`Start-HGPM`](../reference/commands/start-hgpm.md) |
+| `Start-OADUC` | [`Start-HMAD`](../reference/commands/start-hmad.md) |
 | `Show-OADUCUsersAndComputers` | [`Show-UsersAndComputersAvalonia`](../reference/commands/show-usersandcomputersavalonia.md) |
 | `Show-OADUCPasswordSettings` | [`Show-PSOManagerAvalonia`](../reference/commands/show-psomanageravalonia.md) |
 | `Show-OADUCDelegation` | [`Show-DelegationAvalonia`](../reference/commands/show-delegationavalonia.md) |
@@ -37,25 +37,25 @@ est [`Get-PSGPOObject`](../reference/commands/get-psgpoobject.md), `New-OADUCUse
 
 ## La configuration du domaine
 
-HGPM retrouve les rôles de la délégation et les serveurs DHCP qu'OADUC a écrits dans le domaine, dans
+HMAD retrouve les rôles de la délégation et les serveurs DHCP qu'OADUC a écrits dans le domaine, dans
 `SYSVOL\<domaine>\OADUC\Configuration.psd1`, et les utilise avec ceux de sa propre configuration,
 `SYSVOL\<domaine>\PSGPOTools\Configuration.psd1` : il n'y a rien à recopier.
 
-- **Le même nom dans les deux** : le rôle, ou le serveur, de HGPM est celui utilisé (`-Verbose` nomme
+- **Le même nom dans les deux** : le rôle, ou le serveur, de HMAD est celui utilisé (`-Verbose` nomme
   celui d'OADUC laissé de côté).
-- **La première modification d'un rôle ou d'un serveur DHCP** dans HGPM, par un administrateur du domaine,
-  copie tous les rôles et tous les serveurs d'OADUC dans la configuration de HGPM, qui ne lit plus ceux
+- **La première modification d'un rôle ou d'un serveur DHCP** dans HMAD, par un administrateur du domaine,
+  copie tous les rôles et tous les serveurs d'OADUC dans la configuration de HMAD, qui ne lit plus ceux
   d'OADUC (`Oaduc.Read` vaut alors `$false`) : un rôle supprimé ne revient pas. `-WhatIf` le dit avant.
-- **HGPM n'écrit jamais la configuration d'OADUC** : OADUC la retrouve, s'il sert encore quelque part.
+- **HMAD n'écrit jamais la configuration d'OADUC** : OADUC la retrouve, s'il sert encore quelque part.
 - **Une configuration d'OADUC illisible**, ou qui contient une valeur fausse, est laissée de côté en
-  entier : un avertissement, et les consoles, disent pourquoi ; ceux de HGPM servent comme avant.
+  entier : un avertissement, et les consoles, disent pourquoi ; ceux de HMAD servent comme avant.
 
 ```powershell
-(Get-PSGPOConfiguration).Oaduc                             # ce que HGPM a trouvé, ou pourquoi il ne le lit pas
-Get-PSGPODelegationRole | Format-Table Name, Source        # Source : HGPM ou OADUC
+(Get-PSGPOConfiguration).Oaduc                             # ce que HMAD a trouvé, ou pourquoi il ne le lit pas
+Get-PSGPODelegationRole | Format-Table Name, Source        # Source : HMAD ou OADUC
 ```
 
-Les rôles déjà accordés dans le domaine ne demandent rien : ce sont des autorisations de l'annuaire, HGPM
+Les rôles déjà accordés dans le domaine ne demandent rien : ce sont des autorisations de l'annuaire, HMAD
 retrouve qui les a. Les mots de passe de Kea et les clés d'ISC dhcpd ne sont dans aucune des deux
 configurations : ils sont redemandés.
 
@@ -64,11 +64,11 @@ ils se règlent dans [la fenêtre de la configuration](../features/configuration
 
 ## Le journal d'audit et les add-ons
 
-- Les modifications écrites par OADUC sont affichées avec celles de HGPM, par [la fenêtre du journal
+- Les modifications écrites par OADUC sont affichées avec celles de HMAD, par [la fenêtre du journal
   d'audit](../features/audit-log.md#les-modifications-doaduc) et par
   [`Get-PSGPOAuditLog`](../reference/commands/get-psgpoauditlog.md) : **Module** dit lequel des deux a
-  écrit une modification. HGPM les lit sur un partage commun aux deux, et dans le dossier d'OADUC quand il
+  écrit une modification. HMAD les lit sur un partage commun aux deux, et dans le dossier d'OADUC quand il
   a le sien.
-- [La rétention](../features/audit-log.md#retention-et-archives) de HGPM archive aussi les anciens mois
+- [La rétention](../features/audit-log.md#retention-et-archives) de HMAD archive aussi les anciens mois
   d'OADUC, dans des archives à part.
-- Un add-on d'OADUC n'est pas chargé par HGPM : il est fait pour l'un des deux.
+- Un add-on d'OADUC n'est pas chargé par HMAD : il est fait pour l'un des deux.

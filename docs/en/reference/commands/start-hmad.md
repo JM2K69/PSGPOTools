@@ -1,13 +1,13 @@
-# Start-HGPM
+# Start-HMAD
 
-Opens HGPM: every tool of the module in one window.
+Opens HMAD: every tool of the module in one window.
 
-_L'aide de la commande, telle que `Get-Help Start-HGPM -Full` la donne (en anglais)._
+_The help of the command, as `Get-Help Start-HMAD -Full` gives it._
 
-## Syntaxe
+## Syntax
 
 ```powershell
-Start-HGPM [[-View] <string>] [[-Server] <string>] [[-Credential] <pscredential>] [[-Language] <string>] [-UseSsl] [<CommonParameters>]
+Start-HMAD [[-View] <string>] [[-Server] <string>] [[-Credential] <pscredential>] [[-Language] <string>] [-UseSsl] [<CommonParameters>]
 ```
 
 ## Description
@@ -18,81 +18,83 @@ The language and the theme are chosen in the header, for every tool, and kept fo
 
 When the domain has no central store, the Group Policy tool offers to create it and to download the ADMX files of Microsoft and of the products chosen.
 
-The window opens on the Group Policy tool, or on the one of -View. The command of a tool opens this same window on it, with its own parameters (Show-GPOManagerAvalonia, Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia...): HGPM has one window. About gives the version of HGPM installed and the folder it runs from, and links to its documentation, its source code and https://hardenad.net/: HGPM is a product of the Hardenad community.
+The window opens on the Group Policy tool, or on the one of -View. The command of a tool opens this same window on it, with its own parameters (Show-GPOManagerAvalonia, Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia...): HMAD has one window. About gives the version of HMAD installed and the folder it runs from, and links to its documentation, its source code and https://hardenad.net/: HMAD is a product of the Hardenad community.
 
-When the DNS partitions of the domain have no domain of reference for their permissions, which Samba leaves out when it makes a domain, a banner recommends Repair-PSGPODnsPartition to an account that may write it. It is optional: HGPM writes nothing by itself, and the banner can be closed for now (Later) or for good (Do not recommend again).
+When the DNS partitions of the domain have no domain of reference for their permissions, which Samba leaves out when it makes a domain, a banner recommends Repair-PSGPODnsPartition to an account that may write it. It is optional: HMAD writes nothing by itself, and the banner can be closed for now (Later) or for good (Do not recommend again).
+
+HMAD (Harden Box for Samba AD - Management Tools) was named HGPM up to 0.5.2: Start-HGPM is an alias of this command.
 
 Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the window is closed.
 
-## Paramètres
+## Parameters
 
 ### -View
 
 The tool shown first: Gpo, Users, Passwords, Delegation, Dns, Dhcp, Sites, Editor, Audit or Configuration.
 
-| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+| Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | Non | 1 | Aucune | Non |
+| `String` | No | 1 | None | No |
 
 ### -Server
 
 Domain controller, or domain, to work on; by default, those of the computer.
 
-| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+| Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | Non | 2 | Aucune | Non |
+| `String` | No | 2 | None | No |
 
 ### -Credential
 
 Account to connect with; by default, the account of the session (its Kerberos ticket on Linux: run kinit first).
 
-| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+| Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `PSCredential` | Non | 3 | Aucune | Non |
+| `PSCredential` | No | 3 | None | No |
 
 ### -UseSsl
 
 Connects with LDAPS (port 636).
 
-| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+| Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `SwitchParameter` | Non | Nommé | Aucune | Non |
+| `SwitchParameter` | No | Named | None | No |
 
 ### -Language
 
 Language of the interface: en-US or fr-FR; by default the one chosen last in the window, else the one of the session, English when the module has no translation for it.
 
-| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+| Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
-| `String` | Non | 4 | Aucune | Non |
+| `String` | No | 4 | None | No |
 
-## Exemples
+## Examples
 
-### Exemple 1
+### Example 1
 
 ```powershell
-Start-HGPM
+Start-HMAD
 ```
 
-Opens HGPM on the domain of the computer.
+Opens HMAD on the domain of the computer.
 
-### Exemple 2
+### Example 2
 
 ```powershell
-Start-HGPM -View Users -Server dc1.corp.example -Credential (Get-Credential)
+Start-HMAD -View Users -Server dc1.corp.example -Credential (Get-Credential)
 ```
 
 Opens it on the users and computers of a domain the computer is not in.
 
-### Exemple 3
+### Example 3
 
 ```powershell
-Start-HGPM -Language fr-FR
+Start-HMAD -Language fr-FR
 ```
 
 The window in French, kept for the next time when it is chosen in its header.
 
-## Voir aussi
+## Related
 
 - [Show-GPOManagerAvalonia](show-gpomanageravalonia.md)
 - [Show-WmiFilterCreatorAvalonia](show-wmifiltercreatoravalonia.md)
@@ -106,4 +108,4 @@ The window in French, kept for the next time when it is chosen in its header.
 - [Show-DirectoryEditorAvalonia](show-directoryeditoravalonia.md)
 - [Show-AuditLogAvalonia](show-auditlogavalonia.md)
 - [Show-ConfigurationAvalonia](show-configurationavalonia.md)
-- [Toutes les commandes](../commands.md)
+- [All the commands](../commands.md)

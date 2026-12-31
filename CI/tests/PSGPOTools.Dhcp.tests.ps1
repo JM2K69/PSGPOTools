@@ -19,12 +19,12 @@
 # Each works in the scope 192.168.250.0/24 of its lab (no machine is on it) and puts back what it
 # changed.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     # Evaluated during discovery, in the module scope.
     $KeaUri = $env:PSGPOTOOLS_TEST_KEA_URI
     $WindowsDhcp = $env:PSGPOTOOLS_TEST_DHCP_WINDOWS
@@ -36,7 +36,7 @@ InModuleScope -ModuleName HGPM {
         $LASTEXITCODE -eq 0)
 
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
 
         # A Kea simulated: its configuration (as config-get gives it), its hash, its leases; the
         # commands it was sent. config-test and config-set refuse what Kea 2.6 refuses.
@@ -92,7 +92,7 @@ InModuleScope -ModuleName HGPM {
             [GPOToolsKeaDhcpServer]::new('http://kea.test:8000/', $null)
         }
 
-        # What config-test of Kea 2.6 refuses, of a configuration as HGPM sends it (JSON).
+        # What config-test of Kea 2.6 refuses, of a configuration as HMAD sends it (JSON).
         function Test-TestKeaConfiguration {
             param([string]$Json)
             if ($Json -match '"id":\s*\d+\.\d+') { throw "'id' parameter is not an integer" }
@@ -274,7 +274,7 @@ InModuleScope -ModuleName HGPM {
 
         # dhcpd.conf and dhcpd.leases of an ISC dhcpd.
         $IscConfiguration = @'
-# HGPM tests
+# HMAD tests
 authoritative;
 default-lease-time 3600;
 max-lease-time 86400;
@@ -890,11 +890,11 @@ public class PSGPOTestOmapiServer : IDisposable {
         }
 
         It 'Changes the exclusions of a scope as pools Kea reads, one pool by part of its range' {
-            $Changed = $Scope | Set-PSGPODhcpScope -Exclusion 192.168.250.150-192.168.250.159, 192.168.250.180-192.168.250.181 -Description 'HGPM test' -PassThru
+            $Changed = $Scope | Set-PSGPODhcpScope -Exclusion 192.168.250.150-192.168.250.159, 192.168.250.180-192.168.250.181 -Description 'HMAD test' -PassThru
             "$($Changed.Exclusions)" | Should -Be '192.168.250.150 - 192.168.250.159 192.168.250.180 - 192.168.250.181'
             $Subnet = Get-TestKeaSubnet
             @($Subnet['pools'] | ForEach-Object { $_['pool'] }) | Should -Be @('192.168.250.100 - 192.168.250.149', '192.168.250.160 - 192.168.250.179', '192.168.250.182 - 192.168.250.200')
-            $Subnet['user-context']['comment'] | Should -Be 'HGPM test'
+            $Subnet['user-context']['comment'] | Should -Be 'HMAD test'
             $Subnet['user-context']['name'] | Should -Be 'OADUC Tests'
             $Subnet['reservations'].Count | Should -Be 1
             $script:TestKea.Commands | Should -Contain 'config-test'
@@ -1054,7 +1054,7 @@ public class PSGPOTestOmapiServer : IDisposable {
             $Policy.Name | Should -Be 'voip'
             $Policy.Expression | Should -Be "substring(option[60].hex,0,6) == 'Aastra'"
             $Policy.Description | Should -Be 'Phones'
-            { $Policy | Set-PSGPODhcpPolicy -Description 'Other' -ErrorAction Stop } | Should -Throw '*was not written by HGPM*'
+            { $Policy | Set-PSGPODhcpPolicy -Description 'Other' -ErrorAction Stop } | Should -Throw '*was not written by HMAD*'
             { $Kea | New-PSGPODhcpPolicy -Name voip -MacAddress EQ, 00-15-5d* -ErrorAction Stop } | Should -Throw '*has a policy voip already*'
         }
     }
@@ -1245,7 +1245,7 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
                 ))
             $Problems | Should -Contain "The DHCP server 'kea1' of Dhcp.Servers needs the Uri of the API of Kea (http://dhcp1.contoso.com:8000/)."
             $Problems | Should -Contain "The DHCP server 'KEA1' of Dhcp.Servers is there twice."
-            ($Problems -join ' ') | Should -BeLike '*has the setting Password, which HGPM does not know*never a secret*'
+            ($Problems -join ' ') | Should -BeLike '*has the setting Password, which HMAD does not know*never a secret*'
             ($Problems -join ' ') | Should -BeLike '*needs the Host of OMAPI*'
             ($Problems -join ' ') | Should -BeLike '*a Port from 1 to 65535*'
             ($Problems -join ' ') | Should -BeLike '*needs the ConfigurationPath*'
@@ -1442,14 +1442,14 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
         }
     }
 
-    Describe 'MS-DHCPM over RPC, the requests and answers of HGPM (Linux)' {
+    Describe 'MS-DHCPM over RPC, the requests and answers of HMAD (Linux)' {
         BeforeAll {
             Initialize-PSGPODhcpApi
             $Subnet = ConvertTo-PSGPODhcpAddressNumber -Address '192.168.250.0'
             $Mask = ConvertTo-PSGPODhcpAddressNumber -Address '255.255.255.0'
             function ConvertTo-TestNumber { param($Address) ConvertTo-PSGPODhcpAddressNumber -Address $Address }
 
-            # The client of RPC of HGPM with a transport that writes down the requests (interface/opnum
+            # The client of RPC of HMAD with a transport that writes down the requests (interface/opnum
             # and the stub in hexadecimal) and gives the answers (the stubs a writer of NDR made) by
             # interface/opnum.
             function New-TestRpc {
@@ -1763,7 +1763,7 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             @($read[0].Conditions.OptionId) | Should -Be @(0, 77)
             $requests[-1] | Should -BeLike '2/112 *'
 
-            # The tree of the policy as the conditions of HGPM: a MAC address OR a user class.
+            # The tree of the policy as the conditions of HMAD: a MAC address OR a user class.
             $classList = [GPOToolsDhcpClass[]]@([GPOToolsDhcpClass]@{ Name = 'Phones'; Type = 'User'; Data = 'PHONE'; DataHex = '50-48-4f-4e-45' })
             $tree = ConvertFrom-PSGPOWindowsDhcpPolicyTree -Conditions $read[0].Conditions -Expressions $read[0].Expressions -Classes $classList
             $tree.Condition | Should -Be 'OR'
@@ -1784,7 +1784,7 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             @($rpc.EnumSubnets()).Count | Should -Be 0
 
             $w.U32(1); $w.U32(2); $w.U32(3)
-            { $rpc.EnumSubnets() } | Should -Throw '*not as HGPM reads it*'
+            { $rpc.EnumSubnets() } | Should -Throw '*not as HMAD reads it*'
             $answers['1/3'] = [byte[]](0, 0, 0, 0)
             { $rpc.EnumSubnets() } | Should -Throw '*ends at 4 bytes*'
         }
@@ -1890,17 +1890,17 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
         It 'Defines an option, writes a policy of the scope with its range, lease duration and options, changes it and takes it back' {
             $Scope = $Kea | Get-PSGPODhcpScope 192.168.250.0
             try {
-                $null = $Kea | Add-PSGPODhcpOptionDefinition -OptionId 250 -Name oaduc-test-option -Type String -Description 'HGPM test'
+                $null = $Kea | Add-PSGPODhcpOptionDefinition -OptionId 250 -Name oaduc-test-option -Type String -Description 'HMAD test'
                 ($Kea | Get-PSGPODhcpOptionDefinition -OptionId 250).Name | Should -Be 'oaduc-test-option'
-                $Policy = $Scope | New-PSGPODhcpPolicy -Name oaduc-test-phones -Condition OR -VendorClass EQ, HGPM-PHONE*, HGPM-TEST -MacAddress EQ, 00-15-5d* -Range 192.168.250.170-192.168.250.174 -LeaseDuration 1.00:00:00 -Description 'HGPM test' -PassThru
+                $Policy = $Scope | New-PSGPODhcpPolicy -Name oaduc-test-phones -Condition OR -VendorClass EQ, HMAD-PHONE*, HMAD-TEST -MacAddress EQ, 00-15-5d* -Range 192.168.250.170-192.168.250.174 -LeaseDuration 1.00:00:00 -Description 'HMAD test' -PassThru
                 $Policy | Set-PSGPODhcpOption -OptionId 15 -Value phones.oaduc-tests.lab
                 $Policy | Set-PSGPODhcpOption -OptionId 250 -Value oaduc
                 $Read = $Scope | Get-PSGPODhcpPolicy -Name oaduc-test-phones
                 $Read.Condition | Should -Be 'OR'
-                @($Read.Conditions | ForEach-Object { "$_" }) | Should -Be @('VendorClass EQ HGPM-PHONE*, HGPM-TEST', 'MacAddress EQ 00-15-5d*')
+                @($Read.Conditions | ForEach-Object { "$_" }) | Should -Be @('VendorClass EQ HMAD-PHONE*, HMAD-TEST', 'MacAddress EQ 00-15-5d*')
                 "$($Read.Ranges)" | Should -Be '192.168.250.170 - 192.168.250.174'
                 $Read.LeaseDuration | Should -Be ([timespan]::FromDays(1))
-                $Read.Description | Should -Be 'HGPM test'
+                $Read.Description | Should -Be 'HMAD test'
                 @($Read | Get-PSGPODhcpOption | Sort-Object OptionId | ForEach-Object { "$($_.OptionId)=$($_.Value)" }) | Should -Be @('15=phones.oaduc-tests.lab', '250=oaduc')
                 $Changed = $Read | Set-PSGPODhcpPolicy -NewName oaduc-test-voip -LeaseDuration 0 -Enabled $false -PassThru
                 $Changed.Name | Should -Be 'oaduc-test-voip'
@@ -1951,13 +1951,13 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             $Scope = $Windows | Get-PSGPODhcpScope 192.168.250.0
             $Before = @{ Description = $Scope.Description; LeaseDuration = $Scope.LeaseDuration; Exclusions = @($Scope.Exclusions | ForEach-Object { "$($_.StartAddress)-$($_.EndAddress)" }) }
             try {
-                $Reservation = $Scope | Add-PSGPODhcpReservation -IPAddress 192.168.250.191 -ClientId 00-15-5d-00-fa-91 -Name oaduc-test-191 -Description 'HGPM test'
-                $Reservation.Description | Should -Be 'HGPM test'
+                $Reservation = $Scope | Add-PSGPODhcpReservation -IPAddress 192.168.250.191 -ClientId 00-15-5d-00-fa-91 -Name oaduc-test-191 -Description 'HMAD test'
+                $Reservation.Description | Should -Be 'HMAD test'
                 $Moved = $Reservation | Set-PSGPODhcpReservation -IPAddress 192.168.250.192 -PassThru
                 $Moved.IPAddress | Should -Be '192.168.250.192'
                 $Moved | Set-PSGPODhcpOption -OptionId 15 -Value test192.oaduc-tests.lab
                 ($Scope | Get-PSGPODhcpReservation 192.168.250.192 | Get-PSGPODhcpOption -OptionId 15).Value | Should -Be @('test192.oaduc-tests.lab')
-                $Changed = $Scope | Set-PSGPODhcpScope -Description 'HGPM test' -LeaseDuration 2.00:00:00 -Exclusion ($Before.Exclusions + '192.168.250.185-192.168.250.186') -PassThru
+                $Changed = $Scope | Set-PSGPODhcpScope -Description 'HMAD test' -LeaseDuration 2.00:00:00 -Exclusion ($Before.Exclusions + '192.168.250.185-192.168.250.186') -PassThru
                 $Changed.LeaseDuration | Should -Be ([timespan]::FromDays(2))
                 @($Changed.Exclusions).Count | Should -Be ($Before.Exclusions.Count + 1)
             } finally {
@@ -1972,85 +1972,85 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
         It 'Adds classes and definitions, writes policies with every kind of condition and their options, changes and deletes them' {
             $Scope = $Windows | Get-PSGPODhcpScope 192.168.250.0
             try {
-                $Class = $Windows | Add-PSGPODhcpClass -Name 'HGPM Test Class' -Type User -Data HGPMTEST -Description 'HGPM test' -PassThru
+                $Class = $Windows | Add-PSGPODhcpClass -Name 'HMAD Test Class' -Type User -Data HMADTEST -Description 'HMAD test' -PassThru
                 $Class.DataHex | Should -Be '4f-41-44-55-43-54-45-53-54'
-                $null = $Windows | Add-PSGPODhcpClass -Name 'HGPM Test Vendor' -Type Vendor -DataHex 4f-41-44-55-43-56 -Description 'HGPM test'
-                $Read = @($Windows | Get-PSGPODhcpClass | Where-Object Name -Like 'HGPM Test *' | Sort-Object Name | ForEach-Object { "$($_.Name)|$($_.Type)|$($_.Data)|$($_.Description)" })
-                $Read | Should -Be @('HGPM Test Class|User|HGPMTEST|HGPM test', 'HGPM Test Vendor|Vendor|HGPMV|HGPM test')
-                ($Class | Set-PSGPODhcpClass -Description 'HGPM test changed' -PassThru).Description | Should -Be 'HGPM test changed'
+                $null = $Windows | Add-PSGPODhcpClass -Name 'HMAD Test Vendor' -Type Vendor -DataHex 4f-41-44-55-43-56 -Description 'HMAD test'
+                $Read = @($Windows | Get-PSGPODhcpClass | Where-Object Name -Like 'HMAD Test *' | Sort-Object Name | ForEach-Object { "$($_.Name)|$($_.Type)|$($_.Data)|$($_.Description)" })
+                $Read | Should -Be @('HMAD Test Class|User|HMADTEST|HMAD test', 'HMAD Test Vendor|Vendor|HMADV|HMAD test')
+                ($Class | Set-PSGPODhcpClass -Description 'HMAD test changed' -PassThru).Description | Should -Be 'HMAD test changed'
 
-                $Definition = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 249 -Name 'HGPM Test Option' -Type String -Description 'HGPM test' -PassThru
-                $null = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 248 -Name 'HGPM Test Array' -Type IPv4Address -Multiple -Description 'HGPM test'
-                $null = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 1 -VendorClass 'HGPM Test Vendor' -Name 'HGPM Test Vendor Option' -Type UInt32
+                $Definition = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 249 -Name 'HMAD Test Option' -Type String -Description 'HMAD test' -PassThru
+                $null = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 248 -Name 'HMAD Test Array' -Type IPv4Address -Multiple -Description 'HMAD test'
+                $null = $Windows | Add-PSGPODhcpOptionDefinition -OptionId 1 -VendorClass 'HMAD Test Vendor' -Name 'HMAD Test Vendor Option' -Type UInt32
                 $Read = $Windows | Get-PSGPODhcpOptionDefinition -OptionId 249
-                "$($Read.Name)|$($Read.Type)|$($Read.Description)|$($Read.IsStandard)" | Should -Be 'HGPM Test Option|String|HGPM test|False'
+                "$($Read.Name)|$($Read.Type)|$($Read.Description)|$($Read.IsStandard)" | Should -Be 'HMAD Test Option|String|HMAD test|False'
                 "$(($Windows | Get-PSGPODhcpOptionDefinition -OptionId 248).Type)|$(($Windows | Get-PSGPODhcpOptionDefinition -OptionId 248).Multiple)" | Should -Be 'IPv4Address|True'
-                ($Windows | Get-PSGPODhcpOptionDefinition -OptionId 1 -VendorClass 'HGPM Test Vendor').Type | Should -Be 'UInt32'
-                $null = $Definition | Set-PSGPODhcpOptionDefinition -Description 'HGPM test changed' -DefaultValue oaduc
+                ($Windows | Get-PSGPODhcpOptionDefinition -OptionId 1 -VendorClass 'HMAD Test Vendor').Type | Should -Be 'UInt32'
+                $null = $Definition | Set-PSGPODhcpOptionDefinition -Description 'HMAD test changed' -DefaultValue oaduc
                 ($Windows | Get-PSGPODhcpOptionDefinition -OptionId 249).DefaultValue | Should -Be @('oaduc')
 
                 # The options of a vendor class and of a user class in the scope.
-                $Scope | Set-PSGPODhcpOption -OptionId 1 -Value 7 -VendorClass 'HGPM Test Vendor'
-                $Scope | Set-PSGPODhcpOption -OptionId 15 -Value userclass.oaduc-tests.lab -UserClass 'HGPM Test Class'
+                $Scope | Set-PSGPODhcpOption -OptionId 1 -Value 7 -VendorClass 'HMAD Test Vendor'
+                $Scope | Set-PSGPODhcpOption -OptionId 15 -Value userclass.oaduc-tests.lab -UserClass 'HMAD Test Class'
                 $Scope | Set-PSGPODhcpOption -OptionId 248 -Value 192.168.250.1, 192.168.250.2
                 # Windows keeps the options of a user class as a policy named as the class (as
                 # Set-DhcpServerv4OptionValue -UserClass does).
-                @($Scope | Get-PSGPODhcpOption | Where-Object { $_.VendorClass -like 'HGPM Test*' -or $_.UserClass -like 'HGPM Test*' -or $_.PolicyName -like 'HGPM Test*' -or $_.OptionId -eq 248 } | ForEach-Object { "$($_.OptionId)|$($_.VendorClass)|$($_.UserClass)|$($_.PolicyName)|$($_.Value -join ',')" } | Sort-Object) |
-                    Should -Be @('1|HGPM Test Vendor|||7', '15|||HGPM Test Class|userclass.oaduc-tests.lab', '248||||192.168.250.1,192.168.250.2')
-                Get-TestPolicyText ($Scope | Get-PSGPODhcpPolicy -Name 'HGPM Test Class') | Should -Be 'UserClass EQ HGPM Test Class'
+                @($Scope | Get-PSGPODhcpOption | Where-Object { $_.VendorClass -like 'HMAD Test*' -or $_.UserClass -like 'HMAD Test*' -or $_.PolicyName -like 'HMAD Test*' -or $_.OptionId -eq 248 } | ForEach-Object { "$($_.OptionId)|$($_.VendorClass)|$($_.UserClass)|$($_.PolicyName)|$($_.Value -join ',')" } | Sort-Object) |
+                    Should -Be @('1|HMAD Test Vendor|||7', '15|||HMAD Test Class|userclass.oaduc-tests.lab', '248||||192.168.250.1,192.168.250.2')
+                Get-TestPolicyText ($Scope | Get-PSGPODhcpPolicy -Name 'HMAD Test Class') | Should -Be 'UserClass EQ HMAD Test Class'
 
                 # A policy of the scope on what the client sends (AND), one on its relay and name (OR),
                 # one of the server.
-                $A = $Scope | New-PSGPODhcpPolicy -Name 'HGPM Test A' -VendorClass NE, 'Microsoft Windows 98 Options' -UserClass EQ, 'HGPM Test Class' -MacAddress EQ, 00-15-5d*, 00-1d-d8-00-00-01 -ClientId EQ, 01-00-15-5d-01-02-03 -Range 192.168.250.165-192.168.250.169 -LeaseDuration 1.00:00:00 -Description 'HGPM test A' -PassThru
+                $A = $Scope | New-PSGPODhcpPolicy -Name 'HMAD Test A' -VendorClass NE, 'Microsoft Windows 98 Options' -UserClass EQ, 'HMAD Test Class' -MacAddress EQ, 00-15-5d*, 00-1d-d8-00-00-01 -ClientId EQ, 01-00-15-5d-01-02-03 -Range 192.168.250.165-192.168.250.169 -LeaseDuration 1.00:00:00 -Description 'HMAD test A' -PassThru
                 $A | Set-PSGPODhcpOption -OptionId 15 -Value a.oaduc-tests.lab
                 $A | Set-PSGPODhcpOption -OptionId 249 -Value oaduc-a
-                $null = $Scope | New-PSGPODhcpPolicy -Name 'HGPM Test B' -Condition OR -Fqdn EQ, *.oaduc-tests.lab, pc01.oaduc-tests.lab -RelayAgent EQ, 01-04-00-00-00-01 -CircuitId EQ, 00-04-00-01* -RemoteId NE, 00-15-5d-00-00-01 -SubscriberId EQ, 73-75-62-33 -Disabled -Description 'HGPM test B'
-                $Server = $Windows | New-PSGPODhcpPolicy -Name 'HGPM Test Server' -VendorClass EQ, 'Microsoft Options' -Description 'HGPM test of the server' -PassThru
+                $null = $Scope | New-PSGPODhcpPolicy -Name 'HMAD Test B' -Condition OR -Fqdn EQ, *.oaduc-tests.lab, pc01.oaduc-tests.lab -RelayAgent EQ, 01-04-00-00-00-01 -CircuitId EQ, 00-04-00-01* -RemoteId NE, 00-15-5d-00-00-01 -SubscriberId EQ, 73-75-62-33 -Disabled -Description 'HMAD test B'
+                $Server = $Windows | New-PSGPODhcpPolicy -Name 'HMAD Test Server' -VendorClass EQ, 'Microsoft Options' -Description 'HMAD test of the server' -PassThru
                 $Server | Set-PSGPODhcpOption -OptionId 15 -Value server.oaduc-tests.lab
 
-                $ReadA = $Scope | Get-PSGPODhcpPolicy -Name 'HGPM Test A'
+                $ReadA = $Scope | Get-PSGPODhcpPolicy -Name 'HMAD Test A'
                 $ReadA.Condition | Should -Be 'AND'
-                Get-TestPolicyText $ReadA | Should -Be (Get-TestPolicyText -Text 'VendorClass NE Microsoft Windows 98 Options', 'UserClass EQ HGPM Test Class', 'MacAddress EQ 00-15-5d*, 00-1d-d8-00-00-01', 'ClientId EQ 01-00-15-5d-01-02-03')
+                Get-TestPolicyText $ReadA | Should -Be (Get-TestPolicyText -Text 'VendorClass NE Microsoft Windows 98 Options', 'UserClass EQ HMAD Test Class', 'MacAddress EQ 00-15-5d*, 00-1d-d8-00-00-01', 'ClientId EQ 01-00-15-5d-01-02-03')
                 "$($ReadA.Ranges)" | Should -Be '192.168.250.165 - 192.168.250.169'
                 $ReadA.LeaseDuration | Should -Be ([timespan]::FromDays(1))
-                $ReadA.Description | Should -Be 'HGPM test A'
+                $ReadA.Description | Should -Be 'HMAD test A'
                 $ReadA.Enabled | Should -BeTrue
                 @($ReadA | Get-PSGPODhcpOption | Sort-Object OptionId | ForEach-Object { "$($_.OptionId)=$($_.Value)" }) | Should -Be @('15=a.oaduc-tests.lab', '249=oaduc-a')
-                $ReadB = $Scope | Get-PSGPODhcpPolicy -Name 'HGPM Test B'
+                $ReadB = $Scope | Get-PSGPODhcpPolicy -Name 'HMAD Test B'
                 $ReadB.Condition | Should -Be 'OR'
                 $ReadB.Enabled | Should -BeFalse
                 Get-TestPolicyText $ReadB | Should -Be (Get-TestPolicyText -Text 'Fqdn EQ *.oaduc-tests.lab, pc01.oaduc-tests.lab', 'RelayAgent EQ 01-04-00-00-00-01', 'CircuitId EQ 00-04-00-01*', 'RemoteId NE 00-15-5d-00-00-01', 'SubscriberId EQ 73-75-62-33')
-                $ReadServer = $Windows | Get-PSGPODhcpPolicy -Name 'HGPM Test Server'
+                $ReadServer = $Windows | Get-PSGPODhcpPolicy -Name 'HMAD Test Server'
                 $ReadServer.ScopeId | Should -BeNullOrEmpty
                 Get-TestPolicyText $ReadServer | Should -Be (Get-TestPolicyText -Text 'VendorClass EQ Microsoft Options')
-                ($Windows | Get-PSGPODhcpOption -PolicyName 'HGPM Test Server').Value | Should -Be @('server.oaduc-tests.lab')
-                { $Windows | Get-PSGPODhcpClass -Name 'HGPM Test Class' | Remove-PSGPODhcpClass -Confirm:$false -ErrorAction Stop } | Should -Throw '*policy*'
+                ($Windows | Get-PSGPODhcpOption -PolicyName 'HMAD Test Server').Value | Should -Be @('server.oaduc-tests.lab')
+                { $Windows | Get-PSGPODhcpClass -Name 'HMAD Test Class' | Remove-PSGPODhcpClass -Confirm:$false -ErrorAction Stop } | Should -Throw '*policy*'
 
                 # Its rank, its name, its lease duration, its ranges and conditions changed.
                 $null = $ReadB | Set-PSGPODhcpPolicy -ProcessingOrder 1 -Enabled $true
-                @($Scope | Get-PSGPODhcpPolicy | Sort-Object ProcessingOrder)[0].Name | Should -Be 'HGPM Test B'
-                $C = $ReadA | Set-PSGPODhcpPolicy -NewName 'HGPM Test C' -LeaseDuration 0 -Range 192.168.250.165-192.168.250.166, 192.168.250.168-192.168.250.169 -MacAddress EQ, 00-15-5e* -ClientId @() -PassThru
-                $ReadC = $Scope | Get-PSGPODhcpPolicy -Name 'HGPM Test C'
+                @($Scope | Get-PSGPODhcpPolicy | Sort-Object ProcessingOrder)[0].Name | Should -Be 'HMAD Test B'
+                $C = $ReadA | Set-PSGPODhcpPolicy -NewName 'HMAD Test C' -LeaseDuration 0 -Range 192.168.250.165-192.168.250.166, 192.168.250.168-192.168.250.169 -MacAddress EQ, 00-15-5e* -ClientId @() -PassThru
+                $ReadC = $Scope | Get-PSGPODhcpPolicy -Name 'HMAD Test C'
                 $ReadC.LeaseDuration | Should -BeNullOrEmpty
                 "$($ReadC.Ranges)" | Should -Be '192.168.250.165 - 192.168.250.166 192.168.250.168 - 192.168.250.169'
-                Get-TestPolicyText $ReadC | Should -Be (Get-TestPolicyText -Text 'VendorClass NE Microsoft Windows 98 Options', 'UserClass EQ HGPM Test Class', 'MacAddress EQ 00-15-5e*')
+                Get-TestPolicyText $ReadC | Should -Be (Get-TestPolicyText -Text 'VendorClass NE Microsoft Windows 98 Options', 'UserClass EQ HMAD Test Class', 'MacAddress EQ 00-15-5e*')
                 @($ReadC | Get-PSGPODhcpOption).OptionId | Sort-Object | Should -Be @(15, 249)
-                $C.Name | Should -Be 'HGPM Test C'
+                $C.Name | Should -Be 'HMAD Test C'
             } finally {
                 $Scope = $Windows | Get-PSGPODhcpScope 192.168.250.0
-                $Scope | Get-PSGPODhcpPolicy | Where-Object Name -Like 'HGPM Test *' | Remove-PSGPODhcpPolicy -Confirm:$false
-                $Windows | Get-PSGPODhcpPolicy | Where-Object Name -Like 'HGPM Test *' | Remove-PSGPODhcpPolicy -Confirm:$false
-                $Scope | Get-PSGPODhcpOption | Where-Object { $_.VendorClass -like 'HGPM Test*' -or $_.UserClass -like 'HGPM Test*' -or $_.OptionId -eq 248 } | Remove-PSGPODhcpOption -Confirm:$false
-                $Windows | Get-PSGPODhcpOptionDefinition | Where-Object { $_.Name -like 'HGPM Test*' } | Remove-PSGPODhcpOptionDefinition -Confirm:$false
-                $Windows | Get-PSGPODhcpClass | Where-Object Name -Like 'HGPM Test *' | Remove-PSGPODhcpClass -Confirm:$false
+                $Scope | Get-PSGPODhcpPolicy | Where-Object Name -Like 'HMAD Test *' | Remove-PSGPODhcpPolicy -Confirm:$false
+                $Windows | Get-PSGPODhcpPolicy | Where-Object Name -Like 'HMAD Test *' | Remove-PSGPODhcpPolicy -Confirm:$false
+                $Scope | Get-PSGPODhcpOption | Where-Object { $_.VendorClass -like 'HMAD Test*' -or $_.UserClass -like 'HMAD Test*' -or $_.OptionId -eq 248 } | Remove-PSGPODhcpOption -Confirm:$false
+                $Windows | Get-PSGPODhcpOptionDefinition | Where-Object { $_.Name -like 'HMAD Test*' } | Remove-PSGPODhcpOptionDefinition -Confirm:$false
+                $Windows | Get-PSGPODhcpClass | Where-Object Name -Like 'HMAD Test *' | Remove-PSGPODhcpClass -Confirm:$false
             }
-            @($Scope | Get-PSGPODhcpPolicy).Name | Should -Not -Contain 'HGPM Test C'
-            @($Windows | Get-PSGPODhcpClass).Name | Should -Not -Contain 'HGPM Test Class'
-            @($Windows | Get-PSGPODhcpOptionDefinition -Custom).Name | Should -Not -Contain 'HGPM Test Option'
+            @($Scope | Get-PSGPODhcpPolicy).Name | Should -Not -Contain 'HMAD Test C'
+            @($Windows | Get-PSGPODhcpClass).Name | Should -Not -Contain 'HMAD Test Class'
+            @($Windows | Get-PSGPODhcpOptionDefinition -Custom).Name | Should -Not -Contain 'HMAD Test Option'
         }
 
         # What Windows wrote itself (the reference scopes, made on the server with its own tools) read
-        # by HGPM; the same written by HGPM as mirrors, that the script compares as Windows reads
+        # by HMAD; the same written by HMAD as mirrors, that the script compares as Windows reads
         # them (-Mode Show), kept with PSGPOTOOLS_TEST_DHCP_KEEP_MIRROR.
         It 'Reads the policies, classes and definitions Windows wrote, and writes the same as mirrors' -Skip:(-not $env:PSGPOTOOLS_TEST_DHCP_REFERENCE) {
             $Scope = $Windows | Get-PSGPODhcpScope 192.168.250.0
@@ -2086,11 +2086,11 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             $User.Condition | Should -Be 'OR'
             ($Scope | Get-PSGPODhcpOption -PolicyName 'OADUC Ref User').Value | Should -Be @('userclass.oaduc-tests.lab')
 
-            # The mirrors: the conditions of each reference written by HGPM, read back the same.
+            # The mirrors: the conditions of each reference written by HMAD, read back the same.
             $Platform = if ($IsWindows) { 'Windows' } else { 'Linux' }
             $Range = if ($IsWindows) { '192.168.250.170-192.168.250.172' } else { '192.168.250.173-192.168.250.175' }
             $Mirrors = foreach ($Ref in $A, $B, $Server) {
-                $Name = $Ref.Name -replace '^OADUC Ref (\S+)$', "HGPM Mirror `$1 $Platform"
+                $Name = $Ref.Name -replace '^OADUC Ref (\S+)$', "HMAD Mirror `$1 $Platform"
                 $Level = if ($Ref.ScopeId) { $Scope } else { $Windows }
                 $Level | Get-PSGPODhcpPolicy | Where-Object Name -EQ $Name | Remove-PSGPODhcpPolicy -Confirm:$false
                 $Parameters = @{ Name = $Name; Condition = $Ref.Condition; Disabled = (-not $Ref.Enabled); PassThru = $true }
@@ -2101,7 +2101,7 @@ subnet 192.168.252.0 netmask 255.255.255.0 {
             }
             try {
                 foreach ($Mirror in $Mirrors) {
-                    $Ref = @($A, $B, $Server | Where-Object Name -EQ ($Mirror.Name -replace '^HGPM Mirror (\S+) .*$', 'OADUC Ref $1'))[0]
+                    $Ref = @($A, $B, $Server | Where-Object Name -EQ ($Mirror.Name -replace '^HMAD Mirror (\S+) .*$', 'OADUC Ref $1'))[0]
                     $Level = if ($Ref.ScopeId) { $Scope } else { $Windows }
                     $Read = $Level | Get-PSGPODhcpPolicy -Name $Mirror.Name
                     "$($Read.Condition)|$($Read.Enabled)|$($Read.LeaseDuration)|$(Get-TestPolicyText $Read)" |

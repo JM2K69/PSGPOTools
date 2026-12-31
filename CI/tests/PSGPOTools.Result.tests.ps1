@@ -5,12 +5,12 @@
 # Windows member CLI of powershell.labo, the Samba domain controller of hardenbox.labo), the commands
 # run as they are called, mocked.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Fixtures = Join-Path $PSScriptRoot 'Fixtures' 'Rsop'
         # A gpresult /x of one computer part: two GPOs applied, the others denied for each reason.

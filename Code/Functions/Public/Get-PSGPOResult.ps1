@@ -32,7 +32,7 @@ function Get-PSGPOResult {
     .OUTPUTS
         PSGPOTools.Result
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporesult/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporesult/
     .LINK
         Get-PSGPOModeling
     .LINK

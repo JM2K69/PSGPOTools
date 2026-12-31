@@ -16,7 +16,7 @@ function Get-PSGPODrift {
         With -IncludePermissions, its owner and its permissions are compared too, as the
         Delegation tab lists them (Path Permissions: each account by its SID, its level, denied or
         inherited): an account added, removed or given another level since the approval, another
-        owner. A backup keeps them since HGPM 0.1.26: when the approved version is older,
+        owner. A backup keeps them since HMAD 0.1.26: when the approved version is older,
         Permissions says NotRecorded, and the permissions are not compared (approve the GPO again
         to record them).
     .PARAMETER Path
@@ -39,7 +39,7 @@ function Get-PSGPODrift {
     .EXAMPLE
         (Get-PSGPODrift -Path D:\GPO_Backup -Name 'Default Domain Policy').Changes | Format-Table Change, Path, Name, Before, After
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodrift/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodrift/
     .LINK
         Backup-PSGPO
     .LINK

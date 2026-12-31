@@ -67,9 +67,9 @@ function Initialize-PSGPOAvaloniaRuntime {
     # PSGPOTOOLS_NUGET_SOURCE) on first use.
     $avaloniaPath = Get-PSGPOAvaloniaPath -Rid $rid
     if (-not $avaloniaPath) {
-        Write-Information -InformationAction Continue "HGPM: the Avalonia runtime of the window ($rid) is not installed; installing it once from $(Get-PSGPONuGetSource) (checked packages)..."
+        Write-Information -InformationAction Continue "HMAD: the Avalonia runtime of the window ($rid) is not installed; installing it once from $(Get-PSGPONuGetSource) (checked packages)..."
         $avaloniaPath = Install-PSGPOAvaloniaRuntime -Rid $rid
-        Write-Information -InformationAction Continue "HGPM: Avalonia runtime installed in $avaloniaPath."
+        Write-Information -InformationAction Continue "HMAD: Avalonia runtime installed in $avaloniaPath."
     }
     # Its files are those pinned, and nothing else is next to them: a library changed in a folder
     # others can write to would run in the console of an administrator.

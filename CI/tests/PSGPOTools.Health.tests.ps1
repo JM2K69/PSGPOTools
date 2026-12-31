@@ -5,12 +5,12 @@
 # their directory over LDAP and their SYSVOL mocked (the labs have one domain controller each).
 # SYSVOL is read through Read-PSGPOSysvolItem on Windows and smbclient elsewhere: both mocked.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapDirectory.ps1')
         $Dc1 = 'dc1.hardenbox.labo'

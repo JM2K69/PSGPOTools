@@ -12,7 +12,7 @@ function Remove-PSGPODhcpLease {
     .EXAMPLE
         $scope | Get-PSGPODhcpLease -State Declined | Remove-PSGPODhcpLease
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcplease/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcplease/
     .LINK
         Get-PSGPODhcpLease
     #>

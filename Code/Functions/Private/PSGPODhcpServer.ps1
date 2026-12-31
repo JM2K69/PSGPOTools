@@ -184,7 +184,7 @@ function Test-PSGPODhcpServerData {
         if (-not $name) { "$label has no Name." }
         elseif (-not $names.Add($name)) { "$label is there twice." }
         foreach ($key in $each.Keys) {
-            if ("$key" -notin $script:PSGPODhcpServerKeys) { "$label has the setting $key, which HGPM does not know: $($script:PSGPODhcpServerKeys -join ', ') (never a secret)." }
+            if ("$key" -notin $script:PSGPODhcpServerKeys) { "$label has the setting $key, which HMAD does not know: $($script:PSGPODhcpServerKeys -join ', ') (never a secret)." }
         }
         switch ("$($each['Kind'])") {
             'Kea' {

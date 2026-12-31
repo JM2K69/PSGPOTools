@@ -13,7 +13,7 @@ Get-ADDomain [-Identity] <Object> [-Server <string>] [-Credential <pscredential>
 
 ## Description
 
-Gets the domain: its names, its SID, its functional level, its containers, its operations masters and its domain controllers. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the domain: its names, its SID, its functional level, its containers, its operations masters and its domain controllers. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 DomainMode is a text with the name Microsoft gives it (Windows2016Domain).
 
@@ -21,7 +21,7 @@ DomainMode is a text with the name Microsoft gives it (Windows2016Domain).
 
 ### -Current
 
-LocalComputer or LoggedOnUser: the domain of the computer or of the user. HGPM reads the one it finds for this computer, or the one of -Server, for both.
+LocalComputer or LoggedOnUser: the domain of the computer or of the user. HMAD reads the one it finds for this computer, or the one of -Server, for both.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ The domain: its DNS name, its NetBIOS name, its distinguished name, its SID or i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

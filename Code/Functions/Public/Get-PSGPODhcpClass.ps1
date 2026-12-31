@@ -19,7 +19,7 @@ function Get-PSGPODhcpClass {
     .OUTPUTS
         GPOToolsDhcpClass
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodhcpclass/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodhcpclass/
     .LINK
         Add-PSGPODhcpClass
     #>

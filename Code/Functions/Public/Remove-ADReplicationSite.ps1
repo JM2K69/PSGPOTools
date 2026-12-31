@@ -8,14 +8,14 @@ function Remove-ADReplicationSite {
         that has domain controllers is refused, and so is the last one of the forest:
         Move-ADDirectoryServer moves the servers first. It asks for a confirmation; a script passes
         -Confirm:$false. The changes are written in order, and undone when one is refused. The
-        change is written to the audit log of HGPM.
+        change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The site: a distinguished name, a GUID or a name, or an object another command returned.
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -36,7 +36,7 @@ function Remove-ADReplicationSite {
         Deletes several sites without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adreplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adreplicationsite/
 
     .LINK
         Remove-PSGPOReplicationSite

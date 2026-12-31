@@ -12,7 +12,7 @@ function Get-PSGPOCentralStoreWindowXaml {
     @'
 <Window xmlns='https://github.com/avaloniaui'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Title='HGPM - Central Store' Width='760' SizeToContent='Height' MinHeight='320' MaxHeight='860'
+        Title='HMAD - Central Store' Width='760' SizeToContent='Height' MinHeight='320' MaxHeight='860'
         WindowStartupLocation='CenterOwner'>
     <Grid RowDefinitions='*,Auto'>
         <ScrollViewer Grid.Row='0'>

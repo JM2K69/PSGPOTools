@@ -5,7 +5,7 @@ function New-ADReplicationSubnet {
 
     .DESCRIPTION
         Makes a subnet, in a site or in none. The changes are written in order, and undone when one
-        is refused. The change is written to the audit log of HGPM.
+        is refused. The change is written to the audit log of HMAD.
 
     .PARAMETER Name
         The subnet: its address and the length of its prefix, 10.1.0.0/16 or 2001:db8::/32. An
@@ -32,7 +32,7 @@ function New-ADReplicationSubnet {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -53,7 +53,7 @@ function New-ADReplicationSubnet {
         Makes the subnets of a file whose columns are Name, Site and Location.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adreplicationsubnet/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adreplicationsubnet/
 
     .LINK
         New-PSGPOReplicationSubnet

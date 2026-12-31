@@ -1,6 +1,6 @@
 # Gestionnaire DNS
 
-`Show-DnsManagerAvalonia` (ou **DNS** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre la console du
+`Show-DnsManagerAvalonia` (ou **DNS** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) ouvre la console du
 **DNS** du domaine, comme le *Gestionnaire DNS* de Windows (dnsmgmt.msc) : les zones intégrées à
 Active Directory et leurs enregistrements, lus et écrits en LDAP, pour les domaines Windows et Samba
 AD de la même façon, depuis Windows ou Linux.
@@ -19,7 +19,7 @@ propriétés celles de `dNSProperty` ([MS-DNSP]). Le serveur DNS des contrôleur
 depuis là : celui de Samba AD lit l'annuaire à chaque requête ; celui de Windows le relit
 régulièrement, toutes les 3 minutes par défaut.
 
-HGPM écrit les enregistrements et les propriétés des zones dans l'annuaire seulement, jamais par le
+HMAD écrit les enregistrements et les propriétés des zones dans l'annuaire seulement, jamais par le
 RPC du serveur DNS (deux opérations sur un domaine Windows font exception :
 [où une zone est stockée](#stockage)) : une modification est servie aussitôt par Samba AD, et par
 Windows une fois qu'il a relu l'annuaire. La console, ses fenêtres et
@@ -137,11 +137,11 @@ Ce qui fait le travail dépend du contrôleur de domaine auquel la console est c
 
 | | Contrôleur de domaine Windows | Contrôleur de domaine Samba |
 |---|---|---|
-| Déplacer vers une autre partition | son serveur DNS, sollicité par `Set-DnsServerPrimaryZone -ReplicationScope` depuis Windows, par la même opération de son RPC depuis Linux | HGPM, en LDAP |
-| Convertir vers un fichier, ou l'inverse | son serveur DNS, sollicité par `ConvertTo-DnsServerPrimaryZone` depuis Windows, par la même opération de son RPC depuis Linux | impossible : le serveur DNS de Samba garde toutes les zones principales dans Active Directory. HGPM le dit et ne modifie rien |
+| Déplacer vers une autre partition | son serveur DNS, sollicité par `Set-DnsServerPrimaryZone -ReplicationScope` depuis Windows, par la même opération de son RPC depuis Linux | HMAD, en LDAP |
+| Convertir vers un fichier, ou l'inverse | son serveur DNS, sollicité par `ConvertTo-DnsServerPrimaryZone` depuis Windows, par la même opération de son RPC depuis Linux | impossible : le serveur DNS de Samba garde toutes les zones principales dans Active Directory. HMAD le dit et ne modifie rien |
 | Demande | le module `DnsServer` sous Windows (avec `-Credential`, WinRM aussi : TCP 5985), `python3-samba` sous Linux ; les ports TCP 135 et 49152-65535 du contrôleur de domaine ouverts | `python3-samba` sous Linux ; les ports TCP 135, 49152-65535 et 389 (636 avec `-UseSsl`) de chaque contrôleur de domaine ouverts |
 
-Sous Samba, HGPM prend d'abord les dernières modifications des autres contrôleurs de domaine, copie
+Sous Samba, HMAD prend d'abord les dernières modifications des autres contrôleurs de domaine, copie
 la zone dans sa nouvelle partition, compare la copie à la zone, la fait répliquer par les autres
 contrôleurs de domaine, et alors seulement la met à la place de l'ancienne, qu'il supprime ; les
 contrôleurs de domaine répliquent cela aussi. Si l'un d'eux n'envoie pas ses modifications ou ne
@@ -160,14 +160,14 @@ sert.
 Une zone sortie d'Active Directory n'est que sur un serveur DNS : les autres contrôleurs de domaine
 n'y répondent plus, et ses mises à jour dynamiques sécurisées et les autorisations de ses
 enregistrements sont perdues. Le serveur DNS de Windows règle les mises à jour d'une telle zone sur
-*Non sécurisées et sécurisées*, ce qui laisse n'importe qui modifier ses noms : HGPM les désactive.
+*Non sécurisées et sécurisées*, ce qui laisse n'importe qui modifier ses noms : HMAD les désactive.
 Une fois la zone revenue dans Active Directory, choisissez à nouveau *Sécurisées uniquement* dans ses
 propriétés. La zone du domaine et `_msdcs` de la forêt sont nécessaires au fonctionnement du domaine :
 les fenêtres demandent d'abord de cocher une case, les commandes exigent `-Force`.
 
-Le serveur DNS de Windows découvre une zone créée en LDAP, comme le font HGPM et les autres
+Le serveur DNS de Windows découvre une zone créée en LDAP, comme le font HMAD et les autres
 contrôleurs de domaine, quand il relit l'annuaire (toutes les 3 minutes par défaut) : d'ici là il ne
-peut ni la déplacer ni la convertir, et HGPM le dit.
+peut ni la déplacer ni la convertir, et HMAD le dit.
 
 !!! note "Remarque"
     Testé depuis Windows sur un contrôleur de domaine Windows Server 2025, le seul de son domaine :
@@ -207,11 +207,11 @@ Repair-PSGPODnsPartition
 Sync-PSGPOReplication               # les autres contrôleurs de domaine l'ont aussitôt
 ```
 
-`Start-HGPM` la recommande dans un bandeau quand le réglage manque et que le compte peut l'écrire. Elle
+`Start-HMAD` la recommande dans un bandeau quand le réglage manque et que le compte peut l'écrire. Elle
 est facultative : un domaine qui n'a que des contrôleurs de domaine Samba s'en passe, et le bandeau peut
 être fermé pour cette fois, ou pour de bon.
 
-Sans ce réglage, HGPM crée quand même les zones et les enregistrements, en LDAP, avec les autorisations
+Sans ce réglage, HMAD crée quand même les zones et les enregistrements, en LDAP, avec les autorisations
 par défaut de leur classe. Connecté à un contrôleur de domaine Windows, dont le serveur DNS déplace et
 convertit les zones, il vérifie d'abord le réglage : s'il manque, il ne modifie rien et nomme la commande.
 Connecté à un contrôleur de domaine Samba, il déplace une zone sans ce réglage.
@@ -222,7 +222,7 @@ domaine, pas un contrôleur Windows.
 ### Ce que le serveur DNS de Windows peut refuser
 
 - **Une zone créée à l'instant** : il relit l'annuaire toutes les 3 minutes par défaut, et ne peut ni
-  déplacer ni convertir une zone avant. HGPM le dit : réessayez un peu plus tard.
+  déplacer ni convertir une zone avant. HMAD le dit : réessayez un peu plus tard.
 - **Un fichier qui existe déjà** : une zone remise dans Active Directory laisse son fichier sur le
   serveur DNS (`%windir%\System32\dns`), et la conversion suivante vers un fichier de ce nom est
   refusée. Donnez un autre nom, ou supprimez le fichier si rien ne l'utilise.

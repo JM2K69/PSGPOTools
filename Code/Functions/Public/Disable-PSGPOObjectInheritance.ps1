@@ -29,7 +29,7 @@ function Disable-PSGPOObjectInheritance {
     .EXAMPLE
         Disable-PSGPOObjectInheritance -Identity 'OU=Tier 1,DC=corp,DC=contoso,DC=com' -KeepInherited -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/disable-psgpoobjectinheritance/
+        https://jm2k69.github.io/HMAD/en/reference/commands/disable-psgpoobjectinheritance/
     .LINK
         Enable-PSGPOObjectInheritance
     .LINK

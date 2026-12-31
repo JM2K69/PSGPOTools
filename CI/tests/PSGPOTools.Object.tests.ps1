@@ -5,14 +5,14 @@
 # Directory Users and Computers shows them; the search entries turned into objects without a
 # domain controller, the reading over LDAP mocked (PSGPOTools.Ldap.tests.ps1 reads a real one).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         # A search entry as Invoke-PSGPOLdapSearch gives it: strings, objectGUID and objectSid as bytes.
         function New-TestEntry {
             param([string]$Dn, [hashtable]$Attributes)

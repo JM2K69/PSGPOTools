@@ -24,7 +24,7 @@ function Get-ADPrincipalGroupMembership {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -45,7 +45,7 @@ function Get-ADPrincipalGroupMembership {
         Puts a user in the groups of another one.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adprincipalgroupmembership/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adprincipalgroupmembership/
 
     .LINK
         Get-PSGPOObjectProperty

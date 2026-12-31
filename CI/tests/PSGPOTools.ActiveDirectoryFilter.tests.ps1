@@ -5,13 +5,13 @@
 # caller, the errors, and the evaluation of a filter on the objects of a command
 # (Get-ADDomainController -Filter).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeDiscovery {
         $And = '1.2.840.113556.1.4.803'
         $Or = '1.2.840.113556.1.4.804'
@@ -147,7 +147,7 @@ InModuleScope -ModuleName HGPM {
     }
 
     BeforeAll {
-        $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+        $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json')
         # The filter of a script: its variables are those of the caller.
         function ConvertTo-TestFilter {
             param([object]$Filter, [string]$Type = 'User', [System.Management.Automation.SessionState]$SessionState = $ExecutionContext.SessionState)

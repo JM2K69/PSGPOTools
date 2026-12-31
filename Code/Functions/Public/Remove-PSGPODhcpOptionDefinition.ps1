@@ -11,7 +11,7 @@ function Remove-PSGPODhcpOptionDefinition {
     .EXAMPLE
         $server | Get-PSGPODhcpOptionDefinition -OptionId 252 | Remove-PSGPODhcpOptionDefinition
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcpoptiondefinition/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcpoptiondefinition/
     .LINK
         Add-PSGPODhcpOptionDefinition
     #>

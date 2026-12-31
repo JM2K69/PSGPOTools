@@ -21,7 +21,7 @@ function Get-PSGPOWmiFilterPermission {
     .OUTPUTS
         PSGPOTools.WmiFilterPermission
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpowmifilterpermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpowmifilterpermission/
     .LINK
         Set-PSGPOWmiFilterPermission
     #>

@@ -1,27 +1,27 @@
 # First steps
 
-## Open HGPM
+## Open HMAD
 
 ```powershell
-Import-Module HGPM
-Start-HGPM
+Import-Module HMAD
+Start-HMAD
 ```
 
-[The window of HGPM](../features/start-hgpm.md) has every tool of the module, in the navigation bar on
+[The window of HMAD](../features/start-hmad.md) has every tool of the module, in the navigation bar on
 its left: the Group Policy (the GPOs, the WMI filters, Policy Analyzer), the users and computers, the
 passwords, the delegation, the DNS, the DHCP, the sites, the AD editor, the audit log and the
 configuration. All of them work on the domain of the computer, in the language and the theme chosen in
 the header.
 
-![The window of HGPM](../assets/screenshots/158-window.png)
+![The window of HMAD](../assets/screenshots/158-window.png)
 
-Each tool is also a command, which opens the same window on it and takes the parameters `Start-HGPM`
+Each tool is also a command, which opens the same window on it and takes the parameters `Start-HMAD`
 does not have, as below.
 
 ## Open the console on your domain
 
 ```powershell
-Import-Module HGPM
+Import-Module HMAD
 Show-GPOManagerAvalonia
 ```
 
@@ -82,7 +82,7 @@ then, and its tooltip gives the folder the ADMX files come from.
 
 ## The console of the password policies
 
-`Show-PSOManagerAvalonia` opens the console of HGPM for the fine-grained password policies
+`Show-PSOManagerAvalonia` opens the console of HMAD for the fine-grained password policies
 (PSO) of the domain, as the Active Directory Administrative Center: the same `-Server`, `-Credential`,
 `-UseSsl` and `-Language`.
 

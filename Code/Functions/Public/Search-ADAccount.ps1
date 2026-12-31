@@ -6,7 +6,7 @@ function Search-ADAccount {
 
     .DESCRIPTION
         Finds the users, the computers and the service accounts that are disabled, expired, about to
-        expire, inactive, locked out, or whose password has expired or never expires. HGPM reads the
+        expire, inactive, locked out, or whose password has expired or never expires. HMAD reads the
         directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers
         as a Windows one.
 
@@ -64,7 +64,7 @@ function Search-ADAccount {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -90,7 +90,7 @@ function Search-ADAccount {
         The accounts of an organizational unit that expire before a date.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/search-adaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/search-adaccount/
 
     .LINK
         Find-PSGPOObject

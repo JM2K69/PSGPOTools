@@ -10,7 +10,7 @@ function Invoke-PSGPOAuditRetention {
         deleted. A month already archived gets the files written since added to its archive. The
         archives are kept: delete them, or copy them away, as the policy of the company says.
 
-        The files OADUC, now part of HGPM, wrote are kept as many months and archived apart, as it
+        The files OADUC, now part of HMAD, wrote are kept as many months and archived apart, as it
         did: Archive\audit-oaduc-<yyyy-MM>.zip. When its log is in another folder (Oaduc.AuditPath,
         else Audit.Path of the configuration OADUC left in the domain, else the folder of its data on
         this computer), its files are archived there.
@@ -41,7 +41,7 @@ function Invoke-PSGPOAuditRetention {
     .OUTPUTS
         PSGPOTools.AuditRetention
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/invoke-psgpoauditretention/
+        https://jm2k69.github.io/HMAD/en/reference/commands/invoke-psgpoauditretention/
     .LINK
         Get-PSGPOAuditLog
     #>
@@ -66,7 +66,7 @@ function Invoke-PSGPOAuditRetention {
         $Directory = Get-PSGPODirectory @read -ErrorAction Stop -WarningAction SilentlyContinue
     }
     if ($Directory) { Use-PSGPODomainConfiguration -Directory $Directory }
-    # The folders of the log: that of HGPM, where OADUC wrote too most often, then that of OADUC when
+    # The folders of the log: that of HMAD, where OADUC wrote too most often, then that of OADUC when
     # it had its own (its files only).
     $folders = @(
         if ($Path) { @{ Path = $Path; Module = 'HGPM', 'OADUC' } }
@@ -166,7 +166,7 @@ function Invoke-PSGPOAuditRetention {
                 Write-PSGPOAuditEntry -Directory $Directory -Action 'PurgeAuditLog' -Target $folder.Path -Details ([ordered]@{ RetentionMonths = $RetentionMonths; Months = @($done.Month | Select-Object -Unique); Files = ($done | Measure-Object Files -Sum).Sum })
             }
         } catch {
-            # The log of HGPM is archived already: what OADUC left cannot be, said apart.
+            # The log of HMAD is archived already: what OADUC left cannot be, said apart.
             if ($folder -eq $folders[0]) { throw }
             $PSCmdlet.WriteError([System.Management.Automation.ErrorRecord]::new([System.InvalidOperationException]::new("The audit log of OADUC in $($folder.Path) is not archived: $($_.Exception.GetBaseException().Message)", $_.Exception), 'PSGPOAuditRetentionOaduc', 'WriteError', $folder.Path))
         } finally {

@@ -29,7 +29,7 @@ function Add-PSGPOFineGrainedPasswordPolicySubject {
     .OUTPUTS
         PSGPOTools.FineGrainedPasswordPolicy
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-psgpofinegrainedpasswordpolicysubject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-psgpofinegrainedpasswordpolicysubject/
     .LINK
         Remove-PSGPOFineGrainedPasswordPolicySubject
     .LINK

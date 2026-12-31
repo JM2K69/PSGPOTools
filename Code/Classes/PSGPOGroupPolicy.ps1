@@ -95,7 +95,7 @@ class PSGPOWmiFilter {
     [string]$Name
     [string]$Description
     [string]$Path
-    # The WMI filter of HGPM it stands for
+    # The WMI filter of HMAD it stands for
     hidden [GPOToolsWmiFilter]$Source
 
     PSGPOWmiFilter([GPOToolsWmiFilter]$Source, [string]$DomainName) {
@@ -117,7 +117,7 @@ class PSGPOGpo {
     [guid]$Id
     [PSGPOGpoConfiguration]$User
     [PSGPOGpoConfiguration]$Computer
-    # The GPO and the directory of HGPM it stands for
+    # The GPO and the directory of HMAD it stands for
     hidden [GPOToolsGpo]$Source
     hidden [GPOToolsDirectory]$Directory
     hidden [PSGPOGpoDetail]$Detail
@@ -131,7 +131,7 @@ class PSGPOGpo {
         $this.User = [PSGPOGpoConfiguration]::new($this, $true)
     }
 
-    # Its name: the commands of HGPM take the GPO through the pipeline (Get-GPO x | Set-PSGPO ...).
+    # Its name: the commands of HMAD take the GPO through the pipeline (Get-GPO x | Set-PSGPO ...).
     [string] ToString() { return $this.Source.DisplayName }
 
     [bool] Equals([object]$Other) { return $Other -is [PSGPOGpo] -and $Other.Id -eq $this.Id }
@@ -218,7 +218,7 @@ class PSGPOStarterGpo {
     [string]$Author
     [string]$Description
     [string]$Product
-    # The Starter GPO and the directory of HGPM it stands for
+    # The Starter GPO and the directory of HMAD it stands for
     hidden [object]$Source
     hidden [GPOToolsDirectory]$Directory
     hidden [object]$Folder

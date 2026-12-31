@@ -9,7 +9,7 @@ function Get-PSGPOPolicyRuleSet {
         (GptTmpl.inf), their advanced audit policy (audit.csv) and their client-side extensions.
 
         It is read from .PolicyRules files (those of the security baselines of Microsoft, or of
-        Policy Analyzer), or made from GPOs: of the domain, of backups of HGPM (Get-PSGPOBackup)
+        Policy Analyzer), or made from GPOs: of the domain, of backups of HMAD (Get-PSGPOBackup)
         or of GPMC (the GPOs folder of a security baseline), as GPO2PolicyRules.exe does.
         Compare-PSGPOPolicyRuleSet compares sets, Export-PSGPOPolicyRuleSet saves one.
 
@@ -35,10 +35,10 @@ function Get-PSGPOPolicyRuleSet {
         Display names of the GPOs (* and ? make a pattern): of the domain, or of the backups of
         -GpmcBackupPath (all of them by default).
     .PARAMETER Backup
-        Backups of HGPM (Get-PSGPOBackup).
+        Backups of HMAD (Get-PSGPOBackup).
     .PARAMETER GpmcBackupPath
         A folder of backups (alias -BackupPath): of GPMC (Backup-GPO, the GPOs folder of a security
-        baseline, or one backup), or of HGPM (the folder of Backup-PSGPO, the newest backup of each
+        baseline, or one backup), or of HMAD (the folder of Backup-PSGPO, the newest backup of each
         GPO; the folder of a GPO; one backup, or its Files folder).
     .PARAMETER Container
         A domain or an OU: its distinguished name, the name of the domain, or the name of an OU when
@@ -76,7 +76,7 @@ function Get-PSGPOPolicyRuleSet {
     .OUTPUTS
         GPOToolsPolicyRuleSet
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpopolicyruleset/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpopolicyruleset/
     .LINK
         Compare-PSGPOPolicyRuleSet
     .LINK

@@ -13,7 +13,7 @@ Get-ADDefaultDomainPasswordPolicy [-Identity] <Object> [-Server <string>] [-Cred
 
 ## Description
 
-Gets the password and lockout policy of a domain, which applies to the users no fine-grained policy applies to. It is read from the head of the domain, where the domain controllers take it. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the password and lockout policy of a domain, which applies to the users no fine-grained policy applies to. It is read from the head of the domain, where the domain controllers take it. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 A duration is a TimeSpan; zero means never for MaxPasswordAge (the password does not expire) and LockoutDuration (until an administrator unlocks the account).
 
@@ -29,7 +29,7 @@ The domain: its DNS name, its NetBIOS name, its distinguished name, its SID or i
 
 ### -Current
 
-LocalComputer (or 0) or LoggedOnUser (or 1): the domain of the computer or of the user. HGPM knows one: the domain it finds, or the one of -Server.
+LocalComputer (or 0) or LoggedOnUser (or 1): the domain of the computer or of the user. HMAD knows one: the domain it finds, or the one of -Server.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ LocalComputer (or 0) or LoggedOnUser (or 1): the domain of the computer or of th
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

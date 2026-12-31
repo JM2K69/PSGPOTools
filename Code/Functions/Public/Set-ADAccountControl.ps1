@@ -7,7 +7,7 @@ function Set-ADAccountControl {
     .DESCRIPTION
         Changes the options of a user, a computer or a service account: the flags of
         userAccountControl, in one change, and the permission to change its password. The change is
-        written to the audit log of HGPM.
+        written to the audit log of HMAD.
 
     .PARAMETER Identity
         The account: a distinguished name, a GUID, a SID or an account name (sAMAccountName; that of
@@ -59,7 +59,7 @@ function Set-ADAccountControl {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -80,7 +80,7 @@ function Set-ADAccountControl {
         Asks for the Kerberos preauthentication again.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-adaccountcontrol/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-adaccountcontrol/
 
     .LINK
         Set-PSGPOObject

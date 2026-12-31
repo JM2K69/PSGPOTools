@@ -2,14 +2,14 @@
 
 The [Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) of
 Microsoft comes with Policy Analyzer: it compares sets of GPOs setting by setting, and shows the
-settings a set configures twice or with different values. HGPM does the same, on Windows and on
+settings a set configures twice or with different values. HMAD does the same, on Windows and on
 Linux, with the same files: the `.PolicyRules` files of the security baselines of Microsoft, and
-those Policy Analyzer or `GPO2PolicyRules.exe` made, are read as they are, and the files HGPM
+those Policy Analyzer or `GPO2PolicyRules.exe` made, are read as they are, and the files HMAD
 writes open in Policy Analyzer.
 
 ## The window
 
-**Policy Analyzer** is a page of the Group Policy tool, in the [window of HGPM](start-hgpm.md);
+**Policy Analyzer** is a page of the Group Policy tool, in the [window of HMAD](start-hmad.md);
 `Show-PolicyAnalyzerAvalonia` opens the window on it. It needs no domain: the GPOs of the domain are
 read the first time they are asked for (`-Server`, else the domain of the computer). The settings
 are named with the ADMX files loaded, else those of the central store or of
@@ -25,7 +25,7 @@ On the left, the rule sets: the `.PolicyRules` files of the folder
 *Policy Rule sets in* (`Documents\PolicyAnalyzer` by default, as Policy Analyzer: copy there the
 files of the security baselines of Microsoft), and the sets added with **GPOs of the domain...**
 (the GPOs chosen, as they are now) or **Backups...** (the `GPOs` folder of a baseline, or the
-backups of HGPM: the central ones of Tier 0 at first). Check the sets to compare, then
+backups of HMAD: the central ones of Tier 0 at first). Check the sets to compare, then
 **View / Compare**.
 
 ![GPOs of the domain as a rule set](../assets/screenshots/54-policy-analyzer-gpos.png)
@@ -55,8 +55,8 @@ not part of it, as in Policy Analyzer.
 |---|---|
 | `.PolicyRules` files, or all those of a folder (`Documents\PolicyAnalyzer` for Policy Analyzer) | `Get-PSGPOPolicyRuleSet -Path` |
 | GPOs of the domain, as they are now | `Get-PSGPOPolicyRuleSet -Name` |
-| Backups of HGPM | `Get-PSGPOBackup ... \| Get-PSGPOPolicyRuleSet` |
-| Backups of GPMC (the `GPOs` folder of a security baseline) or of HGPM (their folder, a GPO, one backup) | `Get-PSGPOPolicyRuleSet -BackupPath` |
+| Backups of HMAD | `Get-PSGPOBackup ... \| Get-PSGPOPolicyRuleSet` |
+| Backups of GPMC (the `GPOs` folder of a security baseline) or of HMAD (their folder, a GPO, one backup) | `Get-PSGPOPolicyRuleSet -BackupPath` |
 | The GPOs that apply to a domain or an OU, by precedence | `Get-PSGPOPolicyRuleSet -Container` |
 | The effective state of this computer for the settings of other sets (Windows only) | `Get-PSGPOPolicyRuleSet -EffectiveState` |
 
@@ -75,7 +75,7 @@ Get-PSGPOPolicyRuleSet -GpmcBackupPath '.\Windows 11 v25H2 Security Baseline\GPO
 
 ## The GPOs of an OU, by precedence
 
-Policy Analyzer does not say which GPO of a set wins. HGPM does for the GPOs that apply to a domain
+Policy Analyzer does not say which GPO of a set wins. HMAD does for the GPOs that apply to a domain
 or an OU: `Get-PSGPOPolicyRuleSet -Container`, or *The GPOs that apply to a domain or an OU, by
 precedence* in **GPOs of the domain...** of the window, orders them as the *Group Policy
 Inheritance* tab of GPMC:
@@ -145,13 +145,13 @@ setting.
 ## The effective state of this computer (Windows only)
 
 !!! note "Windows only"
-    The effective state is the one of the Windows computer HGPM runs on: the button
+    The effective state is the one of the Windows computer HMAD runs on: the button
     **Compare to effective state** is shown on Windows only, and `Get-PSGPOPolicyRuleSet
     -EffectiveState` stops on Linux.
 
 As **Compare to Effective State** of Policy Analyzer, **Compare to effective state** compares the
 sets checked to what this computer, and the user of the session, have now. For each setting of the
-sets, HGPM reads:
+sets, HMAD reads:
 
 | Settings | Read from | Administrator |
 |---|---|---|
@@ -211,7 +211,7 @@ Get-PSGPOPolicyRuleSet -Path .\MSFT-Win11-v25H2.PolicyRules |
 
 ## Excel workbook
 
-`Export-PSGPOPolicyRuleComparison` saves a comparison as an Excel workbook, written by HGPM
+`Export-PSGPOPolicyRuleComparison` saves a comparison as an Excel workbook, written by HMAD
 (neither Excel nor any module is needed, on any platform): a sheet *Comparison* with the colours
 above, the header frozen and filters on every column, and a sheet *GPOs* with the GPOs of each set.
 With `-All`, as "Export all data to Excel", it also has the value of each GPO, the explanation and

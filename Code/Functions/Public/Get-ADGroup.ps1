@@ -4,7 +4,7 @@ function Get-ADGroup {
         Gets groups of the domain, as the command of the same name of the ActiveDirectory module.
 
     .DESCRIPTION
-        Finds the groups -Filter or -LDAPFilter describe, or the one -Identity names. HGPM reads the
+        Finds the groups -Filter or -LDAPFilter describe, or the one -Identity names. HMAD reads the
         directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers
         as a Windows one. The objects returned have the properties and the type names of Microsoft's
         (default properties, those of -Properties, * for all of them), but they are not instances of
@@ -47,7 +47,7 @@ function Get-ADGroup {
         default: all that is below it).
 
     .PARAMETER ShowMemberTimeToLive
-        Shows the time left to the temporary members, which HGPM does not read: an error.
+        Shows the time left to the temporary members, which HMAD does not read: an error.
 
     .PARAMETER Partition
         Distinguished name of the naming context where -Identity is looked for when it is not a
@@ -55,7 +55,7 @@ function Get-ADGroup {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -76,7 +76,7 @@ function Get-ADGroup {
         The group Domain Admins and the distinguished names of its members.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adgroup/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adgroup/
 
     .LINK
         Get-PSGPOObject
@@ -136,7 +136,7 @@ function Get-ADGroup {
 
     process {
         if ($ShowMemberTimeToLive) {
-            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-ShowMemberTimeToLive is not supported: HGPM does not read the temporary members of a group.')
+            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-ShowMemberTimeToLive is not supported: HMAD does not read the temporary members of a group.')
             return
         }
         Invoke-PSGPOActiveDirectoryGet -Cmdlet $PSCmdlet -BoundParameters $PSBoundParameters -Type Group -Identity $Identity

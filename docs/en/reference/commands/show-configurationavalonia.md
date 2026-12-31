@@ -1,6 +1,6 @@
 # Show-ConfigurationAvalonia
 
-Opens the window of the configuration of HGPM for the domain: its settings, changed and saved in SYSVOL, on Windows and Linux.
+Opens the window of the configuration of HMAD for the domain: its settings, changed and saved in SYSVOL, on Windows and Linux.
 
 _The help of the command, as `Get-Help Show-ConfigurationAvalonia -Full` gives it._
 
@@ -13,7 +13,7 @@ Show-ConfigurationAvalonia -Directory <GPOToolsDirectory> [-Language <string>] [
 
 ## Description
 
-The configuration of the domain (Configuration.psd1 in SYSVOL\<domain>\HGPM, read by every console of the domain) in a window, as Get-PSGPOConfiguration gives it:
+The configuration of the domain (Configuration.psd1 in SYSVOL\<domain>\HMAD, read by every console of the domain) in a window, as Get-PSGPOConfiguration gives it:
 
 - The list: each setting (NewGpo, Backup, Workflow, Audit, Log, Password, View, Console)
 with its value, its default and where the value comes from: Set for the domain, or
@@ -30,11 +30,11 @@ It is the window the Settings button of Show-GPOManagerAvalonia opens.
 
 Only the administrators of the domain write its configuration; the other accounts see it. The roles of the delegation and the DHCP servers are not listed (Show-DelegationAvalonia and Show-DhcpManagerAvalonia define them) and are kept as they are, as the settings of the add-ons. The consoles open take the configuration saved when they read the domain again (Refresh).
 
-The domain is read before the window opens (-Server, else the domain of the computer, from its PDC emulator); -Directory gives one already read. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes stay in memory.
+The domain is read before the window opens (-Server, else the domain of the computer, from its PDC emulator); -Directory gives one already read. When the computer is in no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration: its changes stay in memory.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Parameters
 
@@ -97,5 +97,5 @@ Show-ConfigurationAvalonia -Server dc.hardenbox.labo
 ## Related
 
 - [Get-PSGPOConfiguration](get-psgpoconfiguration.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [All the commands](../commands.md)

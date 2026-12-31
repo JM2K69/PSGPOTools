@@ -27,7 +27,7 @@ function Get-PSGPOWmiQueryTemplate {
     .OUTPUTS
         PSGPOTools.WmiQueryTemplate
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpowmiquerytemplate/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpowmiquerytemplate/
     .LINK
         Show-WmiFilterCreatorAvalonia
     .LINK

@@ -67,11 +67,11 @@ sont gardées. L'extension des scripts est `{42B5FAAE-6536-11D2-AE5A-0000F87571E
 
 ## Le rapport d'une GPO
 
-`Get-PSGPOReport -ReportType Xml` écrit un document XML de HGPM, en anglais (pas le schéma des
-rapports de GPMC), dans l'espace de noms `https://jm2k69.github.io/PSGPOTools/schemas/gpo-report/1` :
+`Get-PSGPOReport -ReportType Xml` écrit un document XML de HMAD, en anglais (pas le schéma des
+rapports de GPMC), dans l'espace de noms `https://jm2k69.github.io/HMAD/schemas/gpo-report/1` :
 
 ```xml
-<GpoReports generated="..." generatedBy="HGPM 0.1.16-alpha">
+<GpoReports generated="..." generatedBy="HMAD 0.1.16-alpha">
   <Gpo id="{...}" name="T1 - Servers - Proxy" domain="contoso.com">
     <Details owner="..." status="Enabled" approval="Pending" computerVersion="3" userVersion="0"/>
     <Links><Link name="Servers" container="OU=Servers,..." enabled="true" enforced="false" order="1"/></Links>

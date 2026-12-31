@@ -1,14 +1,14 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# When Start-HGPM recommends Repair-PSGPODnsPartition, and what it recommends. The banner is in
+# When Start-HMAD recommends Repair-PSGPODnsPartition, and what it recommends. The banner is in
 # PSGPOTools.GuiMain.tests.ps1, the command in PSGPOTools.Dns.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'Recommendation of the repair of the DNS partitions' {
         BeforeEach {
             $script:Settings = @{}

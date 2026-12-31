@@ -13,9 +13,9 @@ Set-ADReplicationConnection -Instance <Object> [-Clear <string[]>] [-PassThru] [
 
 ## Description
 
-Changes the source or the schedule of a connection. One the KCC made becomes one made by hand: the KCC would put it back as it wants it. Microsoft's module has no command that makes or deletes a connection: New-PSGPOReplicationConnection and Remove-PSGPOReplicationConnection of HGPM do. What has a parameter is changed by it; the other attributes by their LDAP names with -Add, -Remove, -Replace and -Clear. An empty value ('' or $null) empties an attribute.
+Changes the source or the schedule of a connection. One the KCC made becomes one made by hand: the KCC would put it back as it wants it. Microsoft's module has no command that makes or deletes a connection: New-PSGPOReplicationConnection and Remove-PSGPOReplicationConnection of HMAD do. What has a parameter is changed by it; the other attributes by their LDAP names with -Add, -Remove, -Replace and -Clear. An empty value ('' or $null) empties an attribute.
 
--Instance takes an object the Get command returned whose properties were changed, and writes only those. The changes are written in order, and undone when one is refused. The change is written to the audit log of HGPM.
+-Instance takes an object the Get command returned whose properties were changed, and writes only those. The changes are written in order, and undone when one is refused. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -93,7 +93,7 @@ When it replicates: what the property ReplicationSchedule of another object give
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

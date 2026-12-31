@@ -1,18 +1,18 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
 # The Starter GPOs of a domain (PSGPOStarterGpo.ps1), as GPMC keeps them in SYSVOL\<domain>\
-# StarterGPOs: the files GPMC wrote on the Windows lab (System and Custom), those HGPM writes, the
+# StarterGPOs: the files GPMC wrote on the Windows lab (System and Custom), those HMAD writes, the
 # commands on the sample directory in memory, and a GPO started from a Starter GPO. The folder of a
 # real domain is tested in PSGPOTools.Ldap.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         $Utf8Bom = [System.Text.UTF8Encoding]::new($true)
         function Get-Utf8Byte { param([string]$Text, [switch]$Bom) if ($Bom) { [byte[]]($Utf8Bom.GetPreamble() + $Utf8Bom.GetBytes($Text)) } else { [byte[]][System.Text.Encoding]::UTF8.GetBytes($Text) } }
         # As GPMC wrote them on powershell.labo (Windows Server, 2026-11-01).
@@ -46,8 +46,8 @@ InModuleScope -ModuleName HGPM {
   <template minRequiredRevision="1.0" uniqueID="{66749208-6A4D-42E6-A40A-90DB3841E25E}" templateType="Custom" computerVersion="0" userVersion="0" displayName="$(resource.displayName)" description="$(resource.description)"></template>
   <resources minRequiredRevision="1.0">
     <stringTable>
-      <string id="displayName">HGPM probe starter</string>
-      <string id="description">Probe of HGPM
+      <string id="displayName">HMAD probe starter</string>
+      <string id="description">Probe of HMAD
 second line</string>
     </stringTable>
   </resources>
@@ -78,8 +78,8 @@ second line</string>
         It 'Reads a Custom Starter GPO of GPMC, its texts in the file' {
             $Read = ConvertFrom-PSGPOStarterTemplate -Template (Get-Utf8Byte $CustomTemplate -Bom)
             $Read.Type | Should -Be 'Custom'
-            $Read.DisplayName | Should -Be 'HGPM probe starter'
-            $Read.Description -split '\r?\n' | Should -Be @('Probe of HGPM', 'second line')
+            $Read.DisplayName | Should -Be 'HMAD probe starter'
+            $Read.Description -split '\r?\n' | Should -Be @('Probe of HMAD', 'second line')
             $Read.ComputerVersion | Should -Be 0
             $Read.UserVersion | Should -Be 0
         }

@@ -40,7 +40,7 @@ function Set-PSGPOReplicationSite {
     .OUTPUTS
         GPOToolsReplicationSite
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgporeplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgporeplicationsite/
     .LINK
         Get-PSGPOReplicationSite
     .LINK

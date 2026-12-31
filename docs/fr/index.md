@@ -1,14 +1,15 @@
-# HGPM
+# HMAD
 
-**HGPM** gère les stratégies de groupe et les objets d'un domaine, dans l'esprit de GPMC et
+**HMAD** (Harden Box for Samba AD - Management Tools) gère les stratégies de groupe et les objets d'un domaine, dans l'esprit de GPMC et
 d'Utilisateurs et ordinateurs Active Directory, écrit en PowerShell 7 avec une interface
 [Avalonia](https://avaloniaui.net/) : les GPO, les utilisateurs et ordinateurs, la délégation, les
 stratégies de mot de passe, le DNS, le DHCP et les sites. Il fonctionne sous **Windows et Linux**,
-aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
+aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**. Il s'appelait HGPM
+jusqu'à la 0.5.2 : `Start-HGPM` l'ouvre toujours, et un domaine en service n'a rien à changer.
 
 !!! info "Un produit de la communauté Hardenad"
-    HGPM est un produit de la communauté [Hardenad](https://hardenad.net/). **À propos**, dans la
-    [fenêtre HGPM](features/start-hgpm.md#a-propos), donne la version du module installée
+    HMAD est un produit de la communauté [Hardenad](https://hardenad.net/). **À propos**, dans la
+    [fenêtre HMAD](features/start-hmad.md#a-propos), donne la version du module installée
     et mène à [hardenad.net](https://hardenad.net/).
 
 === "Samba AD (Linux)"
@@ -25,9 +26,9 @@ aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 
 - **Une seule fenêtre**
 
-    `Start-HGPM` : tous les outils du module dans une fenêtre, dans la même langue, le même thème et
+    `Start-HMAD` : tous les outils du module dans une fenêtre, dans la même langue, le même thème et
     sur le même domaine.
-    [La fenêtre HGPM](features/start-hgpm.md)
+    [La fenêtre HMAD](features/start-hmad.md)
 
 - **Les commandes de Microsoft**
 
@@ -130,7 +131,7 @@ aussi bien avec les domaines **Samba AD** qu'avec ceux d'**Active Directory**.
 ## Par où commencer
 
 1. [Installer le module](getting-started/installation.md) et ce qu'il demande sur votre plateforme.
-2. [Ouvrir HGPM](getting-started/first-steps.md) sur votre domaine.
+2. [Ouvrir HMAD](getting-started/first-steps.md) sur votre domaine.
 3. Suivre un [workflow](workflows/index.md) : créer et lier une GPO, la sauvegarder et la
    restaurer, faire approuver les GPO des techniciens Tier 1.
 

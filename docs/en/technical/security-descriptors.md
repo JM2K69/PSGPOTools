@@ -39,7 +39,7 @@ the rights of the directory turned into file rights (`ldapmask2filemask`). Which
 domain controller, as its own checks (`samba-tool gpo aclcheck`, `ntacl sysvolcheck`) derive them
 (Samba bug 14927): Windows and Samba 4.23 and later, the allow and deny ACEs, not the object ones
 (*Apply Group Policy* means nothing on a file); Samba 4.17 to 4.22, the allow ACEs, the object ones
-included; Samba 4.16 and before, the allow ACEs. HGPM reads the version of Samba in the
+included; Samba 4.16 and before, the allow ACEs. HMAD reads the version of Samba in the
 `vendorVersion` of the rootDSE (`ServerVersion` of the directory):
 
 | Directory | Files |

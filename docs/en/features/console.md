@@ -107,11 +107,11 @@ registry path or the `Get-ItemProperty` command that reads it.
 
 At the bottom: this computer (name, system, addresses), its domain, the domain controller the
 directory was read from, its directory service (`Samba AD` or `Active Directory`) and whether it is
-the PDC emulator, the account connected, and the version of HGPM with a dot:
+the PDC emulator, the account connected, and the version of HMAD with a dot:
 
 - **green**: the latest version of the PowerShell Gallery;
-- **orange**: a newer version is on the Gallery (`HGPM 0.4.0: 0.4.1 available`); its
-  tooltip gives the command that installs it (`Update-PSResource -Name HGPM`, or
+- **orange**: a newer version is on the Gallery (`HMAD 0.4.0: 0.4.1 available`); its
+  tooltip gives the command that installs it (`Update-PSResource -Name HMAD`, or
   `Install-PSResource` for a module not installed from the Gallery, a checkout of the repository
   for instance), then open a new PowerShell session;
 - **grey**: the Gallery was not read (no network, or the check is off), the updates are unknown.
@@ -124,9 +124,9 @@ day, or at once after deleting `UpdateCheck.json` from the local data folder of 
 (`~/.local/share/PSGPOTools` on Linux, `%LOCALAPPDATA%\PSGPOTools` on Windows). The console of the
 password settings has the same status bar.
 
-The version shows the [add-ons](../technical/add-ons.md#versions) loaded beside that of HGPM
-(`HGPM 0.4.0 + Contoso 1.0.0`), and the command of the tooltip updates those installed from the
-Gallery with HGPM. With an add-on whose package brings HGPM, the Gallery is not read: HGPM is
+The version shows the [add-ons](../technical/add-ons.md#versions) loaded beside that of HMAD
+(`HMAD 0.4.0 + Contoso 1.0.0`), and the command of the tooltip updates those installed from the
+Gallery with HMAD. With an add-on whose package brings HMAD, the Gallery is not read: HMAD is
 updated with that package.
 
 ## Themes and settings
@@ -156,6 +156,6 @@ Without a domain, the window shows `Samples/Directory.sample.json` under a banne
 domain with OUs, links and GPOs, to discover the console. Its changes stay in memory.
 
 ```powershell
-$Sample = Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'Directory.sample.json'
+$Sample = Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'Directory.sample.json'
 Show-GPOManagerAvalonia -Directory (Import-PSGPODirectory -Path $Sample)
 ```

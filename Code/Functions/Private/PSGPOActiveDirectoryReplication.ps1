@@ -1,6 +1,6 @@
 <#
     The state of the replication for Get-ADReplicationPartnerMetadata and
-    Get-ADReplicationUpToDatenessVectorTable of HGPM. Microsoft's module asks it to the web services
+    Get-ADReplicationUpToDatenessVectorTable of HMAD. Microsoft's module asks it to the web services
     of a domain controller; it is also in the head of each naming context, in attributes that are not
     replicated: repsFrom and repsTo (REPS_FROM and REPS_TO of [MS-ADTS] and [MS-DRSR], one value per
     partner) and replUpToDateVector (UPTODATE_VECTOR). Windows and Samba write them the same way.

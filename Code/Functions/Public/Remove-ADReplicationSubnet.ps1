@@ -6,7 +6,7 @@ function Remove-ADReplicationSubnet {
     .DESCRIPTION
         Deletes a subnet: the computers in it no longer have a site by it. It asks for a
         confirmation; a script passes -Confirm:$false. The change is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Identity
         The subnet: its name (10.1.0.0/16), a distinguished name or a GUID, or an object another
@@ -14,7 +14,7 @@ function Remove-ADReplicationSubnet {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -35,7 +35,7 @@ function Remove-ADReplicationSubnet {
         Deletes the subnets of a site without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adreplicationsubnet/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adreplicationsubnet/
 
     .LINK
         Remove-PSGPOReplicationSubnet

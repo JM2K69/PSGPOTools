@@ -46,7 +46,7 @@ function Import-PSGPO {
     .OUTPUTS
         PSGPOTools.ImportResult
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/import-psgpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/import-psgpo/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType('PSGPOTools.ImportResult')]

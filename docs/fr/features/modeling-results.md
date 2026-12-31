@@ -3,7 +3,7 @@
 GPMC a trois façons de savoir ce qui s'applique où : la **modélisation de stratégie de groupe**,
 qui le calcule à partir de l'annuaire ; les **résultats de stratégie de groupe**, qui lisent ce
 qu'un ordinateur a consigné ; la **mise à jour de stratégie de groupe**, qui fait appliquer leurs
-GPO aux ordinateurs tout de suite. HGPM les a en commandes, sous Windows et Linux.
+GPO aux ordinateurs tout de suite. HMAD les a en commandes, sous Windows et Linux.
 
 ## Modélisation de stratégie de groupe { #modelisation-de-strategie-de-groupe }
 

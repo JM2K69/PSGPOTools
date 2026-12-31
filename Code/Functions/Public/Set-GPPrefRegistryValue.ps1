@@ -41,7 +41,7 @@ Function Set-GPPrefRegistryValue {
 
         Copies the items of a key to another GPO; its subkeys, which are not items, give an error each.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-gpprefregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-gpprefregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

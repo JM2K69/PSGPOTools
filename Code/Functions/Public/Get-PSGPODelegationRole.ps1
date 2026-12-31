@@ -9,8 +9,8 @@ function Get-PSGPODelegationRole {
         own permissions. Grant-PSGPODelegation -Role gives one to users or groups on containers;
         Get-PSGPORoleAssignment says who holds which role where.
 
-        Then the roles OADUC, now part of HGPM, left in the domain (Source: OADUC), those whose name
-        no role of HGPM has: they are read in its configuration, and copied in the one of HGPM with
+        Then the roles OADUC, now part of HMAD, left in the domain (Source: OADUC), those whose name
+        no role of HMAD has: they are read in its configuration, and copied in the one of HMAD with
         the first change of a role or of a DHCP server.
     .PARAMETER Name
         Only these roles, by their name (wildcards).
@@ -28,7 +28,7 @@ function Get-PSGPODelegationRole {
     .OUTPUTS
         GPOToolsDelegationRole
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodelegationrole/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodelegationrole/
     .LINK
         New-PSGPODelegationRole
     #>

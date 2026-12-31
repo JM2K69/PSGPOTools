@@ -4,12 +4,12 @@
 # 2.2.1.1.1) and the EFSBlob of the recovery agents of EFS ([MS-GPEF] 2.2.1.2), with certificates
 # made for the tests.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         # A self-signed certificate, encoded (DER).
         function New-TestCertificate {
@@ -24,9 +24,9 @@ InModuleScope -ModuleName HGPM {
                 $rsa.Dispose()
             }
         }
-        $Root = New-TestCertificate 'HGPM Test Root CA'
-        $Agent = New-TestCertificate 'HGPM EFS Recovery Agent'
-        $Agent2 = New-TestCertificate 'HGPM EFS Recovery Agent 2'
+        $Root = New-TestCertificate 'HMAD Test Root CA'
+        $Agent = New-TestCertificate 'HMAD EFS Recovery Agent'
+        $Agent2 = New-TestCertificate 'HMAD EFS Recovery Agent 2'
         $Thumbprint = [System.Convert]::ToHexString([System.Security.Cryptography.SHA1]::HashData($Root))
     }
 
@@ -64,7 +64,7 @@ InModuleScope -ModuleName HGPM {
         It 'Adds a certificate under its thumbprint, once, and removes it' {
             $Pol = [GPOToolsRegistryPol]::new()
             $Info = Add-PSGPOPolicyCertificate -Pol $Pol -Store 'Root' -Certificate $Root
-            $Info.Subject | Should -Be 'HGPM Test Root CA'
+            $Info.Subject | Should -Be 'HMAD Test Root CA'
             $null = Add-PSGPOPolicyCertificate -Pol $Pol -Store 'Root' -Certificate $Root
             $Pol.Entries.Count | Should -Be 1
             $Pol.Entries[0].Key | Should -Be "Software\Policies\Microsoft\SystemCertificates\Root\Certificates\$Thumbprint"
@@ -74,7 +74,7 @@ InModuleScope -ModuleName HGPM {
             $Read = @(Get-PSGPOPolicyCertificate -Pol ([GPOToolsRegistryPol]::Parse($Pol.ToBytes())) -Store 'Root')
             $Read.Count | Should -Be 1
             $Read[0].Thumbprint | Should -Be $Thumbprint
-            $Read[0].Issuer | Should -Be 'HGPM Test Root CA'
+            $Read[0].Issuer | Should -Be 'HMAD Test Root CA'
             Remove-PSGPOPolicyCertificate -Pol $Pol -Store 'Root' -Thumbprint $Thumbprint.ToLowerInvariant()
             $Pol.Entries.Count | Should -Be 0
             { Add-PSGPOPolicyCertificate -Pol $Pol -Store 'Root' -Certificate ([byte[]](0x30, 1, 2)) } | Should -Throw
@@ -109,13 +109,13 @@ InModuleScope -ModuleName HGPM {
             $null = Add-PSGPOPolicyCertificate -Pol $Pol -Store 'EFS' -Certificate $Agent
             $Rows = @(Get-PSGPOConfiguredSetting -Pol $Pol -Scope Machine)
             @($Rows | Where-Object IsExtra) | Should -BeNullOrEmpty -Because 'the Blob and the EFSBlob are explained'
-            ($Rows | Where-Object Name -EQ 'HGPM Test Root CA').Path | Should -Be 'Policies > Windows Settings > Security Settings > Public Key Policies > Trusted Root Certification Authorities'
-            ($Rows | Where-Object Name -EQ 'HGPM Test Root CA').State | Should -Be 'Issued by: HGPM Test Root CA'
-            ($Rows | Where-Object Name -EQ 'HGPM EFS Recovery Agent').Path | Should -BeLike '*> Encrypting File System'
+            ($Rows | Where-Object Name -EQ 'HMAD Test Root CA').Path | Should -Be 'Policies > Windows Settings > Security Settings > Public Key Policies > Trusted Root Certification Authorities'
+            ($Rows | Where-Object Name -EQ 'HMAD Test Root CA').State | Should -Be 'Issued by: HMAD Test Root CA'
+            ($Rows | Where-Object Name -EQ 'HMAD EFS Recovery Agent').Path | Should -BeLike '*> Encrypting File System'
         }
 
         It 'Saves the Registry.pol with the tool of the certificates, and the extension of EFS with recovery agents' {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
             $Pol = [GPOToolsRegistryPol]::Parse($Directory.ReadPolicyFile($Gpo, 'Machine'))
             $null = Add-PSGPOPolicyCertificate -Pol $Pol -Store 'EFS' -Certificate $Agent

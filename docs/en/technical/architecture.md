@@ -12,9 +12,9 @@ Code/
 CI/
   03_Build.ps1        builds the module from Code/
   tests/              the Pester tests (and their fixtures)
-HGPM/
-  HGPM.psd1           the manifest (FunctionsToExport written by the build)
-  HGPM.psm1           built: the classes, then the private and public functions (never edited)
+HMAD/
+  HMAD.psd1           the manifest (FunctionsToExport written by the build)
+  HMAD.psm1           built: the classes, then the private and public functions (never edited)
   Resources/          Configuration.psd1, Preferences.json, AvaloniaPackages.json, Icons/
   Avalonia/           Get-AvaloniaBinaries.ps1, and bin/ (the runtime, not committed)
   Samples/            Directory.sample.json (the GPOs), UsersAndComputers.sample.json (the objects, the
@@ -22,10 +22,10 @@ HGPM/
 docs/                 this documentation (en, fr, assets)
 ```
 
-`CI/03_Build.ps1` concatenates the classes and the functions into `HGPM.psm1` and writes the
+`CI/03_Build.ps1` concatenates the classes and the functions into `HMAD.psm1` and writes the
 public functions in the manifest. The build is reproducible: no date, the files in the order of
 their names, LF line endings, so that the same sources give the same bytes on any computer
-([offline installation](../getting-started/offline.md#build-it-again)). The module name is always `HGPM`, whatever the folder of
+([offline installation](../getting-started/offline.md#build-it-again)). The module name is always `HMAD`, whatever the folder of
 the repository is called.
 
 ## Layers

@@ -10,7 +10,7 @@ Function New-GPO {
         created. From a Starter GPO, the GPO takes its Administrative Templates; its comment is the
         one of -Comment.
 
-        What differs: with the approval workflow of HGPM, the GPO of an account that is not an
+        What differs: with the approval workflow of HMAD, the GPO of an account that is not an
         approver waits for its approval, and applies to nobody until then.
     .PARAMETER Name
         Name of the GPO.
@@ -33,7 +33,7 @@ Function New-GPO {
     .EXAMPLE
         New-GPO -Name 'Servers - Base' -StarterGpoName 'Base'
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-gpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-gpo/
     .LINK
         New-PSGPO
     #>

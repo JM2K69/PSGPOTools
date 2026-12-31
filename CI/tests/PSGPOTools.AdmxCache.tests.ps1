@@ -3,12 +3,12 @@
 # The cache of the ADMX files (Initialize-PSGPOAdmx, PSGPOAdmxCache.ps1): a folder parsed once is
 # read again from the cache, with the same objects to the last property, while its files do not change.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $CacheBefore = $env:PSGPOTOOLS_CACHE_PATH
         $PolicyDefinitions = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'sources' 'PolicyDefinitions')).Path
@@ -21,7 +21,7 @@ InModuleScope -ModuleName HGPM {
 <?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions revision="1.0" schemaVersion="1.0">
   <policyNamespaces>
-    <target prefix="cache" namespace="HGPM.Tests.Cache" />
+    <target prefix="cache" namespace="HMAD.Tests.Cache" />
   </policyNamespaces>
   <resources minRequiredRevision="1.0" />
   <supportedOn>
@@ -36,14 +36,14 @@ InModuleScope -ModuleName HGPM {
     </category>
   </categories>
   <policies>
-    <policy name="Everything" class="Both" displayName="$(string.Everything)" explainText="$(string.Everything_Help)" presentation="$(presentation.Everything)" key="Software\Policies\HGPM\Cache" valueName="On">
+    <policy name="Everything" class="Both" displayName="$(string.Everything)" explainText="$(string.Everything_Help)" presentation="$(presentation.Everything)" key="Software\Policies\HMAD\Cache" valueName="On">
       <parentCategory ref="Child" />
       <supportedOn ref="SUPPORTED_Test" />
       <enabledValue><decimal value="1" /></enabledValue>
       <disabledValue><delete /></disabledValue>
-      <enabledList defaultKey="Software\Policies\HGPM\Cache\List">
+      <enabledList defaultKey="Software\Policies\HMAD\Cache\List">
         <item valueName="A"><value><string>alpha</string></value></item>
-        <item key="Software\Policies\HGPM\Other" valueName="B"><value><longDecimal value="18446744073709551615" /></value></item>
+        <item key="Software\Policies\HMAD\Other" valueName="B"><value><longDecimal value="18446744073709551615" /></value></item>
       </enabledList>
       <elements>
         <boolean id="Flag" valueName="Flag">
@@ -60,13 +60,13 @@ InModuleScope -ModuleName HGPM {
             <valueList><item valueName="ModeExtra"><value><decimal value="3" /></value></item></valueList>
           </item>
         </enum>
-        <list id="Sites" key="Software\Policies\HGPM\Cache\Sites" valuePrefix="" additive="true" />
+        <list id="Sites" key="Software\Policies\HMAD\Cache\Sites" valuePrefix="" additive="true" />
       </elements>
     </policy>
-    <policy name="Orphan" class="Machine" displayName="$(string.Orphan)" explainText="$(string.Orphan_Help)" key="Software\Policies\HGPM\Cache" valueName="Orphan">
+    <policy name="Orphan" class="Machine" displayName="$(string.Orphan)" explainText="$(string.Orphan_Help)" key="Software\Policies\HMAD\Cache" valueName="Orphan">
       <parentCategory ref="Missing" />
     </policy>
-    <policy name="NoText" class="User" displayName="$(string.NoText)" key="Software\Policies\HGPM\Cache">
+    <policy name="NoText" class="User" displayName="$(string.NoText)" key="Software\Policies\HMAD\Cache">
       <parentCategory ref="Root" />
     </policy>
   </policies>
@@ -112,12 +112,12 @@ Line two</string>
 <?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions revision="1.0" schemaVersion="1.0">
   <policyNamespaces>
-    <target prefix="dependent" namespace="HGPM.Tests.Dependent" />
-    <using prefix="cache" namespace="HGPM.Tests.Cache" />
+    <target prefix="dependent" namespace="HMAD.Tests.Dependent" />
+    <using prefix="cache" namespace="HMAD.Tests.Cache" />
   </policyNamespaces>
   <resources minRequiredRevision="1.0" />
   <policies>
-    <policy name="Dependent" class="Machine" displayName="$(string.Dependent)" key="Software\Policies\HGPM\Dependent" valueName="On">
+    <policy name="Dependent" class="Machine" displayName="$(string.Dependent)" key="Software\Policies\HMAD\Dependent" valueName="On">
       <parentCategory ref="cache:Child" />
     </policy>
   </policies>

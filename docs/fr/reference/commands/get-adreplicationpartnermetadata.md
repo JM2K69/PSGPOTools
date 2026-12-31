@@ -15,13 +15,13 @@ Get-ADReplicationPartnerMetadata [[-Target] <Object[]>] [-Scope] <string> [[-Par
 
 Gets, for each naming context and each partner of a domain controller, the last attempt, the last success, the last result (0: success, else an error number of Windows) and the number of failures in a row. Each domain controller has its own state, and is asked over LDAP; one that does not answer is an error of its own, and the others are returned. It takes the rights of an administrator.
 
-Microsoft's module asks the web services of the domain controller. HGPM reads the same data where the domain controller keeps it, in the attributes repsFrom and repsTo of the head of the naming context, as Windows and Samba write them. Partner is empty for one whose NTDS Settings is no longer in the directory; IntersiteTransport is not given (IntersiteTransportType and IntersiteTransportGuid are). Samba does not mark a writable replica in these attributes: Writable is false there.
+Microsoft's module asks the web services of the domain controller. HMAD reads the same data where the domain controller keeps it, in the attributes repsFrom and repsTo of the head of the naming context, as Windows and Samba write them. Partner is empty for one whose NTDS Settings is no longer in the directory; IntersiteTransport is not given (IntersiteTransportType and IntersiteTransportGuid are). Samba does not mark a writable replica in these attributes: Writable is false there.
 
 ## Paramètres
 
 ### -Filter
 
-Which results to return, by their properties, in the filter language of the ActiveDirectory module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HGPM, not by the domain controller.
+Which results to return, by their properties, in the filter language of the ActiveDirectory module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HMAD, not by the domain controller.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ Domain controllers to ask: names, DNS names, distinguished names or objects; wit
 
 ### -EnumerationServer
 
-Domain controller that finds the ones of -Target and -Scope. By default, the one HGPM finds for this computer.
+Domain controller that finds the ones of -Target and -Scope. By default, the one HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

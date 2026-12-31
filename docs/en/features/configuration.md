@@ -1,6 +1,6 @@
 # Configuration of the domain
 
-The configuration of HGPM is **the one of the domain**, the same for every console of the
+The configuration of HMAD is **the one of the domain**, the same for every console of the
 domain:
 
 ```text
@@ -51,7 +51,7 @@ tip says why), without a domain, and for a directory that cannot be written.
 
 ## The Configuration tool { #configuration-window }
 
-**Configuration** in the [window of HGPM](start-hgpm.md), or `Show-ConfigurationAvalonia`, shows the
+**Configuration** in the [window of HMAD](start-hmad.md), or `Show-ConfigurationAvalonia`, shows the
 same settings without the console of the GPOs:
 
 ```powershell

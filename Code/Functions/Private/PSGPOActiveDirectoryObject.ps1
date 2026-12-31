@@ -1,5 +1,5 @@
 <#
-    The objects the commands of the ActiveDirectory module of HGPM return and take: the properties
+    The objects the commands of the ActiveDirectory module of HMAD return and take: the properties
     of each class as Microsoft names and types them, the searches that read them, the object an
     -Identity names.
 
@@ -393,7 +393,7 @@ function Get-PSGPOActiveDirectorySchema {
     foreach ($each in $Name) { if ($Directory.AttributeSchema.ContainsKey($each)) { $Directory.AttributeSchema[$each] } }
 }
 
-# A SID as the property of an object: the type of Windows where it is, else the one of HGPM.
+# A SID as the property of an object: the type of Windows where it is, else the one of HMAD.
 function ConvertTo-PSGPOSecurityIdentifier {
     [CmdletBinding()]
     param([Parameter(Mandatory)] [string]$Sid)
@@ -806,7 +806,7 @@ function Get-PSGPOActiveDirectoryValue {
         'FileTime' { return (ConvertFrom-PSGPOAdFileTime -Value $Entry.GetFirst($attribute)) }
         'Time' { $time = ConvertFrom-PSGPOGeneralizedTime -Value $Entry.GetFirst($attribute); if ($time) { return $time.ToLocalTime() }; return $null }
         'Number' { $text = $Entry.GetFirst($attribute); if ($null -ne $text) { return [int]$text }; return $null }
-        # A duration, "never" being zero, as the commands of HGPM and Microsoft's module give it
+        # A duration, "never" being zero, as the commands of HMAD and Microsoft's module give it
         'Interval' { $text = $Entry.GetFirst($attribute); if ($null -ne $text) { return (ConvertFrom-PSGPODirectoryInterval -Value $text) }; return $null }
         'Enum' {
             $text = $Entry.GetFirst($attribute)
@@ -956,7 +956,7 @@ function New-PSGPOActiveDirectoryEntity {
     foreach ($name in $Property.Keys) { $object.PSObject.Properties.Add([psnoteproperty]::new($name, $Property[$name])) }
     $object.PSObject.TypeNames.Clear()
     foreach ($name in $TypeName) { $object.PSObject.TypeNames.Add("Microsoft.ActiveDirectory.Management.$name") }
-    foreach ($name in 'HGPM.ActiveDirectoryEntity', 'System.Object') { $object.PSObject.TypeNames.Add($name) }
+    foreach ($name in 'HMAD.ActiveDirectoryEntity', 'System.Object') { $object.PSObject.TypeNames.Add($name) }
     if ($Text) {
         $method = [psscriptmethod]::new('ToString', [scriptblock]::Create("'$([System.Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($Text))'"))
         $object.PSObject.Members.Add($method, $true)

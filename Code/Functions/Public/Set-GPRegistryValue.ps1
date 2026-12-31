@@ -52,7 +52,7 @@ Function Set-GPRegistryValue {
 
         Copies the values of a key, set or deleted, to another GPO.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-gpregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-gpregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

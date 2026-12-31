@@ -1,6 +1,6 @@
 <#
     The classes of the commands of the ActiveDirectory module (Get-ADUser, Set-ADGroup...) of
-    HGPM: an entry a search gives, and a SID where .NET has none.
+    HMAD: an entry a search gives, and a SID where .NET has none.
 #>
 
 # A SID as the property SID of an account gives it. Windows has its own type

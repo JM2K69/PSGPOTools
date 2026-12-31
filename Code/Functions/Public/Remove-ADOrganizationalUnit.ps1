@@ -8,7 +8,7 @@ function Remove-ADOrganizationalUnit {
         Deletes an organizational unit; with what it holds only when -Recursive is given. It asks
         for a confirmation; a script passes -Confirm:$false. An object protected from accidental
         deletion is refused: clear its protection first. The deletion is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Identity
         The organizational unit: a distinguished name or a GUID, or an object another command
@@ -24,7 +24,7 @@ function Remove-ADOrganizationalUnit {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -45,7 +45,7 @@ function Remove-ADOrganizationalUnit {
         Deletes an organizational unit and all it holds, without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adorganizationalunit/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adorganizationalunit/
 
     .LINK
         Remove-PSGPOObject

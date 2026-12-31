@@ -4,15 +4,15 @@
 # as the Linked Group Policy Objects and Group Policy Inheritance tabs of GPMC, on the sample
 # directory.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'Get-PSGPOInheritance' {
         BeforeEach {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Domain = 'DC=corp,DC=contoso,DC=com'
             $Workstations = "OU=Workstations,OU=Lyon,OU=Sites,$Domain"
         }

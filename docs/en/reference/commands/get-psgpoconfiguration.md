@@ -1,6 +1,6 @@
 # Get-PSGPOConfiguration
 
-Shows the configuration of HGPM for the domain, and where it comes from.
+Shows the configuration of HMAD for the domain, and where it comes from.
 
 _The help of the command, as `Get-Help Get-PSGPOConfiguration -Full` gives it._
 
@@ -18,7 +18,7 @@ The configuration in use is the one of the last domain read (Get-PSGPODirectory,
 
 It sets what the window proposes for a new GPO (name, status, security filtering groups), and the labels of the approved versions and of the templates.
 
-Oaduc says what OADUC, now part of HGPM, left in the domain: the path of its configuration, whether HGPM reads it (Oaduc.Read) and whether it is there (Exists), the roles and the DHCP servers it gives, the folder of its audit log when it names one, and why it is not used (Problem). They are used with those of HGPM, which wins when both have the same name, until a role or a server is changed in HGPM: they are then copied in its configuration.
+Oaduc says what OADUC, now part of HMAD, left in the domain: the path of its configuration, whether HMAD reads it (Oaduc.Read) and whether it is there (Exists), the roles and the DHCP servers it gives, the folder of its audit log when it names one, and why it is not used (Problem). They are used with those of HMAD, which wins when both have the same name, until a role or a server is changed in HMAD: they are then copied in its configuration.
 
 ## Parameters
 

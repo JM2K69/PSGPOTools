@@ -2,7 +2,7 @@
     The header and the status bar of the console of the users and computers
     (Start-PSGPOUsersWindow): the domain and the account in the subtitle, the banner of the
     sample, Advanced Features, Delegated OUs, What I manage, Refresh (F5) and the theme; the status bar (this
-    computer, the domain, the domain controller and the account, the version of HGPM).
+    computer, the domain, the domain controller and the account, the version of HMAD).
 #>
 
 function Initialize-PSGPOUsersToolbarView {

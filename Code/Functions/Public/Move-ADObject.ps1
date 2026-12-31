@@ -8,7 +8,7 @@ function Move-ADObject {
         Moves an object, or a container with all it holds, to another container of the same domain.
         Another domain (-TargetServer) is not supported: an error. An object protected from
         accidental deletion is refused by the domain controller: clear its protection first. The
-        change is written to the audit log of HGPM.
+        change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The object: a distinguished name or a GUID, or an object another command returned. Not an
@@ -18,7 +18,7 @@ function Move-ADObject {
         Distinguished name, or GUID, of the container the object goes to.
 
     .PARAMETER TargetServer
-        Domain controller of another domain the object goes to, which HGPM does not do: an error.
+        Domain controller of another domain the object goes to, which HMAD does not do: an error.
 
     .PARAMETER PassThru
         Returns the object. By default the command returns nothing.
@@ -29,7 +29,7 @@ function Move-ADObject {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -50,7 +50,7 @@ function Move-ADObject {
         Moves the computers of a site.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/move-adobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/move-adobject/
 
     .LINK
         Move-PSGPOObject
@@ -87,7 +87,7 @@ function Move-ADObject {
     process {
         Use-PSGPOActiveDirectoryCallerPreference -Cmdlet $PSCmdlet
         if ($TargetServer) {
-            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-TargetServer is not supported: HGPM moves an object in its own domain.')
+            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-TargetServer is not supported: HMAD moves an object in its own domain.')
             return
         }
         $target = Resolve-PSGPOActiveDirectoryTarget -Cmdlet $PSCmdlet -BoundParameters $PSBoundParameters -Identity $Identity -Type Object

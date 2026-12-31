@@ -12,7 +12,7 @@ Add-ADPrincipalGroupMembership [-Identity] <Object> [-MemberOf] <Object[]> [-Pas
 
 ## Description
 
-Adds a user, a computer, a service account or a group to one or several groups. When one of the groups is not found, it is added to none. A group it is in already is left. The change is written to the audit log of HGPM, group by group.
+Adds a user, a computer, a service account or a group to one or several groups. When one of the groups is not found, it is added to none. A group it is in already is left. The change is written to the audit log of HMAD, group by group.
 
 ## Parameters
 
@@ -50,7 +50,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

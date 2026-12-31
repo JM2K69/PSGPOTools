@@ -12,7 +12,7 @@ function Get-PSGPOSupportedOn {
     .OUTPUTS
         GPOToolsSupportedOn
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgposupportedon/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgposupportedon/
     .LINK
         Initialize-PSGPOAdmx
     #>

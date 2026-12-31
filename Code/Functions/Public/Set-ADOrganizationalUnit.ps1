@@ -14,7 +14,7 @@ function Set-ADOrganizationalUnit {
 
         -Instance takes an object a Get-AD command returned whose properties were changed, and
         writes only those: a property that was not read is not on the object, and cannot be set
-        there. The change is written to the audit log of HGPM.
+        there. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The organizational unit: a distinguished name or a GUID, or an object another command
@@ -74,7 +74,7 @@ function Set-ADOrganizationalUnit {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -95,7 +95,7 @@ function Set-ADOrganizationalUnit {
         Writes the country of the organizational units of a city.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-adorganizationalunit/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-adorganizationalunit/
 
     .LINK
         Set-PSGPOObject

@@ -34,7 +34,7 @@ function Add-PSGPOGroupMember {
     .OUTPUTS
         GPOToolsObject
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-psgpogroupmember/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-psgpogroupmember/
     .LINK
         Remove-PSGPOGroupMember
     #>

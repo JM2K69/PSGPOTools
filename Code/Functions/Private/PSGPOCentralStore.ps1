@@ -1,6 +1,6 @@
 <#
     The central store of the ADMX files (SYSVOL\<domain>\Policies\PolicyDefinitions), proposed when
-    the GPO console opens on a domain that has none: GPMC and HGPM then edit the GPOs of the domain
+    the GPO console opens on a domain that has none: GPMC and HMAD then edit the GPOs of the domain
     with the same administrative templates, on every computer. The window is
     Initialize-PSGPOManagerCentralStoreView; the files come from Install-PSGPOAdmx and
     Install-PSGPOProductAdmx (the packages of the publishers, their SHA-256 pinned in the module).

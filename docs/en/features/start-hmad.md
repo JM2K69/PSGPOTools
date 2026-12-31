@@ -1,18 +1,18 @@
-# The HGPM window
+# The HMAD window
 
-`Start-HGPM` opens HGPM: one window with every tool of the module, those of the Group Policy and those
+`Start-HMAD` opens HMAD: one window with every tool of the module, those of the Group Policy and those
 of the directory. The navigation bar on the left shows a tool, the header has the domain, the
 language and the theme for all of them, and the status bar at the bottom is the one of the tool
 shown.
 
 ```powershell
-Import-Module HGPM
-Start-HGPM
-Start-HGPM -View Users                          # on the users and computers
-Start-HGPM -Server dc.hardenbox.labo -Language fr-FR
+Import-Module HMAD
+Start-HMAD
+Start-HMAD -View Users                          # on the users and computers
+Start-HMAD -Server dc.hardenbox.labo -Language fr-FR
 ```
 
-![The window of HGPM, on the Group Policy](../assets/screenshots/158-window.png)
+![The window of HMAD, on the Group Policy](../assets/screenshots/158-window.png)
 
 ## The tools
 
@@ -27,9 +27,9 @@ Start-HGPM -Server dc.hardenbox.labo -Language fr-FR
 | Ctrl+7 | [Sites and services](sites-and-services.md) | `Sites` | the sites of the forest, their subnets, their links and the replication between them |
 | Ctrl+8 | [AD Editor](directory-editor.md) | `Editor` | every object and attribute of the directory, as ADSI Edit shows them |
 | Ctrl+9 | [Audit Log](audit-log.md) | `Audit` | what the consoles and the commands changed in the domain: who, when, from where |
-| Ctrl+0 | [Configuration](configuration.md#configuration-window) | `Configuration` | the settings of HGPM for the domain, kept in its SYSVOL |
+| Ctrl+0 | [Configuration](configuration.md#configuration-window) | `Configuration` | the settings of HMAD for the domain, kept in its SYSVOL |
 
-![The window of HGPM, on the users and computers](../assets/screenshots/159-window-users.png)
+![The window of HMAD, on the users and computers](../assets/screenshots/159-window-users.png)
 
 - **The button above the tools** hides their names and keeps their icons, which gives their room to the
   tool shown; the name is then in the tooltip of the icon. The same button shows the names again. The
@@ -67,14 +67,14 @@ create it: see [the central store](../getting-started/installation.md#central-st
 When a setting of the DNS partitions is missing (`msDS-SDReferenceDomain`, which Samba leaves out when
 it makes a domain) and your account may write it, a banner recommends the command
 [`Repair-PSGPODnsPartition`](dns.md#reference-domain): without the setting, a domain controller of
-Windows refuses new DNS names. It is optional, and HGPM writes nothing by itself. **Copy the command**
+Windows refuses new DNS names. It is optional, and HMAD writes nothing by itself. **Copy the command**
 takes it to run in another PowerShell window, **Later** closes the banner until the next start, and
 **Do not recommend again** closes it for good for this domain.
 
 ## The command of a tool
 
 Each tool also has its command, which opens this same window on it, the other tools beside it. The
-command has the parameters `Start-HGPM` does not have: a folder of ADMX files, a file to open, a zone,
+command has the parameters `Start-HMAD` does not have: a folder of ADMX files, a file to open, a zone,
 a site...
 
 | Command | Tool |
@@ -92,28 +92,28 @@ a site...
 | `Show-AuditLogAvalonia` | [Audit Log](audit-log.md) |
 | `Show-ConfigurationAvalonia` | [Configuration](configuration.md#configuration-window) |
 
-Such a command, like `Start-HGPM`, gives the prompt back once the window is closed. A PowerShell
-session has one window of HGPM; another session can open another one.
+Such a command, like `Start-HMAD`, gives the prompt back once the window is closed. A PowerShell
+session has one window of HMAD; another session can open another one.
 
 ## Language and theme
 
 - **The list of languages** (English, Français) changes the language of every tool. The window is
-  made again on the tool shown, and the tools open are read again: HGPM asks first, since what is
+  made again on the tool shown, and the tools open are read again: HMAD asks first, since what is
   typed and not saved is lost. **At the next start** keeps the window as it is and only saves the
-  choice. It is kept in the settings of the user, `Start-HGPM` starts on it the next time;
+  choice. It is kept in the settings of the user, `Start-HMAD` starts on it the next time;
   `-Language` chooses another one.
 - **Dark mode / Light mode** changes the theme of every tool and of the windows they open. The choice
-  is kept in the settings of the user too, and the windows of HGPM open in other PowerShell sessions
+  is kept in the settings of the user too, and the windows of HMAD open in other PowerShell sessions
   follow it within a second.
 
-![The HGPM window in dark mode](../assets/screenshots/160-window-dark.png)
+![The HMAD window in dark mode](../assets/screenshots/160-window-dark.png)
 
 ## About { #about }
 
-**About**, at the right of the header, says which HGPM this is: the version of the module and the
+**About**, at the right of the header, says which HMAD this is: the version of the module and the
 folder it runs from, the [add-ons](../technical/add-ons.md) that are not loaded and why, the version of
 PowerShell and the system. It links to the documentation, in the language of the window, to the source
-code and to [hardenad.net](https://hardenad.net/): HGPM is a product of the Hardenad community. The
+code and to [hardenad.net](https://hardenad.net/): HMAD is a product of the Hardenad community. The
 links open in the browser of the system; **Close**, or Escape, goes back to the tool.
 
-![About in the window of HGPM](../assets/screenshots/162-window-about.png)
+![About in the window of HMAD](../assets/screenshots/162-window-about.png)

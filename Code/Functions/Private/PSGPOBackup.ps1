@@ -567,7 +567,7 @@ function Get-PSGPOSettingReport {
     $unread = @(Get-PSGPODeclaredExtension -MachineExtensionNames $Property.MachineExtensionNames -UserExtensionNames $Property.UserExtensionNames | Where-Object Storage -NotIn 'Read', 'Registry')
     foreach ($group in @($unread | Group-Object Guid)) {
         $scopes = (@($group.Group | ForEach-Object { if ($_.Scope -eq 'Machine') { 'Computer' } else { 'User' } }) | Select-Object -Unique) -join ', '
-        New-ReportRow 'GPO' 'Client-side extensions' $group.Group[0].Name "$scopes, not interpreted by HGPM" '' $group.Name
+        New-ReportRow 'GPO' 'Client-side extensions' $group.Group[0].Name "$scopes, not interpreted by HMAD" '' $group.Name
     }
 
     # No name of the domain: compared by SID, a group renamed is the same; and Domain Admins of another

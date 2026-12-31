@@ -1,5 +1,5 @@
 <#
-    What HGPM writes over LDAP, in the GPOs as in the rest of the directory, goes through here. A
+    What HMAD writes over LDAP, in the GPOs as in the rest of the directory, goes through here. A
     domain controller that does not make a change itself (a read-only one, one that does not own the
     role it needs) answers with a referral to another one, which the connections do not follow
     (New-PSGPOLdapConnection). System.DirectoryServices.Protocols throws for the refusals, but returns

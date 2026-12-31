@@ -25,7 +25,7 @@ Function Get-GPInheritance {
 
         The GPOs that apply to an organizational unit, the one that wins first.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpinheritance/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpinheritance/
     .LINK
         Get-PSGPOInheritance
     #>

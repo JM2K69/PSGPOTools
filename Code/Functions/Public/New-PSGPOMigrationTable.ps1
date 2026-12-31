@@ -27,7 +27,7 @@ function New-PSGPOMigrationTable {
     .OUTPUTS
         PSGPOTools.MigrationEntry
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpomigrationtable/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpomigrationtable/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType('PSGPOTools.MigrationEntry')]

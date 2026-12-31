@@ -21,7 +21,7 @@ function Test-PSGPOWmiFilter {
         A WMI filter (Get-PSGPOWmiFilter), or objects with Namespace and Query
         (Get-PSGPOWmiQueryTemplate).
     .PARAMETER Path
-        A .mof file of WMI filters, exported by GPMC or HGPM: each filter is tested.
+        A .mof file of WMI filters, exported by GPMC or HMAD: each filter is tested.
     .PARAMETER ComputerName
         Computer to test the filter on, by CIM (WinRM); this computer by default.
     .PARAMETER Credential
@@ -37,7 +37,7 @@ function Test-PSGPOWmiFilter {
     .OUTPUTS
         PSGPOTools.WmiFilterTest
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/test-psgpowmifilter/
+        https://jm2k69.github.io/HMAD/en/reference/commands/test-psgpowmifilter/
     .LINK
         Show-WmiFilterCreatorAvalonia
     .LINK

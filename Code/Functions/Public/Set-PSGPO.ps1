@@ -39,7 +39,7 @@ function Set-PSGPO {
     .OUTPUTS
         GPOToolsGpo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpo/
     #>
     [CmdletBinding(SupportsShouldProcess)]
     [OutputType([GPOToolsGpo])]

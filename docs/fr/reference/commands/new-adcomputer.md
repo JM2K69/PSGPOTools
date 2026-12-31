@@ -14,7 +14,7 @@ New-ADComputer [-Name] <string> [-AccountExpirationDate <datetime>] [-AccountNot
 
 Makes a computer account in -Path, by default in the container Computers of the domain, for a computer that joins later. Its account name is -Name and a $ unless -SamAccountName says another one; 15 characters at most without the $.
 
-The account is enabled, as Microsoft's module makes it; -Enabled $false makes it disabled. The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HGPM.
+The account is enabled, as Microsoft's module makes it; -Enabled $false makes it disabled. The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -292,7 +292,7 @@ User logon name, name@suffix (userPrincipalName).
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

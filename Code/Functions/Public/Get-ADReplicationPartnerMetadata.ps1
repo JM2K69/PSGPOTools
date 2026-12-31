@@ -11,7 +11,7 @@ function Get-ADReplicationPartnerMetadata {
         that does not answer is an error of its own, and the others are returned. It takes the
         rights of an administrator.
 
-        Microsoft's module asks the web services of the domain controller. HGPM reads the same data
+        Microsoft's module asks the web services of the domain controller. HMAD reads the same data
         where the domain controller keeps it, in the attributes repsFrom and repsTo of the head of
         the naming context, as Windows and Samba write them. Partner is empty for one whose NTDS
         Settings is no longer in the directory; IntersiteTransport is not given
@@ -20,7 +20,7 @@ function Get-ADReplicationPartnerMetadata {
 
     .PARAMETER Filter
         Which results to return, by their properties, in the filter language of the ActiveDirectory
-        module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HGPM, not by the domain
+        module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HMAD, not by the domain
         controller.
 
     .PARAMETER Target
@@ -28,7 +28,7 @@ function Get-ADReplicationPartnerMetadata {
         sites, domains or the forest. Without a name, the ones of this computer.
 
     .PARAMETER EnumerationServer
-        Domain controller that finds the ones of -Target and -Scope. By default, the one HGPM finds
+        Domain controller that finds the ones of -Target and -Scope. By default, the one HMAD finds
         for this computer.
 
     .PARAMETER Partition
@@ -62,7 +62,7 @@ function Get-ADReplicationPartnerMetadata {
         The replications that fail in the forest.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adreplicationpartnermetadata/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adreplicationpartnermetadata/
 
     .LINK
         Get-PSGPOReplicationConnection

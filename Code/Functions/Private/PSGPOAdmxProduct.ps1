@@ -27,7 +27,7 @@ function Get-PSGPOAdmxProductCatalog {
     if (-not $Name) { return $products }
     foreach ($item in $Name) {
         $found = $products | Where-Object { [string]::Equals($_.Name, $item, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
-        if (-not $found) { throw "HGPM pins no ADMX files of '$item': $(@($products.Name) -join ', ') (Get-PSGPOProductAdmx). Install the ADMX files of another product with -SourcePath." }
+        if (-not $found) { throw "HMAD pins no ADMX files of '$item': $(@($products.Name) -join ', ') (Get-PSGPOProductAdmx). Install the ADMX files of another product with -SourcePath." }
         $found
     }
 }
@@ -72,7 +72,7 @@ function Save-PSGPOAdmxEmbeddedCabinet {
     $stream = [System.IO.File]::OpenRead($Path)
     try {
         $reader = [System.IO.BinaryReader]::new($stream)
-        $fail = { throw "'$Path' holds no cabinet after its program: is it the package HGPM pins? Nothing is installed." }
+        $fail = { throw "'$Path' holds no cabinet after its program: is it the package HMAD pins? Nothing is installed." }
         # MZ, then the PE header where 0x3C says.
         if ($stream.Length -lt 0x40 -or $reader.ReadUInt16() -ne 0x5A4D) { & $fail }
         $stream.Position = 0x3C
@@ -240,7 +240,7 @@ function Expand-PSGPOAdmxProductPackage {
         $wanted = @($Product.Files | Where-Object { $path = "$($_.Path)"; -not $path.Contains('/') -or $Language -contains $path.Substring(0, $path.IndexOf('/')) })
         $missing = @($wanted | Where-Object { -not $index.ContainsKey("$($_.Sha256)") })
         if ($missing.Count) {
-            throw "The package does not hold the ADMX files HGPM pins for $($Product.DisplayName) ($(@($missing | Select-Object -First 3 | ForEach-Object { $_.Path }) -join ', ')$(if ($missing.Count -gt 3) { '...' }) differ): nothing is installed."
+            throw "The package does not hold the ADMX files HMAD pins for $($Product.DisplayName) ($(@($missing | Select-Object -First 3 | ForEach-Object { $_.Path }) -join ', ')$(if ($missing.Count -gt 3) { '...' }) differ): nothing is installed."
         }
         foreach ($file in $wanted) {
             $target = Join-Path $Folder ("$($file.Path)" -replace '/', [System.IO.Path]::DirectorySeparatorChar)

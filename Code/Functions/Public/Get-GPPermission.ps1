@@ -32,7 +32,7 @@ Function Get-GPPermission {
 
         The permissions of all the GPOs of the domain.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gppermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gppermission/
     .LINK
         Get-PSGPOPermission
     #>

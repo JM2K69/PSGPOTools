@@ -1,6 +1,6 @@
 # DNS Manager
 
-`Show-DnsManagerAvalonia` (or **DNS** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the console of the
+`Show-DnsManagerAvalonia` (or **DNS** in the [window of HMAD](start-hmad.md), `Start-HMAD`) opens the console of the
 **DNS** of the domain, as the *DNS Manager* of Windows (dnsmgmt.msc): the zones integrated in Active
 Directory and their records, read and written over LDAP, for Windows and Samba AD domains alike, from
 Windows or Linux.
@@ -19,7 +19,7 @@ attribute `dnsRecord` of a `dnsNode` object of the zone, its properties those of
 reads the directory at each query; the one of Windows reads it again regularly, every 3 minutes by
 default.
 
-HGPM writes the records and the properties of the zones in the directory only, never through the RPC
+HMAD writes the records and the properties of the zones in the directory only, never through the RPC
 of the DNS server (two operations on a Windows domain are the exceptions:
 [where a zone is stored](#where-a-zone-is-stored)): a change is served at once by Samba AD, and by
 Windows once it reads the directory again. The console, its windows and the
@@ -127,11 +127,11 @@ What does the work depends on the domain controller the console is connected to:
 
 | | Domain controller of Windows | Domain controller of Samba |
 |---|---|---|
-| Move to another partition | its DNS server, asked with `Set-DnsServerPrimaryZone -ReplicationScope` from Windows, with the same operation of its RPC from Linux | HGPM, over LDAP |
-| Convert to a file, or back | its DNS server, asked with `ConvertTo-DnsServerPrimaryZone` from Windows, with the same operation of its RPC from Linux | not possible: the DNS server of Samba keeps every primary zone in Active Directory. HGPM says so and changes nothing |
+| Move to another partition | its DNS server, asked with `Set-DnsServerPrimaryZone -ReplicationScope` from Windows, with the same operation of its RPC from Linux | HMAD, over LDAP |
+| Convert to a file, or back | its DNS server, asked with `ConvertTo-DnsServerPrimaryZone` from Windows, with the same operation of its RPC from Linux | not possible: the DNS server of Samba keeps every primary zone in Active Directory. HMAD says so and changes nothing |
 | Needs | the `DnsServer` module on Windows (with `-Credential`, WinRM too: TCP 5985), `python3-samba` on Linux; the TCP ports 135 and 49152-65535 of the domain controller open | `python3-samba` on Linux; the TCP ports 135, 49152-65535 and 389 (636 with `-UseSsl`) of every domain controller open |
 
-On Samba, HGPM first takes the last changes of the other domain controllers, copies the zone to its
+On Samba, HMAD first takes the last changes of the other domain controllers, copies the zone to its
 new partition, compares the copy with the zone, has the other domain controllers replicate it, and
 only then puts it in the place of the old one, which it deletes; the domain controllers replicate
 that too. When one of them does not send its changes or does not get the copy (it is off, its
@@ -148,13 +148,13 @@ On Windows, the zone is made again on the other DNS servers once they replicate:
 A zone taken out of Active Directory is on one DNS server only: the other domain controllers no
 longer answer it, and its secure dynamic updates and the permissions of its records are lost. The
 DNS server of Windows makes the updates of such a zone *Nonsecure and secure*, which lets anybody
-change its names: HGPM turns them off. Once the zone is back in Active Directory, choose *Secure
+change its names: HMAD turns them off. Once the zone is back in Active Directory, choose *Secure
 only* again in its properties. The zone of the domain and `_msdcs` of the forest are what the domain
 needs to work: the windows ask to check a box first, the commands need `-Force`.
 
-The DNS server of Windows finds a zone made over LDAP, as HGPM and the other domain controllers do,
+The DNS server of Windows finds a zone made over LDAP, as HMAD and the other domain controllers do,
 when it reads the directory again (every 3 minutes by default): until then it cannot move it or
-convert it, and HGPM says so.
+convert it, and HMAD says so.
 
 !!! note
     Tested from Windows on a domain controller of Windows Server 2025, the only one of its domain: a
@@ -193,11 +193,11 @@ Repair-PSGPODnsPartition
 Sync-PSGPOReplication               # the other domain controllers have it at once
 ```
 
-`Start-HGPM` recommends it in a banner when the setting is missing and the account may write it. It is
+`Start-HMAD` recommends it in a banner when the setting is missing and the account may write it. It is
 optional: a domain that has only domain controllers of Samba works without it, and the banner can be
 closed for now, or for good.
 
-Without the setting, HGPM creates the zones and the records all the same, over LDAP, with the default
+Without the setting, HMAD creates the zones and the records all the same, over LDAP, with the default
 permissions of their class. Connected to a domain controller of Windows, whose DNS server moves and
 converts the zones, it checks the setting first: when it is missing, it changes nothing and names the
 command. Connected to a domain controller of Samba, it moves a zone without the setting.
@@ -207,7 +207,7 @@ The command was run where a domain controller of Samba is the domain naming mast
 ### What the DNS server of Windows may refuse
 
 - **A zone made a moment ago**: it reads the directory every 3 minutes by default, and cannot move or
-  convert a zone before. HGPM says so: try again a moment later.
+  convert a zone before. HMAD says so: try again a moment later.
 - **A file that exists already**: a zone put back in Active Directory leaves its file on the DNS server
   (`%windir%\System32\dns`), and the next conversion to a file of this name is refused. Give another
   name, or delete the file if nothing uses it.

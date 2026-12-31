@@ -2,7 +2,7 @@
 
 GPMC has three ways to know what applies where: **Group Policy Modeling**, which computes it from
 the directory; **Group Policy Results**, which reads what a computer logged; **Group Policy
-Update**, which has computers apply their GPOs now. HGPM has them as commands, on Windows and
+Update**, which has computers apply their GPOs now. HMAD has them as commands, on Windows and
 Linux.
 
 ## Group Policy Modeling { #group-policy-modeling }

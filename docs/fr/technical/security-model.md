@@ -1,17 +1,17 @@
 # Modèle de sécurité
 
-HGPM est une console du Tier 0 que les techniciens du Tier 1 et du Tier 2 utilisent aussi. Il
+HMAD est une console du Tier 0 que les techniciens du Tier 1 et du Tier 2 utilisent aussi. Il
 n'ajoute ni service ni compte à lui : ce qu'un compte peut faire, c'est ce que le domaine le laisse
-faire. Cette page dit ce que HGPM protège, ce sur quoi il s'appuie, et ce que les administrateurs
+faire. Cette page dit ce que HMAD protège, ce sur quoi il s'appuie, et ce que les administrateurs
 du domaine doivent protéger ; le [durcissement](hardening.md) dit ce qui a été testé, et
-[SECURITY.md](https://github.com/JM2K69/PSGPOTools/blob/master/SECURITY.md) comment signaler une
+[SECURITY.md](https://github.com/JM2K69/HMAD/blob/master/SECURITY.md) comment signaler une
 faille.
 
 ## Les tiers
 
-| Tier | Qui | Fait avec HGPM |
+| Tier | Qui | Fait avec HMAD |
 |---|---|---|
-| **Tier 0** | les administrateurs du domaine, les approbateurs (`Workflow.Approvers`), le propriétaire des GPO approuvées, les purgeurs du journal d'audit (`Audit.Purgers`) | configure HGPM pour le domaine, approuve les GPO, en est propriétaire une fois approuvées, garde les sauvegardes et les archives |
+| **Tier 0** | les administrateurs du domaine, les approbateurs (`Workflow.Approvers`), le propriétaire des GPO approuvées, les purgeurs du journal d'audit (`Audit.Purgers`) | configure HMAD pour le domaine, approuve les GPO, en est propriétaire une fois approuvées, garde les sauvegardes et les archives |
 | **Tier 1, Tier 2** | les créateurs (`Workflow.Creators`), les groupes de `Audit.Tiers` | créent des GPO qui attendent une approbation, les lient aux UO de leur tier, lisent le journal d'audit de leur tier |
 | **Lecteurs** | les auditeurs (`Audit.Readers`) | lisent tout le journal d'audit |
 | **Lecteurs d'un tier** | `Audit.TierReaders` : un auditeur d'un tier, le compte d'un service hors du Tier 0 | lisent le journal d'audit de leur tier, jamais celui du Tier 0 |
@@ -22,7 +22,7 @@ Tier 0 ne l'a pas approuvée, et elle est au Tier 0 ensuite.
 
 ## Les actifs
 
-| Actif | Qui l'écrit | La menace | Ce que fait HGPM | Ce que protègent les administrateurs |
+| Actif | Qui l'écrit | La menace | Ce que fait HMAD | Ce que protègent les administrateurs |
 |---|---|---|---|---|
 | Une GPO en attente d'approbation | son créateur (il en est propriétaire) | elle s'applique avant son approbation ; elle pointe vers un autre dossier ; elle change après son examen | retire « Apply Group Policy » ; refuse une GPO redirigée vers un autre dossier ; approuve ce qui a été examiné, ou rien ([durcissement](hardening.md#approval)) | ne donnez aux créateurs le droit de lier que là où leurs GPO peuvent s'appliquer |
 | Une GPO approuvée | le Tier 0 ; les créateurs en `EditSettings` | le créateur la reprend | la donne, elle et son dossier SYSVOL, au Tier 0, reconstruit ses permissions, refuse `gPCFileSysPath` aux créateurs | choisissez `ReadOnly` sauf si les créateurs doivent garder la main ; surveillez la dérive |
@@ -33,29 +33,29 @@ Tier 0 ne l'a pas approuvée, et elle est au Tier 0 ensuite.
 | Les sauvegardes (`Backup.Path`) | le Tier 0 | une sauvegarde modifiée, puis restaurée | vérifie leur SHA-256 et leurs chemins ; Tier 0 seulement | seul le Tier 0 écrit le partage |
 | Le poste d'administration | son utilisateur | un module malveillant, un ticket volé | un LDAP signé, un SMB signé sous Linux, aucun mot de passe en LDAP en clair ; le runtime Avalonia vérifié fichier par fichier à chaque chargement ; les fichiers d'une release attestés ([chaîne de livraison](hardening.md#supply-chain)) | un poste d'administration par tier, le module depuis la Gallery ou une archive hors ligne vérifiée ([installation hors ligne](../getting-started/offline.md)) |
 
-## Ce sur quoi HGPM s'appuie
+## Ce sur quoi HMAD s'appuie
 
 - **Le domaine calcule les droits.** La console montre ce que le domaine dit que le compte peut
   faire (`allowedAttributesEffective`, `tokenGroups`) et le contrôleur de domaine refuse le reste.
-  HGPM n'est pas une barrière à lui seul : un compte qui peut écrire une GPO avec un autre outil
-  peut le faire sans HGPM. HGPM rend le circuit sûr pour qui le suit, et visible pour qui ne le suit
+  HMAD n'est pas une barrière à lui seul : un compte qui peut écrire une GPO avec un autre outil
+  peut le faire sans HMAD. HMAD rend le circuit sûr pour qui le suit, et visible pour qui ne le suit
   pas (l'approbation reconstruit, la dérive et le journal d'audit montrent).
-- **SYSVOL, les partages et leurs permissions** sont aux serveurs de fichiers. HGPM écrit les
+- **SYSVOL, les partages et leurs permissions** sont aux serveurs de fichiers. HMAD écrit les
   permissions dont il a besoin (`Initialize-PSGPOWorkflow`, `Initialize-PSGPOAuditShare`,
   `Initialize-PSGPOBackupShare`) et les vérifie là où il le peut.
-- **Kerberos** : les tickets des comptes, sous Linux aussi (`kinit`). HGPM ne garde aucun mot de
+- **Kerberos** : les tickets des comptes, sous Linux aussi (`kinit`). HMAD ne garde aucun mot de
   passe.
 
 ## Non couvert
 
 - **Le propriétaire d'une GPO en attente** peut encore rendre « Apply Group Policy » avec un autre
-  outil : HGPM le dit en rouge et l'approbation le retire, mais ne l'empêche pas.
+  outil : HMAD le dit en rouge et l'approbation le retire, mais ne l'empêche pas.
 - **Les créateurs en `EditSettings`** modifient une GPO approuvée sans nouvelle approbation : la
   dérive le montre.
 - **Sous Samba**, le propriétaire d'un fichier du journal d'audit peut encore y écrire avec un outil
   qui l'ouvre en ajout : la chaîne montre une ligne modifiée, le journal du système en garde une
   copie.
-- **Un Domain Admin** peut tout faire, HGPM compris : protégez le Tier 0 comme le domaine l'exige.
+- **Un Domain Admin** peut tout faire, HMAD compris : protégez le Tier 0 comme le domaine l'exige.
 - **Le module lui-même** n'est pas encore signé avec Authenticode (la release le signe dès que son
   certificat est donné) : vérifiez ses fichiers avec `SHA256SUMS` et leur attestation, et
   installez-le sur les postes d'administration seulement.

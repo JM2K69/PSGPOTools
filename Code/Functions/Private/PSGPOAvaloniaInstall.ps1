@@ -8,7 +8,7 @@
     folder of the user (%LOCALAPPDATA% on Windows, ~/.local/share on Linux), so that a module
     installed for all users needs no administrator. PSGPOTOOLS_AVALONIA_NO_DOWNLOAD=1 forbids the
     download (computers without internet: the offline package of a release has the runtime, or run
-    HGPM/Avalonia/Get-AvaloniaBinaries.ps1 on a computer with it, then copy the folder).
+    HMAD/Avalonia/Get-AvaloniaBinaries.ps1 on a computer with it, then copy the folder).
 
     Each file of the runtime has its SHA-256 pinned too (Files of AvaloniaPackages.json, written by
     CI/Update-AvaloniaFiles.ps1): checked when it is installed and each time the console loads it,
@@ -70,7 +70,7 @@ function Assert-PSGPOAvaloniaRuntime {
         $problems.Add("$($file.Name) is not part of it")
     }
     if ($problems.Count) {
-        throw "The Avalonia runtime in $Path is not the one HGPM pinned ($($problems -join '; ')): nothing of it is loaded. Delete the folder, the console installs it again, checked."
+        throw "The Avalonia runtime in $Path is not the one HMAD pinned ($($problems -join '; ')): nothing of it is loaded. Delete the folder, the console installs it again, checked."
     }
 }
 
@@ -171,7 +171,7 @@ function Install-PSGPOAvaloniaRuntime {
     )
 
     if ($env:PSGPOTOOLS_AVALONIA_NO_DOWNLOAD -eq '1') {
-        throw "The Avalonia runtime ($Rid) is not installed and PSGPOTOOLS_AVALONIA_NO_DOWNLOAD=1 forbids its download: take the offline package of the release for $Rid, or run HGPM/Avalonia/Get-AvaloniaBinaries.ps1 -Rid $Rid on a computer with internet, then copy its bin\$Rid folder to $(@(Get-PSGPOAvaloniaFolder -Rid $Rid)[0])."
+        throw "The Avalonia runtime ($Rid) is not installed and PSGPOTOOLS_AVALONIA_NO_DOWNLOAD=1 forbids its download: take the offline package of the release for $Rid, or run HMAD/Avalonia/Get-AvaloniaBinaries.ps1 -Rid $Rid on a computer with internet, then copy its bin\$Rid folder to $(@(Get-PSGPOAvaloniaFolder -Rid $Rid)[0])."
     }
     if (-not $Destination) {
         foreach ($candidate in @(Get-PSGPOAvaloniaFolder -Rid $Rid)) {

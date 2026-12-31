@@ -1,6 +1,6 @@
 # Éditeur de l'annuaire
 
-`Show-DirectoryEditorAvalonia` (ou **Éditeur AD** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre
+`Show-DirectoryEditorAvalonia` (ou **Éditeur AD** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) ouvre
 l'équivalent d'**ADSI Edit** (adsiedit.msc) : chaque entrée de la forêt et ses attributs, dans chaque
 contexte de nommage, lus et écrits en LDAP, pour les forêts Windows et Samba AD de la même façon,
 depuis Windows ou Linux.
@@ -72,6 +72,6 @@ Get-PSGPODirectoryEntry -SearchBase Schema -Scope OneLevel -Filter '(lDAPDisplay
 ```
 
 Dans un annuaire en mémoire (l'exemple), les entrées de sa configuration, de son schéma (les classes
-et attributs qu'HGPM connaît) et de ses partitions d'application, et ses conteneurs et objets comme
+et attributs qu'HMAD connaît) et de ses partitions d'application, et ses conteneurs et objets comme
 les entrées de son domaine ; les objets du domaine sont créés depuis la console des utilisateurs et
 ordinateurs.

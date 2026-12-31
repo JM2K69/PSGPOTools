@@ -32,7 +32,7 @@ Function Get-GPPrefRegistryValue {
 
         The items of the key, and the subkeys to look into.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpprefregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpprefregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

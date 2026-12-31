@@ -1,7 +1,7 @@
 <#
-    What the commands of the ActiveDirectory module of HGPM change, and how: the parameters of
+    What the commands of the ActiveDirectory module of HMAD change, and how: the parameters of
     Set-ADUser and of the others turned into a change of attributes, of flags and of permissions,
-    written by the commands of HGPM (Set-PSGPOObject, Enable-PSGPOAccount...), which refuse what
+    written by the commands of HMAD (Set-PSGPOObject, Enable-PSGPOAccount...), which refuse what
     they protect, ask the add-ons and write the audit log.
 
     A command first resolves what it changes (Resolve-PSGPOActiveDirectoryTarget, or
@@ -61,14 +61,14 @@ function New-PSGPOActiveDirectoryTarget {
     }
 }
 
-# Runs a command of HGPM on the target of a command, without asking again; its error is the one of
+# Runs a command of HMAD on the target of a command, without asking again; its error is the one of
 # the command. -PassThru: the object as it is then, found by its GUID (it may have another DN).
 function Invoke-PSGPOActiveDirectoryCommand {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet]$Cmdlet,
         [Parameter(Mandatory)] [hashtable]$Target,
-        # A command of HGPM, or a block given the target
+        # A command of HMAD, or a block given the target
         [Parameter(Mandatory)] [object]$Command,
         [hashtable]$Parameter = @{},
         [switch]$PassThru
@@ -313,7 +313,7 @@ function Add-PSGPOActiveDirectoryPropertyChange {
         }
     }
     $definition = Get-PSGPOActiveDirectoryProperty -Name $Name -Type $Type
-    if (-not $definition) { throw [System.ArgumentException]::new("HGPM does not change the property $Name.", $Name) }
+    if (-not $definition) { throw [System.ArgumentException]::new("HMAD does not change the property $Name.", $Name) }
     if ($definition.Kind -eq 'Flag') {
         if ($isEmpty) { return }
         if ([bool]$Value -xor $definition.Invert) { $Change.SetFlag = $Change.SetFlag -bor $definition.Bit } else { $Change.ClearFlag = $Change.ClearFlag -bor $definition.Bit }
@@ -455,7 +455,7 @@ function Assert-PSGPOActiveDirectoryAccountOption {
     }
 }
 
-# Writes a change to an object, by the commands of HGPM: its attributes in one request, the ones in
+# Writes a change to an object, by the commands of HMAD: its attributes in one request, the ones in
 # bytes in another, its permissions, then its account enabled or disabled. Nothing is asked here.
 function Set-PSGPOActiveDirectoryEntry {
     [CmdletBinding()]
@@ -625,7 +625,7 @@ function Get-PSGPOActiveDirectoryNewValue {
     "$($value[0])"
 }
 
-# Makes the object of a New-AD* command, once it is confirmed: HGPM makes it, then what it does not
+# Makes the object of a New-AD* command, once it is confirmed: HMAD makes it, then what it does not
 # take is written to it. When that is refused the object is deleted again: nothing is left.
 function New-PSGPOActiveDirectoryObject {
     [CmdletBinding()]
@@ -687,7 +687,7 @@ function New-PSGPOActiveDirectoryObject {
         $entry = Resolve-PSGPOActiveDirectoryIdentity -Directory $directory -Identity $Target.DistinguishedName -Attribute 'objectClass', 'name', 'objectGUID', 'userAccountControl'
         $done = New-PSGPOActiveDirectoryTarget -Directory $directory -Entry $entry -Type $Target.Type
         # As Microsoft's module makes a computer: a random password when none is given, and an account
-        # that needs one. HGPM makes it as dsa.msc does, with PASSWD_NOTREQD.
+        # that needs one. HMAD makes it as dsa.msc does, with PASSWD_NOTREQD.
         if ($kind -eq 'Computer' -and ($hasPassword -or -not ($change.SetFlag -band 0x20))) {
             if (-not $hasPassword) {
                 $Password = [securestring]::new()
@@ -712,7 +712,7 @@ function New-PSGPOActiveDirectoryObject {
     if ($PassThru) { $result }
 }
 
-# Makes an object of a class HGPM has no command for (a container...): its entry added as it is
+# Makes an object of a class HMAD has no command for (a container...): its entry added as it is
 # described, asked to the add-ons and written to the audit log.
 function New-PSGPOActiveDirectoryPlainObject {
     [CmdletBinding()]
@@ -751,7 +751,7 @@ function Set-PSGPOActiveDirectoryPassword {
     $account = $directory.FindAccount($dn)
     if (-not $OldPassword) {
         if ($account -is [GPOToolsUser]) { Set-PSGPOAccountPassword -Identity $dn -NewPassword $NewPassword -Directory $directory -Confirm:$false -ErrorAction Stop; return }
-        # HGPM resets the passwords of the users: the one of a computer goes the same way.
+        # HMAD resets the passwords of the users: the one of a computer goes the same way.
         $directory.AssertWritable()
         if ($directory -is [GPOToolsLdapDirectory]) { Write-PSGPOLdapAccountPassword -Directory $directory -Account $account -Password $NewPassword }
         else { Assert-PSGPOMemoryPassword -Directory $directory -Account $account -Password $NewPassword }
@@ -810,7 +810,7 @@ function Resolve-PSGPOActiveDirectoryPrincipal {
     $found.ToArray()
 }
 
-# Adds objects to a group, or removes them, by the commands of HGPM; an object of a class they do
+# Adds objects to a group, or removes them, by the commands of HMAD; an object of a class they do
 # not take (a foreign security principal: Authenticated Users) by the attribute member. -Strict: an
 # error for one already a member, or that is not one.
 function Set-PSGPOActiveDirectoryMember {

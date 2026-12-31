@@ -28,7 +28,7 @@ function Get-PSGPOReplicationSite {
     .OUTPUTS
         GPOToolsReplicationSite
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeplicationsite/
     .LINK
         Get-PSGPOReplicationSubnet
     .LINK

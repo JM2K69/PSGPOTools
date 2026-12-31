@@ -69,10 +69,10 @@ $(Get-PSGPOWindowResourceXaml)
         </Border>
 
         <Grid Grid.Row='1' RowDefinitions='Auto,Auto,Auto,*'>
-            <!-- No domain read: the sample of HGPM is shown -->
+            <!-- No domain read: the sample of HMAD is shown -->
             <Border Grid.Row='0' Name='demoBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8' CornerRadius='6' Background='#FFF4CE'>
                 <TextBlock TextWrapping='Wrap' Foreground='#1F1F1F' FontSize='12'
-                           Text='No domain was found: the delegation shown is the one of the sample of HGPM, and its changes stay in memory.'/>
+                           Text='No domain was found: the delegation shown is the one of the sample of HMAD, and its changes stay in memory.'/>
             </Border>
             <!-- Why the domain or its delegation could not be read -->
             <Border Grid.Row='1' Name='errorBanner' IsVisible='False' Margin='16,16,16,0' Padding='12,8'

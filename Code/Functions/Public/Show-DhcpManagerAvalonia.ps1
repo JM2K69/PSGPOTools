@@ -14,15 +14,15 @@ function Show-DhcpManagerAvalonia {
         New Reservation, Add to Reservation (a lease), Configure Options, Activate and Deactivate (a
         scope of Windows), Credentials (the password of the API of Kea, the key of OMAPI of ISC
         dhcpd, kept for the session), Authorize a DHCP Server and Unauthorize (Windows), Delete and
-        Properties. Each change goes through the commands of HGPM: the add-ons of the domain are
+        Properties. Each change goes through the commands of HMAD: the add-ons of the domain are
         asked first, and the change is written to its audit log.
 
         Refresh (F5) reads the servers again. When the computer is in no domain and no -Server is
-        given, the sample domain of HGPM is shown, as a demonstration.
+        given, the sample domain of HMAD is shown, as a demonstration.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the
         window is closed.
     .PARAMETER Server
         Domain controller to read the domain from: its DNS name. By default, the domain of the
@@ -48,13 +48,13 @@ function Show-DhcpManagerAvalonia {
     .EXAMPLE
         Show-DhcpManagerAvalonia -DhcpServer (Get-PSGPODhcpServer -KeaUri http://kea1:8000/ -KeaCredential (Get-Credential kea-api))
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-dhcpmanageravalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-dhcpmanageravalonia/
     .LINK
         Get-PSGPODhcpServer
     .LINK
         Get-PSGPODhcpScope
     .LINK
-        Start-HGPM
+        Start-HMAD
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(
@@ -92,7 +92,7 @@ function Show-DhcpManagerAvalonia {
             $window.DirectoryError = $_.Exception.GetBaseException().Message
         }
     } else {
-        # No domain: the sample of HGPM, as a demonstration.
+        # No domain: the sample of HMAD, as a demonstration.
         $sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot 'Samples' 'UsersAndComputers.sample.json')
         $sample.IsDemonstration = $true
         $window.Directory = $sample

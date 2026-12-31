@@ -29,7 +29,7 @@ the domain controllers OU or to a site (the domain controllers of the site apply
 - High, PoliciesFolder, CentralStore and ConfigurationFolder: an account outside of the
 Tier 0 owns or can change the Policies folder of SYSVOL, the central store
 (Policies\PolicyDefinitions, the ADMX files every console reads) or the configuration of
-HGPM (SYSVOL\<domain>\PSGPOTools). The creators of the workflow create folders in
+HMAD (SYSVOL\<domain>\PSGPOTools). The creators of the workflow create folders in
 Policies, this folder only: expected. Medium: there is no central store while the
 creators create folders in Policies (one of them could create it), or a folder cannot
 be read.
@@ -62,7 +62,7 @@ Domain controller to read the domain from, without -Directory.
 
 ### -SystemLog
 
-Also sends the findings to the log of the system, for a SIEM, when Log.SystemLog is on: a summary (event 4000: Information, Warning when a finding is High) and each High finding (event 4001, Warning). Windows: the source HGPM (Register-PSGPOEventSource); Linux: syslog, tag hgpm.
+Also sends the findings to the log of the system, for a SIEM, when Log.SystemLog is on: a summary (event 4000: Information, Warning when a finding is High) and each High finding (event 4001, Warning). Windows: the source HMAD (Register-PSGPOEventSource); Linux: syslog, tag hmad.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

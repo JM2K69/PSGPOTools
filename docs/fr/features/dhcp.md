@@ -1,6 +1,6 @@
 # DHCP
 
-`Show-DhcpManagerAvalonia` (ou **DHCP** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre la console des **serveurs
+`Show-DhcpManagerAvalonia` (ou **DHCP** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) ouvre la console des **serveurs
 DHCP** du domaine, comme la console *DHCP* de Windows (dhcpmgmt.msc) : leurs étendues, le pool
 d'adresses, les baux, les réservations et les options de chacune, leurs stratégies, les définitions
 de leurs options et leurs classes, pour trois sortes de serveurs, depuis Windows ou Linux.
@@ -25,7 +25,7 @@ menu du serveur), gardés pour la session seulement.
 
 Les serveurs Kea et ISC dhcpd qu'[OADUC](../getting-started/from-oaduc.md) a laissés dans sa configuration
 du domaine y sont aussi, jusqu'à ce que la première modification d'un serveur ou d'un rôle les copie dans
-celle de HGPM.
+celle de HMAD.
 
 ## L'arborescence et la liste
 
@@ -125,7 +125,7 @@ l'étendue), **Propriétés** et **Supprimer** (avec ses options, après confirm
 | Serveur | Ses stratégies |
 |---|---|
 | Windows | celles du serveur et de chaque étendue (Windows Server 2012 et suivants) |
-| Kea | ses classes de clients : une stratégie s'écrit comme une classe de clients (son test, ses options, sa durée de bail ; ses plages comme des pools gardés pour elle), que son sous-réseau demande ; une classe de clients qu'HGPM n'a pas écrite est affichée, son test gardé |
+| Kea | ses classes de clients : une stratégie s'écrit comme une classe de clients (son test, ses options, sa durée de bail ; ses plages comme des pools gardés pour elle), que son sous-réseau demande ; une classe de clients qu'HMAD n'a pas écrite est affichée, son test gardé |
 | ISC dhcpd | ses classes, lues dans `dhcpd.conf` |
 
 ![Une stratégie](../assets/screenshots/141-dhcp-policy.fr.png)
@@ -166,7 +166,7 @@ Chaque changement est d'abord demandé aux add-ons du domaine, puis écrit dans 
 `RemoveDhcpOptionDefinition`, `AddDhcpClass`, `SetDhcpClass`, `RemoveDhcpClass`, `NewDhcpPolicy`,
 `SetDhcpPolicy`, `RemoveDhcpPolicy` (ID d'événement 1171-1190). Un serveur hors d'un
 domaine (`-DhcpServer`) n'a pas de journal d'audit : ses changements sont écrits dans le journal
-de HGPM seulement.
+de HMAD seulement.
 
 ## Commandes
 

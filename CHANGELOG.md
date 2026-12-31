@@ -1,8 +1,19 @@
-# HGPM Release History
+# HMAD Release History
+
+HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sections below keep the name of their time.
 
 ## Unreleased
 
+### Changed
+
+* **HGPM is HMAD, Harden Box for Samba AD - Management Tools**: the module, its folder and its manifest, `Start-HMAD` (`Start-HGPM` is its alias), the windows, the documentation (https://jm2k69.github.io/HMAD/) and the repository (JM2K69/HMAD). The commands keep their names (the PSGPO prefix, those of Microsoft), and the data theirs: the configuration and the workflow in `SYSVOL\<domain>\PSGPOTools`, the folders of the user (`PSGPOTools`), the variables `PSGPOTOOLS_*`, the formats of the audit log and of the backups. A domain in service needs nothing.
+
+* The add-ons are modules named `HMAD.<name>`, tagged `HMADAddOn`, that require `HMAD`: an add-on of HGPM (`HGPM.<name>`) requires HGPM, and is not loaded. The markers of the HTML reports (`<!-- hgpm:head -->`...) are the same.
+
+* The events go to the Windows event log with the source `HMAD`, and to syslog/journald with the tag `hmad`. A computer where only the source of HGPM is registered goes on writing with `HGPM`, so that nothing is lost, until an administrator runs `Register-PSGPOEventSource` there; the messages begin with `HMAD`.
+
 ### Added
+
 
 * A domain made by Samba with a domain controller of Windows: Samba leaves out the domain of reference of the permissions of the partitions `DomainDnsZones` and `ForestDnsZones` (`msDS-SDReferenceDomain`), and the domain controller of Windows then refuses the new DNS names there, and its DNS server to move or convert a zone there. `Repair-PSGPODnsPartition` writes it where it is missing, on the domain naming master of the forest, once for the domain (`RepairDnsPartition` in the audit log, event 1169). `Start-HGPM` recommends it in a banner to an account that may write it: **Copy the command**, **Later**, **Do not recommend again**. Tried on Windows Server 2022.
 

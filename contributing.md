@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for taking the time to contribute. HGPM changes the Group Policy of real domains,
+Thanks for taking the time to contribute. HMAD changes the Group Policy of real domains,
 often with the rights of a Tier 0 account: every change is reviewed with that in mind.
 
 ## Code of Conduct
@@ -9,7 +9,7 @@ This project follows its [code of conduct](code-of-conduct.md).
 
 ## Reporting a bug
 
-Check the [issues](https://github.com/JM2K69/PSGPOTools/issues) first, then open one with the
+Check the [issues](https://github.com/JM2K69/HMAD/issues) first, then open one with the
 bug report template. What helps most:
 
 - the version of the module (or the commit), of PowerShell (`$PSVersionTable`) and of the system;
@@ -43,7 +43,7 @@ AGPM, a script), and how it would work on Samba AD and on Windows AD.
 ### Build and tests
 
 The sources are in `Code/` (`Classes`, `Functions/Private`, `Functions/Public`).
-`CI/03_Build.ps1` concatenates them into `HGPM/HGPM.psm1`, which is not versioned:
+`CI/03_Build.ps1` concatenates them into `HMAD/HMAD.psm1`, which is not versioned:
 always edit `Code/`, then build.
 
 ```powershell
@@ -55,18 +55,18 @@ Invoke-ScriptAnalyzer -Path ./Code -Recurse -Settings ./PSScriptAnalyzerSettings
 ```
 
 The GUI tests open the real window; they are skipped when the Avalonia runtime is not installed
-(`HGPM/Avalonia/Get-AvaloniaBinaries.ps1`, after the build). The tests that write to a
+(`HMAD/Avalonia/Get-AvaloniaBinaries.ps1`, after the build). The tests that write to a
 domain run when `PSGPOTOOLS_TEST_LDAP_SERVER` names a domain controller and
 `PSGPOTOOLS_TEST_LDAP_WRITE=1` (with a Kerberos ticket on Linux): use a test domain, they create
-and delete GPOs. The [technical documentation](https://jm2k69.github.io/PSGPOTools/en/technical/tests/)
+and delete GPOs. The [technical documentation](https://jm2k69.github.io/HMAD/en/technical/tests/)
 describes the suite.
 
 ### Releases
 
 A commit never publishes the module: the CI only tests it. A version is published on the
-[PowerShell Gallery](https://www.powershellgallery.com/packages/HGPM) when its tag is pushed:
+[PowerShell Gallery](https://www.powershellgallery.com/packages/HMAD) when its tag is pushed:
 
-1. In `HGPM/HGPM.psd1`, `ModuleVersion` (and `Prerelease`, `alpha` while the module is
+1. In `HMAD/HMAD.psd1`, `ModuleVersion` (and `Prerelease`, `alpha` while the module is
    one); in `CHANGELOG.md`, the changes under `## <ModuleVersion> - <Prerelease>` (`## 0.1.3 - alpha`).
 2. Check it: `./CI/03_Build.ps1; ./CI/04_Publish.ps1 -Tag v0.1.3-alpha` (without `-ApiKey`, nothing is sent).
 3. Tag the commit and push the tag: `git tag v0.1.3-alpha; git push origin v0.1.3-alpha`.

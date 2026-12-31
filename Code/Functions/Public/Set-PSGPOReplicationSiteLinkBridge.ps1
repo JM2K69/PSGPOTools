@@ -34,7 +34,7 @@ function Set-PSGPOReplicationSiteLinkBridge {
     .OUTPUTS
         GPOToolsReplicationSiteLinkBridge
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgporeplicationsitelinkbridge/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgporeplicationsitelinkbridge/
     .LINK
         Get-PSGPOReplicationSiteLinkBridge
     .LINK

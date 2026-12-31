@@ -14,7 +14,7 @@ Sync-ADObject [-Object] <Object> [[-Source] <string>] [-Destination] <string> [-
 
 Asks the domain controller of -Destination to take an object from the one of -Source at once, instead of waiting for the replication: a password just reset, an account just created. The command ends once the object is there.
 
-A domain controller of Windows replicates the object alone. One of Samba has no such operation: it replicates the whole naming context the object is in, and the object with it. To replicate everything, between any domain controllers, use Sync-PSGPOReplication. The replication is written to the audit log of HGPM.
+A domain controller of Windows replicates the object alone. One of Samba has no such operation: it replicates the whole naming context the object is in, and the object with it. To replicate everything, between any domain controllers, use Sync-PSGPOReplication. The replication is written to the audit log of HMAD.
 
 ## Parameters
 

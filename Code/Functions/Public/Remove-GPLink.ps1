@@ -8,7 +8,7 @@ Function Remove-GPLink {
 
         No confirmation is asked, as with Microsoft's command: use -WhatIf or -Confirm.
 
-        What differs: the links of the sites are read, not deleted, by HGPM.
+        What differs: the links of the sites are read, not deleted, by HMAD.
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
     .PARAMETER Name
@@ -26,7 +26,7 @@ Function Remove-GPLink {
 
         Says which links of an organizational unit would be deleted.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-gplink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-gplink/
     .LINK
         Remove-PSGPOLink
     #>

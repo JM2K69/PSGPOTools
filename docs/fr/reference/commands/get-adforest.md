@@ -13,7 +13,7 @@ Get-ADForest [-Identity] <Object> [-Server <string>] [-Credential <pscredential>
 
 ## Description
 
-Gets the forest: its domains, its sites, its global catalogs, its functional level, its schema and domain naming masters, its suffixes. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the forest: its domains, its sites, its global catalogs, its functional level, its schema and domain naming masters, its suffixes. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 ForestMode is a text with the name Microsoft gives it (Windows2016Forest). CrossForestReferences is always empty.
 
@@ -21,7 +21,7 @@ ForestMode is a text with the name Microsoft gives it (Windows2016Forest). Cross
 
 ### -Current
 
-LocalComputer or LoggedOnUser: the forest of the computer or of the user. HGPM reads the one it finds for this computer, or the one of -Server, for both.
+LocalComputer or LoggedOnUser: the forest of the computer or of the user. HMAD reads the one it finds for this computer, or the one of -Server, for both.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -37,7 +37,7 @@ The forest: the DNS name of its root domain.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

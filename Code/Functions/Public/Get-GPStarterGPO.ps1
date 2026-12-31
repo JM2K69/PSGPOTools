@@ -27,7 +27,7 @@ Function Get-GPStarterGPO {
     .EXAMPLE
         Get-GPStarterGPO -Name 'Base' | New-GPO -Name 'Servers - Base'
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpstartergpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpstartergpo/
     .LINK
         Get-PSGPOStarterGpo
     #>

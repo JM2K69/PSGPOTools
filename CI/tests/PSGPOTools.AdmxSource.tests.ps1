@@ -4,12 +4,12 @@
 # folders of .adml files), the language to load, the folders found on this computer and the
 # settings remembered between sessions.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         # A PolicyDefinitions folder with the given language folders (and a folder that is not one).
         function New-PolicyDefinitions {

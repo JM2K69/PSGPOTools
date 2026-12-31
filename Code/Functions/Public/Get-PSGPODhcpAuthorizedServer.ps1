@@ -25,7 +25,7 @@ function Get-PSGPODhcpAuthorizedServer {
     .OUTPUTS
         GPOToolsDhcpAuthorizedServer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodhcpauthorizedserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodhcpauthorizedserver/
     .LINK
         Add-PSGPODhcpAuthorizedServer
     .LINK

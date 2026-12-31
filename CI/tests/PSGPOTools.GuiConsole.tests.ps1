@@ -1,15 +1,15 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# GUI tests: each test opens a real window of HGPM (through the -OnShown hook of its private
-# Start-HGPM*Window function), drives its controls, then the window closes. They are skipped when
-# the Avalonia runtime is not installed (Install-PSGPOAvaloniaRuntime, or the first Start-HGPM).
+# GUI tests: each test opens a real window of HMAD (through the -OnShown hook of its private
+# Start-HMAD*Window function), drives its controls, then the window closes. They are skipped when
+# the Avalonia runtime is not installed (Install-PSGPOAvaloniaRuntime, or the first Start-HMAD).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     # Evaluated during discovery, here and not in BeforeDiscovery: InModuleScope runs this block
     # in the module scope, where the variables of the test file are not visible (-Skip:$null).
     $Rid = Get-PSGPOAvaloniaRid
@@ -19,7 +19,7 @@ InModuleScope -ModuleName HGPM {
     }
 
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
 
         # Runs the Avalonia loop (platform events included) until $Until is true or the timeout,
         # instead of blocking the UI thread: the X11 clipboard answers through window messages.
@@ -74,7 +74,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.Window.Icon | Should -Not -BeNullOrEmpty
                 $Root = @($Ui.domainTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
@@ -1686,7 +1686,7 @@ InModuleScope -ModuleName HGPM {
             try {
                 Start-PSGPOUsersWindow -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.demoBanner.IsVisible | Should -BeTrue
                     $Ui.subtitleTextBlock.Text | Should -Be ("D$([char]0xE9)monstration : le domaine d'exemple corp.contoso.com")
                     @($Ui.objectGrid.Columns | ForEach-Object Header) | Should -Be @('Nom', 'Type', 'Description', 'Dossier')
@@ -1720,8 +1720,8 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Password Settings window' -Skip:$AvaloniaMissing {
         BeforeAll {
-            # The accounts and the PSOs of the tests of HGPM.
-            $PolicySample = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json'
+            # The accounts and the PSOs of the tests of HMAD.
+            $PolicySample = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json'
             function Get-PolicyRow {
                 param($Ui, [string]$Name)
                 @($Ui.policiesList.ItemsSource | Where-Object Name -EQ $Name)[0]
@@ -1732,7 +1732,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $PolicySample
             Start-PSGPOPasswordPolicyWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.policiesView.IsVisible | Should -BeTrue
                 $Ui.resultantView.IsVisible | Should -BeFalse
                 @($Ui.policiesList.ItemsSource).Count | Should -Be 7
@@ -1892,7 +1892,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPOPasswordPolicyWindow -Directory (Import-PSGPODirectory -Path $PolicySample) -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.policyNewMenuItem.Header | Should -Be "Nouveaux param`u{E8}tres de mot de passe..."
                     $Ui.policiesList.SelectedItem = Get-PolicyRow $Ui 'PSO - Tier 0 Admins'
                     @($Ui.policySettingsList.ItemsSource | Where-Object Key -EQ 'Longueur minimale du mot de passe')[0].Value | Should -Be "20 caract`u{E8}res"
@@ -1924,7 +1924,7 @@ InModuleScope -ModuleName HGPM {
             Grant-PSGPODelegation -Directory $Directory -Identity $LyonUsers -Principal 'GG-Paris-Helpdesk' -Role 'Helpdesk'
             Start-PSGPODelegationConsole -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.rolesView.IsVisible | Should -BeTrue
                 $Ui.assignmentsView.IsVisible | Should -BeFalse
                 $Ui.rolesHeaderTextBlock.Text | Should -Be '2 roles, in the configuration of the domain: the same for every console'
@@ -2009,7 +2009,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODelegationRole -Directory $Directory).Count | Should -Be 16
         }
 
-        It 'Lists the roles of OADUC as such, copied in the configuration of HGPM with the first change, or says why not' {
+        It 'Lists the roles of OADUC as such, copied in the configuration of HMAD with the first change, or says why not' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Delegation = @{ Roles = @(@{ Name = 'Printers'; Tasks = @('UnlockUsers') }, @{ Name = 'Readers'; Tasks = @('ReadUsers') }) } }")
             Use-PSGPODomainConfiguration -Directory $Directory -Force
@@ -2018,7 +2018,7 @@ InModuleScope -ModuleName HGPM {
                 $Rows = @($Ui.rolesList.ItemsSource)
                 @($Rows.Name) | Should -Be @('Printers', 'Readers')
                 $Rows[1].Summary | Should -Be '1 task - not granted - from OADUC'
-                $Ui.rolesHeaderTextBlock.Text | Should -Be '2 roles, in the configuration of the domain: the same for every console - 2 from OADUC, copied in the configuration of HGPM with the first change of a role'
+                $Ui.rolesHeaderTextBlock.Text | Should -Be '2 roles, in the configuration of the domain: the same for every console - 2 from OADUC, copied in the configuration of HMAD with the first change of a role'
                 Invoke-Click $Ui.roleNewMenuItem
                 $Editor = $Ui.Rbac.RoleWindow
                 $Editor.Tag.Ui.roleNameTextBox.Text = 'Group managers'
@@ -2027,7 +2027,7 @@ InModuleScope -ModuleName HGPM {
                 @($Ui.rolesList.ItemsSource.Name) | Should -Be @('Printers', 'Readers', 'Group managers')
                 @($Ui.rolesList.ItemsSource.Summary) -like '*OADUC*' | Should -BeNullOrEmpty
                 $Ui.rolesHeaderTextBlock.Text | Should -Be '3 roles, in the configuration of the domain: the same for every console'
-                $Ui.statusTextBlock.Text | Should -BeLike '*The roles and the DHCP servers of OADUC are now in the configuration of HGPM.'
+                $Ui.statusTextBlock.Text | Should -BeLike '*The roles and the DHCP servers of OADUC are now in the configuration of HMAD.'
             }
 
             $Directory = Import-PSGPODirectory -Path $SamplePath
@@ -2113,7 +2113,7 @@ InModuleScope -ModuleName HGPM {
                 Start-PSGPODelegationConsole -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
                     $Ui.demoBanner.IsVisible | Should -BeTrue
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.rolesEmptyTextBlock.IsVisible | Should -BeTrue
                     $Ui.roleNewMenuItem.Header | Should -Be "Nouveau r`u{F4}le..."
                     $Ui.rolePredefinedMenuItem.Header | Should -Be "Ajouter les r`u{F4}les pr`u{E9}d`u{E9}finis"
@@ -2129,7 +2129,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODnsManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.dnsTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('Forward Lookup Zones', 'Reverse Lookup Zones')
@@ -2456,7 +2456,7 @@ InModuleScope -ModuleName HGPM {
             try {
                 Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'corp.contoso.com' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'corp.contoso.com'
                     @(@($Ui.dnsTreeView.ItemsSource)[0].Children.Header) | Should -Be @('Zones de recherche directe', "Zones de recherche invers`u{E9}e")
                     @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'fs01').Type | Should -Be "H`u{F4}te (A)"
@@ -2468,7 +2468,7 @@ InModuleScope -ModuleName HGPM {
                     $Ui.Dns.EditorWindow.Close()
                 }
             } finally { $null = Set-PSGPOLanguage -Language 'en-US' }
-            $Empty = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json')
+            $Empty = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')
             Start-PSGPODnsManagerWindow -Directory $Empty -OnShown {
                 param($Ui)
                 @(@($Ui.dnsTreeView.ItemsSource)[0].Children | ForEach-Object { $_.Children.Count }) | Should -Be @(0, 0)
@@ -2501,7 +2501,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODhcpManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.dhcpTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'DHCP - corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
@@ -3053,7 +3053,7 @@ InModuleScope -ModuleName HGPM {
                     $Ui.Dhcp.EditorWindow.Close()
                 }
             } finally { $null = Set-PSGPOLanguage -Language 'en-US' }
-            $Empty = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json')
+            $Empty = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')
             Start-PSGPODhcpManagerWindow -Directory $Empty -OnShown {
                 param($Ui)
                 @(@($Ui.dhcpTreeView.ItemsSource)[0].Children) | Should -BeNullOrEmpty
@@ -3067,7 +3067,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOSitesWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.siteTreeView.ItemsSource)[0]
                 $Root.Header | Should -Be 'corp.contoso.com'
                 @($Root.Children.Header) | Should -Be @('Sites')
@@ -3272,7 +3272,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPOSitesWindow -Directory $Directory -Site 'lyon' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'Lyon'
                     $Ui.nodePathTextBlock.Text | Should -Be "Lyon - office - Emplacement : FR/Lyon - Sous-r`u{E9}seaux : 10.0.3.0/24 - Liens de sites : Datacenter-Lyon"
                     @($Ui.siteGrid.ItemsSource)[1].Column2 | Should -Be "G`u{E9}n`u{E9}rateur de topologie intersite : (aucun) - Mise en cache de l'appartenance aux groupes universels : Oui" -Because 'a site without a domain controller has no generator'
@@ -3287,7 +3287,7 @@ InModuleScope -ModuleName HGPM {
             Start-PSGPODirectoryEditorWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 @($Ui.entryTreeView.ItemsSource.Header) | Should -Be @('Default naming context', 'Configuration', 'Schema', 'DC=DomainDnsZones,DC=corp,DC=contoso,DC=com', 'DC=ForestDnsZones,DC=corp,DC=contoso,DC=com')
                 $Ui.entryTreeView.SelectedItem.Header | Should -Be 'Default naming context' -Because 'the editor opens on the domain'
                 $Ui.nodePathTextBlock.Text | Should -Be 'DC=corp,DC=contoso,DC=com'
@@ -3340,12 +3340,12 @@ InModuleScope -ModuleName HGPM {
                 $New = $Ui.Editor.ActionWindow.Tag
                 $New.Ui.newEntryClassComboBox.SelectedItem | Should -Be 'container'
                 $New.Ui.newEntryNameLabel.Text | Should -Be 'Value of cn:'
-                $New.Ui.newEntryNameTextBox.Text = 'HGPM Box'
+                $New.Ui.newEntryNameTextBox.Text = 'HMAD Box'
                 Invoke-Click $New.Ui.newEntryOkButton
                 $New.Done | Should -BeTrue
-                $Row = @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=HGPM Box')[0]
+                $Row = @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=HMAD Box')[0]
                 $Row.Class | Should -Be 'container'
-                $Ui.errorBannerTextBlock.Text | Should -Be "Created: CN=HGPM Box,$Configuration."
+                $Ui.errorBannerTextBlock.Text | Should -Be "Created: CN=HMAD Box,$Configuration."
 
                 # Rename from its row.
                 $Ui.entryGrid.SelectedItem = $Row
@@ -3353,19 +3353,19 @@ InModuleScope -ModuleName HGPM {
                 @('NewObject', 'Move', 'Rename', 'Delete' | Where-Object { $Ui["row$($_)MenuItem"].IsVisible }) | Should -Be @('NewObject', 'Move', 'Rename', 'Delete')
                 & $Ui.InvokeMenu -Prefix 'row' -Action 'Rename'
                 $Rename = $Ui.Editor.ActionWindow.Tag
-                $Rename.Ui.actionNameTextBox.Text = 'HGPM Boxes'
+                $Rename.Ui.actionNameTextBox.Text = 'HMAD Boxes'
                 Invoke-Click $Rename.Ui.actionOkButton
-                @($Ui.entryGrid.ItemsSource.Name) | Should -Contain 'CN=HGPM Boxes'
+                @($Ui.entryGrid.ItemsSource.Name) | Should -Contain 'CN=HMAD Boxes'
 
                 # Delete, with the count of what goes with it.
-                $null = New-PSGPODirectoryEditorEntry -Directory $Directory -Parent "CN=HGPM Boxes,$Configuration" -ObjectClass container -Name 'Inside'
-                $Ui.entryGrid.SelectedItem = @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=HGPM Boxes')[0]
+                $null = New-PSGPODirectoryEditorEntry -Directory $Directory -Parent "CN=HMAD Boxes,$Configuration" -ObjectClass container -Name 'Inside'
+                $Ui.entryGrid.SelectedItem = @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=HMAD Boxes')[0]
                 & $Ui.InvokeMenu -Prefix 'row' -Action 'Delete'
                 $Confirm = $Ui.Editor.ActionWindow.Tag
-                $Confirm.Ui.actionMessageTextBlock.Text | Should -Be 'Do you want to delete HGPM Boxes and the 1 entries below it? They are deleted with it.'
+                $Confirm.Ui.actionMessageTextBlock.Text | Should -Be 'Do you want to delete HMAD Boxes and the 1 entries below it? They are deleted with it.'
                 Invoke-Click $Confirm.Ui.actionOkButton
-                @($Ui.entryGrid.ItemsSource.Name) | Should -Not -Contain 'CN=HGPM Boxes'
-                $Ui.errorBannerTextBlock.Text | Should -Be 'Deleted: HGPM Boxes.'
+                @($Ui.entryGrid.ItemsSource.Name) | Should -Not -Contain 'CN=HMAD Boxes'
+                $Ui.errorBannerTextBlock.Text | Should -Be 'Deleted: HMAD Boxes.'
 
                 # The schema: nothing to change there, its properties read only.
                 $null = & $Ui.SelectEntry -DistinguishedName "CN=Schema,$Configuration"
@@ -3389,7 +3389,7 @@ InModuleScope -ModuleName HGPM {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
                 Start-PSGPODirectoryEditorWindow -Directory $Directory -Path 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com' -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'CN=Sites'
                     @($Ui.entryTreeView.ItemsSource.Header)[0] | Should -Be "Contexte de nommage par d`u{E9}faut"
                     $Ui.allowChangesText.Text | Should -Be 'Autoriser les modifications'
@@ -3406,7 +3406,7 @@ InModuleScope -ModuleName HGPM {
             New-PSGPODelegationRole -Directory $Directory -Predefined -Confirm:$false
             Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*'
                 $Ui.saveButton.IsEnabled | Should -BeTrue
                 $Rows = @($Ui.settingsList.ItemsSource)

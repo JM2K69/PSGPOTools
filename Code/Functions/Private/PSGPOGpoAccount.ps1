@@ -1,6 +1,6 @@
 <#
     The accounts the commands of the GPOs show: owners, trustees of a GPO, security groups of a
-    backup. HGPM names an account by its sAMAccountName; Microsoft gives its domain, its type and its
+    backup. HMAD names an account by its sAMAccountName; Microsoft gives its domain, its type and its
     distinguished name too.
 #>
 

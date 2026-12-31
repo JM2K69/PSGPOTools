@@ -1,6 +1,6 @@
 <#
     The backups of GPOs in the format of GPMC, written so that GPMC and the GroupPolicy module of
-    Microsoft read them, and what Import-GPO and Restore-GPO read: these backups, and those of HGPM
+    Microsoft read them, and what Import-GPO and Restore-GPO read: these backups, and those of HMAD
     (Backup-PSGPO).
 
     A folder of backups holds manifest.xml, the list of its backups, and a folder {BACKUPID} for each:
@@ -389,9 +389,9 @@ function Remove-PSGPOGpmcBackup {
     Save-PSGPOGpmcManifest -Path $file -Document $document
 }
 
-# The backups of a folder, of GPMC and of HGPM, the newest first, in the form Import-PSGPO reads them
-# (Get-PSGPOImportSource, which gives the newest one of HGPM for each GPO only). -BackupId: the ID of a
-# backup of GPMC, or the name of the folder of one of HGPM; -GpoId and -Name: those of a GPO, its exact
+# The backups of a folder, of GPMC and of HMAD, the newest first, in the form Import-PSGPO reads them
+# (Get-PSGPOImportSource, which gives the newest one of HMAD for each GPO only). -BackupId: the ID of a
+# backup of GPMC, or the name of the folder of one of HMAD; -GpoId and -Name: those of a GPO, its exact
 # name.
 function Get-PSGPOGpoBackupSource {
     [CmdletBinding()]
@@ -426,7 +426,7 @@ function Get-PSGPOGpoBackupSource {
 }
 
 # What a backup says of the GPO beyond its files: Flags, WmiFilterId, WmiFilterName (Id $null: none),
-# HasWmiFilter, Descriptor (its DACL) or Permissions (the rows of a backup of HGPM), Machine and User
+# HasWmiFilter, Descriptor (its DACL) or Permissions (the rows of a backup of HMAD), Machine and User
 # (its extensions), Files.
 function Read-PSGPOGpoBackupState {
     [CmdletBinding()]
@@ -514,7 +514,7 @@ function Restore-PSGPOGpoBackup {
 }
 
 # Gives a GPO the permissions of a backup: the DACL itself ($Descriptor, a backup of GPMC), or a level
-# for each account ($Permission, one of HGPM, or the source of a copy) with whether it is in the
+# for each account ($Permission, one of HMAD, or the source of a copy) with whether it is in the
 # security filtering (Applies, $null when it is not known). Nothing is written when they are those of
 # the GPO.
 function Restore-PSGPOGpoPermission {

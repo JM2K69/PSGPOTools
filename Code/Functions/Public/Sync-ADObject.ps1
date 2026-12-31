@@ -12,7 +12,7 @@ function Sync-ADObject {
         A domain controller of Windows replicates the object alone. One of Samba has no such
         operation: it replicates the whole naming context the object is in, and the object with it.
         To replicate everything, between any domain controllers, use Sync-PSGPOReplication. The
-        replication is written to the audit log of HGPM.
+        replication is written to the audit log of HMAD.
 
     .PARAMETER Object
         The object: a distinguished name or a GUID, or an object another command returned. It may
@@ -51,7 +51,7 @@ function Sync-ADObject {
         Replicates a user to dc2 from one of its partners, and returns it as dc2 has it.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/sync-adobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/sync-adobject/
 
     .LINK
         Sync-PSGPOReplication
@@ -93,7 +93,7 @@ function Sync-ADObject {
             $directory = Get-PSGPOActiveDirectory -BoundParameters ($connection + @{ Server = $Destination })
             $objectName = Resolve-PSGPOReplicatedObject -Directory $directory -Identity $Object -Source $Source -Connection $connection
             Sync-PSGPOActiveDirectoryObject -Directory $directory -Destination $Destination -Source $Source -DistinguishedName $objectName -SecretsOnly:$PasswordOnly
-            if ($PassThru) { HGPM\Get-ADObject -Identity $objectName -Server $Destination @connection -ErrorAction Stop }
+            if ($PassThru) { HMAD\Get-ADObject -Identity $objectName -Server $Destination @connection -ErrorAction Stop }
         } catch {
             Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -ErrorObject $_ -TargetObject $Object
         }

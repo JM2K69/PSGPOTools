@@ -16,7 +16,7 @@ function Show-GPOManagerAvalonia {
 
         A status bar shows this computer (name, system, addresses), its domain and the domain
         controller the directory was read from, with its directory service, then the version of
-        HGPM with a dot: green when it is the latest of the PowerShell Gallery, orange when a newer
+        HMAD with a dot: green when it is the latest of the PowerShell Gallery, orange when a newer
         one is there (its tooltip gives the command that installs it), grey when the Gallery was
         not read.
 
@@ -37,7 +37,7 @@ function Show-GPOManagerAvalonia {
         Editing a GPO, each setting is read from the GPO (Registry.pol, GptTmpl.inf) and Apply saves
         it there.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
         Hosted on Avalonia UI under PowerShell 7+; the call blocks until the window is closed.
         The Avalonia assemblies are not bundled with the module: the first time a window opens,
@@ -78,10 +78,10 @@ function Show-GPOManagerAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-GPOManagerAvalonia -Server dc.hardenbox.labo
     .EXAMPLE
-        $Sample = Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'Directory.sample.json'
+        $Sample = Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'Directory.sample.json'
         Show-GPOManagerAvalonia -Directory (Import-PSGPODirectory -Path $Sample)
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-gpomanageravalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-gpomanageravalonia/
     .LINK
         Get-PSGPODirectory
     #>

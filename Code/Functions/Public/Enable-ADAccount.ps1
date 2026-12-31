@@ -6,7 +6,7 @@ function Enable-ADAccount {
     .DESCRIPTION
         Enables a user, a computer or a service account. The domain controller refuses a user whose
         password does not meet its policy, or that has none. The change is written to the audit log
-        of HGPM.
+        of HMAD.
 
     .PARAMETER Identity
         The account: a distinguished name, a GUID, a SID or an account name (sAMAccountName; that of
@@ -21,7 +21,7 @@ function Enable-ADAccount {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -42,7 +42,7 @@ function Enable-ADAccount {
         Enables the disabled computers of an organizational unit.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/enable-adaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/enable-adaccount/
 
     .LINK
         Enable-PSGPOAccount

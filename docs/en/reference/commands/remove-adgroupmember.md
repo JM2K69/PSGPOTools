@@ -12,7 +12,7 @@ Remove-ADGroupMember [-Identity] <Object> [-Members] <Object[]> [-DisablePermiss
 
 ## Description
 
-Removes users, groups, computers or service accounts from a group. It asks for a confirmation; a script passes -Confirm:$false. When one of them is not found, none is removed. What is not a member is left, unless -DisablePermissiveModify. An account is not removed from its primary group. The change is written to the audit log of HGPM.
+Removes users, groups, computers or service accounts from a group. It asks for a confirmation; a script passes -Confirm:$false. When one of them is not found, none is removed. What is not a member is left, unless -DisablePermissiveModify. An account is not removed from its primary group. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -58,7 +58,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

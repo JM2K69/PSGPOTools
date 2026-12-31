@@ -10,7 +10,7 @@ function Show-PSGPOWindow {
     # A window of Avalonia (untyped: the module loads before Avalonia).
     param([Parameter(Mandatory)] $Window)
 
-    # A page of the window of Start-HGPM: it is shown already.
+    # A page of the window of Start-HMAD: it is shown already.
     if ((Test-PSGPOConsoleBuilding) -and (Test-PSGPOHostWindow -Window $Window)) { return }
     $Window.Show()
     if (-not $IsWindows) { return }

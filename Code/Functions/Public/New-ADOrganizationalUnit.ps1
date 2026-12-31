@@ -9,7 +9,7 @@ function New-ADOrganizationalUnit {
         -ProtectedFromAccidentalDeletion $false.
 
         The object is made in one go: when one of its attributes is refused, it is deleted again and
-        the command fails. The change is written to the audit log of HGPM.
+        the command fails. The change is written to the audit log of HMAD.
 
     .PARAMETER Name
         Name of the organizational unit (its ou), 64 characters at most.
@@ -58,7 +58,7 @@ function New-ADOrganizationalUnit {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -79,7 +79,7 @@ function New-ADOrganizationalUnit {
         Makes one at the root of the domain that can be deleted at once.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adorganizationalunit/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adorganizationalunit/
 
     .LINK
         New-PSGPOOrganizationalUnit

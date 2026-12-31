@@ -4,7 +4,7 @@ Function Import-GPO {
         Replaces the settings of a GPO with those of a backup, of this domain or of another one.
     .DESCRIPTION
         Same name, parameters and output as Import-GPO of the GroupPolicy module of Microsoft. It reads
-        the backups of GPMC (Backup-GPO, of Microsoft or of HGPM) and those of HGPM (Backup-PSGPO).
+        the backups of GPMC (Backup-GPO, of Microsoft or of HMAD) and those of HMAD (Backup-PSGPO).
 
         The settings of the target are replaced, all of them. Its name, its links, its permissions, its
         status and its WMI filter do not change. A migration table names the accounts and the UNC paths
@@ -12,7 +12,7 @@ Function Import-GPO {
         declares utf-16 is read. As with Microsoft's command, the target is not backed up first:
         Import-PSGPO does it.
 
-        What differs: -BackupId also takes the name of the folder of a backup of HGPM.
+        What differs: -BackupId also takes the name of the folder of a backup of HMAD.
     .PARAMETER BackupId
         ID of the backup, the name of its folder, with or without braces.
     .PARAMETER BackupGpoName
@@ -37,7 +37,7 @@ Function Import-GPO {
     .EXAMPLE
         Import-GPO -BackupId '{74781AA6-E994-4EF7-A5AC-EFB8AB9373CF}' -Path ./backups -TargetName 'Servers' -MigrationTable ./contoso.migtable
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/import-gpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/import-gpo/
     .LINK
         Import-PSGPO
     #>

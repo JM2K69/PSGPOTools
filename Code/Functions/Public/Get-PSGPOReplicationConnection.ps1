@@ -33,7 +33,7 @@ function Get-PSGPOReplicationConnection {
     .OUTPUTS
         GPOToolsReplicationConnection
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeplicationconnection/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeplicationconnection/
     .LINK
         Get-PSGPOReplicationServer
     .LINK

@@ -4,7 +4,7 @@ function Show-PolicyAnalyzerAvalonia {
         Cross-platform (Windows/Linux/macOS) graphical Policy Analyzer: GPOs and the security
         baselines of Microsoft compared setting by setting.
     .DESCRIPTION
-        The Policy Analyzer of HGPM, as the one of the Microsoft Security Compliance Toolkit, with the
+        The Policy Analyzer of HMAD, as the one of the Microsoft Security Compliance Toolkit, with the
         same .PolicyRules files:
 
         - Rule sets: the .PolicyRules files of a folder (Documents\PolicyAnalyzer by default, as
@@ -22,7 +22,7 @@ function Show-PolicyAnalyzerAvalonia {
         -PolicyDefinitions; the central store or %windir%\PolicyDefinitions by default on Windows);
         without them, a registry value is shown by its key.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
         Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until
         the window is closed. Get-PSGPOPolicyRuleSet and Compare-PSGPOPolicyRuleSet do the same in a
@@ -53,7 +53,7 @@ function Show-PolicyAnalyzerAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-PolicyAnalyzerAvalonia -Server dc.hardenbox.labo -PolicyDefinitions ~/PolicyDefinitions
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-policyanalyzeravalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-policyanalyzeravalonia/
     .LINK
         Get-PSGPOPolicyRuleSet
     .LINK

@@ -35,7 +35,7 @@ function Set-PSGPOReplicationSubnet {
     .OUTPUTS
         GPOToolsReplicationSubnet
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgporeplicationsubnet/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgporeplicationsubnet/
     .LINK
         Get-PSGPOReplicationSubnet
     .LINK

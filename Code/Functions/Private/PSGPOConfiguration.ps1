@@ -1,5 +1,5 @@
 <#
-    Configuration of HGPM: Resources/Configuration.psd1 of the module (every key, with its
+    Configuration of HMAD: Resources/Configuration.psd1 of the module (every key, with its
     default), then the configuration of the domain, which only holds the keys it changes:
     Configuration.psd1 in SYSVOL\<domain>\PSGPOTools on the domain controller the console reads
     the domain from (GPOToolsDirectory.ReadConfigurationFile). One configuration for every
@@ -72,7 +72,7 @@ function Use-PSGPODomainConfiguration {
                 $split = Split-PSGPOUnknownSetting -Defaults $defaults -Override (ConvertFrom-PSGPOConfigurationByte -Bytes $bytes)
                 $state.Unknown = $split.Unknown
                 if ($split.Unknown.Count) {
-                    Write-Warning "The configuration of the domain $($state.Path) has settings this console does not know, left out (a newer version of HGPM wrote them): $(@($split.Unknown.Keys | Sort-Object) -join ', ')."
+                    Write-Warning "The configuration of the domain $($state.Path) has settings this console does not know, left out (a newer version of HMAD wrote them): $(@($split.Unknown.Keys | Sort-Object) -join ', ')."
                 }
                 $override = $split.Known
                 $merged = Merge-PSGPOConfiguration -Base $defaults -Override $override
@@ -82,7 +82,7 @@ function Use-PSGPODomainConfiguration {
                 if ($minimum) {
                     $version = (Get-PSGPOModuleVersion).Version
                     if ([version]"$($version.Major).$($version.Minor).$($version.Patch)" -lt [version]$minimum) {
-                        throw "this console is HGPM $version, the domain needs $minimum at least (Console.MinimumVersion): update it (Update-PSResource HGPM)."
+                        throw "this console is HMAD $version, the domain needs $minimum at least (Console.MinimumVersion): update it (Update-PSResource HMAD)."
                     }
                 }
                 $state.Override = $override
@@ -247,14 +247,14 @@ function Test-PSGPOConfiguration {
     $oaducAudit = "$($Configuration.Oaduc.AuditPath)".Trim()
     if ($oaducAudit -and -not (Test-PSGPOFullPath -Path $oaducAudit)) { "Oaduc.AuditPath must be a full path (a share: \\server\gpo-audit), not '$oaducAudit'." }
     $minimum = "$($Configuration.Console.MinimumVersion)".Trim()
-    if ($minimum -and $minimum -notmatch '^\d+\.\d+(\.\d+)?$') { "Console.MinimumVersion must be a version of HGPM (0.1.14), not '$minimum'." }
+    if ($minimum -and $minimum -notmatch '^\d+\.\d+(\.\d+)?$') { "Console.MinimumVersion must be a version of HMAD (0.1.14), not '$minimum'." }
     if ($groups.Container -and "$($groups.Container)" -notmatch '^(?:(?:OU|CN)=[^,]+)(?:,(?:OU|CN|DC)=[^,]+)*$') { "NewGpo.SecurityFilteringGroups.Container is not a distinguished name: '$($groups.Container)'." }
     # A table per add-on, by its name; what is in it is the add-on's.
     $addOns = $Configuration.AddOns
     if ($null -ne $addOns -and $addOns -isnot [hashtable]) { 'AddOns must be a table (@{ ... }).' }
     elseif ($addOns) {
         foreach ($name in $addOns.Keys) {
-            if ($name -notmatch '^\w+$' -or $addOns[$name] -isnot [hashtable]) { "AddOns.$name must be a table (@{ ... }), named after its add-on without HGPM. (Contoso)." }
+            if ($name -notmatch '^\w+$' -or $addOns[$name] -isnot [hashtable]) { "AddOns.$name must be a table (@{ ... }), named after its add-on without HMAD. (Contoso)." }
         }
     }
 }
@@ -506,7 +506,7 @@ function Save-PSGPODomainConfiguration {
     $path = $Directory.GetConfigurationPath()
     if (-not $PSCmdlet.ShouldProcess($path, 'Save the configuration of the domain')) { return }
     $by = if ($Directory.Account) { $Directory.Account } else { [Environment]::UserName }
-    $text = "# Configuration of HGPM for the domain $($Directory.DomainName), for every console of the domain:`r`n" +
+    $text = "# Configuration of HMAD for the domain $($Directory.DomainName), for every console of the domain:`r`n" +
         "# the settings changed from the defaults of the module (Get-PSGPOConfiguration shows them all).`r`n" +
         "# Written by $by with the console; read as data.`r`n" +
         (ConvertTo-PSGPODataText -Data $override) + "`r`n"

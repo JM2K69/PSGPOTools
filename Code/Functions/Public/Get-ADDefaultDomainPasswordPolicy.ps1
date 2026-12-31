@@ -7,7 +7,7 @@ function Get-ADDefaultDomainPasswordPolicy {
     .DESCRIPTION
         Gets the password and lockout policy of a domain, which applies to the users no fine-grained
         policy applies to. It is read from the head of the domain, where the domain controllers take
-        it. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a
+        it. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a
         Samba domain answers as a Windows one.
 
         A duration is a TimeSpan; zero means never for MaxPasswordAge (the password does not expire)
@@ -18,12 +18,12 @@ function Get-ADDefaultDomainPasswordPolicy {
         what Get-ADDomain returned.
 
     .PARAMETER Current
-        LocalComputer (or 0) or LoggedOnUser (or 1): the domain of the computer or of the user. HGPM
+        LocalComputer (or 0) or LoggedOnUser (or 1): the domain of the computer or of the user. HMAD
         knows one: the domain it finds, or the one of -Server.
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -44,7 +44,7 @@ function Get-ADDefaultDomainPasswordPolicy {
         The one of each domain of the forest.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-addefaultdomainpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-addefaultdomainpasswordpolicy/
 
     .LINK
         Get-PSGPODefaultPasswordPolicy

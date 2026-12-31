@@ -15,7 +15,7 @@ function Get-PSGPOGpmcBackup {
     .OUTPUTS
         PSGPOTools.GpmcBackup
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpogpmcbackup/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpogpmcbackup/
     #>
     [CmdletBinding()]
     [OutputType('PSGPOTools.GpmcBackup')]

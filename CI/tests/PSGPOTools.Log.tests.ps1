@@ -3,15 +3,15 @@
 # The technical log of the console, the log of the system (event log, syslog), and the retention of
 # the audit log.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $LogBefore = $env:PSGPOTOOLS_LOG_PATH
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
     }
     AfterAll { $env:PSGPOTOOLS_LOG_PATH = $LogBefore }
 
@@ -35,7 +35,7 @@ InModuleScope -ModuleName HGPM {
             $Lines | Should -Contain '    Server: dc1.contoso.com'
             $Lines | Should -Contain '    Output: line 2'
             $Lines | Should -Contain '    Exception: System.Management.Automation.RuntimeException: Cannot contact dc1'
-            Should -Invoke Write-PSGPOSystemLog -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $EventId -eq 3000 -and $Message -like 'HGPM error (LDAP): The domain cannot be read. - Cannot contact dc1' }
+            Should -Invoke Write-PSGPOSystemLog -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $EventId -eq 3000 -and $Message -like 'HMAD error (LDAP): The domain cannot be read. - Cannot contact dc1' }
 
             $script:PSGPOConfigurationState.Override = @{ Log = @{ Level = 'Information' } }
             Write-PSGPOLogEntry -Level Information -Source 'smbclient' -Message 'Exit code 1.'
@@ -76,21 +76,21 @@ InModuleScope -ModuleName HGPM {
             Mock Write-PSGPOSystemLog { }
             Write-PSGPOAuditSystemLog -Entry ([ordered]@{ Action = 'ApproveGpo'; Account = 'CONTOSO\admin'; Computer = 'PC1'; Domain = 'contoso.com'; GpoName = 'T1 - Proxy'; Target = 'CN={1}' })
             Should -Invoke Write-PSGPOSystemLog -Times 1 -Exactly -ParameterFilter {
-                $EventId -eq 1011 -and $Level -eq 'Information' -and $Message -like 'HGPM audit: ApproveGpo by CONTOSO\admin from PC1 on contoso.com: T1 - Proxy - CN={1}*"Action":"ApproveGpo"*'
+                $EventId -eq 1011 -and $Level -eq 'Information' -and $Message -like 'HMAD audit: ApproveGpo by CONTOSO\admin from PC1 on contoso.com: T1 - Proxy - CN={1}*"Action":"ApproveGpo"*'
             }
             # Every action has an event ID of its own.
             @($script:PSGPOAuditActionText.Keys | Where-Object { -not $script:PSGPOAuditEventId.ContainsKey($_) }) | Should -BeNullOrEmpty
             @($script:PSGPOAuditEventId.Values | Group-Object | Where-Object Count -GT 1) | Should -BeNullOrEmpty
         }
 
-        It 'Uses logger on Linux, with the priority of the level and the tag hgpm' -Skip:$IsWindows {
+        It 'Uses logger on Linux, with the priority of the level and the tag hmad' -Skip:$IsWindows {
             $SkipBefore = $env:PSGPOTOOLS_SKIP_SYSTEM_LOG
             try {
                 $env:PSGPOTOOLS_SKIP_SYSTEM_LOG = $null
                 Mock Get-Command { [pscustomobject]@{ Source = '/usr/bin/logger' } } -ParameterFilter { $Name -eq 'logger' }
                 Mock Invoke-PSGPONativeCommand { [pscustomobject]@{ ExitCode = 0; Output = @(); Error = '' } }
-                Write-PSGPOSystemLog -Level Warning -EventId 2000 -Message 'HGPM warning (SYSVOL): slow.'
-                Should -Invoke Invoke-PSGPONativeCommand -Times 1 -Exactly -ParameterFilter { $FilePath -eq '/usr/bin/logger' -and ($ArgumentList -join ' ') -eq '-t hgpm -p user.warning -- [2000] HGPM warning (SYSVOL): slow.' }
+                Write-PSGPOSystemLog -Level Warning -EventId 2000 -Message 'HMAD warning (SYSVOL): slow.'
+                Should -Invoke Invoke-PSGPONativeCommand -Times 1 -Exactly -ParameterFilter { $FilePath -eq '/usr/bin/logger' -and ($ArgumentList -join ' ') -eq '-t hmad -p user.warning -- [2000] HMAD warning (SYSVOL): slow.' }
                 { Register-PSGPOEventSource } | Should -Throw '*syslog/journald*nothing to register*'
             } finally {
                 $env:PSGPOTOOLS_SKIP_SYSTEM_LOG = $SkipBefore
@@ -205,7 +205,7 @@ InModuleScope -ModuleName HGPM {
                 @(Get-ChildItem -LiteralPath $Own -File -Filter '*.jsonl').Name | Should -Be @("contoso.com-$Old-CONTOSO_x-PC1.jsonl") -Because 'only the files of OADUC, in its folder'
                 Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'PurgeAuditLog' -and $Target -eq $Own }
 
-                # An archive that is damaged: nothing deleted, an error, and the log of HGPM archived.
+                # An archive that is damaged: nothing deleted, an error, and the log of HMAD archived.
                 Set-Content -LiteralPath (Join-Path $Root 'hgpm' "contoso.com-$Old.jsonl") -Value $Entry.Replace('%', 'PSGPOTools')
                 Set-Content -LiteralPath (Join-Path $Own "contoso.com-$Old.jsonl") -Value $Entry.Replace('%', 'OADUC')
                 Set-Content -LiteralPath (Join-Path $Own 'Archive' "audit-oaduc-$Old.zip") -Value 'not an archive'
@@ -218,7 +218,7 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        It 'Archives the files of a share read with smbclient, those of HGPM and those of OADUC (Linux)' -Skip:$IsWindows {
+        It 'Archives the files of a share read with smbclient, those of HMAD and those of OADUC (Linux)' -Skip:$IsWindows {
             $Old = [datetime]::UtcNow.AddMonths(-14).ToString('yyyy-MM')
             # The share: a folder that a stand-in for smbclient reads and writes.
             $Remote = Join-Path $TestDrive "share-$([guid]::NewGuid())"
@@ -257,7 +257,7 @@ InModuleScope -ModuleName HGPM {
                 [System.IO.File]::WriteAllText($Path, $Content)
                 Get-PSGPOAuditFileModule -File (Get-Item -LiteralPath $Path)
             }
-            & $Case 'a.jsonl' "`n{`"Seq`":1,`"Format`":`"PSGPOTools.Audit/1`"}`n" | Should -Be 'HGPM' -Because 'its first line is an entry of HGPM'
+            & $Case 'a.jsonl' "`n{`"Seq`":1,`"Format`":`"PSGPOTools.Audit/1`"}`n" | Should -Be 'HGPM' -Because 'its first line is an entry of HMAD'
             & $Case 'b.jsonl' '{"Seq":1,"Format":"OADUC.Audit/1"}' | Should -Be 'OADUC' -Because 'the first line wins over the name'
             & $Case 'e-oaduc.jsonl' '{"Seq":1,"Format":"Other.Audit/1"}' | Should -Be '' -Because 'a format of neither'
             & $Case 'c-2026-10-CONTOSO_x-PC1.jsonl' 'not an entry' | Should -Be 'HGPM' -Because 'without a format, the name says it'

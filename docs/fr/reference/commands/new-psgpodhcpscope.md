@@ -122,7 +122,7 @@ The scope created inactive, giving no address yet (Windows).
 ### Exemple 1
 
 ```powershell
-Get-PSGPODhcpServer -ComputerName dhcp1.contoso.com | New-PSGPODhcpScope -ScopeId 192.168.250.0 -PrefixLength 24 -StartRange 192.168.250.100 -EndRange 192.168.250.200 -Name 'HGPM Tests' -Exclusion 192.168.250.150-192.168.250.159
+Get-PSGPODhcpServer -ComputerName dhcp1.contoso.com | New-PSGPODhcpScope -ScopeId 192.168.250.0 -PrefixLength 24 -StartRange 192.168.250.100 -EndRange 192.168.250.200 -Name 'HMAD Tests' -Exclusion 192.168.250.150-192.168.250.159
 ```
 
 ## Sorties

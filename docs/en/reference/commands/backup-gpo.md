@@ -14,9 +14,9 @@ Backup-GPO -Path <string> [-All] [-Comment <string>] [-Domain <string>] [-Server
 
 ## Description
 
-Same name, parameters and output as Backup-GPO of the GroupPolicy module of Microsoft. The backup is a folder {ID} of -Path, listed in its manifest.xml, with the files, the permissions, the status, the WMI filter link and the XML report of the GPO: GPMC, Import-GPO and Restore-GPO of Microsoft read it, as do those of HGPM. The links of the GPO are in its report only, as in the backups of GPMC.
+Same name, parameters and output as Backup-GPO of the GroupPolicy module of Microsoft. The backup is a folder {ID} of -Path, listed in its manifest.xml, with the files, the permissions, the status, the WMI filter link and the XML report of the GPO: GPMC, Import-GPO and Restore-GPO of Microsoft read it, as do those of HMAD. The links of the GPO are in its report only, as in the backups of GPMC.
 
-Backup-PSGPO writes the backups of HGPM instead, which keep the history of each GPO.
+Backup-PSGPO writes the backups of HMAD instead, which keep the history of each GPO.
 
 What differs: the packages of the software installation are in the directory for a part, which is not backed up (a warning says so).
 

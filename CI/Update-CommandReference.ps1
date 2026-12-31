@@ -22,19 +22,19 @@ param([string]$OutputPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$site = 'https://jm2k69.github.io/PSGPOTools'
-$manifest = Join-Path $root 'HGPM' 'HGPM.psd1'
+$site = 'https://jm2k69.github.io/HMAD'
+$manifest = Join-Path $root 'HMAD' 'HMAD.psd1'
 Import-Module $manifest -Force
-$module = Get-Module HGPM
+$module = Get-Module HMAD
 $names = @($module.ExportedFunctions.Keys | Sort-Object)
 
 $text = @{
     en = @{ Syntax = 'Syntax'; Description = 'Description'; Parameters = 'Parameters'; Examples = 'Examples'; Example = 'Example'; Outputs = 'Outputs'; Related = 'Related'
         Type = 'Type'; Required = 'Required'; Position = 'Position'; Default = 'Default value'; Pipeline = 'Accepts pipeline input'; Yes = 'Yes'; No = 'No'; Named = 'Named'
-        Note = 'The help of the command, as `Get-Help {0} -Full` gives it.'; All = 'All the commands'; Menu = 'Commands of HGPM'; MenuMicrosoft = 'Commands of {0}'; Object = 'Object'; Module = 'Module of Microsoft'; Commands = 'Commands'; None = 'None' }
+        Note = 'The help of the command, as `Get-Help {0} -Full` gives it.'; All = 'All the commands'; Menu = 'Commands of HMAD'; MenuMicrosoft = 'Commands of {0}'; Object = 'Object'; Module = 'Module of Microsoft'; Commands = 'Commands'; None = 'None' }
     fr = @{ Syntax = 'Syntaxe'; Description = 'Description'; Parameters = 'Paramètres'; Examples = 'Exemples'; Example = 'Exemple'; Outputs = 'Sorties'; Related = 'Voir aussi'
         Type = 'Type'; Required = 'Obligatoire'; Position = 'Position'; Default = 'Valeur par défaut'; Pipeline = 'Accepte le pipeline'; Yes = 'Oui'; No = 'Non'; Named = 'Nommé'
-        Note = "L'aide de la commande, telle que ``Get-Help {0} -Full`` la donne (en anglais)."; All = 'Toutes les commandes'; Menu = 'Commandes de HGPM'; MenuMicrosoft = 'Commandes {0}'; Object = 'Objet'; Module = 'Module de Microsoft'; Commands = 'Commandes'; None = 'Aucune' }
+        Note = "L'aide de la commande, telle que ``Get-Help {0} -Full`` la donne (en anglais)."; All = 'Toutes les commandes'; Menu = 'Commandes de HMAD'; MenuMicrosoft = 'Commandes {0}'; Object = 'Objet'; Module = 'Module de Microsoft'; Commands = 'Commandes'; None = 'Aucune' }
 }
 
 # The address of the page of a command on the site, as its help links to it.
@@ -59,7 +59,7 @@ function ConvertTo-HelpMarkdown {
 }
 
 # The help and the syntax of each command, read once from its own file, loaded in the module (its
-# classes are there): Get-Help parses the whole file of a command, a second for one of HGPM.psm1.
+# classes are there): Get-Help parses the whole file of a command, a second for one of HMAD.psm1.
 $commandHelp = & $module {
     param([string]$Folder, [string[]]$Names)
     $found = @{}

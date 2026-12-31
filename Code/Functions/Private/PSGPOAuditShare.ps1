@@ -176,7 +176,7 @@ function Set-PSGPOAuditShareAcl {
         # The root of a share exists: New-Item would try to make \\server itself.
         $exists = Test-Path -LiteralPath $full -PathType Container
         $directory = if ($exists) { Get-Item -LiteralPath $full -Force } else { New-Item -ItemType Directory -Path $full -Force -ErrorAction Stop }
-        # The entries of the folder kept, those of HGPM added (AddAccessRule merges the same entry):
+        # The entries of the folder kept, those of HMAD added (AddAccessRule merges the same entry):
         # the share can be the one of OADUC, whose permissions stay. Protected: nothing inherited.
         $security = if ($exists) { [System.IO.FileSystemAclExtensions]::GetAccessControl([System.IO.DirectoryInfo]$directory, [System.Security.AccessControl.AccessControlSections]::Access) } else { [System.Security.AccessControl.DirectorySecurity]::new() }
         $security.SetAccessRuleProtection($true, $false)

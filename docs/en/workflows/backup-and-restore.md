@@ -32,7 +32,7 @@ A backup is written only when the GPO changed, so the same command can run every
     $Trigger = New-ScheduledTaskTrigger -Once -At 00:00 -RepetitionInterval (New-TimeSpan -Hours 1)
     # A gMSA (New-ADServiceAccount, Install-ADServiceAccount): no password stored in the task
     $Principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-backup$' -LogonType Password
-    Register-ScheduledTask -TaskName 'HGPM backup' -Action $Action -Trigger $Trigger -Principal $Principal
+    Register-ScheduledTask -TaskName 'HMAD backup' -Action $Action -Trigger $Trigger -Principal $Principal
     ```
 
 The account needs to read the GPOs and their SYSVOL folders; Authenticated Users can. It needs

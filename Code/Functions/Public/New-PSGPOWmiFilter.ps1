@@ -25,7 +25,7 @@ function New-PSGPOWmiFilter {
     .OUTPUTS
         PSGPOTools.WmiFilter
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpowmifilter/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpowmifilter/
     .LINK
         Get-PSGPOWmiFilter
     .LINK

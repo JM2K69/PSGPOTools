@@ -12,7 +12,7 @@ New-ADReplicationSiteLink [-Name] <string> [[-SitesIncluded] <Object[]>] [-Cost 
 
 ## Description
 
-Makes a site link between sites. A link needs one site at least; it is useful with two. For the change notification between sites, -OtherAttributes @{ options = 1 }. The changes are written in order, and undone when one is refused. The change is written to the audit log of HGPM.
+Makes a site link between sites. A link needs one site at least; it is useful with two. For the change notification between sites, -OtherAttributes @{ options = 1 }. The changes are written in order, and undone when one is refused. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -98,7 +98,7 @@ Sites the link joins: names, distinguished names, GUIDs or objects.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

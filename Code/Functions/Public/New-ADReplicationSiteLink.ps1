@@ -7,7 +7,7 @@ function New-ADReplicationSiteLink {
         Makes a site link between sites. A link needs one site at least; it is useful with two. For
         the change notification between sites, -OtherAttributes @{ options = 1 }. The changes are
         written in order, and undone when one is refused. The change is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Name
         Name of the site link, 64 characters at most.
@@ -45,7 +45,7 @@ function New-ADReplicationSiteLink {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -66,7 +66,7 @@ function New-ADReplicationSiteLink {
         Makes a site link with the change notification: the changes go at once.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adreplicationsitelink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adreplicationsitelink/
 
     .LINK
         New-PSGPOReplicationSiteLink

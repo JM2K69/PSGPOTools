@@ -14,7 +14,7 @@ New-ADObject [-Name] <string> [-Type] <string> [-Description <string>] [-Display
 
 Makes an object of the class -Type in -Path: a contact, a container, a user, a group, an organizational unit, a computer, or another class of the schema whose required attributes are given by -OtherAttributes.
 
-A user, a group and a computer get what New-ADUser, New-ADGroup and New-ADComputer give them by default (an account name from -Name; a global security group). The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HGPM.
+A user, a group and a computer get what New-ADUser, New-ADGroup and New-ADComputer give them by default (an account name from -Name; a global security group). The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -92,7 +92,7 @@ Protects the object from accidental deletion, or no longer with $false.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

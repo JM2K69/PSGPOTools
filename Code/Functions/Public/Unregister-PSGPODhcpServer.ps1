@@ -6,7 +6,7 @@ function Unregister-PSGPODhcpServer {
         The server is removed from the configuration of the domain (Dhcp.Servers of
         SYSVOL\<domain>\PSGPOTools\Configuration.psd1), which only the administrators of the domain can
         write. The server itself is not changed. A server OADUC left in the domain is removed the same
-        way: the others are copied in the configuration of HGPM, with the roles of OADUC, whose
+        way: the others are copied in the configuration of HMAD, with the roles of OADUC, whose
         configuration is left as it is and read no more.
     .PARAMETER Name
         The name of the server, as Register-PSGPODhcpServer wrote it.
@@ -22,7 +22,7 @@ function Unregister-PSGPODhcpServer {
     .EXAMPLE
         Unregister-PSGPODhcpServer -Name 'Kea lab'
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/unregister-psgpodhcpserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/unregister-psgpodhcpserver/
     .LINK
         Register-PSGPODhcpServer
     #>

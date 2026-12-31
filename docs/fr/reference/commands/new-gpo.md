@@ -18,7 +18,7 @@ Same name, parameters and output as New-GPO of the GroupPolicy module of Microso
 
 A name another GPO of the domain has already, whatever its case, is an error and nothing is created. From a Starter GPO, the GPO takes its Administrative Templates; its comment is the one of -Comment.
 
-What differs: with the approval workflow of HGPM, the GPO of an account that is not an approver waits for its approval, and applies to nobody until then.
+What differs: with the approval workflow of HMAD, the GPO of an account that is not an approver waits for its approval, and applies to nobody until then.
 
 ## Paramètres
 

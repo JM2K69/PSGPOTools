@@ -2,12 +2,12 @@
     Report of a GPO, as Get-GPOReport of GPMC: its details, links, security filtering, delegation and
     WMI filter, its client-side extensions, the settings of its computer and user configurations as
     the Settings tab lists them, and what the console does not interpret. An object
-    (PSGPOTools.GpoReport); an XML document of HGPM (not the schema of the reports of GPMC), in
+    (PSGPOTools.GpoReport); an XML document of HMAD (not the schema of the reports of GPMC), in
     English; or an HTML page in one file, readable without the console, in the language of the
     interface.
 #>
 
-$script:PSGPOReportNamespace = 'https://jm2k69.github.io/PSGPOTools/schemas/gpo-report/1'
+$script:PSGPOReportNamespace = 'https://jm2k69.github.io/HMAD/schemas/gpo-report/1'
 
 # The report of a GPO: the files of its folder read once.
 function Get-PSGPOReportData {
@@ -64,7 +64,7 @@ function Get-PSGPOReportData {
     }
 }
 
-# Reports as an XML document of HGPM (Get-PSGPOReport -ReportType Xml), in English.
+# Reports as an XML document of HMAD (Get-PSGPOReport -ReportType Xml), in English.
 function ConvertTo-PSGPOReportXml {
     [CmdletBinding()]
     [OutputType([string])]
@@ -95,7 +95,7 @@ function ConvertTo-PSGPOReportXml {
     $xml.WriteStartElement('GpoReports', $ns)
     $first = @($Report)[0]
     $xml.WriteAttributeString('generated', (& $date $first.Generated))
-    $xml.WriteAttributeString('generatedBy', "HGPM $($first.Version)")
+    $xml.WriteAttributeString('generatedBy', "HMAD $($first.Version)")
     foreach ($item in $Report) {
         $xml.WriteStartElement('Gpo', $ns)
         $xml.WriteAttributeString('id', "{$($item.Id.ToString().ToUpperInvariant())}")
@@ -203,7 +203,7 @@ function ConvertTo-PSGPOReportHtml {
     foreach ($item in $Report) {
         & $add '<section class="gpo">'
         & $add "<h1>$(& $encode $item.DisplayName)</h1>"
-        & $add "<p class=`"sub`">$(& $encode (Get-PSGPOText 'Domain {0}, read by {1} on {2}, with HGPM {3}' $item.Domain $item.ReadBy (& $date $item.Generated) $item.Version))</p>"
+        & $add "<p class=`"sub`">$(& $encode (Get-PSGPOText 'Domain {0}, read by {1} on {2}, with HMAD {3}' $item.Domain $item.ReadBy (& $date $item.Generated) $item.Version))</p>"
 
         & $add "<h2>$(& $encode (Get-PSGPOText 'Details'))</h2>"
         $details = @(
@@ -244,7 +244,7 @@ function ConvertTo-PSGPOReportHtml {
 
         & $add "<h2>$(& $encode (Get-PSGPOText 'Client-side extensions'))</h2>"
         if (@($item.Extensions).Count) {
-            & $table @((Get-PSGPOText 'Name'), (Get-PSGPOText 'Configuration'), (Get-PSGPOText 'Interpreted by HGPM')) @(foreach ($extension in $item.Extensions) {
+            & $table @((Get-PSGPOText 'Name'), (Get-PSGPOText 'Configuration'), (Get-PSGPOText 'Interpreted by HMAD')) @(foreach ($extension in $item.Extensions) {
                     , @("$(& $show $extension.Name)<br><span class=`"sub`">$(& $encode $extension.Guid)</span>", (& $encode (Get-PSGPOText $(if ($extension.Scope -eq 'Machine') { 'Computer' } else { 'User' }))),
                         $(if ($extension.Interpreted) { & $yesNo $true } else { "<span class=`"warn`">$(& $yesNo $false)</span>" }))
                 })

@@ -14,7 +14,7 @@ Remove-ADFineGrainedPasswordPolicySubject [-Identity] <Object> [-Subjects] <Obje
 
 Takes users and groups out of those a password settings object (PSO) applies to. One that does not have the policy is left. It asks for a confirmation; a script passes -Confirm:$false.
 
-All the subjects of a call are looked for first: when one is not there, nothing is changed. The change is written to the audit log of HGPM.
+All the subjects of a call are looked for first: when one is not there, nothing is changed. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -52,7 +52,7 @@ Users and groups: distinguished names, GUIDs, SIDs, account names or objects.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

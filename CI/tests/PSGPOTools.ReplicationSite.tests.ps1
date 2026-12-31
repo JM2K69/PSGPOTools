@@ -5,14 +5,14 @@
 # filters evaluated in memory, the subnets, the topology of the sample in memory and over LDAP
 # mocked (PSGPOTools.Ldap.tests.ps1 reads the one of the lab).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Sample = Import-PSGPODirectory -Path $SamplePath
         $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
         $Sites = "CN=Sites,$Configuration"
@@ -301,7 +301,7 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Changes of the topology in memory' {
         BeforeAll {
-            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         }
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
@@ -480,7 +480,7 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Replication forced' {
         BeforeAll {
-            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         }
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath

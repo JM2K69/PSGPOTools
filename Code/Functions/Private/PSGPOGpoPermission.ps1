@@ -60,7 +60,7 @@ function Resolve-PSGPOGpoTrustee {
             $account = $Matches[2]
             # Never looked for by its name alone here: it would be the account of someone else.
             if ($prefix -notin $own) {
-                return & $fail "The account '$Name' is not one of the domain $($identity.DnsName) ($($identity.NetBiosName)): HGPM looks for the accounts of this domain by their name. Give the SID of an account of another domain."
+                return & $fail "The account '$Name' is not one of the domain $($identity.DnsName) ($($identity.NetBiosName)): HMAD looks for the accounts of this domain by their name. Give the SID of an account of another domain."
             }
         }
         # In memory, a name stands for its SID.
@@ -110,7 +110,7 @@ function Get-PSGPOGpoPermissionChange {
 
     $current = @($Permission | Where-Object { $_.Sid -eq $Sid -and -not $_.Inherited })[0]
     if ($Level -eq 'None') { return @{ Action = $(if ($current) { 'Set' } else { 'Same' }); StopApply = $false; Reason = '' } }
-    # HGPM keeps "Apply group policy" of an account that gets the right to edit; -Replace does not.
+    # HMAD keeps "Apply group policy" of an account that gets the right to edit; -Replace does not.
     $stopApply = [bool]($Replace -and $current -and $current.Applies -and $Level -in 'GpoEdit', 'GpoEditDeleteModifySecurity')
     if ($Replace -or -not $current) { return @{ Action = 'Set'; StopApply = $stopApply; Reason = '' } }
     $rank = [array]::IndexOf($script:PSGPOGpoPermissionLevels, [string]$current.Permission)

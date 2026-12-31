@@ -38,7 +38,7 @@ function Import-PSGPOAuditLog {
     .OUTPUTS
         PSGPOTools.AuditImport
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/import-psgpoauditlog/
+        https://jm2k69.github.io/HMAD/en/reference/commands/import-psgpoauditlog/
     .LINK
         Initialize-PSGPOAuditShare
     .LINK
@@ -77,11 +77,11 @@ function Import-PSGPOAuditLog {
     if (-not $Destination) { throw 'No central audit log: give -Destination, or set Audit.Path in the configuration of the domain.' }
 
     $files = @(Get-ChildItem -LiteralPath $source -File -Recurse -Filter '*.jsonl')
-    # Those of HGPM only: the lines written are of its format, and -Remove deletes the files read.
+    # Those of HMAD only: the lines written are of its format, and -Remove deletes the files read.
     $left = @($files | Where-Object { (Get-PSGPOAuditFileModule -File $_) -ne 'HGPM' })
     if ($left.Count) {
         $files = @($files | Where-Object { $_.FullName -notin $left.FullName })
-        Write-Warning "$($left.Count) file(s) not written by HGPM left as they are: the audit log shows those of OADUC where they are."
+        Write-Warning "$($left.Count) file(s) not written by HMAD left as they are: the audit log shows those of OADUC where they are."
     }
     # The changes of this domain only: the log of a console may hold those of other domains (its
     # file kept by -Remove, for the import of its domain).

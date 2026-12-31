@@ -36,7 +36,7 @@ function Set-PSGPOLapsPasswordExpiration {
     .OUTPUTS
         GPOToolsComputer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpolapspasswordexpiration/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpolapspasswordexpiration/
     .LINK
         Get-PSGPOLapsPassword
     #>

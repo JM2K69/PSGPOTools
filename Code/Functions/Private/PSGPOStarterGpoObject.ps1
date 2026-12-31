@@ -1,5 +1,5 @@
 <#
-    The Starter GPOs as the commands of the GroupPolicy module of Microsoft give them, from those HGPM
+    The Starter GPOs as the commands of the GroupPolicy module of Microsoft give them, from those HMAD
     reads (Get-PSGPOStarterGpoData). A Starter GPO has no object in the directory: its folder only.
 #>
 
@@ -27,7 +27,7 @@ function Find-PSGPOStarterGpo {
     @{ StarterGpo = $null; Error = $problem }
 }
 
-# The object of Get-GPStarterGPO for a Starter GPO of HGPM.
+# The object of Get-GPStarterGPO for a Starter GPO of HMAD.
 function ConvertTo-PSGPOStarterGpo {
     [CmdletBinding()]
     [OutputType('PSGPOStarterGpo')]

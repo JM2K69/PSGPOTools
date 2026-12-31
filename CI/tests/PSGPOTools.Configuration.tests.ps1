@@ -1,17 +1,17 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# Configuration of HGPM (Get-PSGPOConfiguration): the defaults of the module, the
+# Configuration of HMAD (Get-PSGPOConfiguration): the defaults of the module, the
 # configuration of the domain over them (SYSVOL\<domain>\PSGPOTools\Configuration.psd1, here in a
 # directory in memory), and what they set for a new GPO.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         # A domain in memory with the configuration $Content (none when empty), in use.
         function Set-DomainConfiguration {
             param([string]$Content)
@@ -63,8 +63,8 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Leaves out a configuration that <Case>, and says why' -ForEach @(
-            @{ Case = 'needs a newer console'; Content = "@{ Console = @{ MinimumVersion = '99.0' } }"; Message = '*this console is HGPM *, the domain needs 99.0 at least (Console.MinimumVersion)*' }
-            @{ Case = 'has a wrong minimum version'; Content = "@{ Console = @{ MinimumVersion = 'latest' } }"; Message = "*Console.MinimumVersion must be a version of HGPM (0.1.14), not 'latest'*" }
+            @{ Case = 'needs a newer console'; Content = "@{ Console = @{ MinimumVersion = '99.0' } }"; Message = '*this console is HMAD *, the domain needs 99.0 at least (Console.MinimumVersion)*' }
+            @{ Case = 'has a wrong minimum version'; Content = "@{ Console = @{ MinimumVersion = 'latest' } }"; Message = "*Console.MinimumVersion must be a version of HMAD (0.1.14), not 'latest'*" }
             @{ Case = 'puts a group in both roles'; Content = "@{ Workflow = @{ Enabled = `$true; Approvers = 'Domain Admins, CORP\GPO-Tier1-Admins'; Creators = 'GPO-Tier1-Admins' } }"; Message = '*GPO-Tier1-Admins is in Workflow.Approvers and Workflow.Creators: keep the roles apart*' }
             @{ Case = 'makes every account a creator'; Content = "@{ Workflow = @{ Enabled = `$true; Creators = 'Domain Users' } }"; Message = '*name groups of the domain, not Domain Users: a group of every account*' }
             @{ Case = 'has a table where a value is expected'; Content = "@{ NewGpo = @{ Status = @{ Value = 'Enabled' } } }"; Message = '*Status must be Enabled*' }
@@ -204,12 +204,12 @@ InModuleScope -ModuleName HGPM {
             $Domain.ReadConfigurationFile() | Should -BeNullOrEmpty -Because 'nothing is written when a value is wrong'
             Save-PSGPODomainConfiguration -Directory $Domain -Values @{ 'NewGpo.Status' = 'UserOnly'; 'Backup.TemplateLabel' = 'Model' }
             $Text = [System.Text.Encoding]::UTF8.GetString($Domain.ReadConfigurationFile())
-            $Text | Should -BeLike '# Configuration of HGPM for the domain corp.contoso.com, for every console of the domain*'
+            $Text | Should -BeLike '# Configuration of HMAD for the domain corp.contoso.com, for every console of the domain*'
             (Get-PSGPOConfigurationData).NewGpo.Status | Should -Be 'UserOnly'
             Get-PSGPOTemplateLabel | Should -Be 'Model'
             Save-PSGPODomainConfiguration -Directory $Domain -Values @{}
             $Text = [System.Text.Encoding]::UTF8.GetString($Domain.ReadConfigurationFile())
-            $Text | Should -BeLike '# Configuration of HGPM*@{*}*' -Because 'no value: an empty configuration, the file stays'
+            $Text | Should -BeLike '# Configuration of HMAD*@{*}*' -Because 'no value: an empty configuration, the file stays'
             (ConvertFrom-PSGPOConfigurationByte -Bytes $Domain.ReadConfigurationFile()).Count | Should -Be 0
             (Get-PSGPOConfigurationData).NewGpo.Status | Should -Be 'Enabled'
         }
@@ -323,7 +323,7 @@ InModuleScope -ModuleName HGPM {
             # The domain of the consoles of the objects, with a configuration.
             function Set-ObjectConfiguration {
                 param([string]$Text)
-                $Domain = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+                $Domain = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json')
                 $Domain.WriteConfigurationFile([System.Text.Encoding]::UTF8.GetBytes($Text))
                 Use-PSGPODomainConfiguration -Directory $Domain -Force
                 $Domain

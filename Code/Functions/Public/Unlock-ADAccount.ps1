@@ -5,7 +5,7 @@ function Unlock-ADAccount {
 
     .DESCRIPTION
         Unlocks an account the wrong passwords locked out. The change is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Identity
         The account: a distinguished name, a GUID, a SID or an account name (sAMAccountName; that of
@@ -20,7 +20,7 @@ function Unlock-ADAccount {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -41,7 +41,7 @@ function Unlock-ADAccount {
         Unlocks every account locked out.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/unlock-adaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/unlock-adaccount/
 
     .LINK
         Unlock-PSGPOAccount
@@ -74,7 +74,7 @@ function Unlock-ADAccount {
         $target = Resolve-PSGPOActiveDirectoryTarget -Cmdlet $PSCmdlet -BoundParameters $PSBoundParameters -Identity $Identity -Type Account
         if ($target -and $PSCmdlet.ShouldProcess($target.DistinguishedName, 'Unlock')) { Invoke-PSGPOActiveDirectoryCommand -Cmdlet $PSCmdlet -Target $target -Command {
                 param($Locked)
-                # HGPM unlocks the users: a computer by its attribute.
+                # HMAD unlocks the users: a computer by its attribute.
                 if ($Locked.Entry.GetText('objectClass') -contains 'computer') { Set-PSGPOObject -Identity $Locked.DistinguishedName -Replace @{ lockoutTime = '0' } -Directory $Locked.Directory -Confirm:$false -ErrorAction Stop }
                 else { Unlock-PSGPOAccount -Identity $Locked.DistinguishedName -Directory $Locked.Directory -Confirm:$false -ErrorAction Stop }
             } -PassThru:$PassThru }

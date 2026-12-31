@@ -28,7 +28,7 @@ function Get-PSGPOReplicationServer {
     .OUTPUTS
         GPOToolsReplicationServer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeplicationserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeplicationserver/
     .LINK
         Get-PSGPOReplicationConnection
     .LINK

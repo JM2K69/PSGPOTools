@@ -1,5 +1,5 @@
 <#
-    The tools of the window of HGPM (Start-HGPM), one per button of its navigation bar, and the
+    The tools of the window of HMAD (Start-HMAD), one per button of its navigation bar, and the
     page or pages of each one: the consoles, with the command that opens the window on it (Command)
     and the function that makes it (Console). Their texts are in the language of the interface. A new
     tool is one more entry here.
@@ -80,7 +80,7 @@ function Get-PSGPOTool {
     @{
         Name  = 'Configuration'
         Title = Get-PSGPOText 'Configuration'
-        Tip   = Get-PSGPOText 'The settings of HGPM for the domain, kept in its SYSVOL'
+        Tip   = Get-PSGPOText 'The settings of HMAD for the domain, kept in its SYSVOL'
         Icon  = 'settings'
         Pages = @(@{ Name = 'Configuration'; Command = 'Show-ConfigurationAvalonia'; Console = 'Start-PSGPOConfigurationConsole' })
     }

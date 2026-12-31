@@ -115,7 +115,7 @@ For a group, the view shows the PSO its members get through it, when no closer P
 ## Rights
 
 By default, only the administrators of the domain read and change the PSOs: another account sees
-an empty container, and **New...** is greyed. The changes go to the audit log of HGPM
+an empty container, and **New...** is greyed. The changes go to the audit log of HMAD
 (`Get-PSGPOAuditLog`): `NewPasswordPolicy`, `SetPasswordPolicy` (what changed, the subjects added
 and removed), `RemovePasswordPolicy`.
 

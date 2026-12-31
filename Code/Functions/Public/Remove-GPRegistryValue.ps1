@@ -34,7 +34,7 @@ Function Remove-GPRegistryValue {
 
         Says from which GPOs the values of a key would be removed.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-gpregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-gpregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

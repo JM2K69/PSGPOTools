@@ -33,7 +33,7 @@ Function Remove-GPO {
 
         Says which GPOs would be deleted.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-gpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-gpo/
     .LINK
         Remove-PSGPO
     #>

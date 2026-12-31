@@ -42,7 +42,7 @@ OWNER en héritage seul, les droits de l'annuaire traduits en droits de fichiers
 (`samba-tool gpo aclcheck`, `ntacl sysvolcheck`) les dérivent (bogue Samba 14927) : Windows et
 Samba 4.23 et suivants, les ACE d'autorisation et de refus, pas les ACE objet (*Appliquer la
 stratégie de groupe* ne veut rien dire sur un fichier) ; Samba 4.17 à 4.22, les ACE d'autorisation,
-objet comprises ; Samba 4.16 et avant, les ACE d'autorisation. HGPM lit la version de Samba dans le
+objet comprises ; Samba 4.16 et avant, les ACE d'autorisation. HMAD lit la version de Samba dans le
 `vendorVersion` du rootDSE (`ServerVersion` de l'annuaire) :
 
 | Annuaire | Fichiers |

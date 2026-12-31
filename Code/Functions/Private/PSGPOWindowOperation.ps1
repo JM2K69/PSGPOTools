@@ -1,17 +1,17 @@
 <#
-    The long operations of a console in the background: a worker (a runspace of its own, HGPM
+    The long operations of a console in the background: a worker (a runspace of its own, HMAD
     imported in it once) runs them one at a time, while the window stays drawn and answers; the
     window says what runs and can cancel it. What an operation returns comes back to the window on
     its thread (-Done), or its error (-Failed), or its cancellation (-Cancelled).
 
     The block of an operation runs in the worker, in the scope of the module there: it finds the
-    functions of HGPM, not the variables of the window; what it needs is given with -ArgumentList.
-    The objects of the module go to the worker and back as they are (the classes of HGPM are the
+    functions of HMAD, not the variables of the window; what it needs is given with -ArgumentList.
+    The objects of the module go to the worker and back as they are (the classes of HMAD are the
     same types in both runspaces), and the worker gets the state of the module the window has when
     the operation starts: the language and the configuration of the domain. The ADMX files loaded
     are static members of GPOToolsUtility, shared already.
 
-    A method of a class of HGPM that calls the module runs in the runspace that defined the class,
+    A method of a class of HMAD that calls the module runs in the runspace that defined the class,
     the one of the window, even when the worker calls it (reading the files of a GPO for a report):
     the worker waits until that runspace takes the call, which it does between two commands of its
     pipeline, not while it runs the loop of the window. The timer of an operation runs
@@ -31,7 +31,7 @@
     block runs on the thread of the window, posted, as before.
 #>
 
-# A worker: its runspace opened and HGPM imported in it, started at once (some seconds on Windows,
+# A worker: its runspace opened and HMAD imported in it, started at once (some seconds on Windows,
 # where the module is scanned); the first operation waits for the import.
 function New-PSGPOWindowWorker {
     [CmdletBinding()]
@@ -61,7 +61,7 @@ function Copy-PSGPOWorkerDirectory {
 }
 
 # What an operation returned, made again in the runspace of the window: an object of a class of
-# HGPM, or a table of them, with the same values; anything else as it is.
+# HMAD, or a table of them, with the same values; anything else as it is.
 function Copy-PSGPOWorkerResult {
     [CmdletBinding()]
     param([AllowNull()] [object]$Value)
@@ -171,7 +171,7 @@ function Start-PSGPOWindowOperation {
         $Worker.PowerShell.Commands.Clear()
         [void]$Worker.PowerShell.AddScript({
                 param($Body, $Arguments, $State)
-                $module = Get-Module HGPM
+                $module = Get-Module HMAD
                 & $module { param($State) Set-PSGPOConfigurationState -State $State.Configuration; $null = Set-PSGPOLanguage -Language $State.Language } $State
                 if ($State.OwnDirectory) {
                     & $module { param($State) Set-PSGPOWorkerFieldValue -Value $State.Fields } $State

@@ -1,13 +1,13 @@
 #Requires -Version 7.4
-# HGPM runs on PowerShell 7.4+ (pwsh), not Windows PowerShell 5.1 (powershell.exe).
+# HMAD runs on PowerShell 7.4+ (pwsh), not Windows PowerShell 5.1 (powershell.exe).
 Write-Host "[BUILD][START] Launching Build Process" -ForegroundColor RED -BackgroundColor White
 
 # Retrieve parent folder
 $Current = (Split-Path -Path $MyInvocation.MyCommand.Path)
 $Root = ((Get-Item $Current).Parent).FullName
-# The module is HGPM whatever the folder of the repository is called (a GitHub archive is
+# The module is HMAD whatever the folder of the repository is called (a GitHub archive is
 # extracted as PSGPOTools-<branch>, a worktree can have any name).
-$ModuleName = 'HGPM'
+$ModuleName = 'HMAD'
 Write-Host "[BUILD][START] Working on module $($ModuleName)" -ForegroundColor RED -BackgroundColor White
 
 $ModuleFolderPath = Join-Path -Path $Root -ChildPath $ModuleName

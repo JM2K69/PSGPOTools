@@ -7,7 +7,7 @@ Function Set-GPLink {
         not given, or is Unspecified, does not change; the other links of the target move to make room
         for a new link order.
 
-        What differs: the links of the sites are read, not changed, by HGPM, and a GPO is linked in its
+        What differs: the links of the sites are read, not changed, by HMAD, and a GPO is linked in its
         own domain only.
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
@@ -34,7 +34,7 @@ Function Set-GPLink {
 
         No link of an organizational unit is enforced anymore.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-gplink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-gplink/
     .LINK
         Set-PSGPOLink
     #>

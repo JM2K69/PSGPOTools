@@ -1,6 +1,6 @@
 # Installation
 
-HGPM is a PowerShell module. It needs **PowerShell 7.4 or later** on every platform; what
+HMAD is a PowerShell module. It needs **PowerShell 7.4 or later** on every platform; what
 else it needs depends on what you do with it and where.
 
 ## The module
@@ -13,21 +13,21 @@ Install it from the PowerShell Gallery, or build it from the repository (the bra
     (`Install-Module`):
 
     ```powershell
-    Install-PSResource -Name HGPM -Scope CurrentUser
-    Import-Module HGPM
+    Install-PSResource -Name HMAD -Scope CurrentUser
+    Import-Module HMAD
     ```
 
-    Since 0.2.0, HGPM has releases: no `-Prerelease`. An alpha version installed before (0.1.x-alpha,
-    with `-Prerelease`) goes to the release with `Update-PSResource -Name HGPM`, which also installs
+    Since 0.2.0, HMAD has releases: no `-Prerelease`. An alpha version installed before (0.1.x-alpha,
+    with `-Prerelease`) goes to the release with `Update-PSResource -Name HMAD`, which also installs
     the newer versions later ([updates](#updates)).
 
 === "From the repository"
 
     ```powershell
-    git clone https://github.com/JM2K69/PSGPOTools.git
-    cd PSGPOTools
-    pwsh -File CI/03_Build.ps1          # builds HGPM/HGPM.psm1 from Code/
-    Import-Module ./HGPM/HGPM.psd1
+    git clone https://github.com/JM2K69/HMAD.git
+    cd HMAD
+    pwsh -File CI/03_Build.ps1          # builds HMAD/HMAD.psm1 from Code/
+    Import-Module ./HMAD/HMAD.psd1
     ```
 
 ## The Avalonia runtime
@@ -50,7 +50,7 @@ next to them.
   the module: from the repository, build it first (`CI/03_Build.ps1`).
 
 ```powershell
-./HGPM/Avalonia/Get-AvaloniaBinaries.ps1 -Rid linux-x64
+./HMAD/Avalonia/Get-AvaloniaBinaries.ps1 -Rid linux-x64
 ```
 
 The commands that do not open a window (backups, drift, approval...) never need Avalonia.
@@ -71,7 +71,7 @@ on Windows; `$XDG_CACHE_HOME/PSGPOTools/Admx`, else `~/.cache/PSGPOTools/Admx` e
 `-NoCache` parses them). Where there are none (a
 Linux computer, a domain without a central store), `Install-PSGPOAdmx` installs those of Windows
 from the package of Microsoft, *Administrative Templates (.admx) for Windows 11* (an `.msi` of
-download.microsoft.com: 236 `.admx` files, their `.adml` files in 22 languages). HGPM neither ships
+download.microsoft.com: 236 `.admx` files, their `.adml` files in 22 languages). HMAD neither ships
 nor redistributes them: they are the files of Microsoft, under its terms. The command extracts the
 package without installing it (`msiexec /a` on Windows; on Linux and macOS `msiextract`, of the
 package `msitools`: `sudo apt install msitools`, `sudo dnf install msitools`,
@@ -100,19 +100,19 @@ with `-MsiPath`; it is checked as a download is.
 
 When Group Policy Management opens on a domain that has no central store, and your account administers
 the domain, a window proposes to create it, even when a folder of ADMX files was chosen before on this
-computer: HGPM and GPMC then edit the GPOs with the same templates, on every computer of the domain.
+computer: HMAD and GPMC then edit the GPOs with the same templates, on every computer of the domain.
 
 ![The window that proposes the central store](../assets/screenshots/161-central-store-proposed.png){ width="640" }
 
 - **ADMX files to download**: those of Windows, always, and those of the products you check (Office,
   Firefox, Adobe, Edge, Chrome, Google Update), with the size of each package. They come from their
-  publishers, and are checked against the SHA-256 HGPM has for them.
+  publishers, and are checked against the SHA-256 HMAD has for them.
 - **Languages**: English, always; those of the interface and of the session are checked at first.
 - **Create the Central Store** downloads the files and writes them in SYSVOL, one line for each
   product. The console can be used meanwhile, and reads the store as soon as it is ready. A new store
   is written aside, then takes its name once it is whole: a copy that fails leaves no part of a store.
   A product that fails says why, and **Try again** does what is left. **Cancel** stops a download;
-  files being written in SYSVOL are finished first, and HGPM stays open until then.
+  files being written in SYSVOL are finished first, and HMAD stays open until then.
 - **Use the ADMX files of a folder...** takes a `PolicyDefinitions` folder instead, for this computer
   only.
 - **Later** closes the window: it comes back at the next PowerShell session, unless
@@ -151,10 +151,10 @@ Install-PSGPOProductAdmx -Name Office -PackagePath ./admintemplates_x64_5568_100
 Install-PSGPOProductAdmx -SourcePath ~/Downloads/Zoom/PolicyDefinitions -CentralStore -Server dc.hardenbox.labo
 ```
 
-As for Windows, the module pins the package of each product (`HGPM/Resources/AdmxProducts.json`:
+As for Windows, the module pins the package of each product (`HMAD/Resources/AdmxProducts.json`:
 its address, size and SHA-256) and the SHA-256 of each of its `.admx` and `.adml` files: a package
 or a file that differs is refused before anything is written. The packages are their publishers',
-under their terms; HGPM neither ships nor redistributes them. Nothing of a package is run: a zip
+under their terms; HMAD neither ships nor redistributes them. Nothing of a package is run: a zip
 archive is read, a cabinet extracted (`expand` on Windows, `cabextract` or 7-Zip on Linux and
 macOS: `sudo apt install cabextract`), and the program of Office is read for the cabinet it holds.
 The files are found in the package by their content, wherever it puts them: the package of Office
@@ -162,7 +162,7 @@ holds the `.adml` files of its 12 languages side by side (`word16.adml`, `word16
 pinned at its place in the folder of its language.
 
 - The languages: `-UICulture`, `-AllLanguages`, by default en-US and the language of the session.
-  A language a product does not have is left with a warning: GPMC and HGPM show its policies in
+  A language a product does not have is left with a warning: GPMC and HMAD show its policies in
   en-US.
 - The `.admx` files of a product already there are replaced with `-Force` only; `google.admx`,
   which Chrome and Google Update share, does not stop the second one.
@@ -185,7 +185,7 @@ product.
 
 On Windows, the console and `Initialize-PSGPOAdmx` read the central store of the domain through its
 share, `\\<domain>\SYSVOL\<domain>\Policies\PolicyDefinitions`, as GPMC does. Linux has no path to a
-share. HGPM reads the central store, in this order:
+share. HMAD reads the central store, in this order:
 
 - through the SYSVOL share **mounted** (mount.cifs), which it finds by itself in `/proc/mounts` and
   `/etc/fstab`, the SYSVOL of the domain controller read first;
@@ -270,8 +270,8 @@ and language (`%LOCALAPPDATA%\PSGPOTools\Admx` on Windows; `$XDG_CACHE_HOME/PSGP
   start; **Load** in the ADMX window; `Initialize-PSGPOAdmx`. It is written aside, then renamed: a
   console opening meanwhile reads the former file or the new one, never half of one.
 - **When it is read**: while the `.admx` files, and the `.adml` files of the language and of en-US,
-  keep their names, sizes and dates, with the same version of HGPM. A file added, changed or
-  removed (a new template in the central store), or an update of HGPM, and the next load parses the
+  keep their names, sizes and dates, with the same version of HMAD. A file added, changed or
+  removed (a new template in the central store), or an update of HMAD, and the next load parses the
   files again and writes the cache again: a few seconds once more.
 - **When it is not written**: with `-NoCache`, after an error, or when a file was left out for a
   reason that may pass (the network, the rights): the next load parses the files again rather than
@@ -339,7 +339,7 @@ A password is never given to `samba-tool` or `smbclient`, and never sent over pl
 
 ## The ports of the domain controllers
 
-HGPM reads and writes the domain over LDAP (TCP 389, or 636 with `-UseSsl`), with Kerberos (88), and
+HMAD reads and writes the domain over LDAP (TCP 389, or 636 with `-UseSsl`), with Kerberos (88), and
 SYSVOL over SMB (445). A domain controller does what follows only when its RPC asks for it:
 
 | What you do | What it needs more |
@@ -352,8 +352,8 @@ The zones integrated in Active Directory and their records are read and written 
 ## Check the installation
 
 ```powershell
-Import-Module HGPM
-Get-Command -Module HGPM        # the public commands
+Import-Module HMAD
+Get-Command -Module HMAD        # the public commands
 Get-PSGPODirectory -Server dc.hardenbox.labo | Select-Object DomainName, Account, Source
 ```
 
@@ -366,9 +366,9 @@ The import of the module says its version, and the command that installs a newer
 PowerShell Gallery has it:
 
 ```text
-PS> Import-Module HGPM
-HGPM 0.4.0
-HGPM 0.4.1 is available on the PowerShell Gallery: Update-PSResource -Name HGPM, then open a new PowerShell session.
+PS> Import-Module HMAD
+HMAD 0.4.0
+HMAD 0.4.1 is available on the PowerShell Gallery: Update-PSResource -Name HMAD, then open a new PowerShell session.
 ```
 
 The import reads the Gallery at most once a day (`UpdateCheck.json` in the local data folder of
@@ -377,49 +377,49 @@ It does not read it in a CI, in a session started with `-NonInteractive`, nor wi
 `PSGPOTOOLS_SKIP_UPDATE_CHECK=1`. The new version is used by a new PowerShell session: the one
 running keeps the module it imported.
 
-`Test-PSGPOUpdate` tells whether a newer version of HGPM is published on the PowerShell Gallery,
+`Test-PSGPOUpdate` tells whether a newer version of HMAD is published on the PowerShell Gallery,
 and gives the command that installs it. It compares the version loaded with the latest of the
 Gallery as semantic versions: `0.1.4-alpha` comes before `0.1.4-beta`, itself before `0.1.4`. The
 prereleases count when the version loaded is one (or with `-Prerelease`).
 
 ```powershell
 Test-PSGPOUpdate
-# Name             : HGPM
+# Name             : HMAD
 # InstalledVersion : 0.4.0
 # LatestVersion    : 0.4.1
 # UpdateAvailable  : True
-# UpdateCommand    : Update-PSResource -Name HGPM
+# UpdateCommand    : Update-PSResource -Name HMAD
 
-if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HGPM }
+if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HMAD }
 ```
 
-The [add-ons](../technical/add-ons.md#versions) installed from the Gallery are updated with HGPM:
-the command names them (`Update-PSResource -Name HGPM, HGPM.Contoso`), and `Test-PSGPOUpdate`
-gives their versions in `AddOns`. With an add-on whose package brings HGPM, HGPM is updated with
+The [add-ons](../technical/add-ons.md#versions) installed from the Gallery are updated with HMAD:
+the command names them (`Update-PSResource -Name HMAD, HMAD.Contoso`), and `Test-PSGPOUpdate`
+gives their versions in `AddOns`. With an add-on whose package brings HMAD, HMAD is updated with
 that package: neither the import nor the consoles offer the Gallery, and `Test-PSGPOUpdate` names
 the add-on in `Package`.
 
-### Update HGPM
+### Update HMAD
 
 1. **Close** the consoles (`Show-GPOManagerAvalonia`, `Show-PSOManagerAvalonia`) and the PowerShell
-   sessions that imported HGPM: a session keeps the module it imported.
+   sessions that imported HMAD: a session keeps the module it imported.
 2. **Install** the new version, as the module was installed:
 
     === "PowerShell Gallery"
 
         ```powershell
-        Update-PSResource -Name HGPM
+        Update-PSResource -Name HMAD
         ```
 
-        The new version goes beside the old one (a folder per version in `Modules/HGPM`). A module
+        The new version goes beside the old one (a folder per version in `Modules/HMAD`). A module
         installed for all users (`-Scope AllUsers`) is updated as an administrator, with
         `-Scope AllUsers` (`sudo pwsh` on Linux). Installed with PowerShellGet (`Install-Module`):
-        `Update-Module -Name HGPM`.
+        `Update-Module -Name HMAD`.
 
     === "From the repository"
 
         ```bash
-        cd PSGPOTools
+        cd HMAD
         git pull
         pwsh -File CI/03_Build.ps1
         ```
@@ -431,10 +431,10 @@ the add-on in `Package`.
    `is available`, and the dot of the status bar of the consoles is green.
 
     ```powershell
-    Import-Module HGPM
-    Get-PSResource -Name HGPM          # the versions installed
+    Import-Module HMAD
+    Get-PSResource -Name HMAD          # the versions installed
     ```
 
-4. Optionally, **remove** an old version: `Uninstall-PSResource -Name HGPM -Version <version>`.
+4. Optionally, **remove** an old version: `Uninstall-PSResource -Name HMAD -Version <version>`.
 
 The changes of each version are in the [changelog](../changelog.md).

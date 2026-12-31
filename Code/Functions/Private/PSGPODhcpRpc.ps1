@@ -4,7 +4,7 @@
     the interfaces dhcpsrv and dhcpsrv2), sent by the RPC client of Samba (python3-samba), with the
     Kerberos ticket of the user: a python3 process kept by binding, which sends each request as it
     is (ClientConnection.request) and gives back its answer. The answers are those of dhcpsapi.dll
-    (PSGPODhcpApi*), so that the rest of HGPM does not know which one read the server.
+    (PSGPODhcpApi*), so that the rest of HMAD does not know which one read the server.
 #>
 
 # Compiled with $script:PSGPODhcpApiSource (its using directives and its answers).
@@ -78,7 +78,7 @@ public class PSGPONdrReader {
     // All of the answer read: what is left can only be the padding of its end.
     public void End() {
         for (int i = offset; i < data.Length; i++) {
-            if (data[i] != 0 || data.Length - offset >= 8) throw new FormatException("The answer of the DHCP server is not as HGPM reads it: " + data.Length + " bytes, " + offset + " read.");
+            if (data[i] != 0 || data.Length - offset >= 8) throw new FormatException("The answer of the DHCP server is not as HMAD reads it: " + data.Length + " bytes, " + offset + " read.");
         }
     }
 }
@@ -225,7 +225,7 @@ public class PSGPODhcpRpc {
         r.U32();
         r.U32(); r.U32();
         uint count = r.U32();
-        if (count > 4) throw new FormatException("The answer of the endpoint mapper of " + server + " is not as HGPM reads it: " + count + " towers for 4 asked.");
+        if (count > 4) throw new FormatException("The answer of the endpoint mapper of " + server + " is not as HMAD reads it: " + count + " towers for 4 asked.");
         var present = new bool[count];
         for (int i = 0; i < count; i++) present[i] = r.Pointer();
         ushort port = 0;
@@ -388,7 +388,7 @@ public class PSGPODhcpRpc {
                             }
                             case 3: e.Start = r.U32(); e.End = r.U32(); break;
                             case 4: r.U32(); r.U32(); break;
-                            default: throw new FormatException("The DHCP server gave an element of type " + e.Type + ", which HGPM does not read.");
+                            default: throw new FormatException("The DHCP server gave an element of type " + e.Type + ", which HMAD does not read.");
                         }
                         found.Add(e);
                     }
@@ -564,7 +564,7 @@ public class PSGPODhcpRpc {
                 case 4: values[i] = Address(r.U32()); break;
                 case 5: case 8: deferred[i] = r.Pointer(); break;
                 case 6: case 7: r.U32(); deferred[i] = r.Pointer(); break;
-                default: throw new FormatException("The DHCP server gave a value of type " + kind + ", which HGPM does not read.");
+                default: throw new FormatException("The DHCP server gave a value of type " + kind + ", which HMAD does not read.");
             }
         }
         for (uint i = 0; i < count; i++) {
@@ -652,7 +652,7 @@ public class PSGPODhcpRpc {
                 case 4: w.U32(PSGPODhcpApi.ParseAddress(value)); break;
                 case 5: case 8: w.Pointer(true); break;
                 case 6: case 7: bytes[i] = PSGPODhcpApi.ParseHex(value); w.U32((uint)bytes[i].Length); w.Pointer(true); break;
-                default: throw new NotSupportedException("HGPM does not write the values of type " + type + ".");
+                default: throw new NotSupportedException("HMAD does not write the values of type " + type + ".");
             }
         }
         for (int i = 0; i < values.Length; i++) {
@@ -991,7 +991,7 @@ public class PSGPODhcpRpc {
                         case 2: r.U32(); break;
                         case 3: deferred[i] = r.Pointer(); break;
                         case 4: r.U32(); deferred[i] = r.Pointer(); break;
-                        default: throw new FormatException("The DHCP server gave a property of type " + kind + ", which HGPM does not read.");
+                        default: throw new FormatException("The DHCP server gave a property of type " + kind + ", which HMAD does not read.");
                     }
                 }
                 for (uint i = 0; i < count; i++) {

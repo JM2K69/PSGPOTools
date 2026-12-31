@@ -2,15 +2,15 @@
 
 # The security posture of the management of the GPOs (Test-PSGPOSecurityPosture): a domain as the
 # workflow leaves it, then each right too wide, in the directory (CN=Policies, the GPOs, the links)
-# and in SYSVOL (Policies, the central store, the configuration of HGPM). The directory and SYSVOL
+# and in SYSVOL (Policies, the central store, the configuration of HMAD). The directory and SYSVOL
 # are mocked: their descriptors are built here.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapDirectory.ps1')
         $D = 'S-1-5-21-1-2-3'
@@ -269,7 +269,7 @@ InModuleScope -ModuleName HGPM {
                 $Store.Detail | Should -BeLike 'It owns the central store*'
                 (Get-TestFinding 'PoliciesFolder').Principal | Should -Be 'helpdesk'
                 (Get-TestFinding 'PoliciesFolder').Detail | Should -BeLike 'It creates folders in Policies, and is not a group of creators*'
-                (Get-TestFinding 'ConfigurationFolder').Detail | Should -BeLike 'A group of every account. It can change the configuration of HGPM*'
+                (Get-TestFinding 'ConfigurationFolder').Detail | Should -BeLike 'A group of every account. It can change the configuration of HMAD*'
             }
 
             It 'Says when there is no central store while the creators create folders, or when a folder cannot be read' {

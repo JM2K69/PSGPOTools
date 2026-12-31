@@ -46,7 +46,7 @@ A WMI filter (Get-PSGPOWmiFilter), or objects with Namespace and Query (Get-PSGP
 
 ### -Path
 
-A .mof file of WMI filters, exported by GPMC or HGPM: each filter is tested.
+A .mof file of WMI filters, exported by GPMC or HMAD: each filter is tested.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

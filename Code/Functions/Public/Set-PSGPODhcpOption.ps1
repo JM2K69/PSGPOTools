@@ -45,7 +45,7 @@ function Set-PSGPODhcpOption {
     .OUTPUTS
         GPOToolsDhcpOption
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpodhcpoption/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpodhcpoption/
     .LINK
         Remove-PSGPODhcpOption
     #>

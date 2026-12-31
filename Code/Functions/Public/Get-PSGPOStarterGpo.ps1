@@ -21,7 +21,7 @@ function Get-PSGPOStarterGpo {
     .OUTPUTS
         PSGPOTools.StarterGpo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpostartergpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpostartergpo/
     .LINK
         New-PSGPOStarterGpo
     .LINK

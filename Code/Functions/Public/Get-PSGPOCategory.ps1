@@ -12,7 +12,7 @@ function Get-PSGPOCategory {
     .OUTPUTS
         GPOToolsCategory
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpocategory/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpocategory/
     .LINK
         Initialize-PSGPOAdmx
     #>

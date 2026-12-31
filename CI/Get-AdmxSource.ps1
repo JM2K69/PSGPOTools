@@ -1,11 +1,11 @@
 #Requires -Version 7.4
 <#
     .SYNOPSIS
-        Installs the ADMX files of Windows the tests read into sources/PolicyDefinitions, from the package of Microsoft HGPM pins.
+        Installs the ADMX files of Windows the tests read into sources/PolicyDefinitions, from the package of Microsoft HMAD pins.
     .DESCRIPTION
         The repository keeps no file of Microsoft: the tests read the ADMX files of Windows from
         sources/PolicyDefinitions (not in Git), which this script fills with Install-PSGPOAdmx,
-        every language, from the package the module pins (HGPM/Resources/PolicyDefinitions.json).
+        every language, from the package the module pins (HMAD/Resources/PolicyDefinitions.json).
         The package is kept in sources/package (the CI caches it), downloaded from Microsoft only
         when it is not there, and checked each time; its files are extracted again each time.
         Build the module first (CI/03_Build.ps1). Linux and macOS need msiextract (msitools).
@@ -19,7 +19,7 @@ param([string]$MsiPath)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$module = Import-Module (Join-Path $root 'HGPM' 'HGPM.psd1') -Force -PassThru
+$module = Import-Module (Join-Path $root 'HMAD' 'HMAD.psd1') -Force -PassThru
 $package = & $module { Get-PSGPOAdmxPackage }
 
 $folder = Join-Path $root 'sources' 'package'

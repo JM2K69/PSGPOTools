@@ -377,7 +377,7 @@ function Get-PSGPOIscDhcpOption {
     }
 }
 
-# The type of an option of ISC dhcpd as HGPM names it ("array of" a list, { ... } a record of its
+# The type of an option of ISC dhcpd as HMAD names it ("array of" a list, { ... } a record of its
 # fields).
 function ConvertFrom-PSGPOIscOptionType {
     [CmdletBinding()]
@@ -660,7 +660,7 @@ function Set-PSGPOIscDhcpReservation {
         $problem = Test-PSGPODhcpReservation -Scope $Scope -Reservation $New
         if ($problem) { throw $problem }
         if ($New.Name -notmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') { throw "The name of a host of ISC dhcpd is a word (letters, digits, . _ -): '$($New.Name)'." }
-        if ($New.Type -ne 'Dhcp') { throw 'HGPM adds reservations of DHCP clients to ISC dhcpd.' }
+        if ($New.Type -ne 'Dhcp') { throw 'HMAD adds reservations of DHCP clients to ISC dhcpd.' }
     }
     $shown = if ($New) { $New } else { $Old }
     if (-not $PSCmdlet.ShouldProcess("$($DhcpServer.Name) $($shown.IPAddress)", 'Change the reservation')) { return }

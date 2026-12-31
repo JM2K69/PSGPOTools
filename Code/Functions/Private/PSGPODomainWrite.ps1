@@ -54,7 +54,7 @@ function Invoke-PSGPOSambaTool {
 
 # Creates a GPO from Windows with New-GPO (GroupPolicy module of RSAT, loaded in PowerShell 7
 # through its Windows PowerShell compatibility), on the domain controller of the directory;
-# returns its GUID. Named with its module: HGPM has a New-GPO of its own, which calls this one.
+# returns its GUID. Named with its module: HMAD has a New-GPO of its own, which calls this one.
 function New-PSGPOWindowsGpo {
     [CmdletBinding()]
     [OutputType([guid])]

@@ -35,7 +35,7 @@ Function Invoke-GPUpdate {
     .EXAMPLE
         Get-ADComputer -Filter "Name -like 'SRV*'" | Invoke-GPUpdate -AsJob | Wait-Job | Receive-Job
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/invoke-gpupdate/
+        https://jm2k69.github.io/HMAD/en/reference/commands/invoke-gpupdate/
     .LINK
         Invoke-PSGPOUpdate
     #>
@@ -86,11 +86,11 @@ Function Invoke-GPUpdate {
             $again = @{ Force = [bool]$Force }
             if ($Computer) { $again.Computer = $Computer }
             if ($Target) { $again.Target = $Target }
-            $module = Join-Path $PSCmdlet.MyInvocation.MyCommand.Module.ModuleBase 'HGPM.psd1'
+            $module = Join-Path $PSCmdlet.MyInvocation.MyCommand.Module.ModuleBase 'HMAD.psd1'
             Start-ThreadJob -Name "Invoke-GPUpdate $name" -ScriptBlock {
                 Import-Module -Name $using:module -WarningAction SilentlyContinue 6>$null
                 $update = $using:again
-                HGPM\Invoke-GPUpdate @update
+                HMAD\Invoke-GPUpdate @update
             }
             return
         }

@@ -8,7 +8,7 @@
     ConvertTo-DnsServerPrimaryZone), its RPC from Linux ([MS-DNSP], the operations
     ZoneChangeDirectoryPartition and ZoneTypeReset, PSGPOServerRpc.ps1).
 
-    The DNS server of Samba has neither. HGPM moves its zones over LDAP, in the order of [MS-DNSP]
+    The DNS server of Samba has neither. HMAD moves its zones over LDAP, in the order of [MS-DNSP]
     3.1.4.1: a copy under a temporary name in the other partition (..InProgress-<zone>), checked
     against the zone, renamed; then the zone itself renamed (..Deleted-<zone>) and deleted. Three
     steps are added, because two partitions replicate apart from each other: the changes of the
@@ -219,7 +219,7 @@ function Update-PSGPODnsZoneStamp {
     }
     # A zone without properties (_msdcs of a domain made by Samba): a description set, then removed.
     if ($entry.Values['adminDescription']) { return }
-    Send-PSGPOLdapChange -Connection $Connection -Request ([System.DirectoryServices.Protocols.ModifyRequest]::new($DistinguishedName, 'Add', 'adminDescription', 'HGPM'))
+    Send-PSGPOLdapChange -Connection $Connection -Request ([System.DirectoryServices.Protocols.ModifyRequest]::new($DistinguishedName, 'Add', 'adminDescription', 'HMAD'))
     Send-PSGPOLdapChange -Connection $Connection -Request ([System.DirectoryServices.Protocols.ModifyRequest]::new($DistinguishedName, 'Delete', 'adminDescription'))
 }
 

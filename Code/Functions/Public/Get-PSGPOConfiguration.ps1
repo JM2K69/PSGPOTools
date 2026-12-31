@@ -1,7 +1,7 @@
 function Get-PSGPOConfiguration {
     <#
     .SYNOPSIS
-        Shows the configuration of HGPM for the domain, and where it comes from.
+        Shows the configuration of HMAD for the domain, and where it comes from.
     .DESCRIPTION
         The configuration is the Resources/Configuration.psd1 of the module (every setting with its
         default, commented), with over it the configuration of the domain: Configuration.psd1 in
@@ -18,11 +18,11 @@ function Get-PSGPOConfiguration {
         It sets what the window proposes for a new GPO (name, status, security filtering
         groups), and the labels of the approved versions and of the templates.
 
-        Oaduc says what OADUC, now part of HGPM, left in the domain: the path of its configuration,
-        whether HGPM reads it (Oaduc.Read) and whether it is there (Exists), the roles and the DHCP
+        Oaduc says what OADUC, now part of HMAD, left in the domain: the path of its configuration,
+        whether HMAD reads it (Oaduc.Read) and whether it is there (Exists), the roles and the DHCP
         servers it gives, the folder of its audit log when it names one, and why it is not used
-        (Problem). They are used with those of HGPM, which wins when both have the same name, until
-        a role or a server is changed in HGPM: they are then copied in its configuration.
+        (Problem). They are used with those of HMAD, which wins when both have the same name, until
+        a role or a server is changed in HMAD: they are then copied in its configuration.
     .PARAMETER Directory
         Directory of the domain (Get-PSGPODirectory).
     .PARAMETER Server
@@ -34,7 +34,7 @@ function Get-PSGPOConfiguration {
         $Path = (Get-PSGPOConfiguration).DomainPath
         Set-Content -Path $Path -Value "@{ NewGpo = @{ SecurityFilteringGroups = @{ Create = `$true; Container = 'OU=GPO,OU=Groups' } } }"
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoconfiguration/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoconfiguration/
     #>
     [CmdletBinding()]
     [OutputType([pscustomobject])]

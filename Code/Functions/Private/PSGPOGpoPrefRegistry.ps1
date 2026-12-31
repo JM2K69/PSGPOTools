@@ -1,6 +1,6 @@
 <#
     What Get-, Set- and Remove-GPPrefRegistryValue share: the items of the Registry preferences of a
-    GPO (Registry.xml), read and written by the code of the preferences of HGPM, with the values,
+    GPO (Registry.xml), read and written by the code of the preferences of HMAD, with the values,
     the types and the order of the commands of Microsoft.
 #>
 

@@ -1,10 +1,10 @@
 function Test-PSGPOUpdate {
     <#
     .SYNOPSIS
-        Tells whether a newer version of HGPM, or of its add-ons, is published on the PowerShell
+        Tells whether a newer version of HMAD, or of its add-ons, is published on the PowerShell
         Gallery.
     .DESCRIPTION
-        Compares the version of HGPM loaded in the session with the latest one of the PowerShell
+        Compares the version of HMAD loaded in the session with the latest one of the PowerShell
         Gallery (Find-PSResource), as semantic versions: a prerelease comes before its release
         (0.1.4-alpha before 0.1.4), and the prereleases sort by their label (alpha, beta, rc).
 
@@ -14,17 +14,17 @@ function Test-PSGPOUpdate {
         Install-PSResource otherwise (a copy of the repository, for instance).
 
         The add-ons installed that follow the Gallery (their manifest requires a minimum version of
-        HGPM, ModuleVersion) are compared too, in AddOns, and the command updates those installed
-        from the Gallery with HGPM: Update-PSResource -Name HGPM, HGPM.Contoso. An add-on whose
-        package brings HGPM (its manifest requires one version of HGPM only, RequiredVersion) is
-        named in Package: HGPM is updated with that package, not from the Gallery, so
+        HMAD, ModuleVersion) are compared too, in AddOns, and the command updates those installed
+        from the Gallery with HMAD: Update-PSResource -Name HMAD, HMAD.Contoso. An add-on whose
+        package brings HMAD (its manifest requires one version of HMAD only, RequiredVersion) is
+        named in Package: HMAD is updated with that package, not from the Gallery, so
         UpdateAvailable is false and no command is given.
 
         Nothing is installed: the command only reads the Gallery.
     .PARAMETER Prerelease
         Takes the prereleases of the Gallery into account, even when the version loaded is stable.
     .PARAMETER Quiet
-        Returns $true when a newer version of HGPM or of an add-on is published, $false otherwise,
+        Returns $true when a newer version of HMAD or of an add-on is published, $false otherwise,
         instead of the details.
     .PARAMETER Repository
         Repository of PSResourceGet to look in (Get-PSResourceRepository); PSGallery by default.
@@ -33,11 +33,11 @@ function Test-PSGPOUpdate {
     .EXAMPLE
         (Test-PSGPOUpdate).AddOns
     .EXAMPLE
-        if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HGPM -Prerelease }
+        if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HMAD -Prerelease }
     .OUTPUTS
         PSGPOTools.Update
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/test-psgpoupdate/
+        https://jm2k69.github.io/HMAD/en/reference/commands/test-psgpoupdate/
     #>
     [CmdletBinding()]
     [OutputType('PSGPOTools.Update', [bool])]
@@ -50,14 +50,14 @@ function Test-PSGPOUpdate {
     $installed = Get-PSGPOModuleVersion
     $withPrerelease = $Prerelease -or [bool]$installed.Version.PreReleaseLabel
     try {
-        $published = @(Find-PSResource -Name 'HGPM' -Repository $Repository -Prerelease:$withPrerelease -ErrorAction Stop)
+        $published = @(Find-PSResource -Name 'HMAD' -Repository $Repository -Prerelease:$withPrerelease -ErrorAction Stop)
     } catch {
-        throw "The repository $Repository cannot be read, the version of HGPM there is unknown: $($_.Exception.GetBaseException().Message)"
+        throw "The repository $Repository cannot be read, the version of HMAD there is unknown: $($_.Exception.GetBaseException().Message)"
     }
     $latest = $published | ForEach-Object {
         [pscustomobject]@{ Version = ConvertTo-PSGPOSemanticVersion -Version $_.Version -Prerelease $_.Prerelease; Resource = $_ }
     } | Sort-Object Version -Descending | Select-Object -First 1
-    if (-not $latest) { throw "HGPM is not published in the repository $Repository." }
+    if (-not $latest) { throw "HMAD is not published in the repository $Repository." }
 
     # The add-ons that follow the Gallery, each with the latest version of the repository: none
     # when it is not published there.
@@ -85,7 +85,7 @@ function Test-PSGPOUpdate {
 
     [pscustomobject]@{
         PSTypeName = 'PSGPOTools.Update'
-        Name = 'HGPM'
+        Name = 'HMAD'
         InstalledVersion = $installed.Version.ToString()
         LatestVersion = $latest.Version.ToString()
         UpdateAvailable = $available

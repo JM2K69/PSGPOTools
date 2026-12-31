@@ -3,14 +3,14 @@
 # Group Policy Preferences ([MS-GPPREF]): the catalog of the preference types, the XML files and
 # their items as GPMC writes them, and the preferences in the settings report of a GPO.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         $Registry = Get-PSGPOPreferenceExtension -Id Registry
         $RegistryItem = $Registry.Items | Where-Object Element -EQ 'Registry'
         $Groups = Get-PSGPOPreferenceExtension -Id Groups

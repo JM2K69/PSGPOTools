@@ -1,7 +1,7 @@
 <#
     DPAPI-NG, as Windows LAPS encrypts a password for the readers its policy names (a SID): the
     group keys of the Group Key Distribution Service ([MS-GKDI]), the key that protects the content
-    of a blob, its CMS structure, and the content itself (AES-256-GCM). Written for HGPM from
+    of a blob, its CMS structure, and the content itself (AES-256-GCM). Written for HMAD from
     [MS-GKDI] and the formats Windows writes, checked against blobs Windows made; no network here:
     the group key comes from the domain controller (PSGPOGkdi.ps1).
 
@@ -544,7 +544,7 @@ function Invoke-PSGPOAesKeyWrap {
 # A DPAPI-NG blob of $Content protected for a SID, as Windows writes it, from the L2 seed key of a
 # root key (Get-PSGPOGkdiSeedKey): with the public key of a secret agreement (DH, ECDH_P256,
 # ECDH_P384, ECDH_P521) as Windows LAPS does, else with a random key information. For the tests
-# and the samples: HGPM never writes a LAPS password.
+# and the samples: HMAD never writes a LAPS password.
 function Protect-PSGPODpapiNgSecret {
     [CmdletBinding()]
     [OutputType([byte[]])]

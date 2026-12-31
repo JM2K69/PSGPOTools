@@ -51,7 +51,7 @@ function Get-PSGPOObjectProperty {
     .OUTPUTS
         GPOToolsPropertySheet
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoobjectproperty/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoobjectproperty/
     .LINK
         Get-PSGPOObject
     .LINK

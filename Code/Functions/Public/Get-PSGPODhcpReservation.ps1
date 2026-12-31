@@ -19,7 +19,7 @@ function Get-PSGPODhcpReservation {
     .OUTPUTS
         GPOToolsDhcpReservation
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodhcpreservation/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodhcpreservation/
     .LINK
         Add-PSGPODhcpReservation
     #>

@@ -6,12 +6,12 @@
 # check of a folder given with -SourcePath, and the install into a folder or the central store
 # (the download mocked). The real packages are installed on the labs.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.ZipFile
         $script:Sha256 = { param([byte[]]$Bytes) [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData($Bytes)) }
@@ -167,7 +167,7 @@ InModuleScope -ModuleName HGPM {
         It 'Refuses a package without a file pinned, or with another content' {
             $Zip = Join-Path $TestDrive 'tampered.zip'
             New-TestZip -Path $Zip -Entry ([ordered]@{ 'Vendor.admx' = $script:VendorFiles['Vendor.admx']; 'en-US/Vendor.adml' = (New-TestAdml 'Changed') })
-            { Expand-PSGPOAdmxProductPackage -Package $Zip -Product $script:Vendor -Folder (Join-Path $TestDrive 'never-tampered') -Language 'en-US' } | Should -Throw '*does not hold the ADMX files HGPM pins for Test Vendor*en-US/Vendor.adml*nothing is installed*'
+            { Expand-PSGPOAdmxProductPackage -Package $Zip -Product $script:Vendor -Folder (Join-Path $TestDrive 'never-tampered') -Language 'en-US' } | Should -Throw '*does not hold the ADMX files HMAD pins for Test Vendor*en-US/Vendor.adml*nothing is installed*'
             Test-Path -LiteralPath (Join-Path $TestDrive 'never-tampered') | Should -BeFalse
         }
 
@@ -314,7 +314,7 @@ InModuleScope -ModuleName HGPM {
 
         It 'Refuses a download that is not the package pinned, and installs nothing' {
             Mock Invoke-WebRequest { [System.IO.File]::WriteAllBytes($OutFile, [byte[]](1..10)) }
-            { Install-PSGPOProductAdmx -Name Vendor -Path $script:Target -Confirm:$false } | Should -Throw '*download of https://contoso.example/Vendor.zip is not the package HGPM pins, Test Vendor 1.0*nothing is installed*'
+            { Install-PSGPOProductAdmx -Name Vendor -Path $script:Target -Confirm:$false } | Should -Throw '*download of https://contoso.example/Vendor.zip is not the package HMAD pins, Test Vendor 1.0*nothing is installed*'
             Test-Path -LiteralPath (Join-Path $script:Target 'Vendor.admx') | Should -BeFalse
         }
 

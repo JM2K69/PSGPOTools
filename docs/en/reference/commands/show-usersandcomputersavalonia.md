@@ -41,13 +41,13 @@ Account, Reset Password (a password generated as long as the policy of the user 
 Add to a group, Move, Delete (once confirmed; the protection from accidental deletion),
 Rename. Each change goes to the audit log; a directory read only shows none.
 - The status bar gives this computer, its domain, the domain controller read and the account
-it was read with, and the version of HGPM.
+it was read with, and the version of HMAD.
 
-The domain is read before the window opens (-Server, else the domain of the computer, from its PDC emulator); -Directory gives one already read. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes stay in memory. When the domain cannot be read, the window says why, and Refresh tries again.
+The domain is read before the window opens (-Server, else the domain of the computer, from its PDC emulator); -Directory gives one already read. When the computer is in no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration: its changes stay in memory. When the domain cannot be read, the window says why, and Refresh tries again.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Parameters
 
@@ -116,5 +116,5 @@ Show-UsersAndComputersAvalonia -Directory (Import-PSGPODirectory -Path ./contoso
 ## Related
 
 - [Get-PSGPOObject](get-psgpoobject.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [All the commands](../commands.md)

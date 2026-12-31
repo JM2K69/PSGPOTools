@@ -12,7 +12,7 @@ Rename-ADObject [-Identity] <Object> [-NewName] <string> [-PassThru] [-Partition
 
 ## Description
 
-Changes the name of an object (its cn, its ou): its distinguished name changes, and those of what it holds. The account name of a user, of a group or of a computer stays: Set-ADUser and the others change it. The change is written to the audit log of HGPM.
+Changes the name of an object (its cn, its ou): its distinguished name changes, and those of what it holds. The account name of a user, of a group or of a computer stays: Set-ADUser and the others change it. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -50,7 +50,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

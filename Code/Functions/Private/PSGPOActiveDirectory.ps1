@@ -1,11 +1,11 @@
 <#
-    What the commands of the ActiveDirectory module of HGPM (Get-ADUser, New-ADGroup,
+    What the commands of the ActiveDirectory module of HMAD (Get-ADUser, New-ADGroup,
     Move-ADObject...) share: the directory of a command, from its -Server, -Credential and
     -AuthType, and its errors, as those of Microsoft's module.
 
-    These commands do what those of HGPM do (Get-PSGPOObject, Set-PSGPOObject...), over LDAP: no Active Directory Web Services (ADWS), which a
+    These commands do what those of HMAD do (Get-PSGPOObject, Set-PSGPOObject...), over LDAP: no Active Directory Web Services (ADWS), which a
     Samba domain controller does not have. Each one takes the directory here, resolves what it is
-    given (PSGPOActiveDirectoryObject.ps1) and calls the commands of HGPM, which ask the add-ons,
+    given (PSGPOActiveDirectoryObject.ps1) and calls the commands of HMAD, which ask the add-ons,
     check the protections and write the audit log.
 #>
 
@@ -140,7 +140,7 @@ function Get-PSGPOActiveDirectory {
     if ($server -match '^(?<name>[^:]+|\[[^\]]+\]):(?<port>\d+)$') { $server = $Matches.name; $port = [int]$Matches.port }
     # The ports of LDAPS and of the global catalog over TLS; the port of ADWS is not one of LDAP.
     if ($port -in 636, 3269) { $useSsl = $true }
-    elseif ($port -eq 9389) { throw (New-PSGPOActiveDirectoryException -Type 'ADException' -Message 'The port 9389 is the one of Active Directory Web Services: HGPM reads the directory over LDAP. Give the domain controller without a port, or 389, 636, 3268, 3269.') }
+    elseif ($port -eq 9389) { throw (New-PSGPOActiveDirectoryException -Type 'ADException' -Message 'The port 9389 is the one of Active Directory Web Services: HMAD reads the directory over LDAP. Give the domain controller without a port, or 389, 636, 3268, 3269.') }
     # A password goes over LDAPS only, but for Windows (Negotiate, signed and sealed).
     if ($credential -and (-not $IsWindows -or "$($BoundParameters['AuthType'])" -in 'Basic', '1')) { $useSsl = $true }
     if (-not $credential -and "$($BoundParameters['AuthType'])" -in 'Basic', '1') { throw (New-PSGPOActiveDirectoryException -Type 'ADException' -Message '-AuthType Basic needs -Credential.') }
@@ -224,7 +224,7 @@ function New-PSGPOActiveDirectoryErrorRecord {
     [OutputType([System.Management.Automation.ErrorRecord])]
     param([Parameter(Mandatory)] [System.Exception]$Exception, [AllowNull()] [object]$TargetObject)
 
-    # The message of a command of HGPM, under the wrapping of a method or of a command.
+    # The message of a command of HMAD, under the wrapping of a method or of a command.
     $base = $Exception
     while ($base -isnot [System.ArgumentException] -and -not $base.Data.Contains('PSGPOType') -and $base.InnerException) { $base = $base.InnerException }
     $type = "$($base.Data['PSGPOType'])"

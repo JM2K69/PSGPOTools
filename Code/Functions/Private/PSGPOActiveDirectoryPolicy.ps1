@@ -1,10 +1,10 @@
 <#
-    The password policies for the commands of the ActiveDirectory module of HGPM: the fine-grained
-    ones (PSO), changed by the store of HGPM (GPOToolsPasswordPolicyStore: its checks, its rights, its
+    The password policies for the commands of the ActiveDirectory module of HMAD: the fine-grained
+    ones (PSO), changed by the store of HMAD (GPOToolsPasswordPolicyStore: its checks, its rights, its
     audit log), and the one of the domain, which is attributes of its head.
 #>
 
-# The settings of a password policy, as Microsoft's parameters and the class of HGPM both name them
+# The settings of a password policy, as Microsoft's parameters and the class of HMAD both name them
 $script:PSGPOPasswordPolicySetting = @(
     'ComplexityEnabled', 'LockoutDuration', 'LockoutObservationWindow', 'LockoutThreshold', 'MaxPasswordAge', 'MinPasswordAge', 'MinPasswordLength', 'PasswordHistoryCount', 'Precedence',
     'ReversibleEncryptionEnabled'
@@ -152,7 +152,7 @@ function New-PSGPOPasswordPolicy {
     }
 }
 
-# Applies a PSO to users and groups, or no longer, in one change of HGPM. The error of the command
+# Applies a PSO to users and groups, or no longer, in one change of HMAD. The error of the command
 # when one of them is not found: then nothing is changed.
 function Set-PSGPOPasswordPolicySubject {
     [CmdletBinding()]
@@ -188,7 +188,7 @@ function Set-PSGPOPasswordPolicySubject {
     }
 }
 
-# The PSO a user gets: as its domain controller says it (msDS-ResultantPSO), else as HGPM computes
+# The PSO a user gets: as its domain controller says it (msDS-ResultantPSO), else as HMAD computes
 # it. $null when it is the policy of the domain.
 function Get-PSGPOAdResultantPasswordPolicy {
     [CmdletBinding()]
@@ -205,7 +205,7 @@ function Get-PSGPOAdResultantPasswordPolicy {
 }
 
 # The attributes of the head of a domain that Set-ADDefaultDomainPasswordPolicy changes, checked as
-# HGPM checks a PSO: a target (Resolve-PSGPOActiveDirectoryTarget) with Change.
+# HMAD checks a PSO: a target (Resolve-PSGPOActiveDirectoryTarget) with Change.
 function Resolve-PSGPODomainPasswordPolicyChange {
     [CmdletBinding()]
     [OutputType([hashtable])]

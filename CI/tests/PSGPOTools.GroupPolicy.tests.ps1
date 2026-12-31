@@ -2,18 +2,18 @@
 
 # The commands named as those of the GroupPolicy module of Microsoft, for the GPO objects: Get-GPO,
 # New-GPO, Remove-GPO, Rename-GPO, Copy-GPO, Import-GPO, Backup-GPO, Restore-GPO, Get-GPStarterGPO,
-# New-GPStarterGPO and Get-GPOReport (Code/HGPM). On the sample directory changed in memory; the
+# New-GPStarterGPO and Get-GPOReport (Code/HMAD). On the sample directory changed in memory; the
 # domain kept between two commands, on LDAP entries without a domain controller; the backups GPMC
 # wrote on the Windows lab (Fixtures\GpmcBackup).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         $Fixture = Join-Path $PSScriptRoot 'Fixtures' 'GpmcBackup'
         $Lab = 'S-1-5-21-204864384-581126797-2929775416'
         $Unicode = [System.Text.UnicodeEncoding]::new($false, $true)
@@ -79,12 +79,12 @@ InModuleScope -ModuleName HGPM {
                 "$($Help.Synopsis)".Trim() | Should -Not -BeLike "$_*" -Because 'a command without help shows its syntax as synopsis'
                 @($Help.Examples.Example).Count | Should -BeGreaterThan 1
                 $Common = [System.Management.Automation.Cmdlet]::CommonParameters + [System.Management.Automation.Cmdlet]::OptionalCommonParameters
-                foreach ($Parameter in (Get-Command -Name $_ -Module HGPM).Parameters.Keys | Where-Object { $_ -notin $Common }) {
+                foreach ($Parameter in (Get-Command -Name $_ -Module HMAD).Parameters.Keys | Where-Object { $_ -notin $Common }) {
                     "$(@($Help.Parameters.Parameter | Where-Object Name -EQ $Parameter)[0].Description.Text)".Trim() | Should -Not -BeNullOrEmpty -Because "-$Parameter of $_ is described"
                 }
                 $Links = @($Help.relatedLinks.navigationLink)
-                $Links[0].uri | Should -Be "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$("$_".ToLowerInvariant())/"
-                (Get-Command -Name $Links[1].linkText -Module HGPM) | Should -Not -BeNullOrEmpty -Because 'the second link is the command of HGPM'
+                $Links[0].uri | Should -Be "https://jm2k69.github.io/HMAD/en/reference/commands/$("$_".ToLowerInvariant())/"
+                (Get-Command -Name $Links[1].linkText -Module HMAD) | Should -Not -BeNullOrEmpty -Because 'the second link is the command of HMAD'
             }
 
             It '<Command>: <Name> of Microsoft (<Alias>), position <Position>, pipeline <ByValue>/<ByName>' -ForEach @(
@@ -118,7 +118,7 @@ InModuleScope -ModuleName HGPM {
                 @{ Command = 'Get-GPOReport'; Name = 'ReportType'; Position = 1 }
                 @{ Command = 'Get-GPOReport'; Name = 'Path'; Position = 2 }
             ) {
-                $Parameter = (Get-Command -Name $Command -Module HGPM).Parameters[$Name]
+                $Parameter = (Get-Command -Name $Command -Module HMAD).Parameters[$Name]
                 $Parameter | Should -Not -BeNullOrEmpty
                 foreach ($One in $Alias) { $Parameter.Aliases | Should -Contain $One }
                 $Set = @($Parameter.ParameterSets.Values)[0]
@@ -128,7 +128,7 @@ InModuleScope -ModuleName HGPM {
             }
 
             It 'Asks before it changes something: <_>' -ForEach 'New-GPO', 'Remove-GPO', 'Rename-GPO', 'Copy-GPO', 'Import-GPO', 'Backup-GPO', 'Restore-GPO', 'New-GPStarterGPO' {
-                (Get-Command -Name $_ -Module HGPM).Parameters.Keys | Should -Contain 'WhatIf'
+                (Get-Command -Name $_ -Module HMAD).Parameters.Keys | Should -Contain 'WhatIf'
             }
 
             It 'Keeps the confirmation for itself: the temporary files of <Name> are not asked for' -ForEach @(
@@ -143,7 +143,7 @@ InModuleScope -ModuleName HGPM {
             }
 
             It 'Does not stop a script to ask for a confirmation, as the commands of Microsoft: <_>' -ForEach 'Remove-GPO', 'Remove-GPLink', 'Remove-GPRegistryValue', 'Remove-GPPrefRegistryValue' {
-                (Get-Command -Name $_ -Module HGPM).ScriptBlock.Attributes.Where({ $_ -is [System.Management.Automation.CmdletBindingAttribute] }).ConfirmImpact | Should -Not -Be 'High'
+                (Get-Command -Name $_ -Module HMAD).ScriptBlock.Attributes.Where({ $_ -is [System.Management.Automation.CmdletBindingAttribute] }).ConfirmImpact | Should -Not -Be 'High'
             }
         }
 
@@ -190,7 +190,7 @@ InModuleScope -ModuleName HGPM {
                 $Gpo.Owner | Should -Not -BeNullOrEmpty
                 "$Gpo" | Should -BeExactly $Kiosks
                 $Gpo.PSObject.TypeNames | Should -Contain 'Microsoft.GroupPolicy.Gpo'
-                $Gpo.Source | Should -Be $Directory.FindGpo($Kiosks) -Because 'the GPO of HGPM stays reachable'
+                $Gpo.Source | Should -Be $Directory.FindGpo($Kiosks) -Because 'the GPO of HMAD stays reachable'
             }
 
             It 'Shows the properties of Microsoft' {
@@ -261,7 +261,7 @@ InModuleScope -ModuleName HGPM {
                 $Directory.FindGpo('C - Kiosks').Id | Should -Be $KiosksId
             }
 
-            It 'Sets the WMI filter: one of a GPO, of HGPM, by its name, and $null for none' {
+            It 'Sets the WMI filter: one of a GPO, of HMAD, by its name, and $null for none' {
                 $Filter = $Directory.NewWmiFilter('Kiosks', 'Kiosk computers', @([pscustomobject]@{ Namespace = 'root\CIMv2'; Query = 'SELECT * FROM Win32_ComputerSystem' }))
                 $Gpo = Get-GPO -Name $Kiosks
                 $Gpo.WmiFilter = $Filter
@@ -305,7 +305,7 @@ InModuleScope -ModuleName HGPM {
                 @($Gpo.GetSecurityInfo() | Where-Object { $_.Trustee.Name -eq 'Authenticated Users' }).Permission | Should -Be 'GpoApply'
             }
 
-            It 'Is taken by the commands of HGPM through the pipeline' {
+            It 'Is taken by the commands of HMAD through the pipeline' {
                 Get-GPO -Name $Kiosks | Set-PSGPO -Directory $Directory -Status ComputerOnly -Confirm:$false
                 $Directory.FindGpo($Kiosks).Flags -band 3 | Should -Be 1
             }
@@ -637,7 +637,7 @@ InModuleScope -ModuleName HGPM {
                 try { (Import-GPO -BackupGpoName 'TEST' -Path ./GpmcBackup -TargetName $Kiosks).DisplayName | Should -BeExactly $Kiosks } finally { Pop-Location }
             }
 
-            It 'Imports a backup of HGPM, by the name of the GPO and by its folder' {
+            It 'Imports a backup of HMAD, by the name of the GPO and by its folder' {
                 $Root = New-TestFolder
                 $Source = $Directory.FindGpo($Kiosks)
                 $Directory.WritePolicyFile($Source, 'Machine', (Get-TestPol 7))
@@ -733,7 +733,7 @@ InModuleScope -ModuleName HGPM {
                 }
             }
 
-            It 'Puts back the security filtering of an editor from a backup of HGPM' {
+            It 'Puts back the security filtering of an editor from a backup of HMAD' {
                 $Directory.SetGpoPermission($Source, 'S-1-5-21-1-2-3-1500', 'GpoApply')
                 $Directory.SetGpoPermission($Source, 'S-1-5-21-1-2-3-1500', 'GpoEdit')
                 $Before = Get-PermissionText $Directory $Source
@@ -765,14 +765,14 @@ InModuleScope -ModuleName HGPM {
                 $Warnings | Should -BeNullOrEmpty
             }
 
-            It 'Says the denial given since to an account the backup of HGPM does not know: it stays' {
+            It 'Says the denial given since to an account the backup of HMAD does not know: it stays' {
                 $null = Backup-PSGPO -Name $Kiosks -Path $Root -Directory $Directory
                 $Directory.LoadGpoDescriptor($Source).AddAce([GPOToolsAce]::new([GPOToolsAce]::AccessDenied, 0, 0x14, 'S-1-5-21-1-2-3-1701', [guid]::Empty))
                 $null = Restore-GPO -Name $Kiosks -Path $Root -WarningVariable Warnings -WarningAction SilentlyContinue
                 "$Warnings" | Should -BeLike "Not restored on the GPO '$Kiosks': the removal of the permission of S-1-5-21-1-2-3-1701 (GpoCustom, denied), given since."
             }
 
-            It 'Puts a GPO back from a backup of HGPM' {
+            It 'Puts a GPO back from a backup of HMAD' {
                 $null = Backup-PSGPO -Name $Kiosks -Path $Root -Directory $Directory
                 Edit-TestGpo
                 Assert-TestRestored (Restore-GPO -Guid $KiosksId -Path $Root)
@@ -930,13 +930,13 @@ InModuleScope -ModuleName HGPM {
 # Called as a script calls them: outside the module, with the preference variables of the script.
 Describe 'The preferences of the calling script' {
     BeforeAll {
-        $global:PSGPOTestDirectory = InModuleScope HGPM -Parameters @{ Path = (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json') } {
+        $global:PSGPOTestDirectory = InModuleScope HMAD -Parameters @{ Path = (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json') } {
             param($Path)
             $Directory = Import-PSGPODirectory -Path $Path
             $Directory.IsReadOnly = $false
             $Directory
         }
-        Mock Get-PSGPOGpoDirectory { $global:PSGPOTestDirectory } -ModuleName HGPM
+        Mock Get-PSGPOGpoDirectory { $global:PSGPOTestDirectory } -ModuleName HMAD
     }
     AfterAll { Remove-Variable -Name PSGPOTestDirectory -Scope Global -ErrorAction Ignore }
 
@@ -985,7 +985,7 @@ Describe 'The preferences of the calling script' {
     }
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'The domain kept between two commands' {
         BeforeAll {
             . (Join-Path $PSScriptRoot 'Fixtures' 'LdapDirectory.ps1')

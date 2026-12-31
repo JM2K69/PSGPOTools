@@ -12,7 +12,7 @@ Remove-ADFineGrainedPasswordPolicy [-Identity] <Object> [-Server <string>] [-Cre
 
 ## Description
 
-Deletes a password settings object (PSO): those it applied to get the next one that applies to them, or the policy of the domain. It asks for a confirmation; a script passes -Confirm:$false. A policy protected from accidental deletion is refused: clear its protection first. The change is written to the audit log of HGPM.
+Deletes a password settings object (PSO): those it applied to get the next one that applies to them, or the policy of the domain. It asks for a confirmation; a script passes -Confirm:$false. A policy protected from accidental deletion is refused: clear its protection first. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -26,7 +26,7 @@ The password policy: a distinguished name, a GUID or a name, or an object anothe
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

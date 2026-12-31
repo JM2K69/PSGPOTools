@@ -1,15 +1,15 @@
-HGPM (PSGPOTools)
+HMAD - Harden Box for Samba AD - Management Tools (formerly HGPM, and PSGPOTools)
 Copyright 2019-2026 JM2K69
 
 This product is licensed under the Apache License, Version 2.0 (the file LICENSE).
-Its source code: https://github.com/JM2K69/PSGPOTools
-Its documentation: https://jm2k69.github.io/PSGPOTools/
+Its source code: https://github.com/JM2K69/HMAD
+Its documentation: https://jm2k69.github.io/HMAD/
 
-Attribution: any redistribution of HGPM, of a part of it or of a work derived from
+Attribution: any redistribution of HMAD, of a part of it or of a work derived from
 it (a fork included) must keep this NOTICE file and the credit above, and say
 which files it changed (Apache License, Version 2.0, section 4).
 
-HGPM started as a fork of PSGPOTools by NicolasB, released under the MIT License.
+HMAD started as a fork of PSGPOTools by NicolasB, released under the MIT License.
 The code that comes from it keeps that license and its notice:
 
     MIT License
@@ -36,13 +36,13 @@ The code that comes from it keeps that license and its notice:
 
 OADUC (Open Active Directory Users and Computers), a work derived from HGPM, Copyright
 2026 JM2K69, Apache License, Version 2.0 (https://github.com/JM2K69/OADUC), was merged
-into HGPM: the consoles and the commands of the users and computers, the delegation, the
+into HMAD: the consoles and the commands of the users and computers, the delegation, the
 DNS, the DHCP, the sites and the directory entries come from it, renamed.
 
-Third-party components shipped with HGPM, under their own licenses:
+Third-party components shipped with HMAD, under their own licenses:
 
-- Fluent UI System Icons (HGPM/Resources/Icons), Copyright (c) 2020 Microsoft
-  Corporation, MIT License: HGPM/Resources/Icons/LICENSE.
+- Fluent UI System Icons (HMAD/Resources/Icons), Copyright (c) 2020 Microsoft
+  Corporation, MIT License: HMAD/Resources/Icons/LICENSE.
 
 Downloaded at the first start, not shipped: the Avalonia runtime (nuget.org), under
 the licenses of its packages.

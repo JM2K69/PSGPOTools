@@ -63,7 +63,7 @@ function Add-PSGPODnsRecord {
     .OUTPUTS
         GPOToolsDnsRecord
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-psgpodnsrecord/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-psgpodnsrecord/
     .LINK
         Set-PSGPODnsRecord
     .LINK

@@ -6,7 +6,7 @@ function Add-ADPrincipalGroupMembership {
     .DESCRIPTION
         Adds a user, a computer, a service account or a group to one or several groups. When one of
         the groups is not found, it is added to none. A group it is in already is left. The change
-        is written to the audit log of HGPM, group by group.
+        is written to the audit log of HMAD, group by group.
 
     .PARAMETER Identity
         The account or the group: a distinguished name, a GUID, a SID or an account name (that of a
@@ -25,7 +25,7 @@ function Add-ADPrincipalGroupMembership {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -46,7 +46,7 @@ function Add-ADPrincipalGroupMembership {
         Adds the users of a city to a group.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-adprincipalgroupmembership/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-adprincipalgroupmembership/
 
     .LINK
         Add-PSGPOGroupMember

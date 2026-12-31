@@ -3,9 +3,9 @@
 # The commands named after the modules GroupPolicy and ActiveDirectory of Microsoft, called as the
 # scripts written for these modules call them, against a real domain controller: only when
 # PSGPOTOOLS_TEST_LDAP_SERVER names one of the domain of this computer and PSGPOTOOLS_TEST_LDAP_WRITE=1
-# (with a Kerberos ticket on Linux). They write in one organizational unit only, made then deleted: OU=HGPM Tests at the root of
-# the domain, or OU=HGPM Tests below the unit PSGPOTOOLS_TEST_OU gives (its distinguished name); and GPOs
-# named 'HGPM Tests *', linked to that unit and to a site made then deleted, HGPM-Tests-<process>.
+# (with a Kerberos ticket on Linux). They write in one organizational unit only, made then deleted: OU=HMAD Tests at the root of
+# the domain, or OU=HMAD Tests below the unit PSGPOTOOLS_TEST_OU gives (its distinguished name); and GPOs
+# named 'HMAD Tests *', linked to that unit and to a site made then deleted, HMAD-Tests-<process>.
 #   PSGPOTOOLS_TEST_LDAP_SERVER=dc.hardenbox.labo PSGPOTOOLS_TEST_LDAP_WRITE=1 PSGPOTOOLS_TEST_OU='OU=Lab,DC=hardenbox,DC=labo' \
 #       pwsh -File CI/Invoke-Tests.ps1 -Path CI/tests/PSGPOTools.GroupPolicyLdap.tests.ps1
 BeforeDiscovery {
@@ -13,8 +13,8 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    Get-Module HGPM | Remove-Module -Force
-    Import-Module (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1') -Force
+    Get-Module HMAD | Remove-Module -Force
+    Import-Module (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1') -Force
 
     # A password no policy of a domain refuses, made for each run and written nowhere.
     function New-TestPassword {
@@ -32,7 +32,7 @@ BeforeAll {
         $Parent = if ($env:PSGPOTOOLS_TEST_OU) { $env:PSGPOTOOLS_TEST_OU } else { $Root }
         $Unit = "OU=$Name,$Parent"
         if (Get-ADOrganizationalUnit -Filter "Name -eq '$Name'" -SearchBase $Parent -SearchScope OneLevel) { Remove-TestUnit $Unit }
-        New-ADOrganizationalUnit -Name $Name -Path $Parent -Description 'Tests of HGPM, deleted at the end' -ProtectedFromAccidentalDeletion $false
+        New-ADOrganizationalUnit -Name $Name -Path $Parent -Description 'Tests of HMAD, deleted at the end' -ProtectedFromAccidentalDeletion $false
         $Unit
     }
     function Remove-TestUnit {
@@ -45,7 +45,7 @@ BeforeAll {
 
 Describe 'The commands of ActiveDirectory against a domain controller' -Skip:(-not $Run) {
     BeforeAll {
-        $Unit = New-TestUnit -Name 'HGPM Tests AD'
+        $Unit = New-TestUnit -Name 'HMAD Tests AD'
         $Secret = New-TestPassword
         $Dns = (Get-ADDomain).DNSRoot
     }
@@ -210,12 +210,12 @@ Describe 'The commands of ActiveDirectory against a domain controller' -Skip:(-n
 
     Context 'Computers and other objects' {
         It 'Creates, reads, changes and deletes a computer' {
-            New-ADComputer -Name 'HGPMTESTPC' -SamAccountName 'HGPMTESTPC' -Path $Unit
-            (Get-ADComputer 'HGPMTESTPC').SamAccountName | Should -Be 'HGPMTESTPC$'
-            Set-ADComputer 'HGPMTESTPC' -Description 'a computer'
-            (Get-ADComputer -Filter "Name -eq 'HGPMTESTPC'" -Properties Description).Description | Should -Be 'a computer'
-            Remove-ADComputer 'HGPMTESTPC' -Confirm:$false
-            Get-ADComputer -Filter "Name -eq 'HGPMTESTPC'" | Should -BeNullOrEmpty
+            New-ADComputer -Name 'HMADTESTPC' -SamAccountName 'HMADTESTPC' -Path $Unit
+            (Get-ADComputer 'HMADTESTPC').SamAccountName | Should -Be 'HMADTESTPC$'
+            Set-ADComputer 'HMADTESTPC' -Description 'a computer'
+            (Get-ADComputer -Filter "Name -eq 'HMADTESTPC'" -Properties Description).Description | Should -Be 'a computer'
+            Remove-ADComputer 'HMADTESTPC' -Confirm:$false
+            Get-ADComputer -Filter "Name -eq 'HMADTESTPC'" | Should -BeNullOrEmpty
         }
 
         It 'Renames and moves an object' {
@@ -258,16 +258,16 @@ Describe 'The commands of ActiveDirectory against a domain controller' -Skip:(-n
 
 Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $Run) {
     BeforeAll {
-        $Unit = New-TestUnit -Name 'HGPM Tests GP'
+        $Unit = New-TestUnit -Name 'HMAD Tests GP'
         New-ADGroup -Name 'hgpm-gp-apply' -GroupScope Global -Path $Unit
-        $First = "HGPM Tests A $PID"; $Second = "HGPM Tests B $PID"; $Third = "HGPM Tests C $PID"; $Renamed = "HGPM Tests D $PID"
+        $First = "HMAD Tests A $PID"; $Second = "HMAD Tests B $PID"; $Third = "HMAD Tests C $PID"; $Renamed = "HMAD Tests D $PID"
         $Key = 'HKLM\Software\Policies\PSGPOTests'
         $Backups = Join-Path $TestDrive 'gpo'
         $null = New-Item -ItemType Directory -Path $Backups -Force
     }
     AfterAll {
-        foreach ($Gpo in @(Get-GPO -All | Where-Object DisplayName -Match "^HGPM Tests [A-D] $PID$")) { Remove-GPO -Guid $Gpo.Id -Confirm:$false }
-        Get-ADReplicationSite -Filter "Name -eq 'HGPM-Tests-$PID'" | Remove-ADReplicationSite -Confirm:$false
+        foreach ($Gpo in @(Get-GPO -All | Where-Object DisplayName -Match "^HMAD Tests [A-D] $PID$")) { Remove-GPO -Guid $Gpo.Id -Confirm:$false }
+        Get-ADReplicationSite -Filter "Name -eq 'HMAD-Tests-$PID'" | Remove-ADReplicationSite -Confirm:$false
         if ($Unit) { Remove-TestUnit $Unit }
     }
 
@@ -277,12 +277,12 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
     }
 
     It 'New-GPO creates a GPO, and refuses a name taken' {
-        $Gpo = New-GPO -Name $First -Comment 'Tests of HGPM'
+        $Gpo = New-GPO -Name $First -Comment 'Tests of HMAD'
         $Gpo.DisplayName | Should -Be $First
         $Gpo.Id | Should -BeOfType ([guid])
         $Gpo.Id.Guid | Should -Match '^[0-9a-f-]{36}$'
         "$($Gpo.GpoStatus)" | Should -Be 'AllSettingsEnabled'
-        $Gpo.Description | Should -Be 'Tests of HGPM'
+        $Gpo.Description | Should -Be 'Tests of HMAD'
         { New-GPO -Name $First -ErrorAction Stop } | Should -Throw
     }
 
@@ -291,7 +291,7 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
         (Get-GPO -Guid $Gpo.Id).DisplayName | Should -Be $First
         (Get-GPO -All).DisplayName | Should -Contain $First
         # Not a search: a part of the name finds nothing.
-        Get-GPO -Name 'HGPM Tests' -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
+        Get-GPO -Name 'HMAD Tests' -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
     }
 
     It 'Set-, Get- and Remove-GPRegistryValue write the registry policies' {
@@ -392,8 +392,8 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
         $Links = { @((@(Get-ADOrganizationalUnit -Identity $Unit -Properties gPLink) + @(Get-ADObject -Identity $Site -Properties gPLink)).gPLink | Where-Object { $_ -like "*$Id*" }) }
         # A site of the test, without subnet nor server, and another GPO linked to it.
         $Kept = "[LDAP://cn={31B2F340-016D-11D2-945F-00C04FB984F9},cn=policies,cn=system,$((Get-ADDomain).DistinguishedName);1]"
-        New-ADReplicationSite -Name "HGPM-Tests-$PID"
-        $Site = (Get-ADReplicationSite -Identity "HGPM-Tests-$PID").DistinguishedName
+        New-ADReplicationSite -Name "HMAD-Tests-$PID"
+        $Site = (Get-ADReplicationSite -Identity "HMAD-Tests-$PID").DistinguishedName
         Set-ADObject -Identity $Site -Replace @{ gPLink = $Kept }
         $Directory = Get-PSGPODirectory
         # As another administrator links it, the directory being read.
@@ -407,13 +407,13 @@ Describe 'The commands of GroupPolicy against a domain controller' -Skip:(-not $
         Get-GPO -Name $First -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
         & $Links | Should -BeNullOrEmpty
         "$((Get-ADObject -Identity $Site -Properties gPLink).gPLink)" | Should -Be $Kept -Because 'the other links of the site stay'
-        Remove-ADReplicationSite -Identity "HGPM-Tests-$PID" -Confirm:$false
+        Remove-ADReplicationSite -Identity "HMAD-Tests-$PID" -Confirm:$false
     }
 
     It 'Names the accounts of the settings as GPMC, and not those of another domain' {
         $Group = Get-ADGroup -Identity 'hgpm-gp-apply'
         $Domain = Get-ADDomain
-        $Names = & (Get-Module HGPM) { param($Text) Get-PSGPOAccountName -Directory (Get-PSGPODirectory) -Text $Text } @("*$($Group.SID),*$($Domain.DomainSID)-512", '*S-1-5-21-1-2-3-512')
+        $Names = & (Get-Module HMAD) { param($Text) Get-PSGPOAccountName -Directory (Get-PSGPODirectory) -Text $Text } @("*$($Group.SID),*$($Domain.DomainSID)-512", '*S-1-5-21-1-2-3-512')
         $Names.Count | Should -Be 2
         $Names["$($Group.SID)"] | Should -Be "$($Domain.NetBIOSName)\hgpm-gp-apply"
         $Names["$($Domain.DomainSID)-512"] | Should -BeLike "$($Domain.NetBIOSName)\*"

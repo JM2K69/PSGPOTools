@@ -2,15 +2,15 @@
 
 # The status bar of the consoles (Get-PSGPOStatusBarItem, Get-PSGPOVersionStatusItem): this
 # computer, its addresses, its domain, the domain controller and the account the directory was
-# read with, and the version of HGPM with its dot. The items are classes of the module: no
+# read with, and the version of HMAD with its dot. The items are classes of the module: no
 # Avalonia here.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SambaDc = [GPOToolsPlatform]@{
             ComputerName = 'dc'; OperatingSystem = 'Linux'; OperatingSystemDescription = 'Debian GNU/Linux 13 (trixie)'
@@ -64,7 +64,7 @@ InModuleScope -ModuleName HGPM {
             @{ Case = 'a domain that could not be read'; Demo = $null; Error = 'LDAP connection failed'; Expected = 'Domain controller not reached' }
             @{ Case = 'no directory'; Demo = $null; Error = $null; Expected = 'No directory read' }
         ) {
-            $Directory = if ($null -ne $Demo) { Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json') }
+            $Directory = if ($null -ne $Demo) { Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json') }
             if ($Demo) { $Directory.IsDemonstration = $true }
             $Items = @(Get-PSGPOStatusBarItem -Platform $Workstation -Directory $Directory -DirectoryError $Error)
             $Items.Count | Should -Be 4 -Because 'no account without a domain controller'
@@ -86,22 +86,22 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'Version of HGPM in the status bar' {
+    Describe 'Version of HMAD in the status bar' {
         BeforeEach {
             $script:Latest = [semver]'0.1.6-alpha'
-            Mock Get-PSGPOModuleVersion { [pscustomobject]@{ Version = [semver]'0.1.5-alpha'; Path = 'C:\Users\me\Documents\PowerShell\Modules\HGPM\0.1.5' } }
+            Mock Get-PSGPOModuleVersion { [pscustomobject]@{ Version = [semver]'0.1.5-alpha'; Path = 'C:\Users\me\Documents\PowerShell\Modules\HMAD\0.1.5' } }
             Mock Get-PSGPOEditionVersion { '0.1.5-alpha' }
             Mock Get-PSGPOPackageAddOn { }
             Mock Get-PSGPOLatestGalleryVersion { $script:Latest }
-            Mock Get-InstalledPSResource { [pscustomobject]@{ Name = 'HGPM'; InstalledLocation = 'C:\Users\me\Documents\PowerShell\Modules' } }
+            Mock Get-InstalledPSResource { [pscustomobject]@{ Name = 'HMAD'; InstalledLocation = 'C:\Users\me\Documents\PowerShell\Modules' } }
             Mock Test-PSGPOUpdateCheckSkipped { $false }
         }
 
         It 'Shows a newer version with an orange dot, its command in the tooltip' {
             $Item = Get-PSGPOVersionStatusItem
             $Item | Should -BeOfType [AvaloniaStatusItem]
-            $Item.Text | Should -Be 'HGPM 0.1.5-alpha: 0.1.6-alpha available'
-            $Item.ToolTip | Should -BeLike '*Update-PSResource -Name HGPM -Prerelease*'
+            $Item.Text | Should -Be 'HMAD 0.1.5-alpha: 0.1.6-alpha available'
+            $Item.ToolTip | Should -BeLike '*Update-PSResource -Name HMAD -Prerelease*'
             $Item.HasBadge | Should -BeTrue
             $Item.BadgeBrush | Should -Be '#CA5010'
         }
@@ -109,7 +109,7 @@ InModuleScope -ModuleName HGPM {
         It 'Shows the latest version with a green dot, and grey when the Gallery is not read' {
             $script:Latest = [semver]'0.1.5-alpha'
             $Item = Get-PSGPOVersionStatusItem
-            $Item.Text | Should -Be 'HGPM 0.1.5-alpha'
+            $Item.Text | Should -Be 'HMAD 0.1.5-alpha'
             $Item.BadgeBrush | Should -Be '#107C10'
             $script:Latest = $null
             (Get-PSGPOVersionStatusItem).BadgeBrush | Should -Be '#8A8886'

@@ -8,7 +8,7 @@ function New-ADGroup {
         unless -GroupCategory says otherwise. Without -SamAccountName its account name is -Name.
 
         The object is made in one go: when one of its attributes is refused, it is deleted again and
-        the command fails. The change is written to the audit log of HGPM.
+        the command fails. The change is written to the audit log of HMAD.
 
     .PARAMETER Name
         Name of the group (its cn), 64 characters at most.
@@ -53,7 +53,7 @@ function New-ADGroup {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -74,7 +74,7 @@ function New-ADGroup {
         Makes a distribution group with an e-mail address.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adgroup/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adgroup/
 
     .LINK
         New-PSGPOGroup

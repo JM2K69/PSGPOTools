@@ -8,7 +8,7 @@ Function New-GPLink {
         precedence, without -Order. A GPO already linked there is an error, and its link is not changed:
         Set-GPLink does it.
 
-        What differs: a GPO is linked in its own domain only, and never to a site. HGPM reads the links
+        What differs: a GPO is linked in its own domain only, and never to a site. HMAD reads the links
         of the sites, the console of Microsoft (GPMC) changes them.
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
@@ -34,7 +34,7 @@ Function New-GPLink {
 
         Creates a GPO, and links it with the highest precedence, its link disabled until it is ready.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-gplink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-gplink/
     .LINK
         New-PSGPOLink
     #>

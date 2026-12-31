@@ -15,7 +15,7 @@ function Remove-PSGPOStarterGpo {
     .EXAMPLE
         Remove-PSGPOStarterGpo -Name 'Workstations - Baseline (old)'
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpostartergpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpostartergpo/
     .LINK
         Get-PSGPOStarterGpo
     #>

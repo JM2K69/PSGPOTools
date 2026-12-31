@@ -2,12 +2,12 @@
 
 # Audit log: each change a domain accepted is a line of the log, read by Get-PSGPOAuditLog.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'Audit log of the changes' {
         BeforeEach {
             $script:Log = Join-Path $TestDrive "audit-$([guid]::NewGuid())"
@@ -414,7 +414,7 @@ InModuleScope -ModuleName HGPM {
             Set-PSGPOAuditShareAcl -Path $Share -Folder $Folders -Confirm:$false
             $First = & $Rules
             @($First | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-3001' }).Count | Should -Be 1 -Because 'the group of OADUC keeps its right'
-            @($First | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-2001' }).Count | Should -Be 2 -Because 'the writers of Tier 1 of HGPM are added'
+            @($First | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-21-1-2-3-2001' }).Count | Should -Be 2 -Because 'the writers of Tier 1 of HMAD are added'
             Set-PSGPOAuditShareAcl -Path $Share -Folder $Folders -Confirm:$false
             @(& $Rules).Count | Should -Be $First.Count -Because 'written again, nothing is doubled'
         }
@@ -440,7 +440,7 @@ print(twice.as_sddl(domain))
             $LASTEXITCODE | Should -Be 0 -Because "$Output"
             $Output[0] | Should -BeLike 'D:P*' -Because 'protected'
             $Output[0] | Should -BeLike '*S-1-5-21-1-2-3-3001*' -Because 'the entry of OADUC stays'
-            $Output[0] | Should -BeLike '*S-1-5-21-1-2-3-2000*' -Because 'the entry of HGPM is added'
+            $Output[0] | Should -BeLike '*S-1-5-21-1-2-3-2000*' -Because 'the entry of HMAD is added'
             $Output[0] | Should -Not -BeLike '*S-1-5-21-1-2-3-9999*' -Because 'an inherited entry is not kept in a protected DACL'
             ([regex]::Matches($Output[0], ';SY\)')).Count | Should -Be 1 -Because 'the same entry is not doubled'
             $Output[1] | Should -Be $Output[0] -Because 'written again, nothing changes'

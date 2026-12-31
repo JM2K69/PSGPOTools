@@ -32,7 +32,7 @@ function Set-PSGPOObjectOwner {
     .OUTPUTS
         GPOToolsObjectSecurity
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpoobjectowner/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpoobjectowner/
     .LINK
         Get-PSGPOObjectSecurity
     #>

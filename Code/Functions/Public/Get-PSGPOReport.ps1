@@ -10,13 +10,13 @@ function Get-PSGPOReport {
         policies of Registry.pol (by the ADMX files loaded with Initialize-PSGPOAdmx, else as extra
         registry settings), preferences.
 
-        It lists apart what HGPM does not interpret: a client-side extension whose settings it does
+        It lists apart what HMAD does not interpret: a client-side extension whose settings it does
         not read (Folder Redirection, Software Installation, IP Security...), a file of the folder of
-        the GPO no reader of HGPM reads. The computers apply them all the same: review them with
+        the GPO no reader of HMAD reads. The computers apply them all the same: review them with
         GPMC, or in the files of the GPO, before approving it.
 
         -ReportType Object (the default) gives PSGPOTools.GpoReport objects; Xml an XML document of
-        HGPM, in English (namespace https://jm2k69.github.io/PSGPOTools/schemas/gpo-report/1, not
+        HMAD, in English (namespace https://jm2k69.github.io/HMAD/schemas/gpo-report/1, not
         the schema of the reports of GPMC); Html a page in one file, in the language of the
         interface (-Language), readable in any browser. Without -Path, the XML and the HTML are
         returned as a string; with -Path, written in that file (UTF-8), the file returned. An
@@ -47,7 +47,7 @@ function Get-PSGPOReport {
     .OUTPUTS
         PSGPOTools.GpoReport, System.String, System.IO.FileInfo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeport/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeport/
     .LINK
         Approve-PSGPO
     #>

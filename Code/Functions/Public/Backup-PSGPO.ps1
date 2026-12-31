@@ -17,7 +17,7 @@ function Backup-PSGPO {
 
         Works from Windows (UNC path) and Linux (smbclient with Kerberos), against Windows and Samba
         domain controllers. These backups are not GPMC backups: the Restore-GPO and Import-GPO of
-        Microsoft do not read them, those of HGPM do.
+        Microsoft do not read them, those of HMAD do.
     .PARAMETER Path
         Root folder of the backups; created when missing.
     .PARAMETER Name
@@ -41,7 +41,7 @@ function Backup-PSGPO {
     .EXAMPLE
         Backup-PSGPO -Path D:\GPO_Backup -Name 'C - *' -Server dc1.contoso.com
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/backup-psgpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/backup-psgpo/
     .LINK
         Get-PSGPOBackup
     .LINK

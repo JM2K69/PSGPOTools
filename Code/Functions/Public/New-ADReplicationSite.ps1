@@ -7,7 +7,7 @@ function New-ADReplicationSite {
         Makes a site with its NTDS Site Settings and its container of servers. It is in no site link
         yet: Set-ADReplicationSiteLink -SitesIncluded @{ Add = ... } puts it in one. A Samba domain
         has its own KCC, which reads some of these options only. The changes are written in order,
-        and undone when one is refused. The change is written to the audit log of HGPM.
+        and undone when one is refused. The change is written to the audit log of HMAD.
 
     .PARAMETER Name
         Name of the site: letters, digits and hyphens, 63 at most, as the domain controllers
@@ -93,7 +93,7 @@ function New-ADReplicationSite {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -114,7 +114,7 @@ function New-ADReplicationSite {
         Makes a site whose domain controllers keep the universal groups, and returns it.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adreplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adreplicationsite/
 
     .LINK
         New-PSGPOReplicationSite

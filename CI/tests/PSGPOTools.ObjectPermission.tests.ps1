@@ -6,14 +6,14 @@
 # permissions of a directory in memory computed as a domain controller does; over LDAP mocked
 # (PSGPOTools.Ldap.tests.ps1 reads those of the lab).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Domain = 'DC=corp,DC=contoso,DC=com'
         $ParisUsers = "OU=Users,OU=Paris,OU=Sites,$Domain"
         $DomainSid = 'S-1-5-21-1004336348-1177238915-682003330'

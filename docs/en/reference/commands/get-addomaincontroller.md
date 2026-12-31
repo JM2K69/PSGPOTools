@@ -14,9 +14,9 @@ Get-ADDomainController -Discover [-AvoidSelf] [-DomainName <string>] [-ForceDisc
 
 ## Description
 
-Gets the domain controllers of the domain as the configuration of the forest names them: all those -Filter describes, the one -Identity names, one that has what -Discover asks for, or without any of them the one HGPM works with. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the domain controllers of the domain as the configuration of the forest names them: all those -Filter describes, the one -Identity names, one that has what -Discover asks for, or without any of them the one HMAD works with. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
--Discover chooses among the domain controllers of the directory, the one HGPM works with first; it does not ask them whether they answer. -Service ADWS is not checked: HGPM does not use it, and a Samba domain controller does not have it. The addresses come from the DNS of this computer.
+-Discover chooses among the domain controllers of the directory, the one HMAD works with first; it does not ask them whether they answer. -Service ADWS is not checked: HMAD does not use it, and a Samba domain controller does not have it. The addresses come from the DNS of this computer.
 
 ## Parameters
 
@@ -70,7 +70,7 @@ Reads the domain again instead of what this session knows of it.
 
 ### -MinimumDirectoryServiceVersion
 
-The oldest system of the domain controller: the functional level the domain controllers have is not read one by one, it is an error when the one HGPM works with is older.
+The oldest system of the domain controller: the functional level the domain controllers have is not read one by one, it is an error when the one HMAD works with is older.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -110,7 +110,7 @@ Not a read-only one.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

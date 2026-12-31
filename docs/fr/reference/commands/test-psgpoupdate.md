@@ -1,6 +1,6 @@
 # Test-PSGPOUpdate
 
-Tells whether a newer version of HGPM, or of its add-ons, is published on the PowerShell Gallery.
+Tells whether a newer version of HMAD, or of its add-ons, is published on the PowerShell Gallery.
 
 _L'aide de la commande, telle que `Get-Help Test-PSGPOUpdate -Full` la donne (en anglais)._
 
@@ -12,11 +12,11 @@ Test-PSGPOUpdate [[-Repository] <string>] [-Prerelease] [-Quiet] [<CommonParamet
 
 ## Description
 
-Compares the version of HGPM loaded in the session with the latest one of the PowerShell Gallery (Find-PSResource), as semantic versions: a prerelease comes before its release (0.1.4-alpha before 0.1.4), and the prereleases sort by their label (alpha, beta, rc).
+Compares the version of HMAD loaded in the session with the latest one of the PowerShell Gallery (Find-PSResource), as semantic versions: a prerelease comes before its release (0.1.4-alpha before 0.1.4), and the prereleases sort by their label (alpha, beta, rc).
 
 The prereleases of the Gallery count when the version loaded is one, or with -Prerelease; a stable version is otherwise only compared with the stable ones. The result gives the command that updates the module: Update-PSResource when it was installed from the Gallery, Install-PSResource otherwise (a copy of the repository, for instance).
 
-The add-ons installed that follow the Gallery (their manifest requires a minimum version of HGPM, ModuleVersion) are compared too, in AddOns, and the command updates those installed from the Gallery with HGPM: Update-PSResource -Name HGPM, HGPM.Contoso. An add-on whose package brings HGPM (its manifest requires one version of HGPM only, RequiredVersion) is named in Package: HGPM is updated with that package, not from the Gallery, so UpdateAvailable is false and no command is given.
+The add-ons installed that follow the Gallery (their manifest requires a minimum version of HMAD, ModuleVersion) are compared too, in AddOns, and the command updates those installed from the Gallery with HMAD: Update-PSResource -Name HMAD, HMAD.Contoso. An add-on whose package brings HMAD (its manifest requires one version of HMAD only, RequiredVersion) is named in Package: HMAD is updated with that package, not from the Gallery, so UpdateAvailable is false and no command is given.
 
 Nothing is installed: the command only reads the Gallery.
 
@@ -32,7 +32,7 @@ Takes the prereleases of the Gallery into account, even when the version loaded 
 
 ### -Quiet
 
-Returns $true when a newer version of HGPM or of an add-on is published, $false otherwise, instead of the details.
+Returns $true when a newer version of HMAD or of an add-on is published, $false otherwise, instead of the details.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ Test-PSGPOUpdate
 ### Exemple 3
 
 ```powershell
-if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HGPM -Prerelease }
+if (Test-PSGPOUpdate -Quiet) { Update-PSResource -Name HMAD -Prerelease }
 ```
 
 ## Sorties

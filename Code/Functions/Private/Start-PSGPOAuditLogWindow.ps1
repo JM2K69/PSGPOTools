@@ -9,7 +9,7 @@
     computer); without a domain, the folder Audit of the backups of the account. With that one, not
     with a folder given or chosen, the changes of OADUC when its log is in another folder
     (Get-PSGPOOaducAuditPath); those of the same folder are always shown. The column Module says
-    which of HGPM and OADUC wrote a change; it is there when one is of OADUC.
+    which of HMAD and OADUC wrote a change; it is there when one is of OADUC.
 
     -OnShown exists for the GUI tests, as for Start-PSGPOManagerWindow: the scriptblock receives a
     hashtable of the named controls, runs inside the loop once the window is shown, and the window
@@ -35,7 +35,7 @@ function Start-PSGPOAuditLogWindow {
         [scriptblock]$OnShown
     )
 
-    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    # HMAD has one window: this console is a page of it (PSGPOConsoleHost.ps1).
     if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime
@@ -71,7 +71,7 @@ function Start-PSGPOAuditLogWindow {
     # place of the row (AddOn1...), with a list of its values when it filters. A column whose value
     # cannot be read stays empty, said once in the technical log.
     $added = @(Get-PSGPOAddOnAuditColumn)
-    # The columns of HGPM give the room the add-ons take, a fifth of their width at most: the GPO or
+    # The columns of HMAD give the room the add-ons take, a fifth of their width at most: the GPO or
     # object, which takes what is left, keeps its room. The time and the tier keep their width: cut,
     # 'Tier 1' would no longer say which one.
     if ($added.Count) {
@@ -288,7 +288,7 @@ function Start-PSGPOAuditLogWindow {
             if ($entry.Target) { Get-PSGPOText 'Target: {0}' $entry.Target }
             Get-PSGPOText 'Action: {0}' $entry.Action
             if ($entry.Check) { Get-PSGPOText 'Check: {0}. {1}' $row.Check (Get-PSGPOAuditCheckText -Check $entry.Check -Reason) }
-            if ($entry.Module -eq 'OADUC') { Get-PSGPOText 'Written by OADUC, now part of HGPM.' }
+            if ($entry.Module -eq 'OADUC') { Get-PSGPOText 'Written by OADUC, now part of HMAD.' }
             if ($entry.ImportedBy) { Get-PSGPOText 'Imported by {0}, from {1}' $entry.ImportedBy $entry.ImportedFrom }
         )
         $ui.auditDetailsTargetTextBlock.Text = $target -join [Environment]::NewLine

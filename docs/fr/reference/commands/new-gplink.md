@@ -15,7 +15,7 @@ New-GPLink [[-Name] <string>] -Target <string> [-LinkEnabled <PSGPOLinkState>] [
 
 Same name, parameters and output as New-GPLink of the GroupPolicy module of Microsoft: the link is enabled and not enforced unless said otherwise, and gets the last link order, the lowest precedence, without -Order. A GPO already linked there is an error, and its link is not changed: Set-GPLink does it.
 
-What differs: a GPO is linked in its own domain only, and never to a site. HGPM reads the links of the sites, the console of Microsoft (GPMC) changes them.
+What differs: a GPO is linked in its own domain only, and never to a site. HMAD reads the links of the sites, the console of Microsoft (GPMC) changes them.
 
 ## Paramètres
 

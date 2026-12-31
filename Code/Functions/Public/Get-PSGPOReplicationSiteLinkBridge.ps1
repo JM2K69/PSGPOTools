@@ -27,7 +27,7 @@ function Get-PSGPOReplicationSiteLinkBridge {
     .OUTPUTS
         GPOToolsReplicationSiteLinkBridge
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgporeplicationsitelinkbridge/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgporeplicationsitelinkbridge/
     .LINK
         Get-PSGPOReplicationSiteLink
     .LINK

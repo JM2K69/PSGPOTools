@@ -37,7 +37,7 @@ someone else, `samba-tool`, a script) shows up here.
 ### Its permissions too { #its-permissions-too }
 
 A backup keeps the owner and the permissions of the GPO, as the Delegation tab lists them (since
-HGPM 0.1.26). `-IncludePermissions` compares them too: an account added, removed or given another
+HMAD 0.1.26). `-IncludePermissions` compares them too: an account added, removed or given another
 level since the approval, another owner.
 
 ```powershell

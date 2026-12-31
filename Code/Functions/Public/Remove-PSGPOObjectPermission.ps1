@@ -46,7 +46,7 @@ function Remove-PSGPOObjectPermission {
     .EXAMPLE
         Remove-PSGPOObjectPermission -Identity 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Paris-Helpdesk' -ObjectType computer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpoobjectpermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpoobjectpermission/
     .LINK
         Add-PSGPOObjectPermission
     .LINK

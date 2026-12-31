@@ -12,7 +12,7 @@ function Remove-PSGPODhcpScope {
     .EXAMPLE
         Get-PSGPODhcpServer -ComputerName dhcp1.contoso.com | Get-PSGPODhcpScope 192.168.250.0 | Remove-PSGPODhcpScope -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcpscope/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcpscope/
     .LINK
         New-PSGPODhcpScope
     #>

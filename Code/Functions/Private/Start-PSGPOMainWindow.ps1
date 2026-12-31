@@ -1,5 +1,5 @@
 <#
-    Private implementation of Start-HGPM: the one window of HGPM. A navigation bar gives its tools
+    Private implementation of Start-HMAD: the one window of HMAD. A navigation bar gives its tools
     (Get-PSGPOTool); each one opens in the window the first time it is chosen, with the console its
     own command opens (Open-PSGPOConsole), and stays as it was left when another one is chosen: the
     selection, a search, what is typed and not saved. The header has the domain, the fields of the
@@ -23,7 +23,7 @@ function Start-PSGPOMainWindow {
         [hashtable]$DomainParameters = @{},
 
         # Language of the interface; English by default, so that the tests do not depend on the
-        # language of the computer: Start-HGPM gives the one of the user.
+        # language of the computer: Start-HMAD gives the one of the user.
         [string]$Language = 'en-US',
 
         # The parameters of the console of a page, by the name of the page: the ones its command was
@@ -36,7 +36,7 @@ function Start-PSGPOMainWindow {
         [scriptblock]$OnShown
     )
 
-    if ($script:PSGPOHost) { throw 'The window of HGPM is already open in this session.' }
+    if ($script:PSGPOHost) { throw 'The window of HMAD is already open in this session.' }
     Initialize-PSGPOAvaloniaRuntime
     $script:PSGPODnsPartitionAdvice.Clear()
     $script:PSGPODnsPartitionLater.Clear()
@@ -71,7 +71,7 @@ function Show-PSGPOMainWindow {
     }
     $script:PSGPOHost = @{ Window = $mainWindow; Building = $null; Field = $null; State = $main }
 
-    # The theme of HGPM, the same in every window (PSGPOTheme.ps1).
+    # The theme of HMAD, the same in every window (PSGPOTheme.ps1).
     Register-PSGPOThemeWindow -Window $mainWindow -ToggleText $mainUi.mainThemeText -ToggleIcon $mainUi.mainThemeIcon
     $mainUi.mainThemeButton.Add_Click({ Switch-PSGPOTheme })
 
@@ -79,7 +79,7 @@ function Show-PSGPOMainWindow {
     $mainPlatform = Get-PSGPOPlatform
     $mainDirectory = @(@($Console.Values | ForEach-Object { $_.Directory }) | Where-Object { $_ -and -not $_.IsDemonstration })[0]
     $mainUi.mainDomainTextBlock.Text = if ($mainDirectory) { $mainDirectory.DomainName } elseif ($DomainParameters.Server) { $DomainParameters.Server } elseif ($mainPlatform.DomainName) { $mainPlatform.DomainName } else { Get-PSGPOText 'No domain: the sample directory' }
-    if ($mainUi.mainDomainTextBlock.Text) { $mainWindow.Title = "HGPM - $($mainUi.mainDomainTextBlock.Text)" }
+    if ($mainUi.mainDomainTextBlock.Text) { $mainWindow.Title = "HMAD - $($mainUi.mainDomainTextBlock.Text)" }
 
     # The fields the add-ons give (their hook ConsoleField): a label and a box each, once for every
     # tool. The value typed goes to the add-on (its Set) when Enter is pressed or the box is left; its
@@ -186,7 +186,7 @@ function Show-PSGPOMainWindow {
             try { Set-PSGPOUserSetting -Values @{ NavigationIconOnly = $main.IconOnly } -Confirm:$false } catch { Write-Verbose "Navigation bar not saved: $($_.Exception.Message)" }
         })
 
-    # The status bar of the page shown, else the last one with the version of HGPM.
+    # The status bar of the page shown, else the last one with the version of HMAD.
     function Update-PSGPOStatus {
         $list = if ($main.Page -and $main.Page.Scope) { $main.Page.Scope.Find('statusBarList') }
         if ($list -and @($list.ItemsSource).Count) { $main.StatusItems = @($list.ItemsSource) }
@@ -204,7 +204,7 @@ function Show-PSGPOMainWindow {
                 return @{ Tool = $tool; Page = $(if ($page) { $page } else { $tool.Pages[0] }) }
             }
         }
-        throw "No tool '$Name' in HGPM."
+        throw "No tool '$Name' in HMAD."
     }
 
     # Shows a tool or one of its pages; its console opens in it the first time.
@@ -323,7 +323,7 @@ function Show-PSGPOMainWindow {
                     $opening.Scope = $null
                     $opening.Error = $_
                     $opening.Container.Styles.Clear()
-                    Write-PSGPOLogEntry -Level Error -Source 'HGPM' -Message "$($opening.Page.Command) did not open." -ErrorRecord $_
+                    Write-PSGPOLogEntry -Level Error -Source 'HMAD' -Message "$($opening.Page.Command) did not open." -ErrorRecord $_
                     Set-PSGPOPageText -Entry $opening -Text (Get-PSGPOText 'This tool did not open.') -Detail $_.Exception.GetBaseException().Message -Retry
                     if ($StopOnError) { $main.Error = $_ }
                 } finally {
@@ -383,7 +383,7 @@ function Show-PSGPOMainWindow {
     $mainUi.mainDnsCopyButton.Add_Click({
             # A desktop without a clipboard: the command can still be selected in the banner.
             try { $main.DnsCopy = $mainWindow.Clipboard.SetTextAsync($mainUi.mainDnsCommandTextBlock.Text); $mainUi.mainDnsCopyButton.Content = Get-PSGPOText 'Copied' }
-            catch { Write-PSGPOLogEntry -Level Warning -Source 'HGPM' -Message "The command was not copied: $($_.Exception.GetBaseException().Message)" }
+            catch { Write-PSGPOLogEntry -Level Warning -Source 'HMAD' -Message "The command was not copied: $($_.Exception.GetBaseException().Message)" }
         })
     $mainUi.mainDnsLaterButton.Add_Click({ Hide-PSGPODnsPartitionAdvice })
     $mainUi.mainDnsNeverButton.Add_Click({
@@ -477,7 +477,7 @@ function Show-PSGPOMainWindow {
     $mainUi.mainAddOnTextBlock.Text = @($mainLeft | ForEach-Object { Get-PSGPOText 'The add-on {0} {1} is not loaded: {2}' $_.Name $_.Version $_.Reason }) -join "`n"
     $mainUi.mainAddOnTextBlock.IsVisible = $mainLeft.Count -gt 0
     $mainUi.mainRuntimeTextBlock.Text = Get-PSGPOText 'PowerShell {0} on {1}' $PSVersionTable.PSVersion ([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)
-    $mainUi.mainDocsLink.NavigateUri = [uri]"https://jm2k69.github.io/PSGPOTools/$(if ("$Language" -like 'fr*') { 'fr' } else { 'en' })/"
+    $mainUi.mainDocsLink.NavigateUri = [uri]"https://jm2k69.github.io/HMAD/$(if ("$Language" -like 'fr*') { 'fr' } else { 'en' })/"
     $mainUi.mainAboutButton.Add_Click({ $mainUi.mainAboutPanel.IsVisible = $true; $null = $mainUi.mainAboutCloseButton.Focus() })
     $mainUi.mainAboutCloseButton.Add_Click({ $mainUi.mainAboutPanel.IsVisible = $false })
 
@@ -501,7 +501,7 @@ function Show-PSGPOMainWindow {
                 }, [Avalonia.Threading.DispatcherPriority]::Background)
         })
 
-    # The version of HGPM first: the consoles add the domain once they are open.
+    # The version of HMAD first: the consoles add the domain once they are open.
     # In an array of their class: wrapped by Select-Object, the bindings found nothing in them.
     $main.StatusItems = [AvaloniaStatusItem[]](@(Get-PSGPOStatusBarItem -Platform $mainPlatform | Select-Object -First 3) + @(Get-PSGPOVersionStatusItem))
 

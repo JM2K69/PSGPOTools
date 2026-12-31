@@ -6,7 +6,7 @@ function Get-ADReplicationSite {
     .DESCRIPTION
         Finds the sites of the forest -Filter describes, or the one -Identity names. Without either,
         the site of this computer: the one of the smallest subnet that has one of its addresses,
-        else the site of the domain controller that answers. HGPM reads the directory over LDAP:
+        else the site of the domain controller that answers. HMAD reads the directory over LDAP:
         Active Directory Web Services are not used, and a Samba domain answers as a Windows one. The
         objects returned have the properties and the type names of Microsoft's (default properties,
         those of -Properties, * for all of them), but they are not instances of its classes.
@@ -17,7 +17,7 @@ function Get-ADReplicationSite {
 
         The options of the site, its schedule and its generator are read from its NTDS Site
         Settings. ReplicationSchedule is an ActiveDirectorySchedule on Windows; elsewhere there is
-        none, and it is the schedule of HGPM (Hours, GetHour, SetHour). Both are in UTC, as the
+        none, and it is the schedule of HMAD (Hours, GetHour, SetHour). Both are in UTC, as the
         directory keeps them, and both can be given back to the commands.
 
     .PARAMETER Identity
@@ -34,7 +34,7 @@ function Get-ADReplicationSite {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -55,7 +55,7 @@ function Get-ADReplicationSite {
         The sites with an option, with all their properties.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adreplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adreplicationsite/
 
     .LINK
         Get-PSGPOReplicationSite

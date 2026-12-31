@@ -34,7 +34,7 @@ function Get-PSGPOFineGrainedPasswordPolicy {
     .OUTPUTS
         PSGPOTools.FineGrainedPasswordPolicy
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpofinegrainedpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpofinegrainedpasswordpolicy/
     .LINK
         Get-PSGPOResultantPasswordPolicy
     .LINK

@@ -12,7 +12,7 @@ Move-ADDirectoryServer [-Identity] <Object> [-Site] <Object> [-Server <string>] 
 
 ## Description
 
-Moves the server object of a domain controller, with its NTDS Settings and its connections, to another site. The computer account stays where it is. A server that is in the site already is left. The KCC then makes the connections again. The change is written to the audit log of HGPM.
+Moves the server object of a domain controller, with its NTDS Settings and its connections, to another site. The computer account stays where it is. A server that is in the site already is left. The KCC then makes the connections again. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -34,7 +34,7 @@ Site to move it to: a name, a distinguished name, a GUID or an object.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

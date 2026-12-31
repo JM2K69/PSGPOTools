@@ -32,9 +32,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-Import-Module (Join-Path $PSScriptRoot '..' 'HGPM' 'HGPM.psd1') -Force
+Import-Module (Join-Path $PSScriptRoot '..' 'HMAD' 'HMAD.psd1') -Force
 
-& (Get-Module HGPM) {
+& (Get-Module HMAD) {
     param($Server)
     $ErrorActionPreference = 'Stop'
 

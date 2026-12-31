@@ -1,6 +1,6 @@
 # Delegation and Roles
 
-`Show-DelegationAvalonia` (or **Delegation** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the console of
+`Show-DelegationAvalonia` (or **Delegation** in the [window of HMAD](start-hmad.md), `Start-HMAD`) opens the console of
 the **delegation of control** of the domain, its role-based access: the **roles** of the domain, who
 holds them and where, the tasks delegated, and the **drift** of what was granted. For Windows and
 Samba AD domains, from Windows or Linux.
@@ -35,7 +35,7 @@ A right-click on the list opens its menu:
 | Menu | For | Does |
 |---|---|---|
 | **New role...** | an administrator of the domain | a role defined in the window of a role |
-| **Add the predefined roles** | an administrator of the domain, while some are missing | the predefined roles of HGPM the domain has not yet, named in the language of the interface |
+| **Add the predefined roles** | an administrator of the domain, while some are missing | the predefined roles of HMAD the domain has not yet, named in the language of the interface |
 | **Edit role...** (or a double-click) | an administrator of the domain | the role clicked changed in its window |
 | **Delete role** | an administrator of the domain | the role deleted once confirmed; the containers it was granted on keep its entries |
 | **Delegate this role...** | an account that may change the domain | the organizational unit or container chosen in the tree of the domain, then the window Delegation of Control with the role checked: the users or groups to give it to |
@@ -45,14 +45,14 @@ change; the other accounts see them, and delegate them where they may change the
 
 The roles [OADUC](../getting-started/from-oaduc.md) left in the domain are in the list, *from OADUC* below
 their name: they are granted as the others. The first change of a role copies them all to the
-configuration of HGPM.
+configuration of HMAD.
 
 ![The roles of OADUC in the list](../assets/screenshots/165-delegation-roles-oaduc.png)
 
 ### The predefined roles { #predefined-roles }
 
 A domain starts with no role. **Add the predefined roles** (or `New-PSGPODelegationRole -Predefined`)
-writes those of HGPM it has not yet, by their name; once added, they are roles as the others,
+writes those of HMAD it has not yet, by their name; once added, they are roles as the others,
 changed or deleted as the domain needs:
 
 | Role | Tasks and permissions |
@@ -132,11 +132,11 @@ entry of these groups is one of a role.
   Account Restrictions: they give nothing (a validated write is given by its own right, not by
   control access) and Write all properties already gives what they name, so the role leaves them
   out. A unit HardenAD delegated shows Domain join granted.
-- HardenAD delegates legacy LAPS (`ms-Mcs-AdmPwd`); the roles of LAPS of HGPM give Windows LAPS and
+- HardenAD delegates legacy LAPS (`ms-Mcs-AdmPwd`); the roles of LAPS of HMAD give Windows LAPS and
   legacy LAPS, those the schema has. Where the schema has Windows LAPS only, HardenAD gives its
   groups `L-S-Tx-DELEG_LAPS_PwdRead` and `L-S-Tx-DELEG_LAPS_PwdReset` no entry: grant them
-  **LAPS readers** and **LAPS expiration** with HGPM.
-- HGPM defines the roles; it creates neither the groups nor the units: grant each role to the
+  **LAPS readers** and **LAPS expiration** with HMAD.
+- HMAD defines the roles; it creates neither the groups nor the units: grant each role to the
   domain local group of its tier on its units (**Delegate this role...**, or `Grant-PSGPODelegation`).
 
 ```powershell
@@ -173,7 +173,7 @@ containers of the zones give are listed too, their folder a path of the DNS
 ![Who holds what](../assets/screenshots/116-delegation-assignments.png)
 
 On a Windows Server domain: the computers of `CN=Computers` write their own LAPS password (the task
-for SELF, granted by HGPM), and the administrators of each tier manage the Group Policy links of
+for SELF, granted by HMAD), and the administrators of each tier manage the Group Policy links of
 their organizational unit.
 
 A partial role is the **drift** from the role: it was changed since it was granted (a task added), or

@@ -11,7 +11,7 @@ function Remove-PSGPODhcpOption {
     .EXAMPLE
         $scope | Get-PSGPODhcpOption -OptionId 15 | Remove-PSGPODhcpOption
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcpoption/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcpoption/
     .LINK
         Set-PSGPODhcpOption
     #>

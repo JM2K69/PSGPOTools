@@ -24,7 +24,7 @@ function Invoke-PSGPOWindowLoop {
         [switch]$KeepOpenOnError
     )
 
-    # A page of the window of Start-HGPM: the loop of that window runs it.
+    # A page of the window of Start-HMAD: the loop of that window runs it.
     if ((Test-PSGPOConsoleBuilding) -and (Test-PSGPOHostWindow -Window $Window)) { return }
 
     $cts = [System.Threading.CancellationTokenSource]::new()

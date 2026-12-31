@@ -21,7 +21,7 @@ The backups of the GPOs of a domain are central on a share of a file server (Bac
 not show them the History tab nor the deleted GPOs, and does not back up a GPO before
 they change it (the approval backs up the approved version).
 
-Run it once by an account that can change the permissions of the share, and again when the approvers change: the backups are kept. The share is made first (New-PSGPOShare.ps1 on Windows, New-PSGPOShare.sh on Samba). On Linux, the consoles of Tier 0 mount the share (New-PSGPOShareMount.sh): HGPM finds where in /proc/mounts.
+Run it once by an account that can change the permissions of the share, and again when the approvers change: the backups are kept. The share is made first (New-PSGPOShare.ps1 on Windows, New-PSGPOShare.sh on Samba). On Linux, the consoles of Tier 0 mount the share (New-PSGPOShareMount.sh): HMAD finds where in /proc/mounts.
 
 ## Parameters
 

@@ -26,9 +26,9 @@ function Show-PSOManagerAvalonia {
         policies are shown (Samples/PasswordPolicy.sample.json), as a demonstration: their changes
         stay in memory.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the
         window is closed.
     .PARAMETER Server
         Domain controller to read the domain from and write to: its DNS name. By default, the domain
@@ -58,13 +58,13 @@ function Show-PSOManagerAvalonia {
         # What applies to an account, and why
         Show-PSOManagerAvalonia -Identity adm-t0-amartin -Language fr-FR
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-psomanageravalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-psomanageravalonia/
     .LINK
         Get-PSGPOFineGrainedPasswordPolicy
     .LINK
         Get-PSGPOResultantPasswordPolicy
     .LINK
-        Start-HGPM
+        Start-HMAD
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(

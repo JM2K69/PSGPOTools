@@ -12,7 +12,7 @@ New-ADReplicationSite [-Name] <string> [-AutomaticInterSiteTopologyGenerationEna
 
 ## Description
 
-Makes a site with its NTDS Site Settings and its container of servers. It is in no site link yet: Set-ADReplicationSiteLink -SitesIncluded @{ Add = ... } puts it in one. A Samba domain has its own KCC, which reads some of these options only. The changes are written in order, and undone when one is refused. The change is written to the audit log of HGPM.
+Makes a site with its NTDS Site Settings and its container of servers. It is in no site link yet: Set-ADReplicationSiteLink -SitesIncluded @{ Add = ... } puts it in one. A Samba domain has its own KCC, which reads some of these options only. The changes are written in order, and undone when one is refused. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -202,7 +202,7 @@ The bit NTDSSETTINGS_OPT_W2K3_BRIDGES_REQUIRED of the options of the site: only 
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

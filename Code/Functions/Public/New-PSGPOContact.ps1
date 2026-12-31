@@ -35,7 +35,7 @@ function New-PSGPOContact {
     .OUTPUTS
         GPOToolsContact
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpocontact/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpocontact/
     #>
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Domain')]
     [OutputType([GPOToolsContact])]

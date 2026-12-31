@@ -66,7 +66,7 @@ function New-PSGPOPassword {
         System.String
         System.Security.SecureString
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpopassword/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpopassword/
     .LINK
         Get-PSGPOResultantPasswordPolicy
     .LINK

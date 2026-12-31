@@ -10,11 +10,11 @@ function Move-PSGPODnsZone {
         the domain (-Partition Legacy: every domain controller of the domain, as Windows 2000). The
         zone goes there with its records, its properties and its permissions.
 
-        With a domain controller of Windows, its DNS server moves the zone: HGPM asks it with
+        With a domain controller of Windows, its DNS server moves the zone: HMAD asks it with
         Set-DnsServerPrimaryZone -ReplicationScope from Windows (the DnsServer module must be
         there), and with the same operation of its RPC from Linux (python3-samba).
 
-        With a domain controller of Samba, whose DNS server cannot do it, HGPM does it over LDAP:
+        With a domain controller of Samba, whose DNS server cannot do it, HMAD does it over LDAP:
         the last changes of the other domain controllers are taken, the zone is copied to its new
         partition and checked, they replicate the copy, then the zone is deleted from its old
         partition, and they replicate that too. When one of them does not send its changes or does
@@ -59,7 +59,7 @@ function Move-PSGPODnsZone {
     .OUTPUTS
         GPOToolsDnsZone, with -PassThru
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/move-psgpodnszone/
+        https://jm2k69.github.io/HMAD/en/reference/commands/move-psgpodnszone/
     .LINK
         Convert-PSGPODnsZone
     .LINK

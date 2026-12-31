@@ -53,7 +53,7 @@ function Sync-PSGPOReplication {
         GPOToolsReplicationResult: Destination, Source, Partition, Status (Success, Failed,
         NotReplicated), ErrorCode, Message, Seconds, When
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/sync-psgporeplication/
+        https://jm2k69.github.io/HMAD/en/reference/commands/sync-psgporeplication/
     .LINK
         Get-PSGPOReplicationConnection
     .LINK

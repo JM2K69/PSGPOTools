@@ -4,7 +4,7 @@ function Show-AuditLogAvalonia {
         Cross-platform (Windows/Linux/macOS) graphical audit log: what the consoles and the commands
         changed in the domain.
     .DESCRIPTION
-        The audit log of HGPM (Get-PSGPOAuditLog) in a window: each change the domain accepted, from
+        The audit log of HMAD (Get-PSGPOAuditLog) in a window: each change the domain accepted, from
         a console or a command, newest first, with when, which account, from which computer, on
         which domain controller, what and on what (a GPO, a container, the configuration).
 
@@ -21,7 +21,7 @@ function Show-AuditLogAvalonia {
         another folder. The log is on by default: Audit.Enabled = $false in the configuration of
         the domain stops it.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
         Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until
         the window is closed.
@@ -48,7 +48,7 @@ function Show-AuditLogAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-AuditLogAvalonia -Server dc.hardenbox.labo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-auditlogavalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-auditlogavalonia/
     .LINK
         Get-PSGPOAuditLog
     #>

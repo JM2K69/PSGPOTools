@@ -8,7 +8,7 @@ function Move-ADDirectoryServer {
         Moves the server object of a domain controller, with its NTDS Settings and its connections,
         to another site. The computer account stays where it is. A server that is in the site
         already is left. The KCC then makes the connections again. The change is written to the
-        audit log of HGPM.
+        audit log of HMAD.
 
     .PARAMETER Identity
         The domain controller: its name, its DNS name, the distinguished name or the GUID of its
@@ -20,7 +20,7 @@ function Move-ADDirectoryServer {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -41,7 +41,7 @@ function Move-ADDirectoryServer {
         Says which domain controllers would be moved.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/move-addirectoryserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/move-addirectoryserver/
 
     .LINK
         Move-PSGPOReplicationServer

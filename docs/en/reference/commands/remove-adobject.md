@@ -12,7 +12,7 @@ Remove-ADObject [-Identity] <Object> [-Recursive] [-IncludeDeletedObjects] [-Par
 
 ## Description
 
-Deletes an object; with what it holds only when -Recursive is given. It asks for a confirmation; a script passes -Confirm:$false. An object protected from accidental deletion is refused: clear its protection first. The deletion is written to the audit log of HGPM. HGPM does not delete for good an object already deleted: -IncludeDeletedObjects is an error.
+Deletes an object; with what it holds only when -Recursive is given. It asks for a confirmation; a script passes -Confirm:$false. An object protected from accidental deletion is refused: clear its protection first. The deletion is written to the audit log of HMAD. HMAD does not delete for good an object already deleted: -IncludeDeletedObjects is an error.
 
 ## Parameters
 
@@ -34,7 +34,7 @@ Deletes what the object holds too. Without it, one that is not empty is refused.
 
 ### -IncludeDeletedObjects
 
-Finds the deleted objects too, to delete them for good, which HGPM does not do: an error.
+Finds the deleted objects too, to delete them for good, which HMAD does not do: an error.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

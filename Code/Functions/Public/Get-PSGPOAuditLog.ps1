@@ -9,8 +9,8 @@ function Get-PSGPOAuditLog {
         of the domain (a share the administrators write, the same for every console); by default
         in the folder Audit of the backups of the account. Newest first.
 
-        The changes OADUC, now part of HGPM, wrote are listed with those of HGPM: Module says which
-        one wrote each (HGPM or OADUC). They are read where they are: in the same folder, or in the
+        The changes OADUC, now part of HMAD, wrote are listed with those of HMAD: Module says which
+        one wrote each (HMAD or OADUC). They are read where they are: in the same folder, or in the
         one of OADUC (Oaduc.AuditPath, else Audit.Path of the configuration OADUC left in the
         domain, else the folder of its data on this computer).
     .PARAMETER Path
@@ -45,7 +45,7 @@ function Get-PSGPOAuditLog {
     .OUTPUTS
         PSGPOTools.AuditEntry
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoauditlog/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoauditlog/
     #>
     [CmdletBinding()]
     [OutputType('PSGPOTools.AuditEntry')]
@@ -66,7 +66,7 @@ function Get-PSGPOAuditLog {
     }
     $entries = @(Read-PSGPOAuditEntry -Path $Path -Domain $Domain)
     if ($oaduc) {
-        # The log of HGPM is given without it.
+        # The log of HMAD is given without it.
         try {
             $entries = @($entries + @(Read-PSGPOOaducAuditEntry -Path $oaduc -Domain $Domain -Known $entries) | Sort-Object -Property Time -Descending -Stable)
         } catch {

@@ -1,6 +1,6 @@
 # Audit on the domain controllers
 
-HGPM writes each change it makes to its [audit log](../features/audit-log.md), and to the log of
+HMAD writes each change it makes to its [audit log](../features/audit-log.md), and to the log of
 the system for a SIEM. A change made with another tool (GPMC, `samba-tool`, a script, an LDAP
 client) is not in it: the [drift](../workflows/drift.md) shows what changed in a GPO, not who
 changed it. The domain controllers know who: configure them to say it.
@@ -11,14 +11,14 @@ changed it. The domain controllers know who: configure them to say it.
 | A link, a block of the inheritance | `gPLink` and `gPOptions` of the domain, of an OU, of a site | event 5136 | `dsdb_json_audit` |
 | The files of a GPO, their permissions | its folder in `SYSVOL\<domain>\Policies` | event 4663 | `vfs_full_audit` |
 
-Send them to the SIEM with the events of HGPM: a change of a GPO without its event of HGPM was made
+Send them to the SIEM with the events of HMAD: a change of a GPO without its event of HMAD was made
 with another tool.
 
 ## Windows (Active Directory)
 
 ### 1. The audit policy of the domain controllers
 
-In the **Default Domain Controllers Policy** (the editor of HGPM has it, [advanced audit
+In the **Default Domain Controllers Policy** (the editor of HMAD has it, [advanced audit
 policy](../features/policy-editor.md)): **Computer Configuration > Policies > Windows Settings >
 Security Settings > Advanced Audit Policy Configuration > Audit Policies**:
 

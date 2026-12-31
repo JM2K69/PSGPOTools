@@ -1,6 +1,6 @@
 # Comptes bien connus
 
-Les comptes de tout ordinateur, et ceux de tout domaine par leur RID, tels que HGPM les connaît :
+Les comptes de tout ordinateur, et ceux de tout domaine par leur RID, tels que HMAD les connaît :
 la même table nomme les SID d'une GPO (droits utilisateur, groupes restreints, délégation), trouve
 les noms saisis, et donne les suggestions pendant la frappe et la complétion des commandes
 ([éditeur de stratégies](../features/policy-editor.md#accounts-and-sids)).

@@ -34,7 +34,7 @@ function Initialize-PSGPOManagerCentralStoreView {
     function Update-CentralStoreChoice {
         $chosen = @($centralStore.Products | Where-Object IsChecked)
         $size = ($chosen | ForEach-Object { $_.Tag.Size } | Measure-Object -Sum).Sum
-        $centralStore.Ui.storeSizeTextBlock.Text = Get-PSGPOText 'To download: {0} MB, from the sites of the publishers; each file is checked against the SHA-256 HGPM has for it.' ($size / 1MB).ToString('N1')
+        $centralStore.Ui.storeSizeTextBlock.Text = Get-PSGPOText 'To download: {0} MB, from the sites of the publishers; each file is checked against the SHA-256 HMAD has for it.' ($size / 1MB).ToString('N1')
         $centralStore.Ui.storeCreateButton.IsEnabled = $chosen.Count -gt 0
     }
 
@@ -68,7 +68,7 @@ function Initialize-PSGPOManagerCentralStoreView {
         $storeUi.storeIntroTextBlock.Text = if ($centralStore.Exists) {
             Get-PSGPOText 'The central store of {0} has {1} ADMX files. The files chosen here are added to it, or replaced; the others are kept.' $Directory.DomainName $present.Count
         } else {
-            Get-PSGPOText 'The domain {0} has no central store. HGPM can create it and download the ADMX files into it: HGPM and GPMC then edit the GPOs with the same templates, on every computer of the domain.' $Directory.DomainName
+            Get-PSGPOText 'The domain {0} has no central store. HMAD can create it and download the ADMX files into it: HMAD and GPMC then edit the GPOs with the same templates, on every computer of the domain.' $Directory.DomainName
         }
         $storeUi.storePathTextBlock.Text = "\\$($Directory.DomainName)\SYSVOL\$($Directory.DomainName)\Policies\PolicyDefinitions"
         if ($centralStore.Exists) { $storeUi.storeCreateButton.Content = Get-PSGPOText 'Add to the Central Store' }
@@ -90,7 +90,7 @@ function Initialize-PSGPOManagerCentralStoreView {
                 $storeUi.storeProductPanel.Children.Add($box)
                 $box
             })
-        # English always: what GPMC and HGPM show for a language the files do not have.
+        # English always: what GPMC and HMAD show for a language the files do not have.
         $available = @((Get-PSGPOAdmxCatalog).Name | Where-Object { $_ -ne '.' })
         $usual = @(Resolve-PSGPOAdmxLanguage -Available $available -Current ([cultureinfo]::GetCultureInfo($script:PSGPOLanguage))) + @(Resolve-PSGPOAdmxLanguage -Available $available)
         $centralStore.Languages = @(foreach ($culture in $available) {
@@ -117,7 +117,7 @@ function Initialize-PSGPOManagerCentralStoreView {
                 param($control, $e)
                 if (-not $centralStore.Running -or -not (Test-CentralStoreWriting) -or $e.CloseReason -eq [Avalonia.Controls.WindowCloseReason]::OSShutdown) { return }
                 $e.Cancel = $true
-                Set-CentralStoreStatus (Get-PSGPOText 'The central store is being written: wait for the end to close HGPM.') -Problem
+                Set-CentralStoreStatus (Get-PSGPOText 'The central store is being written: wait for the end to close HMAD.') -Problem
                 $centralStore.Ui.Window.Activate()
             })
         $storeWindow.add_Closed({

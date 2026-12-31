@@ -50,7 +50,7 @@ function Set-PSGPOReplicationSiteLink {
     .OUTPUTS
         GPOToolsReplicationSiteLink
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgporeplicationsitelink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgporeplicationsitelink/
     .LINK
         Get-PSGPOReplicationSiteLink
     .LINK

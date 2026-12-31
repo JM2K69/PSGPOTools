@@ -1,5 +1,5 @@
 <#
-    Versions of HGPM, as semantic versions (0.1.4-alpha): the one loaded, and those of the PowerShell
+    Versions of HMAD, as semantic versions (0.1.4-alpha): the one loaded, and those of the PowerShell
     Gallery (Test-PSGPOUpdate). A prerelease comes before its release (0.1.4-alpha < 0.1.4), and the
     prereleases sort by their label (alpha < beta < rc).
 #>
@@ -23,7 +23,7 @@ function Get-PSGPOModuleVersion {
     param()
 
     # The manifest itself: while the module is imported, its PSModuleInfo has no version yet (0.0).
-    $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'HGPM.psd1')
+    $manifest = Import-PowerShellDataFile -LiteralPath (Join-Path $PSScriptRoot 'HMAD.psd1')
     [pscustomobject]@{
         Version = ConvertTo-PSGPOSemanticVersion -Version $manifest.ModuleVersion -Prerelease $manifest.PrivateData.PSData.Prerelease
         Path = $PSScriptRoot
@@ -33,7 +33,7 @@ function Get-PSGPOModuleVersion {
 # The command that installs a newer version: Update-PSResource for a module installed from the
 # repository, Install-PSResource otherwise (a copy of the repository, for instance). The add-ons
 # that follow the Gallery (Get-PSGPOGalleryAddOn) and were installed from the repository are
-# updated with HGPM, in the same command: Update-PSResource -Name HGPM, HGPM.Contoso.
+# updated with HMAD, in the same command: Update-PSResource -Name HMAD, HMAD.Contoso.
 function Get-PSGPOUpdateCommand {
     [CmdletBinding()]
     [OutputType([string])]
@@ -43,14 +43,14 @@ function Get-PSGPOUpdateCommand {
         [string]$Repository = 'PSGallery'
     )
 
-    $names = @('HGPM')
+    $names = @('HMAD')
     $fromRepository = $false
     try {
         $addOns = @(Get-PSGPOGalleryAddOn)
         # One name not installed is an error of PSResourceGet: the others are still listed.
-        $installed = @(Get-InstalledPSResource -Name (@('HGPM') + @($addOns | ForEach-Object { $_.Name })) -ErrorAction SilentlyContinue)
+        $installed = @(Get-InstalledPSResource -Name (@('HMAD') + @($addOns | ForEach-Object { $_.Name })) -ErrorAction SilentlyContinue)
         $within = { param($Resource, [string]$Path) $Resource.InstalledLocation -and $Path.StartsWith($Resource.InstalledLocation, [System.StringComparison]::OrdinalIgnoreCase) }
-        $fromRepository = [bool]@($installed | Where-Object { $_.Name -eq 'HGPM' -and (& $within $_ $InstalledPath) })
+        $fromRepository = [bool]@($installed | Where-Object { $_.Name -eq 'HMAD' -and (& $within $_ $InstalledPath) })
         foreach ($addOn in $addOns) {
             if (@($installed | Where-Object { $_.Name -eq $addOn.Name -and (& $within $_ $addOn.ModuleBase) }).Count) { $names += $addOn.Name }
         }
@@ -92,14 +92,14 @@ function Get-PSGPOUpdateCheckPath {
     Join-Path $data 'PSGPOTools' 'UpdateCheck.json'
 }
 
-# The versions of HGPM listed on the PowerShell Gallery, read from its feed (a few seconds at
+# The versions of HMAD listed on the PowerShell Gallery, read from its feed (a few seconds at
 # most: the import does not wait for a slow network).
 function Get-PSGPOGalleryVersion {
     [CmdletBinding()]
     [OutputType([semver])]
     param([int]$TimeoutSeconds = 8)
 
-    $response = Invoke-WebRequest -Uri "https://www.powershellgallery.com/api/v2/FindPackagesById()?id=%27HGPM%27" -TimeoutSec $TimeoutSeconds -UseBasicParsing -ErrorAction Stop
+    $response = Invoke-WebRequest -Uri "https://www.powershellgallery.com/api/v2/FindPackagesById()?id=%27HMAD%27" -TimeoutSec $TimeoutSeconds -UseBasicParsing -ErrorAction Stop
     $feed = [xml]$response.Content
     $namespaces = @{ m = 'http://schemas.microsoft.com/ado/2007/08/dataservices/metadata' }
     foreach ($node in @(Select-Xml -Xml $feed -XPath '//m:properties' -Namespace $namespaces | ForEach-Object { $_.Node })) {
@@ -111,7 +111,7 @@ function Get-PSGPOGalleryVersion {
     }
 }
 
-# The latest version of the Gallery for this version of HGPM (the prereleases count for a
+# The latest version of the Gallery for this version of HMAD (the prereleases count for a
 # prerelease), read at most once a day: the answer is kept in UpdateCheck.json. $null when the
 # Gallery cannot be read; that is kept for an hour, so that a computer without network does not
 # wait for the Gallery at each import and each console.
@@ -181,19 +181,19 @@ function Write-PSGPOImportBanner {
 
     try {
         $installed = Get-PSGPOModuleVersion
-        $message = "HGPM $($installed.Version)"
+        $message = "HMAD $($installed.Version)"
         $addOns = @(Find-PSGPOAddOn)
-        foreach ($addOn in $addOns) { $message += " + $($addOn.Name -replace '^HGPM\.', '') $($addOn.Version)" }
-        # An add-on whose package brings this HGPM: HGPM is updated with the package, not from the
+        foreach ($addOn in $addOns) { $message += " + $($addOn.Name -replace '^HMAD\.', '') $($addOn.Version)" }
+        # An add-on whose package brings this HMAD: HMAD is updated with the package, not from the
         # Gallery. The add-ons that follow the Gallery are in its command.
         if (-not @(Get-PSGPOPackageAddOn).Count -and -not (Test-PSGPOUpdateCheckSkipped)) {
             $latest = Get-PSGPOLatestGalleryVersion -Installed $installed.Version
             if ($latest -and $latest -gt $installed.Version) {
-                $message += "`nHGPM $latest is available on the PowerShell Gallery: $(Get-PSGPOUpdateCommand -InstalledPath $installed.Path -Latest $latest), then open a new PowerShell session. (Test-PSGPOUpdate for the details; PSGPOTOOLS_SKIP_UPDATE_CHECK=1 skips this check.)"
+                $message += "`nHMAD $latest is available on the PowerShell Gallery: $(Get-PSGPOUpdateCommand -InstalledPath $installed.Path -Latest $latest), then open a new PowerShell session. (Test-PSGPOUpdate for the details; PSGPOTOOLS_SKIP_UPDATE_CHECK=1 skips this check.)"
             }
         }
         Write-Information -MessageData $message -InformationAction Continue
     } catch {
-        Write-Verbose "The version of HGPM is not shown: $($_.Exception.Message)"
+        Write-Verbose "The version of HMAD is not shown: $($_.Exception.Message)"
     }
 }

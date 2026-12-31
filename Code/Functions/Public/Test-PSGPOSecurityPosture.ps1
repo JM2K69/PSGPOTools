@@ -22,7 +22,7 @@ function Test-PSGPOSecurityPosture {
         - High, PoliciesFolder, CentralStore and ConfigurationFolder: an account outside of the
           Tier 0 owns or can change the Policies folder of SYSVOL, the central store
           (Policies\PolicyDefinitions, the ADMX files every console reads) or the configuration of
-          HGPM (SYSVOL\<domain>\PSGPOTools). The creators of the workflow create folders in
+          HMAD (SYSVOL\<domain>\PSGPOTools). The creators of the workflow create folders in
           Policies, this folder only: expected. Medium: there is no central store while the
           creators create folders in Policies (one of them could create it), or a folder cannot
           be read.
@@ -48,15 +48,15 @@ function Test-PSGPOSecurityPosture {
     .PARAMETER SystemLog
         Also sends the findings to the log of the system, for a SIEM, when Log.SystemLog is on:
         a summary (event 4000: Information, Warning when a finding is High) and each High finding
-        (event 4001, Warning). Windows: the source HGPM (Register-PSGPOEventSource); Linux: syslog,
-        tag hgpm.
+        (event 4001, Warning). Windows: the source HMAD (Register-PSGPOEventSource); Linux: syslog,
+        tag hmad.
     .EXAMPLE
         Test-PSGPOSecurityPosture | Format-Table Severity, Check, Target, Principal -AutoSize
     .EXAMPLE
         # A daily task, as a gMSA: the High findings to the SIEM
         Test-PSGPOSecurityPosture -Server dc1.contoso.com -SystemLog | Out-Null
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/test-psgposecurityposture/
+        https://jm2k69.github.io/HMAD/en/reference/commands/test-psgposecurityposture/
     .LINK
         Initialize-PSGPOWorkflow
     .LINK
@@ -83,10 +83,10 @@ function Test-PSGPOSecurityPosture {
     if ($SystemLog) {
         $high = @($findings | Where-Object { $_.Severity -eq 'High' })
         $count = { param([string]$Severity) @($findings | Where-Object { $_.Severity -eq $Severity }).Count }
-        $summary = "HGPM posture of $($Directory.DomainName): $(& $count 'High') high, $(& $count 'Medium') medium, $(& $count 'Low') low."
+        $summary = "HMAD posture of $($Directory.DomainName): $(& $count 'High') high, $(& $count 'Medium') medium, $(& $count 'Low') low."
         Write-PSGPOSystemLog -Level $(if ($high.Count) { 'Warning' } else { 'Information' }) -EventId 4000 -Message $summary
         foreach ($finding in $high) {
-            Write-PSGPOSystemLog -Level Warning -EventId 4001 -Message "HGPM posture of $($Directory.DomainName), $($finding.Check): $($finding.Target)$(if ($finding.Principal) { " - $($finding.Principal)" }): $($finding.Detail)"
+            Write-PSGPOSystemLog -Level Warning -EventId 4001 -Message "HMAD posture of $($Directory.DomainName), $($finding.Check): $($finding.Target)$(if ($finding.Principal) { " - $($finding.Principal)" }): $($finding.Detail)"
         }
     }
     $findings

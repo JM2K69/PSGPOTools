@@ -4,7 +4,7 @@
     and offers Cancel (not to an operation that writes), and the tree and the details of the domain
     wait, so that no other change starts meanwhile; the window stays drawn and answers.
 
-    The worker of the console starts with it (HGPM imported in its runspace takes some seconds on
+    The worker of the console starts with it (HMAD imported in its runspace takes some seconds on
     Windows; the first operation waits for it). The GUI tests (-OnShown) have none: the operations
     run on the thread of the window, where their mocks are.
 

@@ -5,7 +5,7 @@
     by a directory read only and by the add-ons (GPOToolsDirectory.AssertWritable).
 
     A password goes in unicodePwd, between quotes, in UTF-16: the domain controller takes it only
-    over an encrypted connection, as the sessions of HGPM are (Kerberos signed and sealed, or
+    over an encrypted connection, as the sessions of HMAD are (Kerberos signed and sealed, or
     LDAPS), and checks it against the policy of the account (its PSO, else the policy of the
     domain). It is never written to a log: the audit log says that it was reset, and how.
 #>

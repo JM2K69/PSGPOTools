@@ -12,7 +12,7 @@ Remove-ADReplicationSubnet [-Identity] <Object> [-Server <string>] [-Credential 
 
 ## Description
 
-Deletes a subnet: the computers in it no longer have a site by it. It asks for a confirmation; a script passes -Confirm:$false. The change is written to the audit log of HGPM.
+Deletes a subnet: the computers in it no longer have a site by it. It asks for a confirmation; a script passes -Confirm:$false. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -26,7 +26,7 @@ The subnet: its name (10.1.0.0/16), a distinguished name or a GUID, or an object
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

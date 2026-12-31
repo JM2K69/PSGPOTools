@@ -498,7 +498,7 @@ class GPOToolsDhcpServer {
         if ($this.Directory -is [GPOToolsLdapDirectory]) { Invoke-PSGPOAddOnBeforeChange -Directory $this.Directory }
     }
 
-    # A change written to the audit log of the domain; outside a domain, to the log of HGPM.
+    # A change written to the audit log of the domain; outside a domain, to the log of HMAD.
     hidden [void] Audit([string]$Action, [string]$Target, [string]$ObjectClass, [string]$ObjectName, [System.Collections.IDictionary]$Details) {
         $all = [ordered]@{ DhcpServer = $this.Name; DhcpKind = $this.Kind }
         foreach ($key in $Details.Keys) { $all[$key] = $Details[$key] }

@@ -24,7 +24,7 @@ function Remove-PSGPOReplicationSiteLink {
     .EXAMPLE
         Remove-PSGPOReplicationSiteLink -Identity Paris-Lyon -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgporeplicationsitelink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgporeplicationsitelink/
     .LINK
         New-PSGPOReplicationSiteLink
     #>

@@ -1,27 +1,27 @@
 # Premiers pas
 
-## Ouvrir HGPM
+## Ouvrir HMAD
 
 ```powershell
-Import-Module HGPM
-Start-HGPM
+Import-Module HMAD
+Start-HMAD
 ```
 
-[La fenêtre HGPM](../features/start-hgpm.md) a tous les outils du module, dans la barre de navigation à
+[La fenêtre HMAD](../features/start-hmad.md) a tous les outils du module, dans la barre de navigation à
 sa gauche : les stratégies de groupe (les GPO, les filtres WMI, Policy Analyzer), les utilisateurs et
 ordinateurs, les mots de passe, la délégation, le DNS, le DHCP, les sites, l'éditeur AD, le journal
 d'audit et la configuration. Tous travaillent sur le domaine de l'ordinateur, dans la langue et le
 thème choisis dans l'en-tête.
 
-![La fenêtre HGPM](../assets/screenshots/158-window.fr.png)
+![La fenêtre HMAD](../assets/screenshots/158-window.fr.png)
 
 Chaque outil est aussi une commande, qui ouvre la même fenêtre sur lui et prend les paramètres que
-`Start-HGPM` n'a pas, comme ci-dessous.
+`Start-HMAD` n'a pas, comme ci-dessous.
 
 ## Ouvrir la console sur votre domaine
 
 ```powershell
-Import-Module HGPM
+Import-Module HMAD
 Show-GPOManagerAvalonia
 ```
 
@@ -86,7 +86,7 @@ l'arborescence, et son info-bulle donne le dossier d'où viennent les fichiers A
 
 ## La console des stratégies de mot de passe
 
-`Show-PSOManagerAvalonia` ouvre la console de HGPM pour les stratégies de mot de passe
+`Show-PSOManagerAvalonia` ouvre la console de HMAD pour les stratégies de mot de passe
 affinées (PSO) du domaine, comme le Centre d'administration Active Directory : les mêmes `-Server`,
 `-Credential`, `-UseSsl` et `-Language`.
 

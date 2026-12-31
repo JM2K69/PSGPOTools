@@ -7,7 +7,7 @@ function Get-ADGroupMember {
         Gets the users, the groups, the computers and the service accounts of a group, those whose
         primary group it is included; not the contacts, as with Microsoft's module (the property
         Members of Get-ADGroup has them). With -Recursive, what the groups in it hold too, once
-        each, and not these groups. A member of another domain of the forest is not found: HGPM
+        each, and not these groups. A member of another domain of the forest is not found: HMAD
         searches the domain of the group.
 
     .PARAMETER Identity
@@ -23,7 +23,7 @@ function Get-ADGroupMember {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -44,7 +44,7 @@ function Get-ADGroupMember {
         The users of a group, with their office.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adgroupmember/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adgroupmember/
 
     .LINK
         Get-PSGPOObjectProperty

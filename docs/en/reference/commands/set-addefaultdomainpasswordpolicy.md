@@ -14,11 +14,11 @@ Set-ADDefaultDomainPasswordPolicy [-Identity] <Object> [-ComplexityEnabled <bool
 
 Changes the password and lockout policy of a domain in the attributes of its head (minPwdLength, maxPwdAge, pwdProperties...), as Microsoft's command does. The settings are checked together before anything is written, and the other bits of pwdProperties are kept.
 
-On a Windows domain a group policy sets the same values: Default Domain Policy, or another one linked to the domain. The PDC emulator applies it again and puts its values back in the head: change that group policy too, or what this command writes does not last. HGPM says it in a warning.
+On a Windows domain a group policy sets the same values: Default Domain Policy, or another one linked to the domain. The PDC emulator applies it again and puts its values back in the head: change that group policy too, or what this command writes does not last. HMAD says it in a warning.
 
 On a Samba domain the head is what counts: samba-tool domain passwordsettings writes the same attributes. A group policy only changes it when the domain controllers apply them (apply group policies = yes in smb.conf).
 
-The change is written to the audit log of HGPM.
+The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -112,7 +112,7 @@ The passwords are kept with reversible encryption, which is as good as in clear:
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

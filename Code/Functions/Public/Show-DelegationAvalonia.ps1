@@ -10,7 +10,7 @@ function Show-DelegationAvalonia {
           console), each with its tasks and permissions in short and how often it is granted; the
           details of the selected one: its tasks (those of the Delegation of Control Wizard), its
           own permissions, and the accounts that hold it, on which container. A right-click on the
-          list opens its menu: New role, Add the predefined roles (those of HGPM the domain has not
+          list opens its menu: New role, Add the predefined roles (those of HMAD the domain has not
           yet: New-PSGPODelegationRole -Predefined), Edit role (or a double-click), Delete role, for
           an administrator of the domain; Delegate this role, on a container chosen in the tree of
           the domain, in the window Delegation of Control.
@@ -23,12 +23,12 @@ function Show-DelegationAvalonia {
 
         Refresh (F5) reads the domain again. Each change is written to the domain controller the
         domain is read from, then to the audit log; an add-on may refuse it. When the computer is in
-        no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration:
+        no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration:
         its changes stay in memory.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the
         window is closed.
     .PARAMETER Server
         Domain controller to read the domain from and write to: its DNS name. By default, the domain
@@ -51,7 +51,7 @@ function Show-DelegationAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-DelegationAvalonia -Server dc.hardenbox.labo -View Assignments
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-delegationavalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-delegationavalonia/
     .LINK
         Get-PSGPODelegationRole
     .LINK
@@ -59,7 +59,7 @@ function Show-DelegationAvalonia {
     .LINK
         Grant-PSGPODelegation
     .LINK
-        Start-HGPM
+        Start-HMAD
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(
@@ -94,7 +94,7 @@ function Show-DelegationAvalonia {
             $window.DirectoryError = $_.Exception.GetBaseException().Message
         }
     } else {
-        # No domain: the sample of HGPM, as a demonstration.
+        # No domain: the sample of HMAD, as a demonstration.
         $sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot 'Samples' 'UsersAndComputers.sample.json')
         $sample.IsDemonstration = $true
         $window.Directory = $sample

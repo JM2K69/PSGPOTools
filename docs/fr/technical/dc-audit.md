@@ -1,6 +1,6 @@
 # L'audit sur les contrôleurs de domaine
 
-HGPM écrit chaque modification qu'il fait dans son [journal d'audit](../features/audit-log.md), et
+HMAD écrit chaque modification qu'il fait dans son [journal d'audit](../features/audit-log.md), et
 dans le journal du système pour un SIEM. Une modification faite avec un autre outil (GPMC,
 `samba-tool`, un script, un client LDAP) n'y est pas : l'[écart](../workflows/drift.md) montre ce
 qui a changé dans une GPO, pas qui l'a changé. Les contrôleurs de domaine le savent : configurez-les
@@ -12,14 +12,14 @@ pour qu'ils le disent.
 | Un lien, un blocage de l'héritage | `gPLink` et `gPOptions` du domaine, d'une OU, d'un site | événement 5136 | `dsdb_json_audit` |
 | Les fichiers d'une GPO, leurs permissions | son dossier dans `SYSVOL\<domaine>\Policies` | événement 4663 | `vfs_full_audit` |
 
-Envoyez-les au SIEM avec les événements de HGPM : une modification d'une GPO sans son événement de
-HGPM a été faite avec un autre outil.
+Envoyez-les au SIEM avec les événements de HMAD : une modification d'une GPO sans son événement de
+HMAD a été faite avec un autre outil.
 
 ## Windows (Active Directory)
 
 ### 1. La stratégie d'audit des contrôleurs de domaine
 
-Dans la **Default Domain Controllers Policy** (l'éditeur de HGPM l'a, [stratégie d'audit
+Dans la **Default Domain Controllers Policy** (l'éditeur de HMAD l'a, [stratégie d'audit
 avancée](../features/policy-editor.md)) : **Configuration ordinateur > Stratégies > Paramètres
 Windows > Paramètres de sécurité > Configuration avancée de la stratégie d'audit > Stratégies
 d'audit** :

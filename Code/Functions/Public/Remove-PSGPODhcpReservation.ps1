@@ -11,7 +11,7 @@ function Remove-PSGPODhcpReservation {
     .EXAMPLE
         $scope | Get-PSGPODhcpReservation 192.168.250.110 | Remove-PSGPODhcpReservation
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcpreservation/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcpreservation/
     .LINK
         Add-PSGPODhcpReservation
     #>

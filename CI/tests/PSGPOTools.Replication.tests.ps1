@@ -6,8 +6,8 @@
 # domain controllers, 'dc1.repl.test,dc2.repl.test', and the account has a Kerberos ticket of its
 # administrator. These tests make and delete objects and zones at the root of the domain.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
     $Run = @("$env:PSGPOTOOLS_TEST_REPLICATION_SERVERS" -split ',' | Where-Object { $_ }).Count -eq 2
 }
@@ -18,7 +18,7 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
         $FirstName, $SecondName = $First, $Second | ForEach-Object { ($_ -split '\.')[0].ToUpperInvariant() }
         $Read = Get-PSGPODirectory -Server $First
         $Domain = $Read.Domain.DistinguishedName
-        $Unit = "HGPM-Replication-$PID"
+        $Unit = "HMAD-Replication-$PID"
         $ZoneName = "oaduc-moved.$($Read.DomainName)"
         # The answer of the DNS server of a domain controller
         function Get-TestDnsAnswer {
@@ -32,7 +32,7 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
     }
     AfterAll {
         if ($Read) {
-            Get-ADOrganizationalUnit -Filter "Name -like 'HGPM-Replication-*'" -Server $First | Remove-ADOrganizationalUnit -Recursive -Confirm:$false
+            Get-ADOrganizationalUnit -Filter "Name -like 'HMAD-Replication-*'" -Server $First | Remove-ADOrganizationalUnit -Recursive -Confirm:$false
             foreach ($Left in Get-PSGPODnsZone -Directory (Get-PSGPODirectory -Server $First) -Name $ZoneName) { Remove-PSGPODnsZone -Directory (Get-PSGPODirectory -Server $First) -Zone $Left -Confirm:$false }
         }
     }
@@ -112,7 +112,7 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
                 $Name, $Parent = $NewDistinguishedName -split ',', 2
                 [void]$Connection.SendRequest([System.DirectoryServices.Protocols.ModifyDNRequest]::new($DistinguishedName, $Parent, $Name))
             }
-            Mock -ModuleName HGPM Write-PSGPOAuditEntry { }
+            Mock -ModuleName HMAD Write-PSGPOAuditEntry { }
         }
         BeforeEach {
             # A zone of its own in DomainDnsZones for each one, on both domain controllers
@@ -134,8 +134,8 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
         }
 
         It 'Gives the zone its name again when its rename was done but the answer never came, and keeps what the DNS wrote in the copy' {
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone {
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone {
                 Set-TestRecord $First Forest 'live' '10.99.7.4'
                 Set-TestRecord $Second Forest 'live-there' '10.99.7.5'
                 Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName
@@ -147,23 +147,23 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
             Get-TestPartition $Second | Should -Be @('Domain')
             foreach ($Server in $First, $Second) { Get-TestLeftover $Server | Should -BeNullOrEmpty }
             Get-TestDnsAnswer $First "www.$ZoneName" | Should -Be @('10.99.7.1')
-            Should -Invoke -ModuleName HGPM Write-PSGPOAuditEntry -Times 0 -Exactly -ParameterFilter { $Action -eq 'MoveDnsZone' }
+            Should -Invoke -ModuleName HMAD Write-PSGPOAuditEntry -Times 0 -Exactly -ParameterFilter { $Action -eq 'MoveDnsZone' }
         }
 
         It 'Says it in the audit log, and deletes nothing, when what was done cannot be undone' {
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
-            Mock -ModuleName HGPM Start-Sleep { }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { throw 'No rename.' } -ParameterFilter { $DistinguishedName -like 'DC=..Deleted-*' }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName; throw 'The answer never came.' } -ParameterFilter { $NewDistinguishedName -like 'DC=..Deleted-*' }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
+            Mock -ModuleName HMAD Start-Sleep { }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { throw 'No rename.' } -ParameterFilter { $DistinguishedName -like 'DC=..Deleted-*' }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName; throw 'The answer never came.' } -ParameterFilter { $NewDistinguishedName -like 'DC=..Deleted-*' }
             { Move-PSGPODnsZone -Directory $Directory -Zone $ZoneName -Partition Forest -Confirm:$false -ErrorAction Stop } | Should -Throw "The answer never came. What was done could not be undone (No rename.). The zone and its copy are under these names: DC=..Deleted-$ZoneName,CN=MicrosoftDNS,DC=DomainDnsZones,$Domain ; DC=$ZoneName,CN=MicrosoftDNS,DC=ForestDnsZones,$Domain. Keep one of them*" -Because 'these are the names that are left'
             Get-TestRecord $First Forest | Should -Be @('www 10.99.7.1') -Because 'the copy is the only one that answers: it stays'
-            Should -Invoke -ModuleName HGPM Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'MoveDnsZone' -and $Details.NotUndone -like "DC=..Deleted-$ZoneName,* ; DC=$ZoneName,*" }
+            Should -Invoke -ModuleName HMAD Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'MoveDnsZone' -and $Details.NotUndone -like "DC=..Deleted-$ZoneName,* ; DC=$ZoneName,*" }
             Get-TestLeftover $First | ForEach-Object { Remove-ADObject -Identity $_ -Recursive -Server $First -Confirm:$false }
         }
 
         It 'Keeps the last change of a name, made in the old zone elsewhere or in the new one' {
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone {
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone {
                 # Both zones are there: each name is written in one of them, then in the other
                 Set-TestRecord $Second Domain 'newer-here' '10.99.7.10'
                 Set-TestRecord $First Forest 'newer-there' '10.99.7.11'
@@ -178,10 +178,10 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
         }
 
         It 'Keeps the old copy while a domain controller has the old zone, and asks it twice' {
-            $script:Real = & (Get-Module HGPM) { ${function:Send-PSGPODnsRemoval} }
+            $script:Real = & (Get-Module HMAD) { ${function:Send-PSGPODnsRemoval} }
             $script:Refused = 1
             $script:Calls = 0
-            Mock -ModuleName HGPM Send-PSGPODnsRemoval {
+            Mock -ModuleName HMAD Send-PSGPODnsRemoval {
                 $script:Calls++
                 if ($script:Calls -le $script:Refused) { return [ordered]@{ 'behind.test' = 'refused' } }
                 & $script:Real @PesterBoundParameters
@@ -202,7 +202,7 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
         It 'Does not delete the old copy an earlier move kept: it is to be looked at first' {
             $Old = "DC=..Deleted-$ZoneName,CN=MicrosoftDNS,DC=DomainDnsZones,$Domain"
             New-ADObject -Name "..Deleted-$ZoneName" -Type dnsZone -Path "CN=MicrosoftDNS,DC=DomainDnsZones,$Domain" -Server $First
-            Mock -ModuleName HGPM ConvertFrom-PSGPOGeneralizedTime { [datetime]::UtcNow.AddDays(-2) }
+            Mock -ModuleName HMAD ConvertFrom-PSGPOGeneralizedTime { [datetime]::UtcNow.AddDays(-2) }
             { Move-PSGPODnsZone -Directory $Directory -Zone $ZoneName -Partition Forest -Force -Confirm:$false -ErrorAction Stop } | Should -Throw "An old copy of the zone $ZoneName was left by its last move: $Old.*"
             Get-TestLeftover $First | Should -Be @($Old)
             Remove-ADObject -Identity $Old -Recursive -Server $First -Confirm:$false
@@ -211,9 +211,9 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
         It 'Leaves alone what another move does with the same zone' {
             # Its copy, made since the checks
             $Theirs = "DC=..InProgress-$ZoneName,CN=MicrosoftDNS,DC=ForestDnsZones,$Domain"
-            $script:Real = & (Get-Module HGPM) { ${function:Receive-PSGPODnsPartition} }
+            $script:Real = & (Get-Module HMAD) { ${function:Receive-PSGPODnsPartition} }
             $script:Other = { New-ADObject -Name "..InProgress-$ZoneName" -Type dnsZone -Path "CN=MicrosoftDNS,DC=ForestDnsZones,$Domain" -Server $First }
-            Mock -ModuleName HGPM Receive-PSGPODnsPartition { & $script:Other; & $script:Real @PesterBoundParameters }
+            Mock -ModuleName HMAD Receive-PSGPODnsPartition { & $script:Other; & $script:Real @PesterBoundParameters }
             { Move-PSGPODnsZone -Directory $Directory -Zone $ZoneName -Partition Forest -Confirm:$false -ErrorAction Stop } | Should -Throw
             Get-TestLeftover $First | Should -Be @($Theirs) -Because 'the copy is not that of this move'
             Get-TestRecord $First Domain | Should -Be @('www 10.99.7.1')
@@ -222,9 +222,9 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
             Remove-ADObject -Identity $Theirs -Recursive -Server $First -Confirm:$false
 
             # The zone, renamed by the other move just before this one does
-            Mock -ModuleName HGPM Receive-PSGPODnsPartition { & $script:Real @PesterBoundParameters }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
-            Mock -ModuleName HGPM Rename-PSGPOLdapZone {
+            Mock -ModuleName HMAD Receive-PSGPODnsPartition { & $script:Real @PesterBoundParameters }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone { Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName }
+            Mock -ModuleName HMAD Rename-PSGPOLdapZone {
                 Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName
                 Rename-TestZone $Connection $DistinguishedName $NewDistinguishedName
             } -ParameterFilter { $NewDistinguishedName -like 'DC=..Deleted-*' }
@@ -241,9 +241,9 @@ Describe 'Replication between two domain controllers' -Skip:(-not $Run) {
                         param($Manifest, $Server, $Name)
                         Import-Module $Manifest
                         # As a domain controller that takes long to answer
-                        & (Get-Module HGPM) { function script:Send-PSGPODnsPartition { Start-Sleep -Seconds 60; [ordered]@{} } }
+                        & (Get-Module HMAD) { function script:Send-PSGPODnsPartition { Start-Sleep -Seconds 60; [ordered]@{} } }
                         Move-PSGPODnsZone -Zone $Name -Partition Forest -Server $Server -Confirm:$false
-                    }).AddArgument((Get-Module HGPM).Path).AddArgument($First).AddArgument($ZoneName)
+                    }).AddArgument((Get-Module HMAD).Path).AddArgument($First).AddArgument($ZoneName)
                 $Running = $Shell.BeginInvoke()
                 $Clock = [System.Diagnostics.Stopwatch]::StartNew()
                 while (-not @(Get-TestLeftover $First).Count -and $Clock.Elapsed.TotalSeconds -lt 30) { Start-Sleep -Milliseconds 300 }

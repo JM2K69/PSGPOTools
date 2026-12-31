@@ -6,7 +6,7 @@
     administrator of the domain), Delegate this role (on a container chosen, in the window
     Delegation of Control). The Who holds what view: each role and task the containers give, to whom,
     where, and whether all its entries are there (a role changed since it was granted, or an entry
-    removed by hand, is partial: the drift); Add the predefined roles writes those of HGPM the
+    removed by hand, is partial: the drift); Add the predefined roles writes those of HMAD the
     domain has not yet (New-PSGPODelegationRole -Predefined); the menu of a right-click on a row: Grant the missing
     entries again, Take back (once confirmed), Delegate Control; what the account does not manage is
     greyed, without its actions. Refresh (F5) reads the domain again.
@@ -45,7 +45,7 @@ function Start-PSGPODelegationConsole {
         [scriptblock]$OnShown
     )
 
-    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    # HMAD has one window: this console is a page of it (PSGPOConsoleHost.ps1).
     if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime
@@ -149,7 +149,7 @@ function Start-PSGPODelegationConsole {
         $rbacUi.rolesHeaderTextBlock.Text = if ($ready) { Get-PSGPOText '{0} roles, in the configuration of the domain: the same for every console' $rows.Count } else { '' }
         # The roles of OADUC: where they are, or why they are not there.
         $left = @($rbac.Roles | Where-Object Source -EQ 'OADUC').Count
-        if ($ready -and $left) { $rbacUi.rolesHeaderTextBlock.Text += ' - ' + (Get-PSGPOText '{0} from OADUC, copied in the configuration of HGPM with the first change of a role' $left) }
+        if ($ready -and $left) { $rbacUi.rolesHeaderTextBlock.Text += ' - ' + (Get-PSGPOText '{0} from OADUC, copied in the configuration of HMAD with the first change of a role' $left) }
         if ($ready -and $rbac.Oaduc.Problem) { $rbacUi.rolesHeaderTextBlock.Text += ' - ' + (Get-PSGPOText 'the roles of OADUC are left out, its configuration cannot be used: {0}' $rbac.Oaduc.Problem) }
         $rbacUi.rolesEmptyTextBlock.IsVisible = $ready -and -not $rows.Count
         $rbacUi.rolesEmptyTextBlock.Text = if (Test-RbacDefineRole) { Get-PSGPOText 'No role is defined for the domain. Right-click here to add the predefined roles, or to create one: tasks of the Delegation of Control Wizard and permissions of its own, under a name.' }
@@ -211,7 +211,7 @@ function Start-PSGPODelegationConsole {
         Read-RbacReport
         # The change that copied the roles of OADUC (Add-PSGPOOaducTakeOver).
         if ($Text -and $before -and ($before.Roles.Count -or $before.Servers.Count) -and $rbac.Oaduc -and -not $rbac.Oaduc.Read) {
-            $Text += ' ' + (Get-PSGPOText 'The roles and the DHCP servers of OADUC are now in the configuration of HGPM.')
+            $Text += ' ' + (Get-PSGPOText 'The roles and the DHCP servers of OADUC are now in the configuration of HMAD.')
         }
         Update-RbacHeader
         Update-RbacRoleList -Select $selected
@@ -232,7 +232,7 @@ function Start-PSGPODelegationConsole {
         $editor.Show($rbacWindow)
     }
 
-    # Add the predefined roles: those of HGPM the domain has not yet, in the language of the
+    # Add the predefined roles: those of HMAD the domain has not yet, in the language of the
     # interface, written to its configuration; why not under the header.
     function Add-RbacPredefinedRole {
         Show-RbacStatus -Text ''

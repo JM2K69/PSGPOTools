@@ -18,7 +18,7 @@ Same name, parameters and output as Get-GPOReport of the GroupPolicy module of M
 
 The XML report follows the schema of GPMC: GPO.Name, GPO.Identifier, GPO.LinksTo.SOMPath, GPO.Computer.Enabled, GPO.Computer.ExtensionData, GPO.SecurityDescriptor, GPO.FilterName... With -All, the GPOs are the elements GPO of the root element report. The Administrative Templates are named by the ADMX files the console loads, once in the session (the central store of the domain first; Initialize-PSGPOAdmx loads others); without them, they are registry values.
 
-What differs: the extensions of the report are the Administrative Templates, the security settings, the advanced audit policy, the scripts and the preferences. The other ones are not written as GPMC does: the Windows Firewall, AppLocker, the certificates and the name resolution policy are registry values of the extension Registry; the software installation, the folder redirection and the wireless policies are left out. The HTML report is the one of HGPM.
+What differs: the extensions of the report are the Administrative Templates, the security settings, the advanced audit policy, the scripts and the preferences. The other ones are not written as GPMC does: the Windows Firewall, AppLocker, the certificates and the name resolution policy are registry values of the extension Registry; the software installation, the folder redirection and the wireless policies are left out. The HTML report is the one of HMAD.
 
 ## Parameters
 

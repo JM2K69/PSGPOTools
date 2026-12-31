@@ -33,7 +33,7 @@ function Remove-PSGPOObject {
         Set-PSGPOObject -Directory $domain -Identity $unit -ProtectedFromAccidentalDeletion $false
         Remove-PSGPOObject -Directory $domain -Identity $unit -Recursive -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpoobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpoobject/
     .LINK
         Set-PSGPOObject
     #>

@@ -6,7 +6,7 @@ function Get-ADReplicationSiteLink {
     .DESCRIPTION
         Finds the site links of the forest -Filter describes, or the one -Identity names. The
         transport and the schedule are given by -Properties InterSiteTransportProtocol,
-        ReplicationSchedule. HGPM reads the directory over LDAP: Active Directory Web Services are
+        ReplicationSchedule. HMAD reads the directory over LDAP: Active Directory Web Services are
         not used, and a Samba domain answers as a Windows one. The objects returned have the
         properties and the type names of Microsoft's (default properties, those of -Properties, *
         for all of them), but they are not instances of its classes.
@@ -16,7 +16,7 @@ function Get-ADReplicationSiteLink {
         module; -ErrorAction SilentlyContinue gives nothing.
 
         ReplicationSchedule is an ActiveDirectorySchedule on Windows; elsewhere there is none, and
-        it is the schedule of HGPM (Hours, GetHour, SetHour). Both are in UTC, as the directory
+        it is the schedule of HMAD (Hours, GetHour, SetHour). Both are in UTC, as the directory
         keeps them, and both can be given back to the commands.
 
     .PARAMETER Identity
@@ -34,7 +34,7 @@ function Get-ADReplicationSiteLink {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -55,7 +55,7 @@ function Get-ADReplicationSiteLink {
         A site link with all its properties, its schedule too.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adreplicationsitelink/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adreplicationsitelink/
 
     .LINK
         Get-PSGPOReplicationSiteLink

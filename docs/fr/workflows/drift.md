@@ -39,7 +39,7 @@ par quelqu'un d'autre, `samba-tool`, un script) apparaît ici.
 ### Ses permissions aussi { #its-permissions-too }
 
 Une sauvegarde garde le propriétaire et les permissions de la GPO, comme l'onglet Délégation les
-liste (depuis HGPM 0.1.26). `-IncludePermissions` les compare aussi : un compte ajouté, retiré ou
+liste (depuis HMAD 0.1.26). `-IncludePermissions` les compare aussi : un compte ajouté, retiré ou
 qui a reçu un autre niveau depuis l'approbation, un autre propriétaire.
 
 ```powershell

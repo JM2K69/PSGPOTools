@@ -15,7 +15,7 @@ Set-ADFineGrainedPasswordPolicy -Instance <Object> [-PassThru] [-Server <string>
 
 Changes the settings of a password settings object (PSO). They are checked together before anything is written, as New-ADFineGrainedPasswordPolicy does. What has a parameter is changed by it; the other attributes by their LDAP names with -Add, -Remove, -Replace and -Clear. An empty value ('' or $null) empties an attribute.
 
--Instance takes an object the Get command returned whose properties were changed, and writes only those. Who the policy applies to is changed by Add-ADFineGrainedPasswordPolicySubject and Remove-ADFineGrainedPasswordPolicySubject. The change is written to the audit log of HGPM.
+-Instance takes an object the Get command returned whose properties were changed, and writes only those. Who the policy applies to is changed by Add-ADFineGrainedPasswordPolicySubject and Remove-ADFineGrainedPasswordPolicySubject. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -181,7 +181,7 @@ The passwords are kept with reversible encryption, which is as good as in clear:
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

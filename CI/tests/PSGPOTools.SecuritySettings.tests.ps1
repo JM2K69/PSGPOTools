@@ -4,12 +4,12 @@
 # of the settings (Get-PSGPOSecuritySetting), their values and the Settings report. The fixtures
 # are the GptTmpl.inf of the default GPOs of a Samba 4.22 domain.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Fixtures = Join-Path $PSScriptRoot 'Fixtures'
         $DefaultDomain = Join-Path $Fixtures 'GptTmpl.DefaultDomainPolicy.samba.inf'
@@ -339,7 +339,7 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Saves audit.csv in the GPO with the extension of the advanced audit policy' {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
             $Version = $Gpo.GetComputerVersion()
             $File = [GPOToolsAuditPolicyFile]::new()

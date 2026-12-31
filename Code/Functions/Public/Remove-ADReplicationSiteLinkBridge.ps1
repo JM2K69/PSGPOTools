@@ -5,7 +5,7 @@ function Remove-ADReplicationSiteLinkBridge {
 
     .DESCRIPTION
         Deletes a site link bridge; its site links stay. It asks for a confirmation; a script passes
-        -Confirm:$false. The change is written to the audit log of HGPM.
+        -Confirm:$false. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The site link bridge: a distinguished name, a GUID or a name, or an object another command
@@ -13,7 +13,7 @@ function Remove-ADReplicationSiteLinkBridge {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -34,7 +34,7 @@ function Remove-ADReplicationSiteLinkBridge {
         Says which bridges would be deleted.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adreplicationsitelinkbridge/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adreplicationsitelinkbridge/
 
     .LINK
         Remove-PSGPOReplicationSiteLinkBridge

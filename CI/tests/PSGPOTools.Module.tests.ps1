@@ -1,16 +1,16 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# HGPM as a module: what it exports of its sources (Code/), and the rules every file of them
+# HMAD as a module: what it exports of its sources (Code/), and the rules every file of them
 # follows so that its commands and those Microsoft named live in one module.
 BeforeAll {
     $Root = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).Path
-    $ModuleManifest = Join-Path $Root 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $Root 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
     $Sources = Get-ChildItem -LiteralPath (Join-Path $Root 'Code') -Recurse -File -Filter '*.ps1'
 }
 
-Describe 'HGPM as a module' {
+Describe 'HMAD as a module' {
     It 'Targets PowerShell 7.4+ Core' {
         $Manifest = Test-ModuleManifest -Path $ModuleManifest
         $Manifest.PowerShellVersion | Should -Be ([version]'7.4')
@@ -19,7 +19,7 @@ Describe 'HGPM as a module' {
 
     It 'Exports the function of each file of the folders Public, and nothing else' {
         $Public = @($Sources | Where-Object { $_.Directory.Name -eq 'Public' } | ForEach-Object BaseName | Sort-Object)
-        $Module = Get-Module HGPM
+        $Module = Get-Module HMAD
         @($Module.ExportedFunctions.Keys | Sort-Object) | Should -Be $Public
         $Module.ExportedVariables.Count | Should -Be 0
         $Module.ExportedCmdlets.Count | Should -Be 0
@@ -48,7 +48,7 @@ Describe 'HGPM as a module' {
         $Used | Should -BeNullOrEmpty
     }
 
-    It 'Names the module of a command that Microsoft has too: inside HGPM, New-GPO is the one of HGPM or of RSAT' {
+    It 'Names the module of a command that Microsoft has too: inside HMAD, New-GPO is the one of HMAD or of RSAT' {
         $Used = foreach ($Source in $Sources) {
             $Ast = [System.Management.Automation.Language.Parser]::ParseFile($Source.FullName, [ref]$null, [ref]$null)
             $Ast.FindAll({ param($Node) $Node -is [System.Management.Automation.Language.CommandAst] -and $Node.GetCommandName() -cmatch '^[A-Z][a-z]+-(GP|AD)[A-Z][a-zA-Z]+$' }, $true) |

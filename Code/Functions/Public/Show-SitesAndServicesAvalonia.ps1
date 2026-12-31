@@ -14,11 +14,11 @@ function Show-SitesAndServicesAvalonia {
         are in UTC, as the directory keeps them.
 
         Refresh (F5) reads the forest again. When the computer is in no domain and no -Server is
-        given, the sample domain of HGPM is shown, as a demonstration.
+        given, the sample domain of HMAD is shown, as a demonstration.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the
         window is closed.
     .PARAMETER Server
         Domain controller to read the forest from: its DNS name. By default, the domain of the
@@ -41,13 +41,13 @@ function Show-SitesAndServicesAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-SitesAndServicesAvalonia -Server dc.hardenbox.labo -Site Default-First-Site-Name
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-sitesandservicesavalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-sitesandservicesavalonia/
     .LINK
         Get-PSGPOReplicationSite
     .LINK
         Get-PSGPOReplicationSiteLink
     .LINK
-        Start-HGPM
+        Start-HMAD
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseSingularNouns', '', Justification = 'The name of the console of Windows: Sites and Services')]
@@ -83,7 +83,7 @@ function Show-SitesAndServicesAvalonia {
             $window.DirectoryError = $_.Exception.GetBaseException().Message
         }
     } else {
-        # No domain: the sample of HGPM, as a demonstration.
+        # No domain: the sample of HMAD, as a demonstration.
         $sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot 'Samples' 'UsersAndComputers.sample.json')
         $sample.IsDemonstration = $true
         $window.Directory = $sample

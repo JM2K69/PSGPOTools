@@ -8,7 +8,7 @@ function Remove-ADFineGrainedPasswordPolicy {
         Deletes a password settings object (PSO): those it applied to get the next one that applies
         to them, or the policy of the domain. It asks for a confirmation; a script passes
         -Confirm:$false. A policy protected from accidental deletion is refused: clear its
-        protection first. The change is written to the audit log of HGPM.
+        protection first. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The password policy: a distinguished name, a GUID or a name, or an object another command
@@ -16,7 +16,7 @@ function Remove-ADFineGrainedPasswordPolicy {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -37,7 +37,7 @@ function Remove-ADFineGrainedPasswordPolicy {
         Deletes several policies without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adfinegrainedpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adfinegrainedpasswordpolicy/
 
     .LINK
         Remove-PSGPOFineGrainedPasswordPolicy

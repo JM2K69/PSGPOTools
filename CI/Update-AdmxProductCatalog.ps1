@@ -1,7 +1,7 @@
 ﻿#Requires -Version 7.4
 <#
     .SYNOPSIS
-        Pins the package of a product (Office, Firefox...) and its ADMX files in HGPM/Resources/AdmxProducts.json, for Install-PSGPOProductAdmx.
+        Pins the package of a product (Office, Firefox...) and its ADMX files in HMAD/Resources/AdmxProducts.json, for Install-PSGPOProductAdmx.
     .DESCRIPTION
         Install-PSGPOProductAdmx installs only the package this catalog pins for a product (its
         address, size and SHA-256) and, from it, only the files pinned: the path of each .admx
@@ -55,7 +55,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$catalogPath = Join-Path $root 'HGPM' 'Resources' 'AdmxProducts.json'
+$catalogPath = Join-Path $root 'HMAD' 'Resources' 'AdmxProducts.json'
 $catalog = if (Test-Path -LiteralPath $catalogPath) { Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json } else { [pscustomobject]@{ Products = @() } }
 $pinned = @($catalog.Products | Where-Object Name -EQ $Name)[0]
 foreach ($field in 'Uri', 'Version', 'DisplayName', 'Publisher', 'Page', 'Format', 'NumberedLanguage') {
@@ -70,7 +70,7 @@ $markers = @{
     'nl-NL' = ' het '; 'pt-BR' = 'arquivo'; 'pt-PT' = 'ficheiro'; 'ru-RU' = ' для '; 'zh-CN' = '设置'; 'zh-TW' = '設定'
 }
 
-$module = Import-Module (Join-Path $root 'HGPM' 'HGPM.psd1') -Force -PassThru
+$module = Import-Module (Join-Path $root 'HMAD' 'HMAD.psd1') -Force -PassThru
 $work = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-ProductCatalog-$([guid]::NewGuid().ToString('N'))"
 try {
     # Every .admx and .adml file of the package: its path in the package, its content.

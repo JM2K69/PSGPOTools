@@ -38,7 +38,7 @@ function Get-PSGPODirectoryEntry {
     .OUTPUTS
         GPOToolsDirectoryEntry
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodirectoryentry/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodirectoryentry/
     .LINK
         Show-DirectoryEditorAvalonia
     .LINK

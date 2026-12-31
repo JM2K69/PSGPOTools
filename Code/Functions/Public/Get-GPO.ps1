@@ -4,7 +4,7 @@ Function Get-GPO {
         Gets a GPO of the domain by its name or its GUID, or every GPO.
     .DESCRIPTION
         Same name, parameters and output as Get-GPO of the GroupPolicy module of Microsoft, so that a
-        script written for it runs on HGPM, on Linux and against a Samba domain too.
+        script written for it runs on HMAD, on Linux and against a Samba domain too.
 
         A name is the exact display name of one GPO, without its case: no wildcard, and never the
         start of a longer name. A GPO that does not exist is an error that does not stop the script:
@@ -20,7 +20,7 @@ Function Get-GPO {
         What differs: its .NET type is PSGPOGpo, so a parameter typed [Microsoft.GroupPolicy.Gpo]
         refuses it; a SysvolVersion of 65535 is a folder that cannot be read; the methods Import,
         CopyTo and SetSecurityInfo do not exist (Import-GPO, Copy-GPO, Set-GPPermission). Its property
-        Source, hidden, is the GPO of the directory of HGPM (Get-PSGPODirectory).
+        Source, hidden, is the GPO of the directory of HMAD (Get-PSGPODirectory).
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
     .PARAMETER Name
@@ -42,7 +42,7 @@ Function Get-GPO {
 
         Disables the user settings of a GPO.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpo/
     .LINK
         Get-PSGPODirectory
     #>

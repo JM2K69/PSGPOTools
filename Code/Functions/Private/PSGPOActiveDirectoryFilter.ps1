@@ -450,7 +450,7 @@ function ConvertTo-PSGPOLdapComparison {
         default {
             if ($Node.Value -is [bool]) { "$($Node.Value)".ToUpperInvariant(); break }
             if ($Node.Value -is [datetime] -or $Node.Value -is [datetimeoffset]) {
-                # An attribute HGPM does not know: the schema says how it writes a time.
+                # An attribute HMAD does not know: the schema says how it writes a time.
                 $syntax = if ($Directory) { "$(@(Get-PSGPOActiveDirectorySchema -Directory $Directory -Name $attribute)[0].Syntax)" }
                 ConvertTo-PSGPOFilterTime -Node $Node -Kind $(if ($syntax -eq '2.5.5.16') { 'FileTime' } else { 'Time' }) -Filter $Filter
                 break

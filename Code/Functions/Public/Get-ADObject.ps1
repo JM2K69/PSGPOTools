@@ -5,7 +5,7 @@ function Get-ADObject {
 
     .DESCRIPTION
         Finds the objects of any class -Filter or -LDAPFilter describe, or the one -Identity names,
-        in the domain or in another naming context (-SearchBase, -Partition). HGPM reads the
+        in the domain or in another naming context (-SearchBase, -Partition). HMAD reads the
         directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers
         as a Windows one. The objects returned have the properties and the type names of Microsoft's
         (default properties, those of -Properties, * for all of them), but they are not instances of
@@ -15,7 +15,7 @@ function Get-ADObject {
         (Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException), as with Microsoft's
         module; -ErrorAction SilentlyContinue gives nothing.
 
-        The deleted objects are found with -IncludeDeletedObjects; HGPM does not restore them.
+        The deleted objects are found with -IncludeDeletedObjects; HMAD does not restore them.
 
     .PARAMETER Filter
         What to find, in the filter language of the ActiveDirectory module: 'Surname -like "Mar*"
@@ -56,7 +56,7 @@ function Get-ADObject {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -77,7 +77,7 @@ function Get-ADObject {
         The subnets of the forest.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adobject/
 
     .LINK
         Get-PSGPODirectoryEntry

@@ -9,7 +9,7 @@ function Remove-PSGPODelegationRole {
 
         Only the administrators of the domain write its configuration; its other settings are
         kept. A role OADUC left in the domain is deleted the same way: the others are copied in the
-        configuration of HGPM, with its DHCP servers, and the one of OADUC, read no more, is left as
+        configuration of HMAD, with its DHCP servers, and the one of OADUC, read no more, is left as
         it is. -WhatIf says what would be written.
     .PARAMETER Name
         The role, by its name.
@@ -25,7 +25,7 @@ function Remove-PSGPODelegationRole {
     .EXAMPLE
         Remove-PSGPODelegationRole -Name 'Phone book' -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodelegationrole/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodelegationrole/
     .LINK
         Get-PSGPODelegationRole
     #>

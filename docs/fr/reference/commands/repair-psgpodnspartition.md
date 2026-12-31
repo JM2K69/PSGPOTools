@@ -17,7 +17,7 @@ The partitions DomainDnsZones and ForestDnsZones have a setting that says to wha
 
 This command writes the setting where it is missing: the domain for DomainDnsZones, the root domain of the forest for ForestDnsZones. A setting that is there is never changed, whatever its value, and neither the zones nor their records are touched. The records refused before are not created: add them again, or let the computers register them.
 
-It is needed once for the domain, with an enterprise administrator. A domain that has only domain controllers of Samba works without it. Start-HGPM recommends the command when the setting is missing and the account may write it.
+It is needed once for the domain, with an enterprise administrator. A domain that has only domain controllers of Samba works without it. Start-HMAD recommends the command when the setting is missing and the account may write it.
 
 The setting is written on the domain naming master of the forest, whatever domain controller the domain is read from: the others of Windows do not change it. They have it once they replicated the configuration of the forest (Sync-PSGPOReplication does it at once); a warning says so when it is the case of the one the domain is read from. Each change is asked first to the add-ons, then written to the audit log (RepairDnsPartition). -WhatIf says what is missing and writes nothing; -Confirm is asked by default.
 

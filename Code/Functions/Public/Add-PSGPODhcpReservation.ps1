@@ -32,7 +32,7 @@ function Add-PSGPODhcpReservation {
     .OUTPUTS
         GPOToolsDhcpReservation
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-psgpodhcpreservation/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-psgpodhcpreservation/
     .LINK
         Set-PSGPODhcpReservation
     .LINK

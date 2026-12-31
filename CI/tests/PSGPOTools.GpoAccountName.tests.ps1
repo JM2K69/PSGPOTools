@@ -5,12 +5,12 @@
 # without shows that its accounts are not of this domain. The domain is a list of accounts behind
 # Get-PSGPOGpoAccount; the names of a real domain are tested in PSGPOTools.GroupPolicyLdap.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         # The domain of the import, and the one of the backup.
         $Here = 'S-1-5-21-7-8-9'

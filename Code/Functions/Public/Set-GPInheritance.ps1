@@ -21,7 +21,7 @@ Function Set-GPInheritance {
     .EXAMPLE
         Get-GPInheritance -Target 'OU=Kiosks,DC=contoso,DC=com' | Set-GPInheritance -IsBlocked No
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-gpinheritance/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-gpinheritance/
     .LINK
         Set-PSGPOInheritance
     #>

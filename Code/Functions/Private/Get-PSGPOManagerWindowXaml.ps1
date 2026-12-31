@@ -30,7 +30,7 @@ $(Get-PSGPOWindowResourceXaml)
             <!-- The buttons keep their width; the title takes the rest, trimmed when the window is narrow. -->
             <Grid ColumnDefinitions='*,Auto'>
                 <Grid Grid.Column='0' ColumnDefinitions='Auto,*' VerticalAlignment='Center' Margin='0,0,16,0'>
-                    <!-- The logo of HGPM (Resources/hgpm.png), or of the branding of an add-on, set when the window opens. -->
+                    <!-- The logo of HMAD (Resources/hmad.png), or of the branding of an add-on, set when the window opens. -->
                     <Image Grid.Column='0' Name='logoImage' Width='44' Height='44' VerticalAlignment='Center' Margin='0,0,12,0'
                            RenderOptions.BitmapInterpolationMode='HighQuality'/>
                     <StackPanel Grid.Column='1' VerticalAlignment='Center'>
@@ -62,7 +62,7 @@ $(Get-PSGPOWindowResourceXaml)
                             <TextBlock Text='Browse the ADMX policies' VerticalAlignment='Center'/>
                         </StackPanel>
                     </Button>
-                    <Button Name='configurationButton' Height='36' ToolTip.Tip='Configuration of HGPM (Configuration.psd1)'>
+                    <Button Name='configurationButton' Height='36' ToolTip.Tip='Configuration of HMAD (Configuration.psd1)'>
                         <StackPanel Orientation='Horizontal' Spacing='8'>
                             <PathIcon Data='{StaticResource Icon.settings}'/>
                             <TextBlock Text='Settings' VerticalAlignment='Center'/>
@@ -511,13 +511,13 @@ $(Get-PSGPOWindowResourceXaml)
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Import Settings, as GPMC: the settings of a backup (GPMC or HGPM), with a migration table -->
+                                    <!-- Import Settings, as GPMC: the settings of a backup (GPMC or HMAD), with a migration table -->
                                     <Border Name='importGpoPanel' IsVisible='False' Margin='0,8,0,8' Padding='12' CornerRadius='4'
                                             BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}'
                                             Background='{DynamicResource SecondaryBackgroundBrush}'>
                                         <StackPanel Spacing='8'>
                                             <TextBlock Name='importGpoTitleTextBlock' FontWeight='SemiBold' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
-                                            <TextBlock Text='Folder of the backups (GPMC or HGPM)' Foreground='{DynamicResource SecondaryTextBrush}'/>
+                                            <TextBlock Text='Folder of the backups (GPMC or HMAD)' Foreground='{DynamicResource SecondaryTextBrush}'/>
                                             <Grid ColumnDefinitions='*,Auto'>
                                                 <TextBox Grid.Column='0' Name='importGpoPathTextBox' Watermark='C:\backupGPO'/>
                                                 <Button Grid.Column='1' Name='importGpoReadButton' Content='Read the backups' Margin='8,0,0,0'/>
@@ -577,13 +577,13 @@ $(Get-PSGPOWindowResourceXaml)
                                         </StackPanel>
                                     </Border>
 
-                                    <!-- Import of a WMI filter from a .mof file (GPMC or HGPM), as GPMC -->
+                                    <!-- Import of a WMI filter from a .mof file (GPMC or HMAD), as GPMC -->
                                     <Border Name='importWmiFilterPanel' IsVisible='False' Margin='0,8,0,8' Padding='12' CornerRadius='4'
                                             BorderThickness='1' BorderBrush='{DynamicResource PrimaryBrush}'
                                             Background='{DynamicResource SecondaryBackgroundBrush}'>
                                         <StackPanel Spacing='8'>
                                             <TextBlock Name='importWmiFilterTitleTextBlock' FontWeight='SemiBold' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
-                                            <TextBlock Text='File (.mof) exported by GPMC or HGPM' FontSize='12' Opacity='0.8' Foreground='{DynamicResource TextBrush}'/>
+                                            <TextBlock Text='File (.mof) exported by GPMC or HMAD' FontSize='12' Opacity='0.8' Foreground='{DynamicResource TextBrush}'/>
                                             <Grid ColumnDefinitions='*,Auto,Auto'>
                                                 <TextBox Name='importWmiFilterPathTextBox' Watermark='C:\Exports\Workstations.mof'/>
                                                 <Button Grid.Column='1' Name='importWmiFilterBrowseButton' Content='Browse...' Margin='8,0,0,0'/>

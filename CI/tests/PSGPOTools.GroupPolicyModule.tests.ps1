@@ -1,6 +1,6 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# HGPM has the commands of the GroupPolicy module of Microsoft: its 26 commands and its 2 aliases, with
+# HMAD has the commands of the GroupPolicy module of Microsoft: its 26 commands and its 2 aliases, with
 # the parameters of its documentation. What a script written for Microsoft's module would miss is in
 # $Gaps: a gap that is not written there fails, and one that is closed too.
 BeforeDiscovery {
@@ -41,12 +41,12 @@ BeforeDiscovery {
 }
 
 BeforeAll {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
     $Gaps = @{}
     $Common = [System.Management.Automation.Cmdlet]::CommonParameters
-    # What a command of HGPM does not take of the parameters of Microsoft. More is no gap: a parameter
+    # What a command of HMAD does not take of the parameters of Microsoft. More is no gap: a parameter
     # that is not mandatory (-Name cannot be, next to a mandatory -Guid, with names in the pipeline), or
     # a property of the pipeline Microsoft does not read.
     function Get-Gap {
@@ -73,7 +73,7 @@ Describe 'The GroupPolicy module of Microsoft' {
     }
 
     It 'Has <Command> with the parameters of Microsoft' -ForEach $Cases {
-        $Found = Get-Command -Name "HGPM\$Command" -CommandType Function -ErrorAction SilentlyContinue
+        $Found = Get-Command -Name "HMAD\$Command" -CommandType Function -ErrorAction SilentlyContinue
         $Found | Should -Not -BeNullOrEmpty
         @(Get-Gap -Command $Found -Documented $Documented | Sort-Object) -join '; ' | Should -Be (@($Gaps[$Command] | Sort-Object) -join '; ')
     }
@@ -82,7 +82,7 @@ Describe 'The GroupPolicy module of Microsoft' {
         @{ Alias = 'Get-GPPermissions'; Command = 'Get-GPPermission' }
         @{ Alias = 'Set-GPPermissions'; Command = 'Set-GPPermission' }
     ) {
-        (Get-Module HGPM).ExportedAliases[$Alias].Definition | Should -Be $Command
+        (Get-Module HMAD).ExportedAliases[$Alias].Definition | Should -Be $Command
     }
 
     It 'Has the values of Microsoft for -<Parameter> of <Command>' -ForEach @(
@@ -96,27 +96,27 @@ Describe 'The GroupPolicy module of Microsoft' {
         @{ Command = 'Get-GPResultantSetOfPolicy'; Parameter = 'ReportType'; Values = 'Xml', 'Html' }
         @{ Command = 'Invoke-GPUpdate'; Parameter = 'Target'; Values = 'User', 'Computer' }
     ) {
-        $Found = (Get-Command -Name "HGPM\$Command").Parameters[$Parameter]
+        $Found = (Get-Command -Name "HMAD\$Command").Parameters[$Parameter]
         $Own = if ($Found.ParameterType.IsEnum) { [enum]::GetNames($Found.ParameterType) } else { @($Found.Attributes | Where-Object { $_ -is [ValidateSet] }).ValidValues }
         @($Own | Sort-Object) | Should -Be @($Values | Sort-Object)
     }
 
     It 'Has the help of <Command>: a synopsis, two examples, each parameter, its page' -ForEach $Cases {
-        $Help = Get-Help "HGPM\$Command" -Full
+        $Help = Get-Help "HMAD\$Command" -Full
         "$($Help.Synopsis)".Trim() | Should -Not -BeLike "$Command*" -Because 'a command without help shows its syntax as synopsis'
         @($Help.examples.example).Count | Should -BeGreaterThan 1
-        foreach ($Name in (Get-Command "HGPM\$Command").Parameters.Keys) {
+        foreach ($Name in (Get-Command "HMAD\$Command").Parameters.Keys) {
             if ($Name -in $Common -or $Name -in 'WhatIf', 'Confirm') { continue }
             $Text = @($Help.parameters.parameter | Where-Object name -EQ $Name)[0]
             "$($Text.description.Text)".Trim() | Should -Not -BeNullOrEmpty -Because "-$Name has its description"
         }
         $Links = @($Help.relatedLinks.navigationLink)
-        $Links[0].uri | Should -Be "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$($Command.ToLowerInvariant())/"
-        Get-Command -Name "HGPM\$($Links[1].linkText)" -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
+        $Links[0].uri | Should -Be "https://jm2k69.github.io/HMAD/en/reference/commands/$($Command.ToLowerInvariant())/"
+        Get-Command -Name "HMAD\$($Links[1].linkText)" -ErrorAction SilentlyContinue | Should -Not -BeNullOrEmpty
     }
 }
 
-Describe 'The temporary files of HGPM' {
+Describe 'The temporary files of HMAD' {
     # What a command reads of SYSVOL and of the central store goes through files of its own: written even
     # under -WhatIf, and never asked for when the script sets $ConfirmPreference to Low.
     It 'Are not asked for in <_>' -ForEach 'PSGPOSysvol.ps1', 'PSGPOAdmxStoreCopy.ps1' {

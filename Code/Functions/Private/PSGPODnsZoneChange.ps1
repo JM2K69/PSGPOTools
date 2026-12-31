@@ -8,7 +8,7 @@
     the audit log.
 #>
 
-# The identifiers of the properties of a zone ([MS-DNSP] 2.3.2.1.1) HGPM writes.
+# The identifiers of the properties of a zone ([MS-DNSP] 2.3.2.1.1) HMAD writes.
 $script:PSGPODnsPropertyId = [ordered]@{ ZoneType = 0x01; AllowUpdate = 0x02; SecureTime = 0x08; NoRefreshInterval = 0x10; AgingEnabledTime = 0x12; RefreshInterval = 0x20; AgingState = 0x40 }
 
 # A property of a zone as a value of dNSProperty: the length of its data, of its name (1, not used),
@@ -22,7 +22,7 @@ function ConvertTo-PSGPODnsPropertyValue {
         [BitConverter]::GetBytes([uint32]1) + [BitConverter]::GetBytes([uint32]$Id) + $Data + [byte[]](0))
 }
 
-# The properties of a zone HGPM writes, by identifier: its type (primary), its dynamic updates,
+# The properties of a zone HMAD writes, by identifier: its type (primary), its dynamic updates,
 # its aging and its intervals (hours).
 function Get-PSGPODnsZonePropertyData {
     [CmdletBinding()]
@@ -104,7 +104,7 @@ function Test-PSGPODnsCriticalZone {
     [string]::Equals($Zone.Name, $Directory.DomainName, [System.StringComparison]::OrdinalIgnoreCase) -or $Zone.Name -like '_msdcs.*'
 }
 
-# The changes of the properties of a zone HGPM knows: DynamicUpdate, AgingEnabled,
+# The changes of the properties of a zone HMAD knows: DynamicUpdate, AgingEnabled,
 # NoRefreshInterval, RefreshInterval (hours), and those of its SOA: PrimaryServer,
 # ResponsiblePerson, Refresh, Retry, Expire, MinimumTimeToLive (seconds).
 $script:PSGPODnsZoneSetting = @('DynamicUpdate', 'AgingEnabled', 'NoRefreshInterval', 'RefreshInterval')
@@ -220,7 +220,7 @@ function Set-PSGPOLdapDnsZone {
                         [uint32][Math]::Floor(([datetime]::UtcNow - [datetime]::new(1601, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalHours)
                     } elseif ($current.ContainsKey(0x12) -and $current[0x12].Length -ge 4) { [BitConverter]::ToUInt32($current[0x12], 0) } else { [uint32]0 }
                     $written = Get-PSGPODnsZonePropertyData -Zone $changed -AgingEnabledTime $enabled
-                    # The properties HGPM does not write kept as they are.
+                    # The properties HMAD does not write kept as they are.
                     foreach ($id in $current.Keys) { if (-not $written.ContainsKey($id)) { $written[$id] = $current[$id] } }
                     $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($Zone.DistinguishedName)
                     $modification = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'dNSProperty'; Operation = 'Replace' }

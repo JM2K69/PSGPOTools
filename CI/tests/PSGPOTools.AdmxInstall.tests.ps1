@@ -6,12 +6,12 @@
 # into a folder or the central store. The real package is extracted by CI/Get-AdmxSource.ps1
 # before the tests; the copy into a real SYSVOL is tested in PSGPOTools.Ldap.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Sources = Join-Path $PSScriptRoot '..' '..' 'sources' 'PolicyDefinitions'
         # A small PolicyDefinitions folder: two .admx files and two languages (named as the
@@ -155,7 +155,7 @@ InModuleScope -ModuleName HGPM {
             $script:Download = Join-Path $TestDrive 'other.msi'
             [System.IO.File]::WriteAllBytes($script:Download, [byte[]](200..1))
             $Path = Join-Path $TestDrive "folder-$([guid]::NewGuid().ToString('N'))"
-            { Install-PSGPOAdmx -Path $Path -UICulture en-US -Confirm:$false } | Should -Throw '*download of https://download.microsoft.com/*is not the package HGPM pins*SHA-256*nothing is installed*'
+            { Install-PSGPOAdmx -Path $Path -UICulture en-US -Confirm:$false } | Should -Throw '*download of https://download.microsoft.com/*is not the package HMAD pins*SHA-256*nothing is installed*'
             Should -Invoke Expand-PSGPOAdmxMsi -Times 0 -Exactly
             Test-Path -LiteralPath $Path | Should -BeFalse
         }
@@ -167,7 +167,7 @@ InModuleScope -ModuleName HGPM {
             Should -Invoke Invoke-WebRequest -Times 0 -Exactly
             $Other = Join-Path $TestDrive 'other-copy.msi'
             [System.IO.File]::WriteAllBytes($Other, [byte[]](1..199))
-            { Install-PSGPOAdmx -Path (Join-Path $TestDrive 'never') -MsiPath $Other -Confirm:$false } | Should -Throw "*other-copy.msi' is not the package HGPM pins*"
+            { Install-PSGPOAdmx -Path (Join-Path $TestDrive 'never') -MsiPath $Other -Confirm:$false } | Should -Throw "*other-copy.msi' is not the package HMAD pins*"
             { Install-PSGPOAdmx -Path (Join-Path $TestDrive 'never') -MsiPath (Join-Path $TestDrive 'missing.msi') -Confirm:$false } | Should -Throw "*No file*missing.msi*Administrative Templates.msi*"
             Test-Path -LiteralPath (Join-Path $TestDrive 'never') | Should -BeFalse
         }
@@ -178,7 +178,7 @@ InModuleScope -ModuleName HGPM {
             [System.IO.File]::WriteAllText((Join-Path $Tampered 'Two.admx'), "<policyDefinitions>changed</policyDefinitions>`n")
             $script:Extracted = $Tampered
             $Path = Join-Path $TestDrive "folder-$([guid]::NewGuid().ToString('N'))"
-            { Install-PSGPOAdmx -Path $Path -UICulture en-US -Confirm:$false } | Should -Throw '*does not hold the ADMX files HGPM pins*.admx files differ*nothing is installed*'
+            { Install-PSGPOAdmx -Path $Path -UICulture en-US -Confirm:$false } | Should -Throw '*does not hold the ADMX files HMAD pins*.admx files differ*nothing is installed*'
             Test-Path -LiteralPath $Path | Should -BeFalse
         }
 

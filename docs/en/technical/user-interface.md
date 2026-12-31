@@ -76,13 +76,13 @@ windows without it: an error there stops the loop and fails the test.
 The GPO console reads and writes some things that take seconds or minutes: Refresh (F5) and
 Change Domain Controller..., Detect Now (Status tab), Back up and Back up all (History tab), Save
 report.... They run in a worker of the console: a runspace of its own, opened as the console
-starts, with HGPM imported in it once (some seconds on Windows, where the module is scanned; the
+starts, with HMAD imported in it once (some seconds on Windows, where the module is scanned; the
 first operation waits for it). The window stays drawn and answers: a banner says what runs, the
 tree and the details of the domain wait (no other change starts meanwhile), and **Cancel** stops
 a read (not a backup, which writes and is not left half-way).
 
 The block of an operation runs in the scope of the module in the worker: it finds the functions of
-HGPM, and what it needs from the window is given as arguments. The objects of HGPM go to the
+HMAD, and what it needs from the window is given as arguments. The objects of HMAD go to the
 worker and back as they are, as its classes are the same types in both runspaces; the worker gets
 the language and the configuration of the domain of the window when the operation starts, and the
 ADMX files loaded are static members, shared already (`PSGPOWindowOperation.ps1`,
@@ -91,7 +91,7 @@ window instead, where their mocks are; the worker has tests of its own (a result
 cancellation, a second operation refused).
 
 !!! note "Classes and runspaces"
-    A method of a class of HGPM that calls the module runs in the runspace that defined the class,
+    A method of a class of HMAD that calls the module runs in the runspace that defined the class,
     the one of the window, even when the worker calls it (reading the files of a GPO for a
     report). That runspace takes such a call between two commands of its pipeline, never while it
     runs the loop of the window: the worker waited forever. While an operation runs, its timer

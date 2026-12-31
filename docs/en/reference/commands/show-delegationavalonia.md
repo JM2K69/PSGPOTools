@@ -19,7 +19,7 @@ Two views:
 console), each with its tasks and permissions in short and how often it is granted; the
 details of the selected one: its tasks (those of the Delegation of Control Wizard), its
 own permissions, and the accounts that hold it, on which container. A right-click on the
-list opens its menu: New role, Add the predefined roles (those of HGPM the domain has not
+list opens its menu: New role, Add the predefined roles (those of HMAD the domain has not
 yet: New-PSGPODelegationRole -Predefined), Edit role (or a double-click), Delete role, for
 an administrator of the domain; Delegate this role, on a container chosen in the tree of
 the domain, in the window Delegation of Control.
@@ -30,11 +30,11 @@ granted to the same account there is said by the role. A right-click on a row: G
 missing entries again, Take back (once confirmed), Delegate Control; what the account
 does not manage is greyed, without these actions. The text typed above filters the rows.
 
-Refresh (F5) reads the domain again. Each change is written to the domain controller the domain is read from, then to the audit log; an add-on may refuse it. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes stay in memory.
+Refresh (F5) reads the domain again. Each change is written to the domain controller the domain is read from, then to the audit log; an add-on may refuse it. When the computer is in no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration: its changes stay in memory.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Parameters
 
@@ -107,5 +107,5 @@ Show-DelegationAvalonia -Server dc.hardenbox.labo -View Assignments
 - [Get-PSGPODelegationRole](get-psgpodelegationrole.md)
 - [Get-PSGPORoleAssignment](get-psgporoleassignment.md)
 - [Grant-PSGPODelegation](grant-psgpodelegation.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [All the commands](../commands.md)

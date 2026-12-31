@@ -57,7 +57,7 @@ function Add-PSGPOObjectPermission {
     .OUTPUTS
         GPOToolsPermission
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-psgpoobjectpermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-psgpoobjectpermission/
     .LINK
         Remove-PSGPOObjectPermission
     .LINK

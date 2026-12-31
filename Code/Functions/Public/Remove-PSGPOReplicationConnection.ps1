@@ -26,7 +26,7 @@ function Remove-PSGPOReplicationConnection {
     .EXAMPLE
         Remove-PSGPOReplicationConnection -Identity 'From DC01 (by hand)' -ReplicatingServer DC02 -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgporeplicationconnection/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgporeplicationconnection/
     .LINK
         New-PSGPOReplicationConnection
     #>

@@ -27,7 +27,7 @@ function Remove-PSGPOFineGrainedPasswordPolicy {
         Set-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old' -ProtectedFromAccidentalDeletion $false
         Remove-PSGPOFineGrainedPasswordPolicy -Name 'PSO - Old' -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpofinegrainedpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpofinegrainedpasswordpolicy/
     .LINK
         Set-PSGPOFineGrainedPasswordPolicy
     #>

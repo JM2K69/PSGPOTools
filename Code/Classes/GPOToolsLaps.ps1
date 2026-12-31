@@ -4,7 +4,7 @@
     password; msLAPS-EncryptedPassword: the same, encrypted with DPAPI-NG for the readers the
     policy names) or legacy Microsoft LAPS (ms-Mcs-AdmPwd: the password alone). The passwords are
     confidential attributes: only the accounts given the right read them, and a read goes to the
-    audit log of HGPM.
+    audit log of HMAD.
 #>
 
 class GPOToolsLapsPassword {

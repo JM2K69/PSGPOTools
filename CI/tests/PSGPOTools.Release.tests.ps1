@@ -13,14 +13,14 @@ Describe 'Build of the module' {
     BeforeAll {
         # A copy of what the build reads: the sources, the build scripts, the manifest.
         $Copy = Join-Path $TestDrive 'repository'
-        $null = New-Item -ItemType Directory -Path (Join-Path $Copy 'CI'), (Join-Path $Copy 'HGPM') -Force
+        $null = New-Item -ItemType Directory -Path (Join-Path $Copy 'CI'), (Join-Path $Copy 'HMAD') -Force
         Copy-Item -LiteralPath (Join-Path $Root 'CI' '03_Build.ps1'), (Join-Path $Root 'CI' '03_postContent.ps1') -Destination (Join-Path $Copy 'CI')
         Copy-Item -LiteralPath (Join-Path $Root 'Code') -Destination $Copy -Recurse
-        Copy-Item -LiteralPath (Join-Path $Root 'HGPM' 'HGPM.psd1') -Destination (Join-Path $Copy 'HGPM')
+        Copy-Item -LiteralPath (Join-Path $Root 'HMAD' 'HMAD.psd1') -Destination (Join-Path $Copy 'HMAD')
         $Build = {
             param([string]$Culture)
             $null = & pwsh -NoProfile -Command "[cultureinfo]::CurrentCulture = '$Culture'; & '$(Join-Path $Copy 'CI' '03_Build.ps1')'" 2>&1
-            , [System.IO.File]::ReadAllBytes((Join-Path $Copy 'HGPM' 'HGPM.psm1'))
+            , [System.IO.File]::ReadAllBytes((Join-Path $Copy 'HMAD' 'HMAD.psm1'))
         }
         $First = & $Build 'en-US'
         $Text = [System.Text.Encoding]::UTF8.GetString($First)
@@ -31,7 +31,7 @@ Describe 'Build of the module' {
     }
 
     It 'Gives the module of the repository, built from them' {
-        & $Sha256 ([System.IO.File]::ReadAllBytes((Join-Path $Root 'HGPM' 'HGPM.psm1'))) | Should -Be (& $Sha256 $First)
+        & $Sha256 ([System.IO.File]::ReadAllBytes((Join-Path $Root 'HMAD' 'HMAD.psm1'))) | Should -Be (& $Sha256 $First)
     }
 
     It 'Writes no date, LF line endings and no BOM, the sources in the order of their names' {
@@ -48,7 +48,7 @@ Describe 'Build of the module' {
 
 Describe 'Package of a release' {
     BeforeAll {
-        $Data = Import-PowerShellDataFile -Path (Join-Path $Root 'HGPM' 'HGPM.psd1')
+        $Data = Import-PowerShellDataFile -Path (Join-Path $Root 'HMAD' 'HMAD.psd1')
         $Version = "$($Data.ModuleVersion)$(if ($Data.PrivateData.PSData.Prerelease) { "-$($Data.PrivateData.PSData.Prerelease)" })"
         $Release = Join-Path $TestDrive 'release'
         $Result = & (Join-Path $Root 'CI' '05_Package.ps1') -OutputPath $Release -Rid @() 6>$null
@@ -56,26 +56,26 @@ Describe 'Package of a release' {
     }
 
     It 'Makes the package of the PowerShell Gallery: the module without the Avalonia runtime, with its license' {
-        $Result.Package | Should -Be (Join-Path $Release 'HGPM')
-        foreach ($Name in 'HGPM.psm1', 'HGPM.psd1', 'LICENSE', 'NOTICE', 'Avalonia/Get-AvaloniaBinaries.ps1', 'Resources/AvaloniaPackages.json') {
+        $Result.Package | Should -Be (Join-Path $Release 'HMAD')
+        foreach ($Name in 'HMAD.psm1', 'HMAD.psd1', 'LICENSE', 'NOTICE', 'Avalonia/Get-AvaloniaBinaries.ps1', 'Resources/AvaloniaPackages.json') {
             Test-Path -LiteralPath (Join-Path $Result.Package $Name) | Should -BeTrue -Because "$Name is part of the package"
         }
         Test-Path -LiteralPath (Join-Path $Result.Package 'Avalonia' 'bin') | Should -BeFalse
-        (Get-FileHash -LiteralPath (Join-Path $Result.Package 'HGPM.psm1')).Hash | Should -Be (Get-FileHash -LiteralPath (Join-Path $Root 'HGPM' 'HGPM.psm1')).Hash
+        (Get-FileHash -LiteralPath (Join-Path $Result.Package 'HMAD.psm1')).Hash | Should -Be (Get-FileHash -LiteralPath (Join-Path $Root 'HMAD' 'HMAD.psm1')).Hash
     }
 
     It 'Archives the package in a folder of its name' {
-        $Result.Archives | Should -Be @(Join-Path $Release "HGPM-$Version.zip")
+        $Result.Archives | Should -Be @(Join-Path $Release "HMAD-$Version.zip")
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $Zip = [System.IO.Compression.ZipFile]::OpenRead($Result.Archives[0])
         try { $Entries = @($Zip.Entries | Where-Object { $_.Name } | ForEach-Object FullName) } finally { $Zip.Dispose() }
-        $Files = @(Get-ChildItem -LiteralPath $Result.Package -Recurse -File | ForEach-Object { 'HGPM/' + ($_.FullName.Substring($Result.Package.Length + 1) -replace '\\', '/') })
+        $Files = @(Get-ChildItem -LiteralPath $Result.Package -Recurse -File | ForEach-Object { 'HMAD/' + ($_.FullName.Substring($Result.Package.Length + 1) -replace '\\', '/') })
         @($Entries | Sort-Object) | Should -Be @($Files | Sort-Object)
     }
 
     It 'Writes the SHA-256 of each file of the package and of the archive, as sha256sum does' {
-        $Sums | Should -Contain "$(& $Sha256 ([System.IO.File]::ReadAllBytes((Join-Path $Result.Package 'HGPM.psm1'))))  HGPM/HGPM.psm1"
-        $Sums[-1] | Should -Be "$(& $Sha256 ([System.IO.File]::ReadAllBytes($Result.Archives[0])))  HGPM-$Version.zip"
+        $Sums | Should -Contain "$(& $Sha256 ([System.IO.File]::ReadAllBytes((Join-Path $Result.Package 'HMAD.psm1'))))  HMAD/HMAD.psm1"
+        $Sums[-1] | Should -Be "$(& $Sha256 ([System.IO.File]::ReadAllBytes($Result.Archives[0])))  HMAD-$Version.zip"
         foreach ($Line in $Sums) {
             $Line | Should -Match '^[0-9a-f]{64}  [^ ].*$'
             $Hash, $Name = $Line -split '  ', 2
@@ -91,7 +91,7 @@ Describe 'Package of a release' {
     It 'Signs the scripts of the package, and the catalog of all its files, with the certificate given' -Skip:(-not $IsWindows) {
         # A self-signed code signing certificate, for the test only: not trusted, but signing.
         $Key = [System.Security.Cryptography.RSA]::Create(3072)
-        $Request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=HGPM test signing', $Key, [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+        $Request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=HMAD test signing', $Key, [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
         $Usages = [System.Security.Cryptography.OidCollection]::new()
         $null = $Usages.Add([System.Security.Cryptography.Oid]::new('1.3.6.1.5.5.7.3.3'))
         $Request.CertificateExtensions.Add([System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new($Usages, $false))
@@ -100,13 +100,13 @@ Describe 'Package of a release' {
         [System.IO.File]::WriteAllBytes($Pfx, $Certificate.Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Pfx, 'test'))
         $Signed = Join-Path $TestDrive 'signed'
         $Package = (& (Join-Path $Root 'CI' '05_Package.ps1') -OutputPath $Signed -Rid @() -CertificatePath $Pfx -CertificatePassword (ConvertTo-SecureString 'test' -AsPlainText -Force) -TimestampServer '' 6>$null).Package
-        foreach ($Name in 'HGPM.psm1', 'HGPM.psd1', 'Avalonia/Get-AvaloniaBinaries.ps1') {
+        foreach ($Name in 'HMAD.psm1', 'HMAD.psd1', 'Avalonia/Get-AvaloniaBinaries.ps1') {
             (Get-AuthenticodeSignature -LiteralPath (Join-Path $Package $Name)).SignerCertificate.Thumbprint | Should -Be $Certificate.Thumbprint -Because "$Name is signed"
         }
-        $Catalog = Join-Path $Package 'HGPM.cat'
+        $Catalog = Join-Path $Package 'HMAD.cat'
         (Get-AuthenticodeSignature -LiteralPath $Catalog).SignerCertificate.Thumbprint | Should -Be $Certificate.Thumbprint
         Test-FileCatalog -Path $Package -CatalogFilePath $Catalog | Should -Be 'Valid'
-        @(Get-Content -LiteralPath (Join-Path $Signed 'SHA256SUMS')) | Should -Contain "$(& $Sha256 ([System.IO.File]::ReadAllBytes($Catalog)))  HGPM/HGPM.cat"
+        @(Get-Content -LiteralPath (Join-Path $Signed 'SHA256SUMS')) | Should -Contain "$(& $Sha256 ([System.IO.File]::ReadAllBytes($Catalog)))  HMAD/HMAD.cat"
         # A file of the package changed: the catalog says it.
         Add-Content -LiteralPath (Join-Path $Package 'Resources' 'WmiFilters.json') -Value ' '
         Test-FileCatalog -Path $Package -CatalogFilePath $Catalog | Should -Be 'ValidationFailed'

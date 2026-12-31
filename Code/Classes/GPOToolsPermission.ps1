@@ -92,7 +92,8 @@ class GPOToolsDelegationRole {
     # Its own entries, as Add-PSGPOObjectPermission takes them: @{ rights; objectType; appliesTo;
     # inheritedObjectType; type }, for the account it is given to
     [object[]]$Permissions = @()
-    # HGPM, or OADUC: read in the configuration OADUC left in the domain
+    # HGPM (a role of HMAD, which was named HGPM: the name is kept in the data), or OADUC: read in the
+    # configuration OADUC left in the domain
     [string]$Source = 'HGPM'
 
     [string] ToString() { return $this.Name }

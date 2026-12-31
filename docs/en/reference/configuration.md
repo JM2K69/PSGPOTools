@@ -51,15 +51,15 @@ A label has at most 64 characters, without comma, tab or line break; the two lab
 |---|---|---|
 | `Log.Level` | `Warning` | what the [technical log](../features/audit-log.md#the-technical-log) of each console keeps: `Error`, `Warning`, `Information` (the commands that fail), `Verbose` (every command) |
 | `Log.RetentionDays` | `30` | days the files of the technical log are kept |
-| `Log.SystemLog` | `$true` | the changes of the audit log and the errors sent to the [log of the system](../features/audit-log.md#the-log-of-the-system-for-a-siem): the Windows event log (source HGPM) or syslog/journald |
+| `Log.SystemLog` | `$true` | the changes of the audit log and the errors sent to the [log of the system](../features/audit-log.md#the-log-of-the-system-for-a-siem): the Windows event log (source HMAD) or syslog/journald |
 
 ## Console
 
 | Setting | Default | |
 |---|---|---|
-| `Console.MinimumVersion` | empty | version of HGPM a console needs at least (`0.1.14`): an older console does not use the configuration, and the accounts that are not administrators of the domain create no GPO with it ([hardening](../technical/hardening.md#configuration-fails-closed)); empty: every version |
+| `Console.MinimumVersion` | empty | version of HMAD a console needs at least (`0.1.14`): an older console does not use the configuration, and the accounts that are not administrators of the domain create no GPO with it ([hardening](../technical/hardening.md#configuration-fails-closed)); empty: every version |
 
-A setting a console does not know (a newer version of HGPM added it) is left out with a warning,
+A setting a console does not know (a newer version of HMAD added it) is left out with a warning,
 the others are used, and the console keeps it when it saves the configuration. Update every console
 first, then set `Console.MinimumVersion`: the consoles older than 0.1.14 do not know it, and leave
 out the whole configuration.
@@ -103,7 +103,7 @@ the domain does not know stops the creation of GPOs, rather than give the wrong 
 
 ## Password
 
-The passwords HGPM generates: `New-PSGPOPassword`, and the reset of a password and the new accounts
+The passwords HMAD generates: `New-PSGPOPassword`, and the reset of a password and the new accounts
 of the console. Each one meets the complexity of a domain and has at least the minimum length of its
 password policy, whatever these settings say.
 
@@ -145,7 +145,7 @@ Delegation = @{
 The DHCP servers of Windows are not there: they are those authorized in the domain. The secrets never
 are: the console of the [DHCP](../features/dhcp.md) asks the password of the API of Kea and the secret
 of the key of OMAPI, `Get-PSGPODhcpServer` takes them (`-KeaCredential`, `-OmapiKey`), kept for the
-session only; a setting HGPM does not know is refused. `Register-PSGPODhcpServer` and
+session only; a setting HMAD does not know is refused. `Register-PSGPODhcpServer` and
 `Unregister-PSGPODhcpServer` write them (an administrator of the domain), the other settings as they
 are.
 
@@ -161,20 +161,20 @@ Dhcp = @{
 
 ## Oaduc
 
-What [OADUC](../getting-started/from-oaduc.md), now part of HGPM, left in the domain.
+What [OADUC](../getting-started/from-oaduc.md), now part of HMAD, left in the domain.
 
 | Setting | Default | |
 |---|---|---|
-| `Oaduc.Read` | `$true` | the roles and the DHCP servers of `SYSVOL\<domain>\OADUC\Configuration.psd1` are used with those of HGPM, whose role or server wins when both have the same name. The first change of a role or of a server copies them all here and writes `$false` |
-| `Oaduc.AuditPath` | empty | the folder of the audit log of OADUC, when it is not the one of `Audit.Path`: its changes are shown with those of HGPM, its old months archived. Empty: the folder the configuration of OADUC names, else its own on the computer |
+| `Oaduc.Read` | `$true` | the roles and the DHCP servers of `SYSVOL\<domain>\OADUC\Configuration.psd1` are used with those of HMAD, whose role or server wins when both have the same name. The first change of a role or of a server copies them all here and writes `$false` |
+| `Oaduc.AuditPath` | empty | the folder of the audit log of OADUC, when it is not the one of `Audit.Path`: its changes are shown with those of HMAD, its old months archived. Empty: the folder the configuration of OADUC names, else its own on the computer |
 
-HGPM never writes the configuration of OADUC. `(Get-PSGPOConfiguration).Oaduc` says what was found there,
+HMAD never writes the configuration of OADUC. `(Get-PSGPOConfiguration).Oaduc` says what was found there,
 or why it is not used.
 
 ## AddOns
 
 The settings of the [add-ons](../technical/add-ons.md) for the domain: a table per add-on, named
-after it without `HGPM.` (`Contoso` for `HGPM.Contoso`). HGPM keeps them as they are and each
+after it without `HMAD.` (`Contoso` for `HMAD.Contoso`). HMAD keeps them as they are and each
 add-on checks its own; the Settings window does not show them, and keeps them when it saves.
 
 ```powershell

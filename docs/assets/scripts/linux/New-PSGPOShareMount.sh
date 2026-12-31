@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Mounts a share of HGPM on a Linux console of Tier 0: the central backups of the GPOs, which HGPM
+# Mounts a share of HMAD on a Linux console of Tier 0: the central backups of the GPOs, which HMAD
 # reads and writes as a folder, or SYSVOL, where the console reads the central store of the ADMX
 # files. Kerberos, multiuser: each account of the computer reaches the share with its own ticket
-# (kinit), the server checks its rights; HGPM finds the mount in /proc/mounts from Backup.Path
+# (kinit), the server checks its rights; HMAD finds the mount in /proc/mounts from Backup.Path
 # (\\server\gpo-backups), and the central store of the domain in a SYSVOL mounted.
 #
 #   sudo ./New-PSGPOShareMount.sh //files.contoso.com/gpo-backups                 # /mnt/gpo-backups
@@ -10,12 +10,12 @@
 #   sudo ./New-PSGPOShareMount.sh //dc.contoso.com/sysvol --fstab                 # /mnt/sysvol
 #
 # --fstab also adds it to /etc/fstab with x-systemd.automount: from then on it mounts itself when a
-# console of Tier 0 first reaches it, after a restart too (HGPM finds it in /etc/fstab). Needs
+# console of Tier 0 first reaches it, after a restart too (HMAD finds it in /etc/fstab). Needs
 # cifs-utils and keyutils
 # (Debian/Ubuntu: apt install cifs-utils keyutils; RHEL/Fedora: dnf install cifs-utils keyutils),
 # and the Kerberos ticket of the account that runs sudo (kinit), to mount.
 #
-# https://jm2k69.github.io/PSGPOTools/en/features/backup-history/
+# https://jm2k69.github.io/HMAD/en/features/backup-history/
 set -euo pipefail
 
 source="${1:?Usage: sudo $0 //server/share [mount point] [--fstab]}"

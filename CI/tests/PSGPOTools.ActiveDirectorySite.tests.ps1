@@ -6,15 +6,15 @@
 # tests (Fixtures/LdapServer.ps1), and some changes to the sample directory in memory. Nothing
 # here needs a domain.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Sites = 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
         $Ip = "CN=IP,CN=Inter-Site Transports,$Sites"
         $Connection = '11111111-2222-3333-4444-555555555555'
@@ -321,8 +321,8 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        Context 'What HGPM was given for these commands' {
-            It 'Keeps the rule of two sites in the commands of HGPM' {
+        Context 'What HMAD was given for these commands' {
+            It 'Keeps the rule of two sites in the commands of HMAD' {
                 $Topology = (Import-PSGPODirectory -Path $SamplePath).ReadReplicationTopology()
                 { Resolve-PSGPOSiteLinkSite -Topology $Topology -Site 'Paris' } | Should -Throw '*two sites*'
                 @(Resolve-PSGPOSiteLinkSite -Topology $Topology -Site 'Paris' -Minimum 1).Count | Should -Be 1

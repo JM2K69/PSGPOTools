@@ -17,7 +17,7 @@ Same name, parameters and output as Copy-GPO of the GroupPolicy module of Micros
 
 The WMI filter comes along in the same domain. In another domain it does not, nor do the permissions of the accounts that domain does not have, unless a migration table names them: a warning says so.
 
-What differs: with the approval workflow of HGPM, -CopyAcl is refused to an account whose GPOs wait for an approval, which gives the permissions.
+What differs: with the approval workflow of HMAD, -CopyAcl is refused to an account whose GPOs wait for an approval, which gives the permissions.
 
 ## Paramètres
 

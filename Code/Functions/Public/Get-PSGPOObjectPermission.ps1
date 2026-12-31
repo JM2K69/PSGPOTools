@@ -32,7 +32,7 @@ function Get-PSGPOObjectPermission {
     .OUTPUTS
         GPOToolsPermission
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoobjectpermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoobjectpermission/
     .LINK
         Get-PSGPOObjectSecurity
     #>

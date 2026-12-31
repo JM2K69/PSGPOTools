@@ -13,13 +13,13 @@ Get-ADReplicationUpToDatenessVectorTable [[-Target] <Object[]>] [-Scope] <string
 
 ## Description
 
-Gets, for each naming context of a domain controller, the highest update number (USN) it has of each other domain controller, and when it last had news of it. Each domain controller has its own state, and is asked over LDAP; one that does not answer is an error of its own, and the others are returned. It takes the rights of an administrator. HGPM reads it from the attribute replUpToDateVector of the head of the naming context. The domain controllers that no longer exist stay in it: their Partner is empty.
+Gets, for each naming context of a domain controller, the highest update number (USN) it has of each other domain controller, and when it last had news of it. Each domain controller has its own state, and is asked over LDAP; one that does not answer is an error of its own, and the others are returned. It takes the rights of an administrator. HMAD reads it from the attribute replUpToDateVector of the head of the naming context. The domain controllers that no longer exist stay in it: their Partner is empty.
 
 ## Paramètres
 
 ### -Filter
 
-Which results to return, by their properties, in the filter language of the ActiveDirectory module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HGPM, not by the domain controller.
+Which results to return, by their properties, in the filter language of the ActiveDirectory module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HMAD, not by the domain controller.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Domain controllers to ask: names, DNS names, distinguished names or objects; wit
 
 ### -EnumerationServer
 
-Domain controller that finds the ones of -Target and -Scope. By default, the one HGPM finds for this computer.
+Domain controller that finds the ones of -Target and -Scope. By default, the one HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

@@ -5,17 +5,17 @@
 # memory on the sample and over LDAP mocked (Windows LAPS clear or encrypted, legacy LAPS), the
 # audit log of the reads and of the expirations, never the password (PSGPOTools.Ldap.tests.ps1 reads
 # and changes a computer of the test OU of a real domain controller). The encrypted passwords
-# (PSGPODpapiNg.ps1, PSGPOGkdi.ps1): the group keys of a root key made for the tests, blobs HGPM
+# (PSGPODpapiNg.ps1, PSGPOGkdi.ps1): the group keys of a root key made for the tests, blobs HMAD
 # encrypts as Windows does and decrypts, GetKey mocked.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Domain = 'DC=corp,DC=contoso,DC=com'
         $Workstations = "OU=Workstations,OU=Paris,OU=Sites,$Domain"
         # A binary search entry, as Invoke-PSGPOLdapBinarySearch returns it.

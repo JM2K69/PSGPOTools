@@ -37,7 +37,7 @@ function Compare-PSGPOPolicyRuleSet {
     .OUTPUTS
         PSGPOTools.PolicyRuleComparison
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/compare-psgpopolicyruleset/
+        https://jm2k69.github.io/HMAD/en/reference/commands/compare-psgpopolicyruleset/
     .LINK
         Get-PSGPOPolicyRuleSet
     .LINK

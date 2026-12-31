@@ -60,7 +60,7 @@ class PSGPOGpoLink {
         }
     }
 
-    # The scope and the link of HGPM it stands for, as they are now.
+    # The scope and the link of HMAD it stands for, as they are now.
     hidden [object] Find() {
         $Som = $this.Directory.FindSom($this.Target)
         if (-not $Som) { $Som = $this.Directory.FindSite($this.Target) }

@@ -1,6 +1,6 @@
 # Users and Computers
 
-`Show-UsersAndComputersAvalonia` (or **Users and computers** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the
+`Show-UsersAndComputersAvalonia` (or **Users and computers** in the [window of HMAD](start-hmad.md), `Start-HMAD`) opens the
 console of the users and computers of a domain, as Active Directory Users and Computers (dsa.msc):
 the tree of the domain on the left, the containers and objects of the selected container on the
 right. It works with Samba AD and Active Directory, from Windows and Linux, over LDAP.
@@ -16,7 +16,7 @@ Show-UsersAndComputersAvalonia -Server dc.contoso.com -Credential (Get-Credentia
 The domain is read before the window opens: `-Server`, else the domain of the computer, from its
 PDC emulator. When it cannot be read, the window says why, and **Refresh** tries again. The status
 bar gives this computer, its domain, the domain controller read and the account it was read with,
-and the version of HGPM.
+and the version of HMAD.
 
 ## The tree and the list
 
@@ -119,7 +119,7 @@ the [audit log](audit-log.md) (`ReadLapsPassword`), never the password. The page
 account (legacy LAPS does not keep it) and when the password was set.
 
 - An encrypted password of Windows LAPS is decrypted when the account is among the readers the
-  policy of Windows LAPS names: on Windows by the system, on Linux by HGPM with the key the domain
+  policy of Windows LAPS names: on Windows by the system, on Linux by HMAD with the key the domain
   controller gives ([`Get-PSGPOLapsPassword`](../reference/commands/get-psgpolapspassword.md) says
   how). **Password history** lists the passwords it kept before, newest first.
 - **Expire now** sets the expiration of the password to now: the computer sets a new one at its
@@ -331,12 +331,12 @@ groups chosen in the window Select. Those already members are left.
   properties, no menu on the Security page (a LAPS password and the permissions can still be
   read).
 - When the computer is in no domain and no `-Server` is given, the console shows **the sample
-  domain of HGPM** (`corp.contoso.com`), as a demonstration: a banner says so. Its changes are
+  domain of HMAD** (`corp.contoso.com`), as a demonstration: a banner says so. Its changes are
   kept in memory, never written to a domain. `-Directory` shows a domain already read, or one read
   from a file ([`Import-PSGPODirectory`](../reference/commands/import-psgpodirectory.md)).
 
 ```powershell
-$sample = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'UsersAndComputers.sample.json')
+$sample = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'UsersAndComputers.sample.json')
 Show-UsersAndComputersAvalonia -Directory $sample -Language fr-FR
 ```
 

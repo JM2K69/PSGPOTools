@@ -13,7 +13,7 @@ function New-ADFineGrainedPasswordPolicy {
         encryption. The settings are checked together before anything is written: a minimum age
         shorter than the maximum one, a count of failed logons reset before the end of the lockout.
         When an attribute of -OtherAttributes or -DisplayName is refused, the policy is deleted
-        again. The change is written to the audit log of HGPM.
+        again. The change is written to the audit log of HMAD.
 
     .PARAMETER Name
         Name of the policy, 64 characters at most.
@@ -71,7 +71,7 @@ function New-ADFineGrainedPasswordPolicy {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -92,7 +92,7 @@ function New-ADFineGrainedPasswordPolicy {
         Makes a policy whose passwords never expire, then applies it to a group.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-adfinegrainedpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-adfinegrainedpasswordpolicy/
 
     .LINK
         New-PSGPOFineGrainedPasswordPolicy

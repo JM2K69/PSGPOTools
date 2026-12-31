@@ -6,14 +6,14 @@ function Convert-PSGPODnsZone {
     .DESCRIPTION
         A primary zone of a DNS server of Windows is stored in Active Directory, and every DNS
         server of its partition has it, or in a file of one DNS server. The DNS server converts it
-        with its records: HGPM asks it with ConvertTo-DnsServerPrimaryZone from Windows (the
+        with its records: HMAD asks it with ConvertTo-DnsServerPrimaryZone from Windows (the
         DnsServer module must be there), and with the same operation of its RPC from Linux
         (python3-samba).
 
         -ZoneFile takes the zone out of Active Directory: only the domain controller asked (-Server)
         has it then, the others no longer answer it, and the secure dynamic updates and the
         permissions of its records are lost. The DNS server would let anybody change the names of a
-        zone that had secure updates only: HGPM turns its dynamic updates off. -Partition puts the
+        zone that had secure updates only: HMAD turns its dynamic updates off. -Partition puts the
         zone in Active Directory: choose its secure updates again then
         (Set-PSGPODnsZone -DynamicUpdate Secure).
 
@@ -55,7 +55,7 @@ function Convert-PSGPODnsZone {
     .OUTPUTS
         GPOToolsDnsZone, with -PassThru
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/convert-psgpodnszone/
+        https://jm2k69.github.io/HMAD/en/reference/commands/convert-psgpodnszone/
     .LINK
         Move-PSGPODnsZone
     .LINK

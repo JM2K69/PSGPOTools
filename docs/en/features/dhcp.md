@@ -1,6 +1,6 @@
 # DHCP
 
-`Show-DhcpManagerAvalonia` (or **DHCP** in the [window of HGPM](start-hgpm.md), `Start-HGPM`) opens the console of the **DHCP
+`Show-DhcpManagerAvalonia` (or **DHCP** in the [window of HMAD](start-hmad.md), `Start-HMAD`) opens the console of the **DHCP
 servers** of the domain, as the *DHCP* console of Windows (dhcpmgmt.msc): their scopes, the address
 pool, the leases, the reservations and the options of each one, their policies, the definitions of
 their options and their classes, for three kinds of servers, from Windows or Linux.
@@ -24,7 +24,7 @@ of the key of OMAPI are asked by the console (**Credentials...** in the menu of 
 the session only.
 
 The Kea and ISC dhcpd servers [OADUC](../getting-started/from-oaduc.md) left in its configuration of the
-domain are there too, until the first change of a server or of a role copies them to the one of HGPM.
+domain are there too, until the first change of a server or of a role copies them to the one of HMAD.
 
 ## The tree and the list
 
@@ -118,7 +118,7 @@ confirmed).
 | Server | Its policies |
 |---|---|
 | Windows | those of the server and of each scope (Windows Server 2012 and later) |
-| Kea | its client classes: a policy is written as a client class (its test, its options, its lease duration; its ranges as pools kept for it), which its subnet asks for; a client class HGPM did not write is shown, its test kept |
+| Kea | its client classes: a policy is written as a client class (its test, its options, its lease duration; its ranges as pools kept for it), which its subnet asks for; a client class HMAD did not write is shown, its test kept |
 | ISC dhcpd | its classes, read in `dhcpd.conf` |
 
 ![A policy](../assets/screenshots/141-dhcp-policy.png)
@@ -156,7 +156,7 @@ Each change is asked first to the add-ons of the domain, then written to its aud
 `AuthorizeDhcpServer`, `UnauthorizeDhcpServer`, `AddDhcpOptionDefinition`, `SetDhcpOptionDefinition`,
 `RemoveDhcpOptionDefinition`, `AddDhcpClass`, `SetDhcpClass`, `RemoveDhcpClass`, `NewDhcpPolicy`,
 `SetDhcpPolicy`, `RemoveDhcpPolicy` (event IDs 1171-1190). A server outside a domain
-(`-DhcpServer`) has no audit log: its changes are written to the log of HGPM only.
+(`-DhcpServer`) has no audit log: its changes are written to the log of HMAD only.
 
 ## Commands
 

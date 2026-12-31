@@ -2,8 +2,8 @@
     What the commands named as those of the GroupPolicy module of Microsoft share: the domain of
     -Domain and -Server, one GPO by its exact name or its GUID, the objects they give.
 
-    They call the private functions of HGPM, never one another nor those of Microsoft by their bare
-    name: New-GPO is the one of HGPM here, GroupPolicy\New-GPO the one of RSAT.
+    They call the private functions of HMAD, never one another nor those of Microsoft by their bare
+    name: New-GPO is the one of HMAD here, GroupPolicy\New-GPO the one of RSAT.
 #>
 
 # The domains read, by server and domain: @{ Directory; Usn; Read }. See Get-PSGPOGpoDirectory.
@@ -31,7 +31,7 @@ function New-PSGPOGpoError {
     [System.Management.Automation.ErrorRecord]::new($exception, $Id, $Category, $Target)
 }
 
-# The error of a command for what failed in HGPM ($ErrorRecord): its message, its exception inside.
+# The error of a command for what failed in HMAD ($ErrorRecord): its message, its exception inside.
 function ConvertTo-PSGPOGpoError {
     [CmdletBinding()]
     [OutputType([System.Management.Automation.ErrorRecord])]
@@ -46,12 +46,12 @@ function ConvertTo-PSGPOGpoError {
     New-PSGPOGpoError -Message $base.Message -Id $Id -Category $category -Target $Target -InnerException $ErrorRecord.Exception
 }
 
-# The preference variables of the script that calls a command of HGPM, in the scope of the command:
+# The preference variables of the script that calls a command of HMAD, in the scope of the command:
 # a cmdlet of Microsoft obeys $ErrorActionPreference = 'Stop' or $WhatIfPreference = $true set by the
 # script, a function of a module sees those of the session only. Called first in the begin block.
 #
 # The confirmation is the one of the command alone: with -Confirm, or in a command that only reads, the
-# temporary files of HGPM would be asked for one by one ($ConfirmPreference goes down to what is
+# temporary files of HMAD would be asked for one by one ($ConfirmPreference goes down to what is
 # called). The command still asks for its own change, which it knows from its parameter.
 function Use-PSGPOGpoCallerPreference {
     [CmdletBinding()]
@@ -132,7 +132,7 @@ function Find-PSGPOGpoServer {
 # Reading a domain takes seconds, and a script calls these commands hundreds of times: the domain
 # read is kept in the session for five minutes. It is never served as it was: each command asks the
 # domain controller for the number of its last change (highestCommittedUSN, one request), and when
-# there is one, whoever made it (HGPM, another console, samba-tool), Update-PSGPOGpoDirectory reads
+# there is one, whoever made it (HMAD, another console, samba-tool), Update-PSGPOGpoDirectory reads
 # what changed. With the approval workflow, whose states are kept elsewhere, the domain is read each time.
 function Get-PSGPOGpoDirectory {
     [CmdletBinding()]

@@ -17,7 +17,7 @@ function Get-PSGPOWmiFilter {
     .OUTPUTS
         PSGPOTools.WmiFilter
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpowmifilter/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpowmifilter/
     #>
     [CmdletBinding()]
     [OutputType('PSGPOTools.WmiFilter')]

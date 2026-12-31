@@ -209,7 +209,7 @@ function Initialize-PSGPOManagerWmiFilterView {
         }
     })
 
-    # Import... on WMI Filters, as GPMC: a .mof file of GPMC or HGPM read first, its filter shown,
+    # Import... on WMI Filters, as GPMC: a .mof file of GPMC or HMAD read first, its filter shown,
     # then created in the domain with a new Id, under its name or the one given.
     $importWmiFilter = @{ Source = $null; File = $null }
     function Open-ImportWmiFilterForm {

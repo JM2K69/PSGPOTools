@@ -42,7 +42,7 @@ function New-PSGPODnsZone {
     .OUTPUTS
         GPOToolsDnsZone
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpodnszone/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpodnszone/
     .LINK
         Set-PSGPODnsZone
     .LINK

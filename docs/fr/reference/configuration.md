@@ -52,15 +52,15 @@ Une étiquette fait au plus 64 caractères, sans virgule, tabulation ni saut de 
 |---|---|---|
 | `Log.Level` | `Warning` | ce que garde le [journal technique](../features/audit-log.md#le-journal-technique) de chaque console : `Error`, `Warning`, `Information` (les commandes qui échouent), `Verbose` (chaque commande) |
 | `Log.RetentionDays` | `30` | jours pendant lesquels les fichiers du journal technique sont gardés |
-| `Log.SystemLog` | `$true` | les modifications du journal d'audit et les erreurs envoyées au [journal du système](../features/audit-log.md#le-journal-du-systeme-pour-un-siem) : le journal des événements Windows (source HGPM) ou syslog/journald |
+| `Log.SystemLog` | `$true` | les modifications du journal d'audit et les erreurs envoyées au [journal du système](../features/audit-log.md#le-journal-du-systeme-pour-un-siem) : le journal des événements Windows (source HMAD) ou syslog/journald |
 
 ## Console
 
 | Réglage | Par défaut | |
 |---|---|---|
-| `Console.MinimumVersion` | vide | version de HGPM dont une console a besoin au minimum (`0.1.14`) : une console plus ancienne n'utilise pas la configuration, et les comptes qui ne sont pas administrateurs du domaine n'y créent aucune GPO ([durcissement](../technical/hardening.md#configuration-fails-closed)) ; vide : toutes les versions |
+| `Console.MinimumVersion` | vide | version de HMAD dont une console a besoin au minimum (`0.1.14`) : une console plus ancienne n'utilise pas la configuration, et les comptes qui ne sont pas administrateurs du domaine n'y créent aucune GPO ([durcissement](../technical/hardening.md#configuration-fails-closed)) ; vide : toutes les versions |
 
-Un réglage qu'une console ne connaît pas (ajouté par une version plus récente de HGPM) est ignoré
+Un réglage qu'une console ne connaît pas (ajouté par une version plus récente de HMAD) est ignoré
 avec un avertissement, les autres sont utilisés, et la console le garde quand elle enregistre la
 configuration. Mettez d'abord toutes les consoles à jour, puis réglez `Console.MinimumVersion` : les
 consoles antérieures à 0.1.14 ne le connaissent pas, et ignorent toute la configuration.
@@ -105,7 +105,7 @@ nom inconnu du domaine bloque la création de GPO, plutôt que de donner de mauv
 
 ## Password
 
-Les mots de passe que HGPM génère : `New-PSGPOPassword`, ainsi que la réinitialisation d'un mot de
+Les mots de passe que HMAD génère : `New-PSGPOPassword`, ainsi que la réinitialisation d'un mot de
 passe et les nouveaux comptes de la console. Chacun respecte la complexité d'un domaine et a au
 moins la longueur minimale de sa stratégie de mot de passe, quels que soient ces paramètres.
 
@@ -147,7 +147,7 @@ Delegation = @{
 Les serveurs DHCP de Windows n'y sont pas : ce sont ceux autorisés dans le domaine. Les secrets n'y
 sont jamais : la console du [DHCP](../features/dhcp.md) demande le mot de passe de l'API de Kea et le
 secret de la clé OMAPI, `Get-PSGPODhcpServer` les prend (`-KeaCredential`, `-OmapiKey`), gardés pour
-la session seulement ; un paramètre que HGPM ne connaît pas est refusé. `Register-PSGPODhcpServer` et
+la session seulement ; un paramètre que HMAD ne connaît pas est refusé. `Register-PSGPODhcpServer` et
 `Unregister-PSGPODhcpServer` les écrivent (un administrateur du domaine), les autres paramètres tels
 qu'ils sont.
 
@@ -163,21 +163,21 @@ Dhcp = @{
 
 ## Oaduc
 
-Ce qu'[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HGPM, a laissé dans le
+Ce qu'[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HMAD, a laissé dans le
 domaine.
 
 | Réglage | Par défaut | |
 |---|---|---|
-| `Oaduc.Read` | `$true` | les rôles et les serveurs DHCP de `SYSVOL\<domaine>\OADUC\Configuration.psd1` sont utilisés avec ceux de HGPM, dont le rôle ou le serveur l'emporte quand les deux ont le même nom. La première modification d'un rôle ou d'un serveur les copie tous ici et écrit `$false` |
-| `Oaduc.AuditPath` | vide | le dossier du journal d'audit d'OADUC, quand ce n'est pas celui d'`Audit.Path` : ses modifications sont affichées avec celles de HGPM, ses anciens mois archivés. Vide : le dossier que nomme la configuration d'OADUC, sinon le sien sur l'ordinateur |
+| `Oaduc.Read` | `$true` | les rôles et les serveurs DHCP de `SYSVOL\<domaine>\OADUC\Configuration.psd1` sont utilisés avec ceux de HMAD, dont le rôle ou le serveur l'emporte quand les deux ont le même nom. La première modification d'un rôle ou d'un serveur les copie tous ici et écrit `$false` |
+| `Oaduc.AuditPath` | vide | le dossier du journal d'audit d'OADUC, quand ce n'est pas celui d'`Audit.Path` : ses modifications sont affichées avec celles de HMAD, ses anciens mois archivés. Vide : le dossier que nomme la configuration d'OADUC, sinon le sien sur l'ordinateur |
 
-HGPM n'écrit jamais la configuration d'OADUC. `(Get-PSGPOConfiguration).Oaduc` dit ce qui y a été trouvé,
+HMAD n'écrit jamais la configuration d'OADUC. `(Get-PSGPOConfiguration).Oaduc` dit ce qui y a été trouvé,
 ou pourquoi elle ne sert pas.
 
 ## AddOns
 
 Les réglages des [add-ons](../technical/add-ons.md) pour le domaine : une table par add-on, nommée
-d'après lui sans `HGPM.` (`Contoso` pour `HGPM.Contoso`). HGPM les garde tels quels et chaque
+d'après lui sans `HMAD.` (`Contoso` pour `HMAD.Contoso`). HMAD les garde tels quels et chaque
 add-on vérifie les siens ; la fenêtre Paramètres ne les montre pas, et les garde quand elle
 enregistre.
 

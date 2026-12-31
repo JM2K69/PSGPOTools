@@ -39,7 +39,7 @@ Function Set-GPPermission {
 
         The GPO does not apply to everyone anymore; the computers still read it.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-gppermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-gppermission/
     .LINK
         Set-PSGPOPermission
     #>

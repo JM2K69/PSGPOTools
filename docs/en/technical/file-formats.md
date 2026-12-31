@@ -65,11 +65,11 @@ for the computer and `{40B66650-4972-11D1-A7CA-0000F87571E3}` for the user.
 
 ## The report of a GPO
 
-`Get-PSGPOReport -ReportType Xml` writes an XML document of HGPM, in English (not the schema of the
-reports of GPMC), in the namespace `https://jm2k69.github.io/PSGPOTools/schemas/gpo-report/1`:
+`Get-PSGPOReport -ReportType Xml` writes an XML document of HMAD, in English (not the schema of the
+reports of GPMC), in the namespace `https://jm2k69.github.io/HMAD/schemas/gpo-report/1`:
 
 ```xml
-<GpoReports generated="..." generatedBy="HGPM 0.1.16-alpha">
+<GpoReports generated="..." generatedBy="HMAD 0.1.16-alpha">
   <Gpo id="{...}" name="T1 - Servers - Proxy" domain="contoso.com">
     <Details owner="..." status="Enabled" approval="Pending" computerVersion="3" userVersion="0"/>
     <Links><Link name="Servers" container="OU=Servers,..." enabled="true" enforced="false" order="1"/></Links>

@@ -15,11 +15,11 @@ Show-DnsManagerAvalonia -Directory <GPOToolsDirectory> [-Zone <string>] [-Langua
 
 The zones of the domain integrated in Active Directory and their records, read over LDAP for Windows and Samba AD domains alike: the tree of the domain (its forward and reverse lookup zones, the folders of a zone as the DNS Manager shows them: _msdcs, _sites, _tcp...) and the list of the node selected (the zones of a group, the folders and records of a zone: Name, Type, Data, Timestamp; a double-click on a zone or a folder opens it). The line under the name of a zone says its type, to which DNS servers it is replicated, its dynamic updates and the aging of its records.
 
-Refresh (F5) reads the domain again. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration.
+Refresh (F5) reads the domain again. When the computer is in no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Paramètres
 
@@ -91,5 +91,5 @@ Show-DnsManagerAvalonia -Server dc.hardenbox.labo -Zone hardenbox.labo
 
 - [Get-PSGPODnsZone](get-psgpodnszone.md)
 - [Get-PSGPODnsRecord](get-psgpodnsrecord.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [Toutes les commandes](../commands.md)

@@ -12,7 +12,7 @@ Get-ADRootDSE [-Properties <string[]>] [-Server <string>] [-Credential <pscreden
 
 ## Description
 
-Gets what a domain controller says of itself (rootDSE): its naming contexts, its name, its functional levels, what it supports. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets what a domain controller says of itself (rootDSE): its naming contexts, its name, its functional levels, what it supports. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 The functional levels are texts with the names Microsoft gives them (Windows2016Domain).
 
@@ -28,7 +28,7 @@ Attributes to read besides those a domain controller gives by itself, by their L
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

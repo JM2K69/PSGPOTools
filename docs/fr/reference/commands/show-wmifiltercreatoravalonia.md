@@ -12,7 +12,7 @@ Show-WmiFilterCreatorAvalonia [[-Path] <string>] [[-Server] <string>] [[-Credent
 
 ## Description
 
-The WMI filter creator of HGPM: a WMI filter is written from a library of queries, checked, tested, then exported to a .mof file or created in the domain.
+The WMI filter creator of HMAD: a WMI filter is written from a library of queries, checked, tested, then exported to a .mof file or created in the domain.
 
 - Ready-made queries: more than sixty queries an administrator needs (Get-PSGPOWmiQueryTemplate),
 by category: operating system and its versions (Windows 10, 11 and their releases, Windows
@@ -28,12 +28,12 @@ and a value; the conditions are joined by AND or OR.
 and can be written by hand.
 - Test on this computer (Windows): each query runs as Windows evaluates the filter before it
 applies a GPO; the filter is True when each query returns something.
-- Export .mof: the format of GPMC, which Import... on WMI Filters reads in GPMC and HGPM
+- Export .mof: the format of GPMC, which Import... on WMI Filters reads in GPMC and HMAD
 (Import-PSGPOWmiFilter). A .mof file exported by GPMC opens in the window too.
 - Create in the domain: as New... on WMI Filters, with the rights of the account; the domain
 is read on the first creation (-Server, else the domain of the computer).
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
 Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until the window is closed.
 
@@ -41,7 +41,7 @@ Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call 
 
 ### -Path
 
-A .mof file to open at start: a WMI filter exported by GPMC or HGPM.
+A .mof file to open at start: a WMI filter exported by GPMC or HMAD.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

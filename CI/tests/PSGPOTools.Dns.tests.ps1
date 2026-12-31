@@ -5,14 +5,14 @@
 # values read on a Samba AD and a Windows Server domain controller; the zones and records of a
 # directory in memory (the sample); over LDAP mocked (PSGPOTools.Ldap.tests.ps1 reads those of the lab).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         # Values of dnsRecord read on the labs (base64): Samba AD 4.22 (hardenbox.labo) and Windows
         # Server 2025 (powershell.labo).
         $Value = @{
@@ -188,7 +188,7 @@ InModuleScope -ModuleName HGPM {
             { Import-PSGPODirectory -Path $Path } | Should -Throw "*of type 'WKS'*"
             Set-Content -LiteralPath $Path -Value '{ "domain": "contoso.com", "dns": { "zones": [ { "name": "contoso.com", "partition": "Site" } ] } }'
             { Import-PSGPODirectory -Path $Path } | Should -Throw '*partition Site: Domain, Forest or Legacy*'
-            @((Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json')).GetDnsZones()).Count | Should -Be 0 -Because 'a description without DNS has no zone'
+            @((Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')).GetDnsZones()).Count | Should -Be 0 -Because 'a description without DNS has no zone'
         }
     }
 
@@ -1058,7 +1058,7 @@ InModuleScope -ModuleName HGPM {
             $Read = [GPOToolsDnsZone]@{ Name = 'hardenbox.labo' }
             Set-PSGPODnsZoneProperty -Zone $Read -Property $Properties
             @($Read.AgingEnabled, $Read.NoRefreshInterval, $Read.RefreshInterval, $Read.DynamicUpdate) | Should -Be @($true, 168, 72, 'Secure')
-            $Read.ScavengingServers | Should -Be @('10.0.0.51') -Because 'a property HGPM does not write is kept'
+            $Read.ScavengingServers | Should -Be @('10.0.0.51') -Because 'a property HMAD does not write is kept'
             foreach ($Id in 0x90, 0x92) { $Properties.ContainsKey($Id) | Should -BeTrue; $Properties[$Id].Length | Should -Be 0 -Because 'a property without data is kept too' }
             [BitConverter]::ToUInt32($Properties[0x12], 0) | Should -BeGreaterThan 0 -Because 'when the aging was enabled'
             $Soa = ConvertFrom-PSGPODnsRecordValue -Bytes (@(Get-TestRequestValue $script:Requests[1] 'dnsRecord' 'Add')[0]) -Zone 'hardenbox.labo' -Name '@'

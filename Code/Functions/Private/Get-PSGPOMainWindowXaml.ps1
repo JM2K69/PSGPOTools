@@ -1,5 +1,5 @@
 <#
-    XAML of the window of Start-HGPM (Start-PSGPOMainWindow): its header (logo, domain, fields of the
+    XAML of the window of Start-HMAD (Start-PSGPOMainWindow): its header (logo, domain, fields of the
     add-ons, language, theme, About), the navigation bar on the left, the page of the tool shown on the right, the status bar.
     The buttons of the navigation bar and the pages are added by the code.
 #>
@@ -12,7 +12,7 @@ function Get-PSGPOMainWindowXaml {
     @"
 <Window xmlns='https://github.com/avaloniaui'
         xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml'
-        Title='HGPM'
+        Title='HMAD'
         Width='1500' Height='880'
         MinWidth='1000' MinHeight='600'
         WindowStartupLocation='CenterScreen'
@@ -29,7 +29,7 @@ $(Get-PSGPOWindowResourceXaml)
             <Grid ColumnDefinitions='Auto,Auto,*,Auto,Auto,Auto' RowDefinitions='Auto,Auto'>
                 <Image Grid.Column='0' Name='mainLogoImage' Width='32' Height='32' VerticalAlignment='Center' Margin='0,0,10,0'
                        RenderOptions.BitmapInterpolationMode='HighQuality'/>
-                <TextBlock Grid.Column='1' Text='HGPM' FontSize='18' FontWeight='Bold' VerticalAlignment='Center'
+                <TextBlock Grid.Column='1' Text='HMAD' FontSize='18' FontWeight='Bold' VerticalAlignment='Center'
                            Foreground='{DynamicResource HeaderTextBrush}'/>
                 <!-- The domain, then the fields of the add-ons (their hook ConsoleField), added by the code:
                      below the domain when the window is too narrow for both -->
@@ -123,7 +123,7 @@ $(Get-PSGPOWindowResourceXaml)
             </ItemsControl>
         </Border>
 
-        <!-- About HGPM, over the window -->
+        <!-- About HMAD, over the window -->
         <Border Grid.Row='0' Grid.RowSpan='3' Name='mainLanguagePanel' IsVisible='False' Background='#99000000'>
             <Border Background='{DynamicResource BackgroundBrush}' BorderBrush='{DynamicResource BorderBrush}' BorderThickness='1'
                     CornerRadius='8' Padding='24,20' MaxWidth='620' Margin='16' HorizontalAlignment='Center' VerticalAlignment='Center'>
@@ -147,14 +147,15 @@ $(Get-PSGPOWindowResourceXaml)
                         <Image Name='mainAboutLogoImage' Width='52' Height='52' VerticalAlignment='Center'
                                RenderOptions.BitmapInterpolationMode='HighQuality'/>
                         <StackPanel VerticalAlignment='Center'>
-                            <TextBlock Text='HGPM' FontSize='22' FontWeight='Bold' Foreground='{DynamicResource TextBrush}'/>
+                            <TextBlock Text='HMAD' FontSize='22' FontWeight='Bold' Foreground='{DynamicResource TextBrush}'/>
+                            <TextBlock Text='Harden Box for Samba AD - Management Tools' FontSize='13' Foreground='{DynamicResource TextBrush}'/>
                             <SelectableTextBlock Name='mainVersionTextBlock' FontSize='13' Foreground='{DynamicResource SecondaryTextBrush}'/>
                         </StackPanel>
                     </StackPanel>
                     <TextBlock TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'
                                Text='The Group Policies, the users and computers, the delegation, the DNS, the DHCP and the sites of Samba AD and Active Directory, on Windows and Linux.'/>
                     <StackPanel Orientation='Horizontal' Spacing='6'>
-                        <TextBlock Text='HGPM is a product of the Hardenad community:' FontWeight='SemiBold' VerticalAlignment='Center' Foreground='{DynamicResource TextBrush}'/>
+                        <TextBlock Text='HMAD is a product of the Hardenad community:' FontWeight='SemiBold' VerticalAlignment='Center' Foreground='{DynamicResource TextBrush}'/>
                         <HyperlinkButton Content='hardenad.net' NavigateUri='https://hardenad.net/' Padding='0' FontWeight='SemiBold'/>
                     </StackPanel>
                     <SelectableTextBlock Name='mainPathTextBlock' TextWrapping='Wrap' FontSize='12' Foreground='{DynamicResource SecondaryTextBrush}'/>
@@ -163,7 +164,7 @@ $(Get-PSGPOWindowResourceXaml)
                     <SelectableTextBlock Name='mainRuntimeTextBlock' TextWrapping='Wrap' FontSize='12' Foreground='{DynamicResource SecondaryTextBrush}'/>
                     <WrapPanel Orientation='Horizontal'>
                         <HyperlinkButton Name='mainDocsLink' Content='Documentation' Padding='0' Margin='0,0,16,0'/>
-                        <HyperlinkButton Name='mainSourceLink' Content='Source code' NavigateUri='https://github.com/JM2K69/PSGPOTools' Padding='0' Margin='0,0,16,0'/>
+                        <HyperlinkButton Name='mainSourceLink' Content='Source code' NavigateUri='https://github.com/JM2K69/HMAD' Padding='0' Margin='0,0,16,0'/>
                         <TextBlock Text='Apache License 2.0' VerticalAlignment='Center' FontSize='12' Foreground='{DynamicResource SecondaryTextBrush}'/>
                     </WrapPanel>
                     <Button Name='mainAboutCloseButton' Content='Close' HorizontalAlignment='Right' Margin='0,6,0,0' MinWidth='96'

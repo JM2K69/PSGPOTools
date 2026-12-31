@@ -1,5 +1,5 @@
 <#
-    Window of the configuration of HGPM (Get-PSGPOConfiguration), opened from the console of the
+    Window of the configuration of HMAD (Get-PSGPOConfiguration), opened from the console of the
     GPOs, and by Show-ConfigurationAvalonia (Start-PSGPOConfigurationConsole):
     every setting with its value, its default and where the value comes from. A value is set
     (created or changed) for a setting, or removed (the default applies again); Save writes the
@@ -12,7 +12,7 @@
     and Roles and DHCP define them, and they are kept as they are.
 
     Returns @{ Window; Controls; State }: the window is shown by the caller (owned by the console).
-    In the window of Start-HGPM, it is the page of the tool Configuration, without Close.
+    In the window of Start-HMAD, it is the page of the tool Configuration, without Close.
 #>
 
 function New-PSGPOConfigurationWindow {
@@ -91,7 +91,7 @@ function New-PSGPOConfigurationWindow {
     </Grid>
 </Window>
 '@
-    # A window of its own, or the page of the window of Start-HGPM (PSGPOConsoleHost.ps1).
+    # A window of its own, or the page of the window of Start-HMAD (PSGPOConsoleHost.ps1).
     $Window = New-PSGPOConsoleWindow -Xaml (ConvertTo-PSGPOLocalizedXaml -Xaml $xaml)
     Set-PSGPOWindowIcon -Window $Window
     # The theme of the session, followed while the window is open (PSGPOTheme.ps1).

@@ -12,7 +12,7 @@ Set-ADAccountControl [-Identity] <Object> [-AccountNotDelegated <bool>] [-AllowR
 
 ## Description
 
-Changes the options of a user, a computer or a service account: the flags of userAccountControl, in one change, and the permission to change its password. The change is written to the audit log of HGPM.
+Changes the options of a user, a computer or a service account: the flags of userAccountControl, in one change, and the permission to change its password. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -138,7 +138,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

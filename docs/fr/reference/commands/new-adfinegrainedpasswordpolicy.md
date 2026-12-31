@@ -14,7 +14,7 @@ New-ADFineGrainedPasswordPolicy [-Name] <string> [-Precedence] <int> [-Complexit
 
 Makes a password settings object (PSO) in the container of the domain. It applies to nobody yet: Add-ADFineGrainedPasswordPolicySubject says to whom.
 
-What is not given has the values of a new domain: 7 characters, 24 passwords remembered, complexity, 1 to 42 days, no lockout (30 minutes when a threshold is given), no reversible encryption. The settings are checked together before anything is written: a minimum age shorter than the maximum one, a count of failed logons reset before the end of the lockout. When an attribute of -OtherAttributes or -DisplayName is refused, the policy is deleted again. The change is written to the audit log of HGPM.
+What is not given has the values of a new domain: 7 characters, 24 passwords remembered, complexity, 1 to 42 days, no lockout (30 minutes when a threshold is given), no reversible encryption. The settings are checked together before anything is written: a minimum age shorter than the maximum one, a count of failed logons reset before the end of the lockout. When an attribute of -OtherAttributes or -DisplayName is refused, the policy is deleted again. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -156,7 +156,7 @@ The passwords are kept with reversible encryption, which is as good as in clear:
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

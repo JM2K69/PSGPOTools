@@ -7,7 +7,7 @@ function Remove-ADGroupMember {
         Removes users, groups, computers or service accounts from a group. It asks for a
         confirmation; a script passes -Confirm:$false. When one of them is not found, none is
         removed. What is not a member is left, unless -DisablePermissiveModify. An account is not
-        removed from its primary group. The change is written to the audit log of HGPM.
+        removed from its primary group. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The group: a distinguished name, a GUID, a SID or an account name (sAMAccountName), or an
@@ -30,7 +30,7 @@ function Remove-ADGroupMember {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -51,7 +51,7 @@ function Remove-ADGroupMember {
         Empties a group without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adgroupmember/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adgroupmember/
 
     .LINK
         Remove-PSGPOGroupMember

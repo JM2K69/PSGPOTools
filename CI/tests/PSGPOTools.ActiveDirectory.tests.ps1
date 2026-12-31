@@ -1,17 +1,17 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# The commands of the ActiveDirectory module over those of HGPM (Get-ADUser, New-ADGroup,
+# The commands of the ActiveDirectory module over those of HMAD (Get-ADUser, New-ADGroup,
 # Move-ADObject...): their parameters and their errors as Microsoft's; what they read and change in
 # memory on the sample; the LDAP requests they send, to a domain controller made for the tests
 # (Fixtures/LdapServer.ps1). Nothing here needs a domain. The -Filter language has its own
 # tests (PSGPOTools.ActiveDirectoryFilter.tests.ps1).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeDiscovery {
         $Commands = @(
             'Get-ADUser', 'New-ADUser', 'Set-ADUser', 'Remove-ADUser', 'Get-ADGroup', 'New-ADGroup', 'Set-ADGroup', 'Remove-ADGroup', 'Get-ADComputer', 'New-ADComputer', 'Set-ADComputer', 'Remove-ADComputer',
@@ -30,14 +30,14 @@ InModuleScope -ModuleName HGPM {
         ) | ForEach-Object { @{ Command = $_ } }
         # The commands of Microsoft's module and their parameters, from its documentation: name ([] when
         # it takes several values), sets (position, mandatory, pipeline, by property name), aliases,
-        # accepted values. "notWritten" are those HGPM does not have (docs/en/reference/compatibility-activedirectory.md).
+        # accepted values. "notWritten" are those HMAD does not have (docs/en/reference/compatibility-activedirectory.md).
         $Microsoft = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'Fixtures' 'ActiveDirectoryParameters.json') -Raw | ConvertFrom-Json -AsHashtable
         $Documented = $Microsoft.written.Keys | Sort-Object | ForEach-Object { @{ Command = $_; Expected = $Microsoft.written[$_] } }
     }
 
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Domain = 'DC=corp,DC=contoso,DC=com'
         function ConvertTo-TestSecureString {
             param([string]$Text)
@@ -60,8 +60,8 @@ InModuleScope -ModuleName HGPM {
     }
 
     Describe 'The commands' {
-        It '<Command> is a command of HGPM, with its help and the parameters of the connection' -ForEach $Commands {
-            $Found = Get-Command -Name $Command -Module HGPM
+        It '<Command> is a command of HMAD, with its help and the parameters of the connection' -ForEach $Commands {
+            $Found = Get-Command -Name $Command -Module HMAD
             $Found.CommandType | Should -Be 'Function'
             # The commands that ask several domain controllers have -EnumerationServer, as Microsoft's;
             # the one that replicates to a domain controller, -Destination (its alias is -Server).
@@ -73,7 +73,7 @@ InModuleScope -ModuleName HGPM {
             $Help.Synopsis | Should -Not -BeNullOrEmpty
             $Help.Description | Should -Not -BeNullOrEmpty
             $Help.Examples.Count | Should -BeGreaterOrEqual 2
-            $Help.Links[0].Trim() | Should -BeLike "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$($Command.ToLowerInvariant())/"
+            $Help.Links[0].Trim() | Should -BeLike "https://jm2k69.github.io/HMAD/en/reference/commands/$($Command.ToLowerInvariant())/"
             $Skipped = [System.Management.Automation.Cmdlet]::CommonParameters + 'WhatIf' + 'Confirm'
             foreach ($Name in $Found.Parameters.Keys) {
                 if ($Name -in $Skipped) { continue }
@@ -86,7 +86,7 @@ InModuleScope -ModuleName HGPM {
             $Written = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '..' '..' 'Code' 'Functions' 'Public') -Filter '*-AD*.ps1' | ForEach-Object BaseName | Sort-Object)
             $Written | Should -Be @($Table.written.Keys | Sort-Object)
             @($Table.notWritten | Where-Object { $_ -in $Written }) | Should -BeNullOrEmpty
-            foreach ($Name in $Table.notWritten) { Get-Command -Name $Name -Module HGPM -ErrorAction SilentlyContinue | Should -BeNullOrEmpty }
+            foreach ($Name in $Table.notWritten) { Get-Command -Name $Name -Module HMAD -ErrorAction SilentlyContinue | Should -BeNullOrEmpty }
             foreach ($Language in 'en', 'fr') {
                 $Page = Get-Content -LiteralPath (Join-Path $PSScriptRoot '..' '..' 'docs' $Language 'reference' 'compatibility-activedirectory.md') -Raw
                 foreach ($Name in @($Written) + $Table.notWritten) { [regex]::Matches($Page, "(?m)^\| ``$Name`` \|").Count | Should -Be 1 -Because "the page $Language says once what becomes of $Name" }
@@ -94,9 +94,9 @@ InModuleScope -ModuleName HGPM {
         }
 
         It '<Command> has the parameters that Microsoft documents: sets, positions, pipeline, aliases, values' -ForEach $Documented {
-            # What HGPM takes and Microsoft's module does not: nothing that a script of Microsoft's passes.
+            # What HMAD takes and Microsoft's module does not: nothing that a script of Microsoft's passes.
             $Wider = @{ 'Get-ADDomainController' = @('Server', 'Credential') }
-            $Found = Get-Command -Name $Command -Module HGPM
+            $Found = Get-Command -Name $Command -Module HMAD
             # The documentation counts the positions from 0 or from 1: only their order matters.
             $Order = {
                 param([string[]]$Position)
@@ -133,13 +133,13 @@ InModuleScope -ModuleName HGPM {
 
         # Sync-ADObject changes nothing of the directory: Microsoft's has neither -WhatIf nor -Confirm.
         It '<Command> asks before it changes something: -WhatIf, -Confirm' -ForEach ($Commands | Where-Object { $_.Command -notmatch '^(Get|Search|Sync)-' }) {
-            (Get-Command -Name $Command -Module HGPM).Parameters.Keys | Should -Contain 'WhatIf'
-            $Impact = [regex]::Match((Get-Command -Name $Command -Module HGPM).Definition, "ConfirmImpact = '(\w+)'").Groups[1].Value
+            (Get-Command -Name $Command -Module HMAD).Parameters.Keys | Should -Contain 'WhatIf'
+            $Impact = [regex]::Match((Get-Command -Name $Command -Module HMAD).Definition, "ConfirmImpact = '(\w+)'").Groups[1].Value
             $Impact | Should -Be $(if ($Command -like 'Remove-*') { 'High' } else { '' }) -Because 'as Microsoft''s module'
         }
 
         It '<Command> obeys the preferences of the script that calls it, and forgets the object before' -ForEach ($Commands | Where-Object { $_.Command -notmatch '^(Get|Search)-' }) {
-            $Definition = (Get-Command -Name $Command -Module HGPM).Definition
+            $Definition = (Get-Command -Name $Command -Module HMAD).Definition
             $Definition | Should -Match 'process \{\s+Use-PSGPOActiveDirectoryCallerPreference -Cmdlet \$PSCmdlet'
             if ($Definition -match 'ValueFromPipelineByPropertyName') { $Definition | Should -Match 'Clear-PSGPOPipelineParameter -BoundParameters \$PSBoundParameters -Keep \$commandLine\s+\}\s*$' }
         }
@@ -569,10 +569,10 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Keeps the SID of an object made in another runspace' {
-            $Module = (Get-Module HGPM).Path -replace 'psm1$', 'psd1'
+            $Module = (Get-Module HMAD).Path -replace 'psm1$', 'psd1'
             $Made = 1 | ForEach-Object -Parallel {
                 Import-Module $using:Module 3>$null 6>$null
-                & (Get-Module HGPM) { ConvertTo-PSGPOSecurityIdentifier -Sid 'S-1-5-21-1-2-3-500' }
+                & (Get-Module HMAD) { ConvertTo-PSGPOSecurityIdentifier -Sid 'S-1-5-21-1-2-3-500' }
             }
             "$Made" | Should -Be 'S-1-5-21-1-2-3-500'
             $Made.CompareTo('S-1-5-21-1-2-3-500') | Should -Be 0
@@ -987,7 +987,7 @@ InModuleScope -ModuleName HGPM {
         It 'Gives the domain controllers: all, one, the one that is asked for' {
             (Get-ADDomainController -Filter *).Name | Sort-Object | Should -Be @('DC1', 'DC2')
             (Get-ADDomainController -Filter 'IsGlobalCatalog -eq $false').Name | Should -Be 'DC2'
-            (Get-ADDomainController).Name | Should -Be 'DC1' -Because 'the one HGPM works with'
+            (Get-ADDomainController).Name | Should -Be 'DC1' -Because 'the one HMAD works with'
             foreach ($Identity in 'DC2', 'dc2.corp.contoso.com', "CN=DC2,OU=Sites,$Domain") { (Get-ADDomainController -Identity $Identity).Name | Should -Be 'DC2' }
             $Found = Get-ADDomainController -Discover -Service PrimaryDC, GlobalCatalog
             $Found.HostName | Should -Be 'dc1.corp.contoso.com'
@@ -1000,7 +1000,7 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'What HGPM was given for these commands' {
+    Describe 'What HMAD was given for these commands' {
         It 'Evaluates the bits of a number in a filter in memory, signed or not' {
             $Entry = [System.Collections.Generic.Dictionary[string, object[]]]::new([System.StringComparer]::OrdinalIgnoreCase)
             $Entry['groupType'] = [object[]]@('-2147483646')

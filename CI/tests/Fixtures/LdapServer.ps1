@@ -3,7 +3,7 @@
     memory that answer the LDAP requests of System.DirectoryServices.Protocols, so that the commands
     go through the same code as with a real one. Nothing leaves the computer.
 
-    Dot-sourced in InModuleScope HGPM. New-TestLdapServer makes it, with a small domain; its
+    Dot-sourced in InModuleScope HMAD. New-TestLdapServer makes it, with a small domain; its
     Requests are the changes it was sent, its Refuse the result code of the kinds of requests it
     refuses. Get-TestLdapDirectory is the GPOToolsLdapDirectory to give to the commands, and the
     connections (New-PSGPODirectoryConnection) are mocked by New-TestLdapConnection.

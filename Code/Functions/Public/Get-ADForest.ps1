@@ -5,14 +5,14 @@ function Get-ADForest {
 
     .DESCRIPTION
         Gets the forest: its domains, its sites, its global catalogs, its functional level, its
-        schema and domain naming masters, its suffixes. HGPM reads the directory over LDAP: Active
+        schema and domain naming masters, its suffixes. HMAD reads the directory over LDAP: Active
         Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
         ForestMode is a text with the name Microsoft gives it (Windows2016Forest).
         CrossForestReferences is always empty.
 
     .PARAMETER Current
-        LocalComputer or LoggedOnUser: the forest of the computer or of the user. HGPM reads the one
+        LocalComputer or LoggedOnUser: the forest of the computer or of the user. HMAD reads the one
         it finds for this computer, or the one of -Server, for both.
 
     .PARAMETER Identity
@@ -20,7 +20,7 @@ function Get-ADForest {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -41,7 +41,7 @@ function Get-ADForest {
         Reads the forest from a domain controller.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adforest/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adforest/
 
     .LINK
         Get-PSGPOReplicationSite

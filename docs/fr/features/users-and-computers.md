@@ -1,6 +1,6 @@
 # Utilisateurs et ordinateurs
 
-`Show-UsersAndComputersAvalonia` (ou **Utilisateurs et ordinateurs** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre
+`Show-UsersAndComputersAvalonia` (ou **Utilisateurs et ordinateurs** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) ouvre
 la console des utilisateurs et des ordinateurs d'un domaine, comme Utilisateurs et ordinateurs
 Active Directory (dsa.msc) : l'arborescence du domaine à gauche, les conteneurs et les objets du
 conteneur sélectionné à droite. Elle fonctionne avec Samba AD et Active Directory, depuis Windows
@@ -17,7 +17,7 @@ Show-UsersAndComputersAvalonia -Server dc.contoso.com -Credential (Get-Credentia
 Le domaine est lu avant l'ouverture de la fenêtre : `-Server`, sinon le domaine de l'ordinateur,
 depuis son émulateur PDC. Quand il ne peut pas être lu, la fenêtre dit pourquoi, et **Actualiser**
 réessaie. La barre d'état donne cet ordinateur, son domaine, le contrôleur de domaine lu et le
-compte avec lequel il a été lu, et la version de HGPM.
+compte avec lequel il a été lu, et la version de HMAD.
 
 ## L'arborescence et la liste
 
@@ -127,7 +127,7 @@ met dans le presse-papiers sans l'afficher. Chaque lecture va dans le [journal d
 garde pas) et quand le mot de passe a été posé.
 
 - Un mot de passe Windows LAPS chiffré est déchiffré quand le compte fait partie des lecteurs que
-  nomme la stratégie de Windows LAPS : sous Windows par le système, sous Linux par HGPM avec la clé
+  nomme la stratégie de Windows LAPS : sous Windows par le système, sous Linux par HMAD avec la clé
   que donne le contrôleur de domaine
   ([`Get-PSGPOLapsPassword`](../reference/commands/get-psgpolapspassword.md) dit comment).
   **Historique des mots de passe** liste les mots de passe gardés avant lui, du plus récent au plus
@@ -355,13 +355,13 @@ aux groupes choisis dans la fenêtre Sélectionner. Ceux qui sont déjà membres
   protection ou Expirer maintenant dans les propriétés, ni menu sur la page Sécurité (un mot de
   passe LAPS et les autorisations peuvent toujours être lus).
 - Quand l'ordinateur n'est dans aucun domaine et qu'aucun `-Server` n'est donné, la console affiche
-  **le domaine d'exemple de HGPM** (`corp.contoso.com`), en démonstration : un bandeau le dit. Ses
+  **le domaine d'exemple de HMAD** (`corp.contoso.com`), en démonstration : un bandeau le dit. Ses
   modifications sont gardées en mémoire, jamais écrites dans un domaine. `-Directory` affiche un
   domaine déjà lu, ou un domaine lu depuis un fichier
   ([`Import-PSGPODirectory`](../reference/commands/import-psgpodirectory.md)).
 
 ```powershell
-$sample = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'UsersAndComputers.sample.json')
+$sample = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'UsersAndComputers.sample.json')
 Show-UsersAndComputersAvalonia -Directory $sample -Language fr-FR
 ```
 

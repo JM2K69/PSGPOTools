@@ -16,7 +16,7 @@ Install-PSGPOProductAdmx -SourcePath <string> [-UICulture <string[]>] [-AllLangu
 ## Description
 
 Install-PSGPOAdmx installs the ADMX files of Windows; this command those of the products
-HGPM pins (Get-PSGPOProductAdmx lists them), downloaded from their publishers:
+HMAD pins (Get-PSGPOProductAdmx lists them), downloaded from their publishers:
 - Office: Microsoft 365 Apps, Office LTSC and Office 2016 to 2024 (Microsoft);
 - Firefox (Mozilla);
 - AdobeAcrobat and AdobeReader: Adobe Acrobat and Acrobat Reader (Adobe);
@@ -34,7 +34,7 @@ data folder of the user), as the console reads one folder.
 - With -CentralStore, they go into the central store of the domain,
 SYSVOL\<domain>\Policies\PolicyDefinitions on the domain controller the directory comes
 from (Windows: its share; Linux: smbclient with Kerberos), with the ADMX files of
-Windows: every console of the domain, GPMC and HGPM, then reads them. The other files
+Windows: every console of the domain, GPMC and HMAD, then reads them. The other files
 are kept; the install is written to the audit log.
 
 The .admx files of the product already there are replaced with -Force only. A file that declares the namespace of a file of another name already there is refused: GPMC refuses a store where two files declare one namespace. A product whose files use those of Windows (windows.admx) is installed with a warning when they are not there.
@@ -59,7 +59,7 @@ A PolicyDefinitions folder to install, instead of a product pinned: its .admx fi
 
 ### -UICulture
 
-The languages of the .adml files to install (en-US, fr-FR...); by default en-US and the language of the session. A language a product does not have is left with a warning (GPMC and HGPM show its policies in en-US).
+The languages of the .adml files to install (en-US, fr-FR...); by default en-US and the language of the session. A language a product does not have is left with a warning (GPMC and HMAD show its policies in en-US).
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

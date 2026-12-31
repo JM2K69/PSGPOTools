@@ -8,13 +8,13 @@ function Get-ADReplicationUpToDatenessVectorTable {
         Gets, for each naming context of a domain controller, the highest update number (USN) it has
         of each other domain controller, and when it last had news of it. Each domain controller has
         its own state, and is asked over LDAP; one that does not answer is an error of its own, and
-        the others are returned. It takes the rights of an administrator. HGPM reads it from the
+        the others are returned. It takes the rights of an administrator. HMAD reads it from the
         attribute replUpToDateVector of the head of the naming context. The domain controllers that
         no longer exist stay in it: their Partner is empty.
 
     .PARAMETER Filter
         Which results to return, by their properties, in the filter language of the ActiveDirectory
-        module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HGPM, not by the domain
+        module: 'ConsecutiveReplicationFailures -gt 0'. It is applied by HMAD, not by the domain
         controller.
 
     .PARAMETER Target
@@ -22,7 +22,7 @@ function Get-ADReplicationUpToDatenessVectorTable {
         sites, domains or the forest. Without a name, the ones of this computer.
 
     .PARAMETER EnumerationServer
-        Domain controller that finds the ones of -Target and -Scope. By default, the one HGPM finds
+        Domain controller that finds the ones of -Target and -Scope. By default, the one HMAD finds
         for this computer.
 
     .PARAMETER Partition
@@ -52,7 +52,7 @@ function Get-ADReplicationUpToDatenessVectorTable {
         The same for each domain controller of the domain.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adreplicationuptodatenessvectortable/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adreplicationuptodatenessvectortable/
 
     .LINK
         Get-PSGPOReplicationServer

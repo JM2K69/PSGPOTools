@@ -22,7 +22,7 @@ function Remove-PSGPOReplicationSubnet {
     .EXAMPLE
         Remove-PSGPOReplicationSubnet -Identity 10.0.9.0/24 -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgporeplicationsubnet/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgporeplicationsubnet/
     .LINK
         New-PSGPOReplicationSubnet
     #>

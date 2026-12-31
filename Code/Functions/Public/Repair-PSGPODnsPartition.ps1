@@ -17,7 +17,7 @@ function Repair-PSGPODnsPartition {
         are not created: add them again, or let the computers register them.
 
         It is needed once for the domain, with an enterprise administrator. A domain that has only
-        domain controllers of Samba works without it. Start-HGPM recommends the command when the
+        domain controllers of Samba works without it. Start-HMAD recommends the command when the
         setting is missing and the account may write it.
 
         The setting is written on the domain naming master of the forest, whatever domain controller
@@ -49,7 +49,7 @@ function Repair-PSGPODnsPartition {
         An object for each partition: Partition (Domain, Forest), Name, ReferenceDomain, and Status:
         Correct (it was there already), Repaired (written now), Missing (not written).
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/repair-psgpodnspartition/
+        https://jm2k69.github.io/HMAD/en/reference/commands/repair-psgpodnspartition/
     .LINK
         Move-PSGPODnsZone
     .LINK

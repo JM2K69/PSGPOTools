@@ -62,7 +62,7 @@ function New-PSGPOUser {
         GPOToolsUser
         PSGPOTools.GeneratedPassword
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpouser/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpouser/
     .LINK
         Set-PSGPOAccountPassword
     .LINK

@@ -11,14 +11,14 @@ function Set-ADDefaultDomainPasswordPolicy {
 
         On a Windows domain a group policy sets the same values: Default Domain Policy, or another
         one linked to the domain. The PDC emulator applies it again and puts its values back in the
-        head: change that group policy too, or what this command writes does not last. HGPM says it
+        head: change that group policy too, or what this command writes does not last. HMAD says it
         in a warning.
 
         On a Samba domain the head is what counts: samba-tool domain passwordsettings writes the
         same attributes. A group policy only changes it when the domain controllers apply them
         (apply group policies = yes in smb.conf).
 
-        The change is written to the audit log of HGPM.
+        The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The domain: its DNS name, its NetBIOS name, its distinguished name, its SID or its GUID, or
@@ -58,7 +58,7 @@ function Set-ADDefaultDomainPasswordPolicy {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -79,7 +79,7 @@ function Set-ADDefaultDomainPasswordPolicy {
         Says what would be changed, and changes nothing.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-addefaultdomainpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-addefaultdomainpasswordpolicy/
 
     .LINK
         Set-PSGPOObject

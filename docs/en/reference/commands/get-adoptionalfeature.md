@@ -14,7 +14,7 @@ Get-ADOptionalFeature -LDAPFilter <string> [-Properties <string[]>] [-ResultPage
 
 ## Description
 
-Finds the optional features of the forest -Filter or -LDAPFilter describe, or the one -Identity names: the recycle bin (Recycle Bin Feature), privileged access management. EnabledScopes says where one is enabled: it is empty when it is not. HGPM only reads them. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one. The objects returned have the properties and the type names of Microsoft's (default properties, those of -Properties, * for all of them), but they are not instances of its classes.
+Finds the optional features of the forest -Filter or -LDAPFilter describe, or the one -Identity names: the recycle bin (Recycle Bin Feature), privileged access management. EnabledScopes says where one is enabled: it is empty when it is not. HMAD only reads them. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one. The objects returned have the properties and the type names of Microsoft's (default properties, those of -Properties, * for all of them), but they are not instances of its classes.
 
 An object that is not there is an error a script catches with try and catch (Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException), as with Microsoft's module; -ErrorAction SilentlyContinue gives nothing.
 
@@ -86,7 +86,7 @@ Base (or 0: -SearchBase only), OneLevel (or 1: what is directly in it) or Subtre
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

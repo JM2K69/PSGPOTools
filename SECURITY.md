@@ -1,18 +1,18 @@
 # Security policy
 
-HGPM writes the Group Policy of a domain: its permissions, its settings, the files of SYSVOL.
+HMAD writes the Group Policy of a domain: its permissions, its settings, the files of SYSVOL.
 A flaw in it can let an account change what applies to every computer of a domain, so security
 reports are handled first.
 
 ## Reporting a vulnerability
 
 Do not open a public issue. Report it privately, through
-[a security advisory of the repository](https://github.com/JM2K69/PSGPOTools/security/advisories/new)
+[a security advisory of the repository](https://github.com/JM2K69/HMAD/security/advisories/new)
 (GitHub > Security > Report a vulnerability), with:
 
 - what an attacker can do, with which account and which rights to start with;
 - the steps to reproduce it, on Samba AD or Windows AD;
-- the version of the module (`Get-Module HGPM -ListAvailable`) or the commit.
+- the version of the module (`Get-Module HMAD -ListAvailable`) or the commit.
 
 ## What happens then
 
@@ -28,15 +28,15 @@ reporter first.
 
 ## Supported versions
 
-HGPM is in alpha: only the latest version published on the
-[PowerShell Gallery](https://www.powershellgallery.com/packages/HGPM) (built from `master`) gets
+HMAD is in alpha: only the latest version published on the
+[PowerShell Gallery](https://www.powershellgallery.com/packages/HMAD) (built from `master`) gets
 security fixes. Update before reporting, and keep every console of a domain on the same version
 (`Console.MinimumVersion` in the configuration of the domain stops the older ones).
 
 ## What the console relies on
 
-The [security model](https://jm2k69.github.io/PSGPOTools/en/technical/security-model/) says what
-HGPM protects and what the domain must protect; [hardening](https://jm2k69.github.io/PSGPOTools/en/technical/hardening/)
+The [security model](https://jm2k69.github.io/HMAD/en/technical/security-model/) says what
+HMAD protects and what the domain must protect; [hardening](https://jm2k69.github.io/HMAD/en/technical/hardening/)
 says what was tested, on Samba AD and on Active Directory. In short:
 
 - **The domain decides**: the rights the console shows are those the domain computes for the
@@ -60,6 +60,6 @@ says what was tested, on Samba AD and on Active Directory. In short:
   file against its pinned SHA-256 each time the console loads it.
 - **The releases**: the module published is the one the tests ran, built reproducibly; each release
   lists the SHA-256 of its files (`SHA256SUMS`), attested by GitHub
-  (`gh attestation verify <file> --repo JM2K69/PSGPOTools`).
+  (`gh attestation verify <file> --repo JM2K69/HMAD`).
 - **Authentication**: LDAP is signed and sealed (Kerberos or NTLM on Windows, Kerberos on Linux),
   or over LDAPS; a password is never sent over plain LDAP. SMB requires signing on Linux.

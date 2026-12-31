@@ -35,7 +35,7 @@ function Move-PSGPOObject {
         GPOToolsObject
         GPOToolsContainer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/move-psgpoobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/move-psgpoobject/
     .LINK
         Rename-PSGPOObject
     #>

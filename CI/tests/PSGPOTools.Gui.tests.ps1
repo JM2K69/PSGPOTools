@@ -4,24 +4,24 @@
 # Start-PSGPOManagerWindow -OnShown hook), drives its controls, then the window closes.
 # They are skipped when the Avalonia runtime has not been staged with Get-AvaloniaBinaries.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     # Evaluated during discovery, here and not in BeforeDiscovery: InModuleScope runs this block
     # in the module scope, where the variables of the test file are not visible (-Skip:$null).
     $Rid = Get-PSGPOAvaloniaRid
-    $AvaloniaMissing = -not (Test-Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Avalonia' 'bin' $Rid 'Avalonia.dll'))
+    $AvaloniaMissing = -not (Test-Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Avalonia' 'bin' $Rid 'Avalonia.dll'))
     if ($AvaloniaMissing) {
-        Write-Warning "Avalonia runtime not staged for ${Rid}: GUI tests skipped (run HGPM/Avalonia/Get-AvaloniaBinaries.ps1)."
+        Write-Warning "Avalonia runtime not staged for ${Rid}: GUI tests skipped (run HMAD/Avalonia/Get-AvaloniaBinaries.ps1)."
     }
 
     BeforeAll {
         $PolicyDefinitions = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'sources' 'PolicyDefinitions')).Path
         # Root BeforeAll also runs when every test is skipped: only load the ADMX for the GUI tests.
-        $AvaloniaDll = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Avalonia' 'bin' (Get-PSGPOAvaloniaRid) 'Avalonia.dll'
+        $AvaloniaDll = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Avalonia' 'bin' (Get-PSGPOAvaloniaRid) 'Avalonia.dll'
         if (Test-Path $AvaloniaDll) {
             Initialize-PSGPOAdmx -Path $PolicyDefinitions -UICulture 'en-US' 3>$null
         }
@@ -362,7 +362,7 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Group Policy Management view' -Skip:$AvaloniaMissing {
         BeforeAll {
-            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
             . (Join-Path $PSScriptRoot 'Fixtures' 'LdapDirectory.ps1')
 
             # Node of the domain tree at a path of headers, from the domain.
@@ -391,7 +391,7 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        It 'Shows the logo of HGPM as the icon of its window and in its header, once' {
+        It 'Shows the logo of HMAD as the icon of its window and in its header, once' {
             (Get-Item -LiteralPath (Get-PSGPOLogoPath)).Directory.Name | Should -Be 'Resources'
             Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
@@ -417,7 +417,7 @@ InModuleScope -ModuleName HGPM {
             $global:PSGPOTestFieldValue = 'CHG0001'
             $Field = ConvertTo-PSGPOAddOnConsoleField -Field @{ Name = 'Ticket'; Label = 'Ticket'; Get = { $global:PSGPOTestFieldValue }; Set = { param($Value) $global:PSGPOTestFieldValue = $Value } }
             $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
-            Add-PSGPOAddOnItem -Name 'HGPM.Field' -Version '1.0' -Contract 1 -State Loaded -ConsoleField $Field
+            Add-PSGPOAddOnItem -Name 'HMAD.Field' -Version '1.0' -Contract 1 -State Loaded -ConsoleField $Field
             try {
                 (Get-PSGPOManagerWindowXaml) | Should -Not -BeLike '*addOnField*' -Because 'they are drawn once'
                 Start-PSGPOManagerWindow -Directory $Directory -OnShown {
@@ -1129,7 +1129,7 @@ InModuleScope -ModuleName HGPM {
                 Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                     param($Ui)
                     $Ui.configurationButton.IsEnabled | Should -BeFalse
-                    [Avalonia.Controls.ToolTip]::GetTip($Ui.configurationButton) | Should -Be 'Only the administrators of the domain change the configuration of HGPM'
+                    [Avalonia.Controls.ToolTip]::GetTip($Ui.configurationButton) | Should -Be 'Only the administrators of the domain change the configuration of HMAD'
                     # Opened anyway, it shows the configuration without saving it.
                     $Settings = New-PSGPOConfigurationWindow -Directory $Directory
                     $Settings.Controls.saveButton.IsEnabled | Should -BeFalse
@@ -2259,7 +2259,7 @@ InModuleScope -ModuleName HGPM {
                     $Ui.approveGpoMenuItem.IsVisible | Should -BeTrue
                     # An add-on tells the approver, and refuses the approval until its ticket is typed.
                     $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
-                    $null = Register-PSGPOAddOn -Name 'HGPM.TestApproval' -Version '1.0' -Contract 1 -ApprovalNote {
+                    $null = Register-PSGPOAddOn -Name 'HMAD.TestApproval' -Version '1.0' -Contract 1 -ApprovalNote {
                         param($Directory, $Gpo)
                         "Request of $($Gpo.DisplayName): CHG1"
                     } -BeforeApproval {
@@ -3220,7 +3220,7 @@ InModuleScope -ModuleName HGPM {
         It 'Imports and deletes the certificates of the public key policies of a GPO' {
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
             $Rsa = [System.Security.Cryptography.RSA]::Create(2048)
-            $Request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=HGPM GUI Root CA', $Rsa,
+            $Request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new('CN=HMAD GUI Root CA', $Rsa,
                 [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
             $Der = $Request.CreateSelfSigned([datetimeoffset]::Now.AddDays(-1), [datetimeoffset]::Now.AddDays(30)).Export([System.Security.Cryptography.X509Certificates.X509ContentType]::Cert)
             $Rsa.Dispose()
@@ -3247,14 +3247,14 @@ InModuleScope -ModuleName HGPM {
                 Invoke-Click $Ui.certificatesImportButton
                 $Ui.certificatesStatusTextBlock.Text | Should -BeLike 'Certificate imported in Machine\Registry.pol (version *).'
                 $Row = @($Ui.certificatesList.ItemsSource)[0]
-                $Row.Name | Should -Be 'HGPM GUI Root CA'
-                $Row.Summary | Should -BeLike 'Issued by HGPM GUI Root CA - expires * - thumbprint *'
+                $Row.Name | Should -Be 'HMAD GUI Root CA'
+                $Row.Summary | Should -BeLike 'Issued by HMAD GUI Root CA - expires * - thumbprint *'
                 $Ui.certificatesList.SelectedItem | Should -Be $Row
 
                 # The Settings tab lists it.
                 Invoke-Click $Ui.managementButton
                 $Ui.directoryTabs.SelectedItem = $Ui.settingsTab
-                ($Ui.computerSettingsList.ItemsSource | Where-Object Name -EQ 'HGPM GUI Root CA').Path | Should -BeLike '*Public Key Policies > Trusted Root Certification Authorities'
+                ($Ui.computerSettingsList.ItemsSource | Where-Object Name -EQ 'HMAD GUI Root CA').Path | Should -BeLike '*Public Key Policies > Trusted Root Certification Authorities'
                 $Ui.directoryTabs.SelectedIndex = 0
                 Invoke-Click $Ui.editGpoMenuItem
 
@@ -3465,7 +3465,7 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        It 'Shows this computer, its addresses, its domain, the domain controller and the version of HGPM in the status bar' {
+        It 'Shows this computer, its addresses, its domain, the domain controller and the version of HMAD in the status bar' {
             $Platform = Get-PSGPOPlatform
             Start-PSGPOManagerWindow -Directory (New-TestLdapDirectory) -OnShown {
                 param($Ui)
@@ -3474,7 +3474,7 @@ InModuleScope -ModuleName HGPM {
                 $Items[0].Text | Should -BeLike "$($Platform.ComputerName) - *"
                 $Items[3].Text | Should -Be 'DC dc.hardenbox.labo (Samba AD)'
                 # The tests do not read the Gallery (PSGPOTOOLS_SKIP_UPDATE_CHECK): the version, a grey dot.
-                $Items[4].Text | Should -Be "HGPM $((Get-PSGPOModuleVersion).Version)"
+                $Items[4].Text | Should -Be "HMAD $((Get-PSGPOModuleVersion).Version)"
                 $Items[4].HasBadge | Should -BeTrue
                 $Items[4].BadgeBrush | Should -Be '#8A8886'
                 @($Items | Where-Object HasBadge).Count | Should -Be 1
@@ -3505,7 +3505,7 @@ InModuleScope -ModuleName HGPM {
             $Rules = Join-Path $TestDrive 'Rules'
             $null = New-Item -ItemType Directory -Path $Rules -Force
             Copy-Item -LiteralPath (Join-Path $Fixture 'gpo2policyrules.PolicyRules') -Destination (Join-Path $Rules 'Fixture.PolicyRules')
-            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
             # The texts the cells of the grid show: what Avalonia binds, not the rows given to it.
             function Get-GridText {
                 param($Grid)
@@ -3544,7 +3544,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOPolicyAnalyzerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.Window.Icon | Should -Not -BeNullOrEmpty
                 $Ui.analyzerView.IsVisible | Should -BeTrue
                 $Ui.subtitleTextBlock.Text | Should -Be "GPOs and security baselines compared setting by setting - $($Directory.DomainName)"
@@ -3863,7 +3863,7 @@ InModuleScope -ModuleName HGPM {
             Mock Show-PSGPOAdmxWindow { $true }
             Mock Start-PSGPOManagerWindow { $script:AdmxSource = $AdmxSource }
             Mock Initialize-PSGPODomainConfiguration { $false }
-            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             [GPOToolsUtility]::RemoveAll()
             Set-PSGPOUserSetting -Values @{ PolicyDefinitions = $PolicyDefinitions; UICulture = 'fr-FR' }
             Show-GPOManagerAvalonia -Directory $Sample -Language 'en-US'
@@ -3896,7 +3896,7 @@ InModuleScope -ModuleName HGPM {
             Set-Content -LiteralPath (Join-Path $Store 'en-US' 'test.adml') -Value '<policyDefinitionResources/>'
             $Store = [System.IO.Path]::GetFullPath($Store)
             Mock Get-PSGPOAdmxCentralStore { $Store }
-            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             [GPOToolsUtility]::RemoveAll()
 
             # A folder chosen in the ADMX window: the central store all the same, as GPMC.
@@ -4108,7 +4108,7 @@ InModuleScope -ModuleName HGPM {
         It 'Shows the changes, newest first, filtered by period, domain, action and a search, their details, and exports them' {
             Start-PSGPOAuditLogWindow -Path $Log -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.auditFolderTextBox.Text | Should -Be $Log
                 $Ui.auditPeriodComboBox.SelectedIndex | Should -Be 2 -Because 'the last 30 days at first'
                 @($Ui.auditGrid.ItemsSource).Count | Should -Be 3
@@ -4138,7 +4138,7 @@ InModuleScope -ModuleName HGPM {
                 $Ui.auditDetailsBorder.IsVisible | Should -BeTrue
                 $Ui.auditDetailsTitleTextBlock.Text | Should -Be 'Settings of a GPO saved - C - Servers - Baseline'
                 $Ui.auditDetailsWhoTextBlock.Text | Should -BeLike '* by CONTOSO\tiers1 from ADMIN-PC, on dc1.contoso.com (contoso.com)'
-                $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike 'GPO: C - Servers - Baseline {11111111-2222-3333-4444-555555555555}*Action: SaveGpoFile*Check: Not chained. Written before HGPM 0.1.15*'
+                $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike 'GPO: C - Servers - Baseline {11111111-2222-3333-4444-555555555555}*Action: SaveGpoFile*Check: Not chained. Written before HMAD 0.1.15*'
                 $Ui.auditDetailsTextBlock.Text | Should -Be "Path: Machine\Registry.pol$([Environment]::NewLine)Version: 4"
 
                 $Csv = Join-Path $TestDrive 'shown.csv'
@@ -4165,7 +4165,7 @@ InModuleScope -ModuleName HGPM {
             $AddOnsBefore = $script:PSGPOAddOn
             try {
                 $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
-                $null = Register-PSGPOAddOn -Name 'HGPM.TestAudit' -Version '1.0' -Contract 1 -AuditColumn @(
+                $null = Register-PSGPOAddOn -Name 'HMAD.TestAudit' -Version '1.0' -Contract 1 -AuditColumn @(
                     @{ Name = 'Ticket'; Header = 'Ticket'; Width = 110; Filter = $true; All = 'All the tickets'; Get = { param($Entry) $Entry.Details.Ticket } }
                     @{ Name = 'Broken'; Header = 'Broken'; Get = { throw 'no value here' } }
                 )
@@ -4173,7 +4173,7 @@ InModuleScope -ModuleName HGPM {
                     param($Ui)
                     @($Ui.auditGrid.Columns | ForEach-Object Header)[0..7] | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Ticket', 'Broken', 'Tier')
                     $Ui.auditGrid.Columns[0].Width.Value | Should -Be 160 -Because 'the time keeps its width'
-                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 129 -Because 'the other columns of HGPM give the room of those of the add-ons, a fifth at most'
+                    $Ui.auditGrid.Columns[1].Width.Value | Should -Be 129 -Because 'the other columns of HMAD give the room of those of the add-ons, a fifth at most'
                     @($Ui.auditGrid.Columns | Where-Object { $_.Binding.Path -eq 'Tier' })[0].Width.Value | Should -Be 65 -Because 'cut, the tier no longer says which one it is'
                     $Ui.auditGrid.Columns[5].Width.Value | Should -Be 110
                     @($Ui.auditGrid.ItemsSource).Count | Should -Be 4
@@ -4202,7 +4202,7 @@ InModuleScope -ModuleName HGPM {
             try {
                 Start-PSGPOAuditLogWindow -Path (Join-Path $TestDrive 'none') -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                    $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.auditStatusTextBlock.Text | Should -BeLike "Pas de journal d'audit dans *"
                     $Ui.auditEmptyTextBlock.Text | Should -Be "Aucune modification dans ce journal d'audit pour l'instant."
                 }
@@ -4210,7 +4210,7 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Reads the folder of the configuration of the domain it is given' {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             Mock Get-PSGPOAuditPath { $Log }
             Start-PSGPOAuditLogWindow -Directory $Directory -OnShown {
                 param($Ui)
@@ -4235,7 +4235,7 @@ InModuleScope -ModuleName HGPM {
             Start-PSGPOAuditLogWindow -Path $Objects -OnShown {
                 param($Ui)
                 @($Ui.auditGrid.Columns | ForEach-Object Header) | Should -Be @('Time', 'Account', 'Action', 'GPO or object', 'Type', 'Tier', 'Check', 'Computer', 'Domain', 'Module')
-                $Ui.auditGrid.Columns[9].IsVisible | Should -BeFalse -Because 'HGPM wrote them all'
+                $Ui.auditGrid.Columns[9].IsVisible | Should -BeFalse -Because 'HMAD wrote them all'
                 $Rows = @($Ui.auditGrid.ItemsSource)
                 @($Rows.Object) | Should -Be @('Alice Martin', 'C - Servers')
                 @($Rows.ObjectClass)[0] | Should -Be 'User'
@@ -4264,7 +4264,7 @@ InModuleScope -ModuleName HGPM {
             Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12.jsonl') -Encoding utf8 -Value (New-TestEntry -Time $Now.AddHours(-3) -Domain 'corp.contoso.com' -Account 'CORP\bob' -Action 'NewGpo' -Target 'CN=Policies' -GpoName 'C - Servers')
             Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-2) 'Alice')
             Set-Content -LiteralPath (Join-Path $Own 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-1) 'Bruno')
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Audit = @{ Path = '$Own' } }")
             Use-PSGPODomainConfiguration -Directory $Directory -Force
             Mock Get-PSGPOAuditPath { $Common }
@@ -4278,14 +4278,14 @@ InModuleScope -ModuleName HGPM {
                     $Ui.auditStatusTextBlock.Text | Should -Be "1 change(s) of OADUC, read in $Own."
                     Invoke-UiLoop -TimeoutMilliseconds 300
                     $Ui.auditGrid.SelectedIndex = 0
-                    $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike '*Written by OADUC, now part of HGPM.*'
+                    $Ui.auditDetailsTargetTextBlock.Text | Should -BeLike '*Written by OADUC, now part of HMAD.*'
                     $Ui.auditGrid.SelectedIndex = 2
                     $Ui.auditDetailsTargetTextBlock.Text | Should -Not -BeLike '*OADUC*'
                     $Ui.auditSearchTextBox.Text = 'oaduc'
                     @($Ui.auditGrid.ItemsSource).Object | Should -Be @('Bruno', 'Alice')
                     $Ui.auditSearchTextBox.Text = ''
 
-                    # Its folder gone: those of HGPM stay, and it is said.
+                    # Its folder gone: those of HMAD stay, and it is said.
                     Rename-Item -LiteralPath $Own -NewName 'AuditOaducGone'
                     $Ui.auditRefreshButton.RaiseEvent([Avalonia.Interactivity.RoutedEventArgs]::new([Avalonia.Controls.Button]::ClickEvent))
                     @($Ui.auditGrid.ItemsSource).Object | Should -Be @('Alice', 'C - Servers')
@@ -4308,7 +4308,7 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'WMI Filter Creator window' -Skip:$AvaloniaMissing {
         BeforeAll {
-            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+            $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         }
         AfterEach { $null = Set-PSGPOLanguage -Language 'en-US' }
 
@@ -4431,7 +4431,7 @@ InModuleScope -ModuleName HGPM {
             $null = Set-PSGPOLanguage -Language 'fr-FR'
             Start-PSGPOWmiFilterCreatorWindow -Language 'fr-FR' -OnShown {
                 param($Ui)
-                $Ui.Window.Title | Should -BeLike 'HGPM - *'
+                $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 @($Ui.templatesList.ItemsSource).Name | Should -Contain 'Ordinateurs portables'
                 $Ui.templateCategoryComboBox.SelectedItem | Should -Be 'Toutes les catégories'
                 $Ui.filterStatusTextBlock.Text | Should -Be 'Donnez un nom au filtre. Ajoutez au moins une requête.'
@@ -4490,9 +4490,9 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Operations in the background' -Skip:$AvaloniaMissing {
         BeforeAll {
-            # One worker for these tests: HGPM imported in its runspace once (some seconds on Windows).
+            # One worker for these tests: HMAD imported in its runspace once (some seconds on Windows).
             $Worker = New-PSGPOWindowWorker
-            $SamplePolicies = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json')).Path
+            $SamplePolicies = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')).Path
             # A window that runs $Start once shown, until a callback closes it (or 3 minutes).
             function Invoke-TestOperationWindow {
                 param([hashtable]$State, [scriptblock]$Start)
@@ -4551,7 +4551,7 @@ InModuleScope -ModuleName HGPM {
             }
             $State.Failed | Should -BeNullOrEmpty
             $State.Result.Count | Should -Be 5
-            $State.Result[0] | Should -BeOfType ([GPOToolsDirectory]) -Because 'the classes of HGPM are the same types in the worker'
+            $State.Result[0] | Should -BeOfType ([GPOToolsDirectory]) -Because 'the classes of HMAD are the same types in the worker'
             $State.Result[0].DomainName | Should -Be 'test.labo'
             $State.Result[1] | Should -Be 'fr-FR' -Because 'the language of the window'
             $State.Result[2] | Should -Be 'Configuration of the window' -Because 'the configuration of the domain of the window'
@@ -4593,7 +4593,7 @@ InModuleScope -ModuleName HGPM {
             $Load = {
                 $script:TestTicket = ''
                 $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
-                Add-PSGPOAddOnItem -Name 'HGPM.TestTicket' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { if (-not $script:TestTicket) { throw 'Type the ticket.' } } -ConsoleField @(
+                Add-PSGPOAddOnItem -Name 'HMAD.TestTicket' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { if (-not $script:TestTicket) { throw 'Type the ticket.' } } -ConsoleField @(
                     ConvertTo-PSGPOAddOnConsoleField -Field @{ Name = 'Ticket'; Label = 'Ticket'; Get = { $script:TestTicket }; Set = { param($Text) $script:TestTicket = $Text } })
             }
             $Change = { param($Directory) try { $Directory.AssertWritable(); "changed with $script:TestTicket" } catch { $_.Exception.GetBaseException().Message } }

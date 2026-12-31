@@ -1,6 +1,6 @@
 # Get-PSGPOInterfaceLanguage
 
-Gives the language of the interface of the consoles: en-US, or that of a translation of HGPM (fr-FR).
+Gives the language of the interface of the consoles: en-US, or that of a translation of HMAD (fr-FR).
 
 _The help of the command, as `Get-Help Get-PSGPOInterfaceLanguage -Full` gives it._
 
@@ -12,17 +12,17 @@ Get-PSGPOInterfaceLanguage [-ListAvailable] [<CommonParameters>]
 
 ## Description
 
-A console shows its texts in the language it was given (-Language), by default the language of the session, when HGPM has a translation for it, in English otherwise. An add-on gives its texts in that language: the lines of ApprovalNote, the message of the error of BeforeChange or BeforeApproval, which the console shows.
+A console shows its texts in the language it was given (-Language), by default the language of the session, when HMAD has a translation for it, in English otherwise. An add-on gives its texts in that language: the lines of ApprovalNote, the message of the error of BeforeChange or BeforeApproval, which the console shows.
 
 Outside a console, the commands, their messages and their errors stay in English, as those of PowerShell: en-US, unless a console of this process set another language.
 
--ListAvailable gives the languages HGPM has: en-US, and one per translation.
+-ListAvailable gives the languages HMAD has: en-US, and one per translation.
 
 ## Parameters
 
 ### -ListAvailable
 
-Gives the languages HGPM has, instead of the one in use.
+Gives the languages HMAD has, instead of the one in use.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

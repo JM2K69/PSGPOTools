@@ -11,7 +11,7 @@ function Set-PSGPODelegationRole {
 
         Only the administrators of the domain write its configuration; its other settings are
         kept. A role OADUC left in the domain is changed the same way: the first change copies its
-        roles and its DHCP servers in the configuration of HGPM. -WhatIf says what would be written.
+        roles and its DHCP servers in the configuration of HMAD. -WhatIf says what would be written.
     .PARAMETER Name
         The role, by its name.
     .PARAMETER NewName
@@ -38,7 +38,7 @@ function Set-PSGPODelegationRole {
     .OUTPUTS
         GPOToolsDelegationRole
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpodelegationrole/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpodelegationrole/
     .LINK
         Get-PSGPODelegationRole
     #>

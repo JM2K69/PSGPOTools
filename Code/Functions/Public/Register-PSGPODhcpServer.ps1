@@ -11,8 +11,8 @@ function Register-PSGPODhcpServer {
         password or the secret, Get-PSGPODhcpServer takes them (-KeaCredential, -OmapiKey). The DHCP
         servers of Windows are those authorized in the domain (Add-PSGPODhcpAuthorizedServer).
 
-        The servers OADUC left in the domain are listed with those of HGPM: the first change copies
-        them in the configuration of HGPM, with the roles of OADUC, and the one of OADUC is read no
+        The servers OADUC left in the domain are listed with those of HMAD: the first change copies
+        them in the configuration of HMAD, with the roles of OADUC, and the one of OADUC is read no
         more.
     .PARAMETER Name
         The name the consoles show.
@@ -44,7 +44,7 @@ function Register-PSGPODhcpServer {
     .EXAMPLE
         Register-PSGPODhcpServer -Name dhcp2 -OmapiHost dhcp2.contoso.com -KeyName omapi_key -ConfigurationPath \\dhcp2\dhcp\dhcpd.conf -LeasesPath \\dhcp2\dhcp\dhcpd.leases
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/register-psgpodhcpserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/register-psgpodhcpserver/
     .LINK
         Unregister-PSGPODhcpServer
     .LINK

@@ -1,6 +1,6 @@
 # Configuration du domaine
 
-La configuration de HGPM est **celle du domaine**, la même pour toutes les consoles du
+La configuration de HMAD est **celle du domaine**, la même pour toutes les consoles du
 domaine :
 
 ```text
@@ -55,7 +55,7 @@ info-bulle dit pourquoi), sans domaine, et pour un annuaire qu'on ne peut pas é
 
 ## L'outil Configuration { #fenetre-configuration }
 
-**Configuration** dans la [fenêtre HGPM](start-hgpm.md), ou `Show-ConfigurationAvalonia`, montre les
+**Configuration** dans la [fenêtre HMAD](start-hmad.md), ou `Show-ConfigurationAvalonia`, montre les
 mêmes paramètres sans la console des GPO :
 
 ```powershell

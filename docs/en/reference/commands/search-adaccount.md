@@ -18,7 +18,7 @@ Search-ADAccount -PasswordNeverExpires [-ComputersOnly] [-UsersOnly] [-ResultPag
 
 ## Description
 
-Finds the users, the computers and the service accounts that are disabled, expired, about to expire, inactive, locked out, or whose password has expired or never expires. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Finds the users, the computers and the service accounts that are disabled, expired, about to expire, inactive, locked out, or whose password has expired or never expires. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 LockedOut and PasswordExpired are what the domain controller computes now. An account is inactive by lastLogonTimestamp, replicated up to two weeks late, and one that never logged on is inactive too. Without -DateTime nor -TimeSpan, -AccountExpiring looks 10 days ahead, -AccountInactive 15 days back.
 
@@ -146,7 +146,7 @@ Base (or 0: -SearchBase only), OneLevel (or 1: what is directly in it) or Subtre
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

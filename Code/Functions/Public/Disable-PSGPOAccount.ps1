@@ -30,7 +30,7 @@ function Disable-PSGPOAccount {
         GPOToolsUser
         GPOToolsComputer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/disable-psgpoaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/disable-psgpoaccount/
     .LINK
         Enable-PSGPOAccount
     #>

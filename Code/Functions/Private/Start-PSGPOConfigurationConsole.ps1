@@ -1,7 +1,7 @@
 <#
-    Private implementation of Show-ConfigurationAvalonia: the window of the configuration of HGPM
+    Private implementation of Show-ConfigurationAvalonia: the window of the configuration of HMAD
     for a domain (New-PSGPOConfigurationWindow, the one the console of the GPOs opens) in a window
-    of its own, or in the page Configuration of the window of Start-HGPM.
+    of its own, or in the page Configuration of the window of Start-HMAD.
 
     -OnShown exists for the GUI tests, as for the other windows: the scriptblock receives a
     hashtable of the named controls and of the state, runs inside the loop once the window is
@@ -27,7 +27,7 @@ function Start-PSGPOConfigurationConsole {
         [scriptblock]$OnShown
     )
 
-    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    # HMAD has one window: this console is a page of it (PSGPOConsoleHost.ps1).
     if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime

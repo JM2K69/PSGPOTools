@@ -1,18 +1,18 @@
 <#
     The sites, the subnets, the site links, the bridges and the connections of the replication for
-    the commands of the ActiveDirectory module of HGPM: what their properties read beside their own
+    the commands of the ActiveDirectory module of HMAD: what their properties read beside their own
     entry (the NTDS Site Settings of a site, where the object is), and their changes.
 
-    A change is a plan of HGPM (Get-PSGPOSetReplicationSitePlan...): checked against the topology,
+    A change is a plan of HMAD (Get-PSGPOSetReplicationSitePlan...): checked against the topology,
     written in order, undone when a part is refused, asked to the add-ons and in the audit log. What
-    Microsoft's parameters change and HGPM's do not (the options of a site, an attribute given by
+    Microsoft's parameters change and HMAD's do not (the options of a site, an attribute given by
     its LDAP name) is added to that plan. The class tables are in PSGPOActiveDirectoryObject.ps1.
 #>
 
 # The attributes of the NTDS Site Settings of a site the commands read and change
 $script:PSGPOSiteSettingAttribute = @('objectClass', 'options', 'interSiteTopologyGenerator', 'schedule', 'msDS-Preferred-GC-Site')
 
-# A schedule as HGPM has it, from what a script gives: the one another command returned, an
+# A schedule as HMAD has it, from what a script gives: the one another command returned, an
 # ActiveDirectorySchedule of .NET (Windows), a number, a hashtable or bytes.
 function ConvertTo-PSGPOReplicationSchedule {
     [CmdletBinding()]
@@ -40,7 +40,7 @@ function ConvertTo-PSGPOReplicationSchedule {
 }
 
 # The schedule a command returns, from the value of its attribute: Microsoft's type on Windows, the
-# one of HGPM elsewhere (.NET has none there). $null for one that cannot be read, said in a warning.
+# one of HMAD elsewhere (.NET has none there). $null for one that cannot be read, said in a warning.
 function ConvertFrom-PSGPOReplicationSchedule {
     [CmdletBinding()]
     param([AllowNull()] [object]$Value, [string]$DistinguishedName)
@@ -263,7 +263,7 @@ function Resolve-PSGPOReplicationList {
     , $list.ToArray()
 }
 
-# The properties of Microsoft's parameters shared out: Setting, what the plan of HGPM changes;
+# The properties of Microsoft's parameters shared out: Setting, what the plan of HMAD changes;
 # Option, the attributes of the NTDS Site Settings of a site (their values, options computed from
 # $Options); Protected; the others are added to $Change.
 function Split-PSGPOReplicationProperty {
@@ -342,7 +342,7 @@ function Get-PSGPOReplicationNewAttribute {
 }
 
 # What a Set-ADReplication* command changes: its target (Resolve-PSGPOActiveDirectoryTarget) with
-# Plan (of HGPM, completed) and Protected. The error of the command, and nothing, when something is
+# Plan (of HMAD, completed) and Protected. The error of the command, and nothing, when something is
 # not found or not right.
 function Resolve-PSGPOReplicationChange {
     [CmdletBinding()]
@@ -432,7 +432,7 @@ function Get-PSGPOReplicationBefore {
     $before
 }
 
-# The change of the attributes given by their LDAP names, or that HGPM's plan has no setting for
+# The change of the attributes given by their LDAP names, or that HMAD's plan has no setting for
 # (ManagedBy, DisplayName), and what undoes it; nothing when there is none.
 function New-PSGPOReplicationEntryChange {
     [CmdletBinding()]
@@ -451,7 +451,7 @@ function New-PSGPOReplicationEntryChange {
         -Undo (New-PSGPOEntryChange -Kind Modify -DistinguishedName $DistinguishedName -Replace (Get-PSGPOReplicationBefore -Entry $entry -Name $names))
 }
 
-# Writes what Resolve-PSGPOReplicationChange found, by the plan of HGPM then the protection;
+# Writes what Resolve-PSGPOReplicationChange found, by the plan of HMAD then the protection;
 # nothing is asked here.
 function Write-PSGPOReplicationChange {
     [CmdletBinding()]

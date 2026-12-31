@@ -3,7 +3,7 @@ function Save-PSGPOAddOnConfiguration {
     .SYNOPSIS
         Writes the settings of an add-on for the domain: AddOns.<name> of the configuration of the domain.
     .DESCRIPTION
-        Writes the settings of an add-on of HGPM in the configuration of the domain of -Directory
+        Writes the settings of an add-on of HMAD in the configuration of the domain of -Directory
         (Configuration.psd1 in SYSVOL\<domain>\PSGPOTools), in AddOns.<Name>: every console of the
         domain reads them (Get-PSGPOAddOnConfiguration). The other settings stay as the domain has
         them now, those of the other add-ons too: the configuration is read again first, as another
@@ -11,12 +11,12 @@ function Save-PSGPOAddOnConfiguration {
 
         Only an administrator of the domain writes the configuration. It is written in the audit
         log, as every configuration saved. $null, or an empty table, removes the settings of the
-        add-on. HGPM keeps the settings as they are: the add-on checks its own before it writes
+        add-on. HMAD keeps the settings as they are: the add-on checks its own before it writes
         them.
     .PARAMETER Directory
         Directory of the domain (Get-PSGPODirectory), whose configuration is written.
     .PARAMETER Name
-        The name of the add-on in the configuration: letters and digits (Contoso for HGPM.Contoso).
+        The name of the add-on in the configuration: letters and digits (Contoso for HMAD.Contoso).
     .PARAMETER Settings
         Its settings, a hashtable of values the configuration can hold (texts, numbers, booleans,
         tables and lists of them); $null removes them.
@@ -25,7 +25,7 @@ function Save-PSGPOAddOnConfiguration {
     .EXAMPLE
         Save-PSGPOAddOnConfiguration -Directory (Get-PSGPODirectory) -Name Contoso -Settings $null -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/save-psgpoaddonconfiguration/
+        https://jm2k69.github.io/HMAD/en/reference/commands/save-psgpoaddonconfiguration/
     #>
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
     param(

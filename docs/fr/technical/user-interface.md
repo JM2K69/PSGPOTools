@@ -81,14 +81,14 @@ Les tests de l'interface ouvrent les fenêtres sans elle : une erreur y arrête 
 La console GPO lit et écrit des choses qui prennent des secondes ou des minutes : Actualiser (F5)
 et Changer de contrôleur de domaine..., Détecter maintenant (onglet État), Sauvegarder et Tout
 sauvegarder (onglet Historique), Enregistrer le rapport.... Elles tournent dans un worker de la
-console : un runspace à lui, ouvert au démarrage de la console, où HGPM est importé une fois
+console : un runspace à lui, ouvert au démarrage de la console, où HMAD est importé une fois
 (quelques secondes sous Windows, où le module est analysé ; la première opération l'attend). La
 fenêtre reste dessinée et répond : un bandeau dit ce qui tourne, l'arbre et les détails du domaine
 attendent (aucune autre modification ne commence entre-temps), et **Annuler** arrête une lecture
 (pas une sauvegarde, qui écrit et n'est pas laissée à moitié).
 
 Le bloc d'une opération tourne dans la portée du module, dans le worker : il trouve les fonctions de
-HGPM, et ce dont il a besoin de la fenêtre lui est passé en arguments. Les objets de HGPM vont au
+HMAD, et ce dont il a besoin de la fenêtre lui est passé en arguments. Les objets de HMAD vont au
 worker et en reviennent tels quels, ses classes étant les mêmes types dans les deux runspaces ; le
 worker reçoit la langue et la configuration du domaine de la fenêtre au début de l'opération, et les
 fichiers ADMX chargés sont des membres statiques, déjà partagés (`PSGPOWindowOperation.ps1`,
@@ -97,7 +97,7 @@ sur le fil de la fenêtre, où sont leurs mocks ; le worker a ses propres tests 
 erreur, une annulation, une seconde opération refusée).
 
 !!! note "Les classes et les runspaces"
-    Une méthode d'une classe de HGPM qui appelle le module s'exécute dans le runspace qui a défini
+    Une méthode d'une classe de HMAD qui appelle le module s'exécute dans le runspace qui a défini
     la classe, celui de la fenêtre, même quand le worker l'appelle (la lecture des fichiers d'une
     GPO pour un rapport). Ce runspace ne prend un tel appel qu'entre deux commandes de son
     pipeline, jamais pendant la boucle de la fenêtre : le worker attendait sans fin. Pendant une

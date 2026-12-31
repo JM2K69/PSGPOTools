@@ -14,7 +14,7 @@ Get-PSGPOAuditLog [[-Path] <string>] [[-Domain] <string>] [[-Name] <string>] [[-
 
 Each change the domain accepted, from the console or a command, is a line of the audit log: when, by which account, from which computer, on which domain controller, what and on what (a GPO, an object, a container, the configuration). The log is in Audit.Path of the configuration of the domain (a share the administrators write, the same for every console); by default in the folder Audit of the backups of the account. Newest first.
 
-The changes OADUC, now part of HGPM, wrote are listed with those of HGPM: Module says which one wrote each (HGPM or OADUC). They are read where they are: in the same folder, or in the one of OADUC (Oaduc.AuditPath, else Audit.Path of the configuration OADUC left in the domain, else the folder of its data on this computer).
+The changes OADUC, now part of HMAD, wrote are listed with those of HMAD: Module says which one wrote each (HMAD or OADUC). They are read where they are: in the same folder, or in the one of OADUC (Oaduc.AuditPath, else Audit.Path of the configuration OADUC left in the domain, else the folder of its data on this computer).
 
 ## Parameters
 

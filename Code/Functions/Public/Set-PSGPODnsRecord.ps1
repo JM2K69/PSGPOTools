@@ -50,7 +50,7 @@ function Set-PSGPODnsRecord {
     .OUTPUTS
         GPOToolsDnsRecord
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpodnsrecord/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpodnsrecord/
     .LINK
         Get-PSGPODnsRecord
     .LINK

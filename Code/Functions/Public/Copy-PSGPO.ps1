@@ -28,7 +28,7 @@ function Copy-PSGPO {
     .OUTPUTS
         GPOToolsGpo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/copy-psgpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/copy-psgpo/
     .LINK
         New-PSGPOLink
     #>

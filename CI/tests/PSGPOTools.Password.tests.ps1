@@ -1,20 +1,20 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# The passwords HGPM generates (PSGPOPassword.ps1, New-PSGPOPassword): random passwords and
-# passphrases, the word lists written for HGPM, the names of the account left out, the password
+# The passwords HMAD generates (PSGPOPassword.ps1, New-PSGPOPassword): random passwords and
+# passphrases, the word lists written for HMAD, the names of the account left out, the password
 # policy of the domain and the PSO of an account (PSGPOTools.PasswordPolicy.tests.ps1 reads them).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     # Evaluated during discovery, here: the variables of BeforeDiscovery are not visible in InModuleScope.
-    $WordLists = @(foreach ($Language in 'en-US', 'fr-FR') { @{ Language = $Language; Path = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Resources' 'Words' "$Language.txt" } })
+    $WordLists = @(foreach ($Language in 'en-US', 'fr-FR') { @{ Language = $Language; Path = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Resources' 'Words' "$Language.txt" } })
 
     BeforeAll {
-        $WordFolder = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Resources' 'Words'
+        $WordFolder = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Resources' 'Words'
         $Symbols = [regex]::Escape('!#%&*+-=?@_')
         # The configuration of the domain with the settings of the generator given.
         function Set-TestPasswordSetting {
@@ -93,7 +93,7 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Has at least the minimum length of the PSO of the account, and none of its names' {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')
             (New-PSGPOPassword -Directory $Directory -Identity 'amartin').Length | Should -Be 20 -Because 'PSO - Tier 0 Admins, through its group'
             (New-PSGPOPassword -Directory $Directory -Identity 'CORP\svc-backup').Length | Should -Be 24 -Because 'PSO - Backup account, applied to it'
             (New-PSGPOPassword -Directory $Directory -Identity 'jdupont').Length | Should -Be 16 -Because 'the policy of the domain (7) is shorter than the configuration'
@@ -137,12 +137,12 @@ InModuleScope -ModuleName HGPM {
             $Words | Should -Be $Sorted
         }
 
-        It 'Reads the list of English for another language, and refuses a list that is not the one of HGPM' {
+        It 'Reads the list of English for another language, and refuses a list that is not the one of HMAD' {
             (Get-PSGPOWordList -Language 'de-DE').Count | Should -Be 2048
             (Get-PSGPOWordList -Language 'de-DE')[0] | Should -Be (Get-PSGPOWordList -Language 'en-US')[0]
             @(Compare-Object (Get-PSGPOWordList -Language 'en-US') (Get-PSGPOWordList -Language 'fr-FR') -IncludeEqual -ExcludeDifferent).Count | Should -BeLessThan 400 -Because 'the French words are French'
             Set-Content -LiteralPath (Join-Path $TestDrive 'en-US.txt') -Value @('apple', 'river')
-            { Get-PSGPOWordList -Language 'fr-FR' -Folder $TestDrive } | Should -Throw '*word list en-US of the passphrases has 2 words: it is not the one of HGPM*'
+            { Get-PSGPOWordList -Language 'fr-FR' -Folder $TestDrive } | Should -Throw '*word list en-US of the passphrases has 2 words: it is not the one of HMAD*'
         }
     }
 }

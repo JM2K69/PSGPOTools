@@ -13,7 +13,7 @@
         - the manifest is valid (Test-ModuleManifest) and the module is built;
         - this version is not on the gallery yet (the gallery refuses a version twice).
 
-        The package is the folder HGPM without the Avalonia runtime (Avalonia/bin): the console
+        The package is the folder HMAD without the Avalonia runtime (Avalonia/bin): the console
         downloads it the first time it opens, checked against its pinned SHA-512. The Release
         workflow gives the one CI/05_Package.ps1 made (-PackagePath): signed when the certificate
         is given, and the one SHA256SUMS and the attestation of the release name.
@@ -28,7 +28,7 @@
     .PARAMETER NotesPath
         Where to write the notes of the version.
     .PARAMETER PackagePath
-        The package to publish (the HGPM folder CI/05_Package.ps1 made); made from the built module
+        The package to publish (the HMAD folder CI/05_Package.ps1 made); made from the built module
         when not given.
     .EXAMPLE
         ./CI/03_Build.ps1; ./CI/04_Publish.ps1 -Tag v0.1.3-alpha
@@ -44,7 +44,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$moduleName = 'HGPM'
+$moduleName = 'HMAD'
 $source = Join-Path $root $moduleName
 $manifestPath = Join-Path $source "$moduleName.psd1"
 

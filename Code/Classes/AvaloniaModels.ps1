@@ -75,7 +75,7 @@ class AvaloniaStatusItem {
     [string]$IconData
     [string]$Text
     [string]$ToolTip
-    # A coloured dot after the text (the version of HGPM: up to date, update available, not checked)
+    # A coloured dot after the text (the version of HMAD: up to date, update available, not checked)
     [bool]$HasBadge
     [string]$BadgeBrush = '#8A8886'
 }
@@ -294,7 +294,7 @@ class AvaloniaAuditRow {
     [string]$Tier
     # What the check of the entry found (Verified, Altered...), as the window shows it
     [string]$Check
-    # What wrote it: HGPM, or OADUC
+    # What wrote it: HMAD, or OADUC
     [string]$Module
     # The entry of Get-PSGPOAuditLog (PSGPOTools.AuditEntry)
     [object]$Entry

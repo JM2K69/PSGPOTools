@@ -1,5 +1,5 @@
 <#
-    The logo of HGPM (Resources/hgpm.png, 256 x 256, transparent): the icon of every window of the
+    The logo of HMAD (Resources/hmad.png, 256 x 256, transparent): the icon of every window of the
     module (title bar, task bar) and the image of the header of the console; or those an add-on
     gives (its hook WindowLogo). A logo that cannot be read leaves the windows without it: it is
     never a reason not to open them.
@@ -13,7 +13,7 @@ function Get-PSGPOLogoPath {
 
     $given = try { Get-PSGPOAddOnWindowLogo -Kind $Kind } catch { $null }
     if ($given) { return $given }
-    Join-Path $PSScriptRoot 'Resources' 'hgpm.png'
+    Join-Path $PSScriptRoot 'Resources' 'hmad.png'
 }
 
 # The logo as the icon of a window.

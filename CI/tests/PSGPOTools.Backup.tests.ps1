@@ -3,12 +3,12 @@
 # Backups of GPOs (Backup-PSGPO, Get-PSGPOBackup) and what changed between two of them
 # (Compare-PSGPOBackup), on a directory in memory: the timeline of the History tab.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'Central backups of the domain, for Tier 0' {
         BeforeEach {
             $script:Before = $script:PSGPOConfigurationState.Override
@@ -45,7 +45,7 @@ InModuleScope -ModuleName HGPM {
         }
 
         It 'Uses the central backups for Tier 0 only, and the folder of the account for the audit log' {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             Test-PSGPOBackupAllowed -Directory $Directory | Should -BeTrue -Because 'no central backups'
             $Central = Join-Path $TestDrive 'central-backups'
             $script:PSGPOConfigurationState.Override = @{ Backup = @{ Path = $Central } }
@@ -83,7 +83,7 @@ InModuleScope -ModuleName HGPM {
     BeforeAll {
         $PolicyDefinitions = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'sources' 'PolicyDefinitions')).Path
         Initialize-PSGPOAdmx -Path $PolicyDefinitions -UICulture 'en-US' 3>$null
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         $Biometrics = [GPOToolsUtility]::Policies | Where-Object { $_.ID -eq 'Biometrics_EnableBio' } | Select-Object -First 1
         $MinimumLength = Get-PSGPOSecuritySetting | Where-Object Key -EQ 'MinimumPasswordLength'
 

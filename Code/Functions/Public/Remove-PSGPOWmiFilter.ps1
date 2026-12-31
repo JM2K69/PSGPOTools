@@ -15,7 +15,7 @@ function Remove-PSGPOWmiFilter {
     .EXAMPLE
         Remove-PSGPOWmiFilter -Name 'Windows 7'
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpowmifilter/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpowmifilter/
     #>
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'High')]
     param(

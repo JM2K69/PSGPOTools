@@ -1,8 +1,8 @@
 <#
     The reports of a GPO as Get-GPOReport of Microsoft gives them. The XML one follows the schema of
     GPMC (http://www.microsoft.com/GroupPolicy/Settings), which scripts read: the GPO, its permissions,
-    its links, and the settings of the extensions HGPM knows, under the names GPMC gives them. The HTML
-    one is the report of HGPM (Get-PSGPOReport).
+    its links, and the settings of the extensions HMAD knows, under the names GPMC gives them. The HTML
+    one is the report of HMAD (Get-PSGPOReport).
 #>
 
 # The name of each type of preferences in the report of GPMC: the type and the namespace of its
@@ -92,7 +92,7 @@ function New-PSGPOGpoReport {
     $writer.ToString()
 }
 
-# Writes a report in a file: the XML in UTF-16 as its declaration says, the HTML as HGPM does.
+# Writes a report in a file: the XML in UTF-16 as its declaration says, the HTML as HMAD does.
 function Save-PSGPOGpoReport {
     [CmdletBinding()]
     param(

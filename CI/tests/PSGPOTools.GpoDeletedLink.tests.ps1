@@ -4,12 +4,12 @@
 # read, or one of a site of the forest, does not stay, to a GPO not found. The domain is a table of
 # gPLink values behind the LDAP functions; the same on a real domain is in PSGPOTools.GroupPolicyLdap.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'The links of a GPO deleted from a domain' {
         BeforeEach {
             $Dn = 'DC=contoso,DC=com'

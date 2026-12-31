@@ -6,7 +6,7 @@ function Rename-ADObject {
     .DESCRIPTION
         Changes the name of an object (its cn, its ou): its distinguished name changes, and those of
         what it holds. The account name of a user, of a group or of a computer stays: Set-ADUser and
-        the others change it. The change is written to the audit log of HGPM.
+        the others change it. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The object: a distinguished name or a GUID, or an object another command returned. Not an
@@ -24,7 +24,7 @@ function Rename-ADObject {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -45,7 +45,7 @@ function Rename-ADObject {
         Renames a user and returns it.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/rename-adobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/rename-adobject/
 
     .LINK
         Rename-PSGPOObject

@@ -1,5 +1,5 @@
 #Requires -Version 7.4
-# HGPM runs on PowerShell 7.4+ (pwsh), not Windows PowerShell 5.1 (powershell.exe).
+# HMAD runs on PowerShell 7.4+ (pwsh), not Windows PowerShell 5.1 (powershell.exe).
 <#
 .SYNOPSIS
     Builds the module from Code/ and runs the Pester 5+ test suite (local and CI).
@@ -53,7 +53,7 @@ $env:PSGPOTOOLS_CACHE_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOT
 $env:OADUC_DATA_PATH = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-tests-oaduc-$PID"
 
 if ($NoBuild) {
-    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..' 'HGPM' 'HGPM.psm1'))) { throw 'The module is not built: run CI/03_Build.ps1, or omit -NoBuild.' }
+    if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..' 'HMAD' 'HMAD.psm1'))) { throw 'The module is not built: run CI/03_Build.ps1, or omit -NoBuild.' }
 } else {
     & (Join-Path $PSScriptRoot '03_Build.ps1')
 }

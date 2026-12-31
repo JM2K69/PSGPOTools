@@ -12,7 +12,7 @@ New-ADReplicationSubnet [-Name] <string> [[-Site] <Object>] [-Description <strin
 
 ## Description
 
-Makes a subnet, in a site or in none. The changes are written in order, and undone when one is refused. The change is written to the audit log of HGPM.
+Makes a subnet, in a site or in none. The changes are written in order, and undone when one is refused. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -74,7 +74,7 @@ Site of the subnet: a name, a distinguished name, a GUID or an object. $null: no
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

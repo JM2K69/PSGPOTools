@@ -1,20 +1,20 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# The password policies of a domain (GPOToolsPasswordPolicy.ps1, the model of HGPM): the values of the
+# The password policies of a domain (GPOToolsPasswordPolicy.ps1, the model of HMAD): the values of the
 # directory, the PSO that applies to an account and why, the checks of the settings of a PSO, the
 # policies of a directory in memory and over LDAP, read and changed (mocked here; PSGPOTools.Ldap.tests.ps1
 # reads and changes a real domain controller), and the commands; on the accounts and the PSOs of the
-# tests of HGPM (PSGPOTools.PasswordPolicy.sample.json).
+# tests of HMAD (PSGPOTools.PasswordPolicy.sample.json).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'PasswordPolicy.sample.json'
-        $DirectorySample = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json'
+        $DirectorySample = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         # A binary search entry, as Invoke-PSGPOLdapBinarySearch returns it.
         function New-BinaryEntry {
             param([string]$DistinguishedName, [hashtable]$Text, [hashtable]$Binary = @{})

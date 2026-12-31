@@ -15,7 +15,7 @@ Get-PSGPODelegationRole [[-Name] <string[]>] -Directory <GPOToolsDirectory> [<Co
 
 The roles the configuration of the domain defines (Delegation.Roles of SYSVOL\<domain>\PSGPOTools\Configuration.psd1, the same for every console of the domain): for each one its name, its description, its tasks (those of Get-PSGPODelegationTask) and its own permissions. Grant-PSGPODelegation -Role gives one to users or groups on containers; Get-PSGPORoleAssignment says who holds which role where.
 
-Then the roles OADUC, now part of HGPM, left in the domain (Source: OADUC), those whose name no role of HGPM has: they are read in its configuration, and copied in the one of HGPM with the first change of a role or of a DHCP server.
+Then the roles OADUC, now part of HMAD, left in the domain (Source: OADUC), those whose name no role of HMAD has: they are read in its configuration, and copied in the one of HMAD with the first change of a role or of a DHCP server.
 
 ## Paramètres
 

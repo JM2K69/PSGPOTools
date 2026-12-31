@@ -12,7 +12,7 @@ Get-ADUserResultantPasswordPolicy [-Identity] <Object> [-Partition <string>] [-S
 
 ## Description
 
-Gets the password settings object (PSO) that applies to a user, directly or by its groups, as the domain controller says it (msDS-ResultantPSO). Nothing is returned when none applies: the user has the policy of the domain, Get-ADDefaultDomainPasswordPolicy. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the password settings object (PSO) that applies to a user, directly or by its groups, as the domain controller says it (msDS-ResultantPSO). Nothing is returned when none applies: the user has the policy of the domain, Get-ADDefaultDomainPasswordPolicy. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 An object that is not there is an error a script catches with try and catch (Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException), as with Microsoft's module; -ErrorAction SilentlyContinue gives nothing.
 
@@ -36,7 +36,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

@@ -5,7 +5,7 @@
 
     - Windows: the system does it all (NCryptUnprotectSecret), with the identity of the session.
     - Linux: GetKey is called with the Samba Python bindings (python3-samba, Kerberos: the ticket of
-      the session), the envelope returned on the standard output, never written to a log; HGPM
+      the session), the envelope returned on the standard output, never written to a log; HMAD
       decrypts the blob itself.
 
     Samba AD does not serve the Group Key Distribution Service: its domains have no encrypted LAPS
@@ -13,7 +13,7 @@
 #>
 
 # How the passwords are decrypted: Auto (the system on Windows, GetKey on Linux), Gkdi (GetKey and
-# HGPM, the tests), Windows.
+# HMAD, the tests), Windows.
 $script:PSGPOLapsDecryption = 'Auto'
 
 # GetKey of the domain controller, with the Kerberos ticket of the session: the GroupKeyEnvelope in

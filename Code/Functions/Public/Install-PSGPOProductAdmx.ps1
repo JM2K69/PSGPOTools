@@ -4,7 +4,7 @@ function Install-PSGPOProductAdmx {
         Installs the ADMX files of other products than Windows (Office, Firefox, Adobe, Edge, Chrome...) from their publishers, or from a folder: into a folder, or into the central store of the domain.
     .DESCRIPTION
         Install-PSGPOAdmx installs the ADMX files of Windows; this command those of the products
-        HGPM pins (Get-PSGPOProductAdmx lists them), downloaded from their publishers:
+        HMAD pins (Get-PSGPOProductAdmx lists them), downloaded from their publishers:
         - Office: Microsoft 365 Apps, Office LTSC and Office 2016 to 2024 (Microsoft);
         - Firefox (Mozilla);
         - AdobeAcrobat and AdobeReader: Adobe Acrobat and Acrobat Reader (Adobe);
@@ -31,7 +31,7 @@ function Install-PSGPOProductAdmx {
         - With -CentralStore, they go into the central store of the domain,
           SYSVOL\<domain>\Policies\PolicyDefinitions on the domain controller the directory comes
           from (Windows: its share; Linux: smbclient with Kerberos), with the ADMX files of
-          Windows: every console of the domain, GPMC and HGPM, then reads them. The other files
+          Windows: every console of the domain, GPMC and HMAD, then reads them. The other files
           are kept; the install is written to the audit log.
 
         The .admx files of the product already there are replaced with -Force only. A file that
@@ -47,7 +47,7 @@ function Install-PSGPOProductAdmx {
     .PARAMETER UICulture
         The languages of the .adml files to install (en-US, fr-FR...); by default en-US and the
         language of the session. A language a product does not have is left with a warning (GPMC
-        and HGPM show its policies in en-US).
+        and HMAD show its policies in en-US).
     .PARAMETER AllLanguages
         Every language of the product.
     .PARAMETER Path
@@ -79,7 +79,7 @@ function Install-PSGPOProductAdmx {
     .OUTPUTS
         PSGPOTools.AdmxInstall
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/install-psgpoproductadmx/
+        https://jm2k69.github.io/HMAD/en/reference/commands/install-psgpoproductadmx/
     .LINK
         Get-PSGPOProductAdmx
     .LINK
@@ -182,7 +182,7 @@ function Install-PSGPOProductAdmx {
         $languages = if ($UICulture) {
             $known = @($UICulture | Where-Object { $culture = $_; $item.Available | Where-Object { [string]::Equals($_, $culture, [System.StringComparison]::OrdinalIgnoreCase) } })
             foreach ($culture in @($UICulture | Where-Object { $known -notcontains $_ })) {
-                Write-Warning "$($item.Label) has no $culture .adml files ($($item.Available -join ', ')): GPMC and HGPM show its policies in en-US."
+                Write-Warning "$($item.Label) has no $culture .adml files ($($item.Available -join ', ')): GPMC and HMAD show its policies in en-US."
             }
             if (-not $known.Count) { throw "None of the languages asked for ($($UICulture -join ', ')) in $($item.Label): $($item.Available -join ', ')." }
             @(Resolve-PSGPOAdmxLanguage -Available $item.Available -Language $known -Product $item.Label)
@@ -237,9 +237,9 @@ function Install-PSGPOProductAdmx {
             foreach ($namespace in @($staged.Using | Sort-Object -Unique)) {
                 if ($declared.Contains($namespace)) { continue }
                 if ($namespace -eq 'Microsoft.Policies.Windows') {
-                    if (-not $there.Contains('windows.admx')) { Write-Warning "The ADMX files of $($item.Label) use those of Windows (windows.admx), not in '$target': install them too (Install-PSGPOAdmx), else GPMC and HGPM cannot read them." }
+                    if (-not $there.Contains('windows.admx')) { Write-Warning "The ADMX files of $($item.Label) use those of Windows (windows.admx), not in '$target': install them too (Install-PSGPOAdmx), else GPMC and HMAD cannot read them." }
                 } elseif ($readable) {
-                    Write-Warning "The ADMX files of $($item.Label) use the namespace $namespace, which no file in '$target' declares: GPMC and HGPM cannot read them without it."
+                    Write-Warning "The ADMX files of $($item.Label) use the namespace $namespace, which no file in '$target' declares: GPMC and HMAD cannot read them without it."
                 }
             }
 

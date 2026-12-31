@@ -30,7 +30,7 @@ function Get-PSGPOInheritance {
     .EXAMPLE
         Get-PSGPOInheritance -Target contoso.com | Select-Object -ExpandProperty GpoLinks
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoinheritance/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoinheritance/
     .LINK
         Set-PSGPOLink
     .LINK

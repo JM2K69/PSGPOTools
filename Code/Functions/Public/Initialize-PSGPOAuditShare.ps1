@@ -53,7 +53,7 @@ function Initialize-PSGPOAuditShare {
     .OUTPUTS
         PSGPOTools.AuditShareFolder
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/initialize-psgpoauditshare/
+        https://jm2k69.github.io/HMAD/en/reference/commands/initialize-psgpoauditshare/
     .LINK
         Show-AuditLogAvalonia
     .LINK

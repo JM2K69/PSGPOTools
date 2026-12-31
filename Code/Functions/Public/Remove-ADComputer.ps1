@@ -8,7 +8,7 @@ function Remove-ADComputer {
         BitLocker recovery key) is refused, as with Microsoft's module: Remove-ADObject -Recursive
         deletes them with it. It asks for a confirmation; a script passes -Confirm:$false. An object
         protected from accidental deletion is refused: clear its protection first. The deletion is
-        written to the audit log of HGPM.
+        written to the audit log of HMAD.
 
     .PARAMETER Identity
         The computer: a distinguished name, a GUID, a SID or an account name (with or without its
@@ -20,7 +20,7 @@ function Remove-ADComputer {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -41,7 +41,7 @@ function Remove-ADComputer {
         Deletes a computer and the objects it holds.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adcomputer/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adcomputer/
 
     .LINK
         Remove-PSGPOObject

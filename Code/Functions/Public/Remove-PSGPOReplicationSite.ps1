@@ -25,7 +25,7 @@ function Remove-PSGPOReplicationSite {
     .EXAMPLE
         Remove-PSGPOReplicationSite -Identity Lyon -Confirm:$false
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgporeplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgporeplicationsite/
     .LINK
         New-PSGPOReplicationSite
     .LINK

@@ -38,7 +38,7 @@ function Export-PSGPOWmiFilter {
     .OUTPUTS
         System.IO.FileInfo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/export-psgpowmifilter/
+        https://jm2k69.github.io/HMAD/en/reference/commands/export-psgpowmifilter/
     .LINK
         Import-PSGPOWmiFilter
     #>

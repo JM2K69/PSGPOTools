@@ -15,7 +15,7 @@ Get-ADTrust -LDAPFilter <string> [-Properties <string[]>] [-Server <string>] [-C
 
 ## Description
 
-Finds the trusts of the domain -Filter or -LDAPFilter describe, the one -Identity names, or the one with the domain or the forest given to -InputObject. Direction, TrustType and the options of trustAttributes are read as Microsoft's module names them; TGTDelegation is true when the trust lets the tickets be delegated (the bit that forbids it wins). HGPM only reads them. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one. The objects returned have the properties and the type names of Microsoft's (default properties, those of -Properties, * for all of them), but they are not instances of its classes.
+Finds the trusts of the domain -Filter or -LDAPFilter describe, the one -Identity names, or the one with the domain or the forest given to -InputObject. Direction, TrustType and the options of trustAttributes are read as Microsoft's module names them; TGTDelegation is true when the trust lets the tickets be delegated (the bit that forbids it wins). HMAD only reads them. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one. The objects returned have the properties and the type names of Microsoft's (default properties, those of -Properties, * for all of them), but they are not instances of its classes.
 
 An object that is not there is an error a script catches with try and catch (Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException), as with Microsoft's module; -ErrorAction SilentlyContinue gives nothing.
 
@@ -63,7 +63,7 @@ Properties to read besides the default ones: names of the ActiveDirectory module
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

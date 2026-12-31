@@ -4,12 +4,12 @@
 # proposed, and the window that creates it (GUI, skipped without the Avalonia runtime). Nothing is
 # downloaded nor written: the commands that install the ADMX files are mocked.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     $Rid = Get-PSGPOAvaloniaRid
     $AvaloniaMissing = -not (Get-PSGPOAvaloniaPath -Rid $Rid)
 
@@ -56,7 +56,7 @@ InModuleScope -ModuleName HGPM {
             $Directory.IsReadOnly = $true
             Get-PSGPOCentralStoreState -Directory $Directory -Source $NoStore | Should -Be 'None'
             Get-PSGPOCentralStoreState -Directory $null -Source $NoStore | Should -Be 'None'
-            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             Get-PSGPOCentralStoreState -Directory $Sample -Source $NoStore | Should -Be 'None'
             Should -Invoke Test-PSGPOAdmxCentralStore -Times 0 -Exactly
         }
@@ -194,7 +194,7 @@ InModuleScope -ModuleName HGPM {
             Set-Content -LiteralPath (Join-Path $script:Store 'hgpmtest.admx') -Value @'
 <?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
-  <policyNamespaces><target prefix="hgpmtest" namespace="HGPM.Policies.Test"/></policyNamespaces>
+  <policyNamespaces><target prefix="hgpmtest" namespace="HMAD.Policies.Test"/></policyNamespaces>
   <resources minRequiredRevision="1.0"/>
   <categories><category name="Cat" displayName="$(string.Cat)"/></categories>
   <policies>

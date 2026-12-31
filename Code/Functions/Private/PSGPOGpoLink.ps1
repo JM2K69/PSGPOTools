@@ -29,7 +29,7 @@ function Resolve-PSGPOGpoTarget {
         [Parameter(Mandatory)] [System.Management.Automation.PSCmdlet]$Cmdlet,
         [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
         [Parameter(Mandatory)] [AllowEmptyString()] [string]$Target,
-        # The command changes it: a site is refused, HGPM reads the links of the sites only.
+        # The command changes it: a site is refused, HMAD reads the links of the sites only.
         [switch]$ForChange
     )
 
@@ -39,13 +39,13 @@ function Resolve-PSGPOGpoTarget {
     if (-not $som) { $som = $Directory.FindSite($name) }
     if (-not $som) {
         $why = if ($name -notmatch '=') { 'give the distinguished name of the domain or of an organizational unit, or the name of a site' }
-            elseif ($name -notmatch "(?i)(?:^|,)$([regex]::Escape($Directory.Domain.DistinguishedName))$") { 'it is in another domain, and HGPM links the GPOs of a domain in this domain only' }
+            elseif ($name -notmatch "(?i)(?:^|,)$([regex]::Escape($Directory.Domain.DistinguishedName))$") { 'it is in another domain, and HMAD links the GPOs of a domain in this domain only' }
             else { 'no such domain or organizational unit there' }
         $Cmdlet.WriteError((New-PSGPOGpoError -Message "The target '$Target' was not found in the domain $($Directory.DomainName): $why." -Id 'GpoTargetNotFound' -Category ObjectNotFound -Target $Target))
         return
     }
     if ($ForChange -and $som.Kind -eq [GPOToolsSomKind]::Site) {
-        $Cmdlet.WriteError((New-PSGPOGpoError -Message "HGPM reads the links of the sites and does not change them: change those of the site $($som.Name) with the console of Microsoft (GPMC)." -Id 'GpoSiteTargetNotSupported' -Category NotImplemented -Target $Target))
+        $Cmdlet.WriteError((New-PSGPOGpoError -Message "HMAD reads the links of the sites and does not change them: change those of the site $($som.Name) with the console of Microsoft (GPMC)." -Id 'GpoSiteTargetNotSupported' -Category NotImplemented -Target $Target))
         return
     }
     $som
@@ -102,7 +102,7 @@ function Add-PSGPOGpoLink {
     $link
 }
 
-# The object of New-GPLink for a link of HGPM.
+# The object of New-GPLink for a link of HMAD.
 function ConvertTo-PSGPOGpoLink {
     [CmdletBinding()]
     [OutputType('PSGPOGpoLink')]

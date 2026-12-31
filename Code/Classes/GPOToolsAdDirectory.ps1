@@ -1,5 +1,5 @@
 <#
-    The objects of a domain, as the consoles of HGPM show them: the domain and its containers (the
+    The objects of a domain, as the consoles of HMAD show them: the domain and its containers (the
     organizational units, the containers such as CN=Users, the builtin domain), as Active Directory
     Users and Computers shows them, the objects of a container (users, groups, computers,
     contacts...), read when the container is opened, their permissions, their LAPS passwords, the
@@ -268,7 +268,7 @@ class GPOToolsAdDirectory {
     # The SID of the account, read with its tier: written in its entries of the audit log
     [string]$AccountSid = ''
     # The account is an administrator of the domain (Domain Admins, Enterprise Admins,
-    # Administrators): it changes the configuration of HGPM for the domain. In memory, the
+    # Administrators): it changes the configuration of HMAD for the domain. In memory, the
     # directory is the one of its user.
     [bool]$IsDomainAdministrator = $true
     # The tier of the account in the central audit log (Audit.Path, Audit.Tiers): Tier0, Tier1,
@@ -772,7 +772,7 @@ class GPOToolsAdDirectory {
         }
     }
 
-    # The configuration of HGPM for the domain: where it is, and its bytes ($null: none).
+    # The configuration of HMAD for the domain: where it is, and its bytes ($null: none).
     [string] GetConfigurationPath() {
         return "SYSVOL\$($this.DomainName)\PSGPOTools\Configuration.psd1 ($($this.Source))"
     }
@@ -788,7 +788,7 @@ class GPOToolsAdDirectory {
     }
 
     # The configuration OADUC left in the domain (its roles, its DHCP servers): where it is, and its
-    # bytes ($null: none). Read only: HGPM never writes it.
+    # bytes ($null: none). Read only: HMAD never writes it.
     [string] GetOaducConfigurationPath() {
         return "SYSVOL\$($this.DomainName)\OADUC\Configuration.psd1 ($($this.Source))"
     }

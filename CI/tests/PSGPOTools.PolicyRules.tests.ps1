@@ -4,16 +4,16 @@
 # fixture Fixtures/PolicyRules, made by New-PolicyRulesFixture.ps1), the sets made from GPOs,
 # their comparison and its Excel workbook.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Fixture = Join-Path $PSScriptRoot 'Fixtures' 'PolicyRules'
         $Expected = Join-Path $Fixture 'gpo2policyrules.PolicyRules'
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         # The paths of the files, from the folder of the GPOs, with \ on every platform.
         function Get-RelativeSourceText {
             param([GPOToolsPolicyRuleSet]$Set)
@@ -133,7 +133,7 @@ InModuleScope -ModuleName HGPM {
                 $FromFolder.Name | Should -Be $Gpo.DisplayName
             }
             $Empty = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'NoBackup') -Force
-            { Get-PSGPOPolicyRuleSet -BackupPath $Empty.FullName } | Should -Throw -ExpectedMessage 'No backup of GPMC nor of HGPM*'
+            { Get-PSGPOPolicyRuleSet -BackupPath $Empty.FullName } | Should -Throw -ExpectedMessage 'No backup of GPMC nor of HMAD*'
         }
 
         It 'Saves a set as GPO2PolicyRules does, several sets merged in one file' {

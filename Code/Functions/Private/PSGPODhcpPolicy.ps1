@@ -18,7 +18,7 @@ $script:PSGPODhcpPolicyConditionType = [ordered]@{
     SubscriberId = 'Hex'
 }
 
-# A value of a condition written as HGPM keeps it: hexadecimal bytes in lower case joined by
+# A value of a condition written as HMAD keeps it: hexadecimal bytes in lower case joined by
 # dashes (00-15-5d), a name in lower case; a trailing * (what starts so), for a name a leading *
 # (what ends so). Throws what is wrong.
 function ConvertTo-PSGPODhcpPolicyValue {
@@ -62,8 +62,8 @@ function Test-PSGPODhcpPolicy {
     [OutputType([string])]
     param([Parameter(Mandatory)] [GPOToolsDhcpServer]$DhcpServer, [AllowNull()] [GPOToolsDhcpScope]$Scope, [AllowNull()] [GPOToolsDhcpPolicy]$Old, [Parameter(Mandatory)] [GPOToolsDhcpPolicy]$New)
 
-    # A class of the configuration of the server HGPM did not write (Kea): its test as it is.
-    if ($Old -and -not @($Old.Conditions).Count -and $Old.Expression) { return "The policy $($Old.Name) was not written by HGPM: its test ($($Old.Expression)) is changed in the configuration of the server." }
+    # A class of the configuration of the server HMAD did not write (Kea): its test as it is.
+    if ($Old -and -not @($Old.Conditions).Count -and $Old.Expression) { return "The policy $($Old.Name) was not written by HMAD: its test ($($Old.Expression)) is changed in the configuration of the server." }
     $name = "$($New.Name)"
     if (-not $name.Trim()) { return 'A policy needs a name.' }
     if ($name -ne $name.Trim()) { return "The name of the policy '$name' starts or ends with a space." }
@@ -124,7 +124,7 @@ function Copy-PSGPODhcpPolicy {
     $copy
 }
 
-# The conditions of a policy with their values as HGPM keeps them.
+# The conditions of a policy with their values as HMAD keeps them.
 function ConvertTo-PSGPODhcpPolicyCondition {
     [CmdletBinding()]
     [OutputType([GPOToolsDhcpPolicyCondition[]])]

@@ -12,7 +12,7 @@ Disable-ADAccount [-Identity] <Object> [-PassThru] [-Partition <string>] [-Serve
 
 ## Description
 
-Disables a user, a computer or a service account. The change is written to the audit log of HGPM.
+Disables a user, a computer or a service account. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -42,7 +42,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

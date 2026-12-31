@@ -4,12 +4,12 @@
 # goes, where the packages come from (nuget.org, a feed, a folder), and the checks of a download and
 # of a runtime installed. nuget.org is not reached: Invoke-WebRequest serves local packages.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         # A package of the test: a zip with the given entries, its SHA-512 as NuGet gives it, and
         # the SHA-256 of each entry by its name (as the files of a runtime are pinned).
@@ -68,7 +68,7 @@ InModuleScope -ModuleName HGPM {
 
         It 'Looks for the runtime in the module, then in the data folder of the user' {
             $Folders = @(Get-PSGPOAvaloniaFolder -Rid linux-x64)
-            $Folders[0] | Should -Be (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Avalonia' 'bin' 'linux-x64' | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
+            $Folders[0] | Should -Be (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Avalonia' 'bin' 'linux-x64' | ForEach-Object { [System.IO.Path]::GetFullPath($_) })
             $Folders[1] | Should -BeLike "*PSGPOTools*Avalonia*11.2.3*linux-x64"
             $Empty = Join-Path $TestDrive 'empty'
             $Full = Join-Path $TestDrive 'full'
@@ -127,7 +127,7 @@ InModuleScope -ModuleName HGPM {
         It 'Installs nothing when a file of the runtime is not the one pinned' {
             $script:PSGPOAvaloniaPackages.Files.'linux-x64'.'Test.Managed.dll' = '0' * 64
             $Destination = Join-Path $TestDrive 'files' 'linux-x64'
-            { Install-PSGPOAvaloniaRuntime -Rid linux-x64 -Destination $Destination } | Should -Throw -ExpectedMessage '*not the one HGPM pinned (Test.Managed.dll differs)*'
+            { Install-PSGPOAvaloniaRuntime -Rid linux-x64 -Destination $Destination } | Should -Throw -ExpectedMessage '*not the one HMAD pinned (Test.Managed.dll differs)*'
             Test-Path -LiteralPath $Destination | Should -BeFalse
         }
 
@@ -183,7 +183,7 @@ InModuleScope -ModuleName HGPM {
             Remove-Item -LiteralPath (Join-Path $Runtime 'libSkiaSharp.so')
             [System.IO.File]::WriteAllText((Join-Path $Runtime 'Avalonia.Extra.dll'), 'loaded by probing')
             { Assert-PSGPOAvaloniaRuntime -Path $Runtime -Rid linux-x64 } |
-                Should -Throw -ExpectedMessage "The Avalonia runtime in $Runtime is not the one HGPM pinned (Avalonia.dll differs; libSkiaSharp.so is missing; Avalonia.Extra.dll is not part of it): nothing of it is loaded.*"
+                Should -Throw -ExpectedMessage "The Avalonia runtime in $Runtime is not the one HMAD pinned (Avalonia.dll differs; libSkiaSharp.so is missing; Avalonia.Extra.dll is not part of it): nothing of it is loaded.*"
         }
 
         It 'Refuses a runtime whose files are not pinned' {

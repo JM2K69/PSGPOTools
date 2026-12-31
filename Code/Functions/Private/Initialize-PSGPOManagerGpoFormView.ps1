@@ -289,7 +289,7 @@ function Initialize-PSGPOManagerGpoFormView {
         Show-DirectoryResult -Text ($lines -join [Environment]::NewLine) -Problem:([bool]($result.Problem -or $result.RemovedPermissions.Count))
     }
 
-    # Import Settings... of a GPO, as GPMC: the settings of a backup of GPMC or of HGPM, of this
+    # Import Settings... of a GPO, as GPMC: the settings of a backup of GPMC or of HMAD, of this
     # domain or another, with a migration table; the GPO backed up first in the folder of the History tab.
     # Accepted: the import whose accounts of another domain were shown, imported as they are if asked again.
     $importGpo = @{ Gpo = $null; Sources = @(); Accepted = $null }
@@ -323,7 +323,7 @@ function Initialize-PSGPOManagerGpoFormView {
             })
         $importGpoSourceComboBox.SelectedIndex = if ($importGpo.Sources.Count) { 0 } else { -1 }
         $importGpoConfirmButton.IsEnabled = $importGpo.Sources.Count -gt 0
-        if (-not $importGpo.Sources.Count -and -not $importGpoErrorTextBlock.Text) { $importGpoErrorTextBlock.Text = Get-PSGPOText 'No backup of GPMC or of HGPM in this folder.' }
+        if (-not $importGpo.Sources.Count -and -not $importGpoErrorTextBlock.Text) { $importGpoErrorTextBlock.Text = Get-PSGPOText 'No backup of GPMC or of HMAD in this folder.' }
     }
 
     function Submit-ImportGpo {

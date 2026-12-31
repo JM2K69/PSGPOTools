@@ -8,4 +8,4 @@ Each file is renamed after the icon (`assets/Folder Prohibited/SVG/ic_fluent_fol
 is `folder-prohibited.svg`). The window reads the paths of every SVG of this folder as an Avalonia geometry,
 available in XAML as `{StaticResource Icon.<name>}`; adding an icon means adding its SVG here.
 
-`navigation.svg` (three lines) is drawn for HGPM.
+`navigation.svg` (three lines) is drawn for HMAD.

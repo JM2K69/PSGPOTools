@@ -12,7 +12,7 @@ Move-ADObject [-Identity] <Object> [-TargetPath] <string> [-TargetServer <string
 
 ## Description
 
-Moves an object, or a container with all it holds, to another container of the same domain. Another domain (-TargetServer) is not supported: an error. An object protected from accidental deletion is refused by the domain controller: clear its protection first. The change is written to the audit log of HGPM.
+Moves an object, or a container with all it holds, to another container of the same domain. Another domain (-TargetServer) is not supported: an error. An object protected from accidental deletion is refused by the domain controller: clear its protection first. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -34,7 +34,7 @@ Distinguished name, or GUID, of the container the object goes to.
 
 ### -TargetServer
 
-Domain controller of another domain the object goes to, which HGPM does not do: an error.
+Domain controller of another domain the object goes to, which HMAD does not do: an error.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|
@@ -58,7 +58,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

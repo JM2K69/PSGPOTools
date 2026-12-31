@@ -138,10 +138,10 @@ $(Get-PSGPOWindowResourceXaml)
                                        Foreground='{DynamicResource SecondaryTextBrush}'/>
                         </Grid>
                     </Border>
-                    <!-- No domain read: the sample of HGPM is shown -->
+                    <!-- No domain read: the sample of HMAD is shown -->
                     <Border Grid.Row='1' Name='demoBanner' IsVisible='False' Background='#FFF4CE' Padding='12,8'>
                         <TextBlock TextWrapping='Wrap' Foreground='#1F1F1F' FontSize='12'
-                                   Text='No domain was found: the sites shown are those of the sample of HGPM, and their changes stay in memory.'/>
+                                   Text='No domain was found: the sites shown are those of the sample of HMAD, and their changes stay in memory.'/>
                     </Border>
                     <!-- Why the domain or its sites could not be read; what a change did -->
                     <Border Grid.Row='2' Name='errorBanner' IsVisible='False' Padding='12,8' BorderThickness='0,0,0,1' BorderBrush='{DynamicResource BorderBrush}'>

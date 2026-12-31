@@ -1,9 +1,9 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
 BeforeAll {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
     $PolicyDefinitions = (Resolve-Path (Join-Path $PSScriptRoot '..' '..' 'sources' 'PolicyDefinitions')).Path
-    Get-Module HGPM | Remove-Module -Force
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
@@ -15,9 +15,9 @@ Describe 'Module manifest' {
     }
 
     It 'Exports only the public functions' {
-        (Get-Module HGPM).ExportedCommands.Keys | Sort-Object |
-            Should -Be @('Add-ADFineGrainedPasswordPolicySubject', 'Add-ADGroupMember', 'Add-ADPrincipalGroupMembership', 'Add-PSGPODhcpAuthorizedServer', 'Add-PSGPODhcpClass', 'Add-PSGPODhcpOptionDefinition', 'Add-PSGPODhcpReservation', 'Add-PSGPODnsRecord', 'Add-PSGPOFineGrainedPasswordPolicySubject', 'Add-PSGPOGroupMember', 'Add-PSGPOObjectPermission', 'Approve-PSGPO', 'Backup-GPO', 'Backup-PSGPO', 'Clear-ADAccountExpiration', 'Compare-PSGPOBackup', 'Compare-PSGPOPolicyRuleSet', 'Convert-PSGPODnsZone', 'Copy-GPO', 'Copy-PSGPO', 'Disable-ADAccount', 'Disable-PSGPOAccount', 'Disable-PSGPOObjectInheritance', 'Enable-ADAccount', 'Enable-PSGPOAccount', 'Enable-PSGPOObjectInheritance', 'Export-PSGPOPolicyRuleComparison', 'Export-PSGPOPolicyRuleSet', 'Export-PSGPOWmiFilter', 'Find-PSGPO', 'Find-PSGPOObject', 'Get-ADAccountAuthorizationGroup', 'Get-ADComputer', 'Get-ADComputerServiceAccount', 'Get-ADDefaultDomainPasswordPolicy', 'Get-ADDomain', 'Get-ADDomainController', 'Get-ADDomainControllerPasswordReplicationPolicy', 'Get-ADFineGrainedPasswordPolicy', 'Get-ADFineGrainedPasswordPolicySubject', 'Get-ADForest', 'Get-ADGroup', 'Get-ADGroupMember', 'Get-ADObject', 'Get-ADOptionalFeature', 'Get-ADOrganizationalUnit', 'Get-ADPrincipalGroupMembership', 'Get-ADReplicationConnection', 'Get-ADReplicationPartnerMetadata', 'Get-ADReplicationSite', 'Get-ADReplicationSiteLink', 'Get-ADReplicationSiteLinkBridge', 'Get-ADReplicationSubnet', 'Get-ADReplicationUpToDatenessVectorTable', 'Get-ADRootDSE', 'Get-ADServiceAccount', 'Get-ADTrust', 'Get-ADUser', 'Get-ADUserResultantPasswordPolicy', 'Get-GPInheritance', 'Get-GPO', 'Get-GPOReport', 'Get-GPPermission', 'Get-GPPermissions', 'Get-GPPrefRegistryValue', 'Get-GPRegistryValue', 'Get-GPResultantSetOfPolicy', 'Get-GPStarterGPO', 'Get-PSGPOAddOnConfiguration', 'Get-PSGPOAuditLog', 'Get-PSGPOBackup', 'Get-PSGPOCategory', 'Get-PSGPOConfiguration', 'Get-PSGPODefaultPasswordPolicy', 'Get-PSGPODelegation', 'Get-PSGPODelegationRole', 'Get-PSGPODelegationTask', 'Get-PSGPODhcpAuthorizedServer', 'Get-PSGPODhcpClass', 'Get-PSGPODhcpLease', 'Get-PSGPODhcpOption', 'Get-PSGPODhcpOptionDefinition', 'Get-PSGPODhcpPolicy', 'Get-PSGPODhcpReservation', 'Get-PSGPODhcpScope', 'Get-PSGPODhcpServer', 'Get-PSGPODirectory', 'Get-PSGPODirectoryEntry', 'Get-PSGPODnsRecord', 'Get-PSGPODnsZone', 'Get-PSGPODrift', 'Get-PSGPOFineGrainedPasswordPolicy', 'Get-PSGPOGpmcBackup', 'Get-PSGPOInheritance', 'Get-PSGPOInterfaceLanguage', 'Get-PSGPOLapsPassword', 'Get-PSGPOMigrationEntry', 'Get-PSGPOMigrationTable', 'Get-PSGPOModeling', 'Get-PSGPOObject', 'Get-PSGPOObjectPermission', 'Get-PSGPOObjectProperty', 'Get-PSGPOObjectSecurity', 'Get-PSGPOPermission', 'Get-PSGPOPolicy', 'Get-PSGPOPolicyRuleSet', 'Get-PSGPOProductAdmx', 'Get-PSGPOReplicationConnection', 'Get-PSGPOReplicationServer', 'Get-PSGPOReplicationSite', 'Get-PSGPOReplicationSiteLink', 'Get-PSGPOReplicationSiteLinkBridge', 'Get-PSGPOReplicationStatus', 'Get-PSGPOReplicationSubnet', 'Get-PSGPOReplicationTransport', 'Get-PSGPOReport', 'Get-PSGPOResult', 'Get-PSGPOResultantPasswordPolicy', 'Get-PSGPORoleAssignment', 'Get-PSGPOStarterGpo', 'Get-PSGPOSupportedOn', 'Get-PSGPOWmiFilter', 'Get-PSGPOWmiFilterPermission', 'Get-PSGPOWmiQueryTemplate', 'Grant-PSGPODelegation', 'Import-GPO', 'Import-PSGPO', 'Import-PSGPOAuditLog', 'Import-PSGPODirectory', 'Import-PSGPOPolicyRuleSet', 'Import-PSGPOWmiFilter', 'Initialize-PSGPOAdmx', 'Initialize-PSGPOAuditShare', 'Initialize-PSGPOBackupShare', 'Initialize-PSGPOWorkflow', 'Install-PSGPOAdmx', 'Install-PSGPOProductAdmx', 'Invoke-GPUpdate', 'Invoke-PSGPOAuditRetention', 'Invoke-PSGPOUpdate', 'Move-ADDirectoryServer', 'Move-ADObject', 'Move-PSGPODnsZone', 'Move-PSGPOObject', 'Move-PSGPOReplicationServer', 'New-ADComputer', 'New-ADFineGrainedPasswordPolicy', 'New-ADGroup', 'New-ADObject', 'New-ADOrganizationalUnit', 'New-ADReplicationSite', 'New-ADReplicationSiteLink', 'New-ADReplicationSiteLinkBridge', 'New-ADReplicationSubnet', 'New-ADUser', 'New-GPLink', 'New-GPO', 'New-GPStarterGPO', 'New-PSGPO', 'New-PSGPOComputer', 'New-PSGPOContact', 'New-PSGPODelegationRole', 'New-PSGPODhcpPolicy', 'New-PSGPODhcpScope', 'New-PSGPODnsZone', 'New-PSGPOFineGrainedPasswordPolicy', 'New-PSGPOGroup', 'New-PSGPOLink', 'New-PSGPOMigrationTable', 'New-PSGPOOrganizationalUnit', 'New-PSGPOPassword', 'New-PSGPOReplicationConnection', 'New-PSGPOReplicationSite', 'New-PSGPOReplicationSiteLink', 'New-PSGPOReplicationSiteLinkBridge', 'New-PSGPOReplicationSubnet', 'New-PSGPOStarterGpo', 'New-PSGPOUser', 'New-PSGPOWmiFilter', 'Register-PSGPOAddOn', 'Register-PSGPODhcpServer', 'Register-PSGPOEventSource', 'Remove-ADComputer', 'Remove-ADFineGrainedPasswordPolicy', 'Remove-ADFineGrainedPasswordPolicySubject', 'Remove-ADGroup', 'Remove-ADGroupMember', 'Remove-ADObject', 'Remove-ADOrganizationalUnit', 'Remove-ADPrincipalGroupMembership', 'Remove-ADReplicationSite', 'Remove-ADReplicationSiteLink', 'Remove-ADReplicationSiteLinkBridge', 'Remove-ADReplicationSubnet', 'Remove-ADUser', 'Remove-GPLink', 'Remove-GPO', 'Remove-GPPrefRegistryValue', 'Remove-GPRegistryValue', 'Remove-PSGPO', 'Remove-PSGPOBackup', 'Remove-PSGPODelegationRole', 'Remove-PSGPODhcpAuthorizedServer', 'Remove-PSGPODhcpClass', 'Remove-PSGPODhcpLease', 'Remove-PSGPODhcpOption', 'Remove-PSGPODhcpOptionDefinition', 'Remove-PSGPODhcpPolicy', 'Remove-PSGPODhcpReservation', 'Remove-PSGPODhcpScope', 'Remove-PSGPODnsRecord', 'Remove-PSGPODnsZone', 'Remove-PSGPOFineGrainedPasswordPolicy', 'Remove-PSGPOFineGrainedPasswordPolicySubject', 'Remove-PSGPOGroupMember', 'Remove-PSGPOLink', 'Remove-PSGPOObject', 'Remove-PSGPOObjectPermission', 'Remove-PSGPOReplicationConnection', 'Remove-PSGPOReplicationSite', 'Remove-PSGPOReplicationSiteLink', 'Remove-PSGPOReplicationSiteLinkBridge', 'Remove-PSGPOReplicationSubnet', 'Remove-PSGPOStarterGpo', 'Remove-PSGPOWmiFilter', 'Rename-ADObject', 'Rename-GPO', 'Rename-PSGPOObject', 'Repair-PSGPODnsPartition', 'Restore-GPO', 'Restore-PSGPO', 'Revoke-PSGPODelegation', 'Save-PSGPOAddOnConfiguration', 'Search-ADAccount', 'Set-ADAccountControl', 'Set-ADAccountExpiration', 'Set-ADAccountPassword', 'Set-ADComputer', 'Set-ADDefaultDomainPasswordPolicy', 'Set-ADFineGrainedPasswordPolicy', 'Set-ADGroup', 'Set-ADObject', 'Set-ADOrganizationalUnit', 'Set-ADReplicationConnection', 'Set-ADReplicationSite', 'Set-ADReplicationSiteLink', 'Set-ADReplicationSiteLinkBridge', 'Set-ADReplicationSubnet', 'Set-ADUser', 'Set-GPInheritance', 'Set-GPLink', 'Set-GPPermission', 'Set-GPPermissions', 'Set-GPPrefRegistryValue', 'Set-GPRegistryValue', 'Set-PSGPO', 'Set-PSGPOAccountPassword', 'Set-PSGPOBackup', 'Set-PSGPODelegationRole', 'Set-PSGPODhcpClass', 'Set-PSGPODhcpOption', 'Set-PSGPODhcpOptionDefinition', 'Set-PSGPODhcpPolicy', 'Set-PSGPODhcpReservation', 'Set-PSGPODhcpScope', 'Set-PSGPODnsRecord', 'Set-PSGPODnsZone', 'Set-PSGPOFineGrainedPasswordPolicy', 'Set-PSGPOInheritance', 'Set-PSGPOLapsPasswordExpiration', 'Set-PSGPOLink', 'Set-PSGPOObject', 'Set-PSGPOObjectOwner', 'Set-PSGPOPermission', 'Set-PSGPOReplicationConnection', 'Set-PSGPOReplicationServer', 'Set-PSGPOReplicationSite', 'Set-PSGPOReplicationSiteLink', 'Set-PSGPOReplicationSiteLinkBridge', 'Set-PSGPOReplicationSubnet', 'Set-PSGPOReplicationTransport', 'Set-PSGPOWmiFilter', 'Set-PSGPOWmiFilterPermission', 'Show-AuditLogAvalonia', 'Show-ConfigurationAvalonia', 'Show-DelegationAvalonia', 'Show-DhcpManagerAvalonia', 'Show-DirectoryEditorAvalonia', 'Show-DnsManagerAvalonia', 'Show-GPOManagerAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-PSOManagerAvalonia', 'Show-SitesAndServicesAvalonia', 'Show-UsersAndComputersAvalonia', 'Show-WmiFilterCreatorAvalonia', 'Start-HGPM', 'Sync-ADObject', 'Sync-PSGPOReplication', 'Test-PSGPOHealth', 'Test-PSGPOSecurityPosture', 'Test-PSGPOUpdate', 'Test-PSGPOWmiFilter', 'Unlock-ADAccount', 'Unlock-PSGPOAccount', 'Unregister-PSGPODhcpServer')
-        (Get-Module HGPM).ExportedVariables.Count | Should -Be 0
+        (Get-Module HMAD).ExportedCommands.Keys | Sort-Object |
+            Should -Be @('Add-ADFineGrainedPasswordPolicySubject', 'Add-ADGroupMember', 'Add-ADPrincipalGroupMembership', 'Add-PSGPODhcpAuthorizedServer', 'Add-PSGPODhcpClass', 'Add-PSGPODhcpOptionDefinition', 'Add-PSGPODhcpReservation', 'Add-PSGPODnsRecord', 'Add-PSGPOFineGrainedPasswordPolicySubject', 'Add-PSGPOGroupMember', 'Add-PSGPOObjectPermission', 'Approve-PSGPO', 'Backup-GPO', 'Backup-PSGPO', 'Clear-ADAccountExpiration', 'Compare-PSGPOBackup', 'Compare-PSGPOPolicyRuleSet', 'Convert-PSGPODnsZone', 'Copy-GPO', 'Copy-PSGPO', 'Disable-ADAccount', 'Disable-PSGPOAccount', 'Disable-PSGPOObjectInheritance', 'Enable-ADAccount', 'Enable-PSGPOAccount', 'Enable-PSGPOObjectInheritance', 'Export-PSGPOPolicyRuleComparison', 'Export-PSGPOPolicyRuleSet', 'Export-PSGPOWmiFilter', 'Find-PSGPO', 'Find-PSGPOObject', 'Get-ADAccountAuthorizationGroup', 'Get-ADComputer', 'Get-ADComputerServiceAccount', 'Get-ADDefaultDomainPasswordPolicy', 'Get-ADDomain', 'Get-ADDomainController', 'Get-ADDomainControllerPasswordReplicationPolicy', 'Get-ADFineGrainedPasswordPolicy', 'Get-ADFineGrainedPasswordPolicySubject', 'Get-ADForest', 'Get-ADGroup', 'Get-ADGroupMember', 'Get-ADObject', 'Get-ADOptionalFeature', 'Get-ADOrganizationalUnit', 'Get-ADPrincipalGroupMembership', 'Get-ADReplicationConnection', 'Get-ADReplicationPartnerMetadata', 'Get-ADReplicationSite', 'Get-ADReplicationSiteLink', 'Get-ADReplicationSiteLinkBridge', 'Get-ADReplicationSubnet', 'Get-ADReplicationUpToDatenessVectorTable', 'Get-ADRootDSE', 'Get-ADServiceAccount', 'Get-ADTrust', 'Get-ADUser', 'Get-ADUserResultantPasswordPolicy', 'Get-GPInheritance', 'Get-GPO', 'Get-GPOReport', 'Get-GPPermission', 'Get-GPPermissions', 'Get-GPPrefRegistryValue', 'Get-GPRegistryValue', 'Get-GPResultantSetOfPolicy', 'Get-GPStarterGPO', 'Get-PSGPOAddOnConfiguration', 'Get-PSGPOAuditLog', 'Get-PSGPOBackup', 'Get-PSGPOCategory', 'Get-PSGPOConfiguration', 'Get-PSGPODefaultPasswordPolicy', 'Get-PSGPODelegation', 'Get-PSGPODelegationRole', 'Get-PSGPODelegationTask', 'Get-PSGPODhcpAuthorizedServer', 'Get-PSGPODhcpClass', 'Get-PSGPODhcpLease', 'Get-PSGPODhcpOption', 'Get-PSGPODhcpOptionDefinition', 'Get-PSGPODhcpPolicy', 'Get-PSGPODhcpReservation', 'Get-PSGPODhcpScope', 'Get-PSGPODhcpServer', 'Get-PSGPODirectory', 'Get-PSGPODirectoryEntry', 'Get-PSGPODnsRecord', 'Get-PSGPODnsZone', 'Get-PSGPODrift', 'Get-PSGPOFineGrainedPasswordPolicy', 'Get-PSGPOGpmcBackup', 'Get-PSGPOInheritance', 'Get-PSGPOInterfaceLanguage', 'Get-PSGPOLapsPassword', 'Get-PSGPOMigrationEntry', 'Get-PSGPOMigrationTable', 'Get-PSGPOModeling', 'Get-PSGPOObject', 'Get-PSGPOObjectPermission', 'Get-PSGPOObjectProperty', 'Get-PSGPOObjectSecurity', 'Get-PSGPOPermission', 'Get-PSGPOPolicy', 'Get-PSGPOPolicyRuleSet', 'Get-PSGPOProductAdmx', 'Get-PSGPOReplicationConnection', 'Get-PSGPOReplicationServer', 'Get-PSGPOReplicationSite', 'Get-PSGPOReplicationSiteLink', 'Get-PSGPOReplicationSiteLinkBridge', 'Get-PSGPOReplicationStatus', 'Get-PSGPOReplicationSubnet', 'Get-PSGPOReplicationTransport', 'Get-PSGPOReport', 'Get-PSGPOResult', 'Get-PSGPOResultantPasswordPolicy', 'Get-PSGPORoleAssignment', 'Get-PSGPOStarterGpo', 'Get-PSGPOSupportedOn', 'Get-PSGPOWmiFilter', 'Get-PSGPOWmiFilterPermission', 'Get-PSGPOWmiQueryTemplate', 'Grant-PSGPODelegation', 'Import-GPO', 'Import-PSGPO', 'Import-PSGPOAuditLog', 'Import-PSGPODirectory', 'Import-PSGPOPolicyRuleSet', 'Import-PSGPOWmiFilter', 'Initialize-PSGPOAdmx', 'Initialize-PSGPOAuditShare', 'Initialize-PSGPOBackupShare', 'Initialize-PSGPOWorkflow', 'Install-PSGPOAdmx', 'Install-PSGPOProductAdmx', 'Invoke-GPUpdate', 'Invoke-PSGPOAuditRetention', 'Invoke-PSGPOUpdate', 'Move-ADDirectoryServer', 'Move-ADObject', 'Move-PSGPODnsZone', 'Move-PSGPOObject', 'Move-PSGPOReplicationServer', 'New-ADComputer', 'New-ADFineGrainedPasswordPolicy', 'New-ADGroup', 'New-ADObject', 'New-ADOrganizationalUnit', 'New-ADReplicationSite', 'New-ADReplicationSiteLink', 'New-ADReplicationSiteLinkBridge', 'New-ADReplicationSubnet', 'New-ADUser', 'New-GPLink', 'New-GPO', 'New-GPStarterGPO', 'New-PSGPO', 'New-PSGPOComputer', 'New-PSGPOContact', 'New-PSGPODelegationRole', 'New-PSGPODhcpPolicy', 'New-PSGPODhcpScope', 'New-PSGPODnsZone', 'New-PSGPOFineGrainedPasswordPolicy', 'New-PSGPOGroup', 'New-PSGPOLink', 'New-PSGPOMigrationTable', 'New-PSGPOOrganizationalUnit', 'New-PSGPOPassword', 'New-PSGPOReplicationConnection', 'New-PSGPOReplicationSite', 'New-PSGPOReplicationSiteLink', 'New-PSGPOReplicationSiteLinkBridge', 'New-PSGPOReplicationSubnet', 'New-PSGPOStarterGpo', 'New-PSGPOUser', 'New-PSGPOWmiFilter', 'Register-PSGPOAddOn', 'Register-PSGPODhcpServer', 'Register-PSGPOEventSource', 'Remove-ADComputer', 'Remove-ADFineGrainedPasswordPolicy', 'Remove-ADFineGrainedPasswordPolicySubject', 'Remove-ADGroup', 'Remove-ADGroupMember', 'Remove-ADObject', 'Remove-ADOrganizationalUnit', 'Remove-ADPrincipalGroupMembership', 'Remove-ADReplicationSite', 'Remove-ADReplicationSiteLink', 'Remove-ADReplicationSiteLinkBridge', 'Remove-ADReplicationSubnet', 'Remove-ADUser', 'Remove-GPLink', 'Remove-GPO', 'Remove-GPPrefRegistryValue', 'Remove-GPRegistryValue', 'Remove-PSGPO', 'Remove-PSGPOBackup', 'Remove-PSGPODelegationRole', 'Remove-PSGPODhcpAuthorizedServer', 'Remove-PSGPODhcpClass', 'Remove-PSGPODhcpLease', 'Remove-PSGPODhcpOption', 'Remove-PSGPODhcpOptionDefinition', 'Remove-PSGPODhcpPolicy', 'Remove-PSGPODhcpReservation', 'Remove-PSGPODhcpScope', 'Remove-PSGPODnsRecord', 'Remove-PSGPODnsZone', 'Remove-PSGPOFineGrainedPasswordPolicy', 'Remove-PSGPOFineGrainedPasswordPolicySubject', 'Remove-PSGPOGroupMember', 'Remove-PSGPOLink', 'Remove-PSGPOObject', 'Remove-PSGPOObjectPermission', 'Remove-PSGPOReplicationConnection', 'Remove-PSGPOReplicationSite', 'Remove-PSGPOReplicationSiteLink', 'Remove-PSGPOReplicationSiteLinkBridge', 'Remove-PSGPOReplicationSubnet', 'Remove-PSGPOStarterGpo', 'Remove-PSGPOWmiFilter', 'Rename-ADObject', 'Rename-GPO', 'Rename-PSGPOObject', 'Repair-PSGPODnsPartition', 'Restore-GPO', 'Restore-PSGPO', 'Revoke-PSGPODelegation', 'Save-PSGPOAddOnConfiguration', 'Search-ADAccount', 'Set-ADAccountControl', 'Set-ADAccountExpiration', 'Set-ADAccountPassword', 'Set-ADComputer', 'Set-ADDefaultDomainPasswordPolicy', 'Set-ADFineGrainedPasswordPolicy', 'Set-ADGroup', 'Set-ADObject', 'Set-ADOrganizationalUnit', 'Set-ADReplicationConnection', 'Set-ADReplicationSite', 'Set-ADReplicationSiteLink', 'Set-ADReplicationSiteLinkBridge', 'Set-ADReplicationSubnet', 'Set-ADUser', 'Set-GPInheritance', 'Set-GPLink', 'Set-GPPermission', 'Set-GPPermissions', 'Set-GPPrefRegistryValue', 'Set-GPRegistryValue', 'Set-PSGPO', 'Set-PSGPOAccountPassword', 'Set-PSGPOBackup', 'Set-PSGPODelegationRole', 'Set-PSGPODhcpClass', 'Set-PSGPODhcpOption', 'Set-PSGPODhcpOptionDefinition', 'Set-PSGPODhcpPolicy', 'Set-PSGPODhcpReservation', 'Set-PSGPODhcpScope', 'Set-PSGPODnsRecord', 'Set-PSGPODnsZone', 'Set-PSGPOFineGrainedPasswordPolicy', 'Set-PSGPOInheritance', 'Set-PSGPOLapsPasswordExpiration', 'Set-PSGPOLink', 'Set-PSGPOObject', 'Set-PSGPOObjectOwner', 'Set-PSGPOPermission', 'Set-PSGPOReplicationConnection', 'Set-PSGPOReplicationServer', 'Set-PSGPOReplicationSite', 'Set-PSGPOReplicationSiteLink', 'Set-PSGPOReplicationSiteLinkBridge', 'Set-PSGPOReplicationSubnet', 'Set-PSGPOReplicationTransport', 'Set-PSGPOWmiFilter', 'Set-PSGPOWmiFilterPermission', 'Show-AuditLogAvalonia', 'Show-ConfigurationAvalonia', 'Show-DelegationAvalonia', 'Show-DhcpManagerAvalonia', 'Show-DirectoryEditorAvalonia', 'Show-DnsManagerAvalonia', 'Show-GPOManagerAvalonia', 'Show-PolicyAnalyzerAvalonia', 'Show-PSOManagerAvalonia', 'Show-SitesAndServicesAvalonia', 'Show-UsersAndComputersAvalonia', 'Show-WmiFilterCreatorAvalonia', 'Start-HGPM', 'Start-HMAD', 'Sync-ADObject', 'Sync-PSGPOReplication', 'Test-PSGPOHealth', 'Test-PSGPOSecurityPosture', 'Test-PSGPOUpdate', 'Test-PSGPOWmiFilter', 'Unlock-ADAccount', 'Unlock-PSGPOAccount', 'Unregister-PSGPODhcpServer')
+        (Get-Module HMAD).ExportedVariables.Count | Should -Be 0
     }
 
     It 'Defines each function once: the build would keep the last one of a name' {
@@ -29,10 +29,10 @@ Describe 'Module manifest' {
 
     It 'Points to this repository, its license and its changes' {
         $Data = (Import-PowerShellDataFile -Path $ModuleManifest).PrivateData.PSData
-        $Data.ProjectUri | Should -Be 'https://jm2k69.github.io/PSGPOTools/' -Because 'the Project Site of the PowerShell Gallery is the documentation'
-        $Data.IconUri | Should -Be 'https://raw.githubusercontent.com/JM2K69/PSGPOTools/master/docs/assets/logo/hgpm-85.png' -Because 'the logo of HGPM, in the repository'
-        $Data.LicenseUri | Should -BeLike 'https://github.com/JM2K69/PSGPOTools/*LICENSE'
-        $Data.ReleaseNotes | Should -Be 'https://jm2k69.github.io/PSGPOTools/en/changelog/' -Because 'the Changelog page of the site, made from CHANGELOG.md'
+        $Data.ProjectUri | Should -Be 'https://jm2k69.github.io/HMAD/' -Because 'the Project Site of the PowerShell Gallery is the documentation'
+        $Data.IconUri | Should -Be 'https://raw.githubusercontent.com/JM2K69/HMAD/master/docs/assets/logo/hmad-85.png' -Because 'the logo of HMAD, in the repository'
+        $Data.LicenseUri | Should -BeLike 'https://github.com/JM2K69/HMAD/*LICENSE'
+        $Data.ReleaseNotes | Should -Be 'https://jm2k69.github.io/HMAD/en/changelog/' -Because 'the Changelog page of the site, made from CHANGELOG.md'
     }
 
     It 'Has a section of CHANGELOG.md for its version, which the release publishes' {
@@ -46,7 +46,7 @@ Describe 'Module manifest' {
 
 Describe 'Commands that write' {
     It '<Command> supports -WhatIf and -Confirm' -ForEach @(
-        (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1')).FunctionsToExport |
+        (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1')).FunctionsToExport |
             Where-Object { $_ -match '^(New|Set|Remove|Restore|Approve|Backup|Install|Add|Move|Rename|Enable|Disable|Unlock|Grant|Revoke|Save|Initialize-PSGPOWorkflow)' } |
             # New-PSGPOPassword generates a text: it writes nothing.
             Where-Object { $_ -ne 'New-PSGPOPassword' } | ForEach-Object { @{ Command = $_ } }
@@ -59,7 +59,7 @@ Describe 'Commands that write' {
 
 Describe 'Parameters of the commands' {
     It 'Chooses the configuration of its domain where it works, not only before the command upstream' {
-        $Early = foreach ($Command in Get-Command -Module HGPM -CommandType Function) {
+        $Early = foreach ($Command in Get-Command -Module HMAD -CommandType Function) {
             $Body = $Command.ScriptBlock.Ast.Body
             $Calls = { param($Block) $Block -and $Block.Extent.Text -match 'Use-PSGPODomainConfiguration' }
             if ((& $Calls $Body.BeginBlock) -and -not (& $Calls $Body.ProcessBlock) -and -not (& $Calls $Body.EndBlock)) { $Command.Name }
@@ -79,8 +79,8 @@ Describe 'Parameters of the commands' {
 Describe 'Help of the commands' {
     BeforeAll {
         # Read from the file of each command, loaded in the module (its classes are there): Get-Help
-        # parses the whole file of a command, a second for each one of HGPM.psm1.
-        $CommandHelp = & (Get-Module HGPM) {
+        # parses the whole file of a command, a second for each one of HMAD.psm1.
+        $CommandHelp = & (Get-Module HMAD) {
             param([string]$Folder)
             $Found = @{}
             foreach ($File in Get-ChildItem -LiteralPath $Folder -Filter '*.ps1') { . $File.FullName; $Found[$File.BaseName] = Get-Help -Name $File.BaseName -Full }
@@ -89,14 +89,14 @@ Describe 'Help of the commands' {
     }
 
     It 'Gives the help of the files with Get-Help on the module built from them' {
-        foreach ($Command in 'Get-PSGPODirectory', 'Start-HGPM') {
+        foreach ($Command in 'Get-PSGPODirectory', 'Start-HMAD') {
             (Get-Help -Name $Command -Full | Out-String) | Should -Be ($CommandHelp[$Command] | Out-String)
         }
     }
 
     It '<Command> has a synopsis, an example, the help of each of its parameters, and opens its page of the documentation site' -ForEach @(
         # At discovery: the module is imported after it.
-        (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1')).FunctionsToExport | ForEach-Object { @{ Command = $_ } }
+        (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1')).FunctionsToExport | ForEach-Object { @{ Command = $_ } }
     ) {
         $Help = $CommandHelp[$Command]
         "$($Help.Synopsis)".Trim() | Should -Not -BeLike "$Command*" -Because 'a command without help shows its syntax as synopsis'
@@ -107,7 +107,7 @@ Describe 'Help of the commands' {
             "$Text".Trim() | Should -Not -BeNullOrEmpty -Because "-$Parameter of $Command is described"
         }
         # Get-Help -Online opens the first link of the help.
-        @($Help.relatedLinks.navigationLink)[0].uri | Should -Be "https://jm2k69.github.io/PSGPOTools/en/reference/commands/$($Command.ToLowerInvariant())/"
+        @($Help.relatedLinks.navigationLink)[0].uri | Should -Be "https://jm2k69.github.io/HMAD/en/reference/commands/$($Command.ToLowerInvariant())/"
     }
 
     It 'Has the page of each command on the documentation site, as its help is, in its menu and its table' {
@@ -116,7 +116,7 @@ Describe 'Help of the commands' {
         # In another session: the script imports the module again.
         $null = pwsh -NoProfile -NonInteractive -File $Script -OutputPath $Generated
         $LASTEXITCODE | Should -Be 0
-        $Commands = @((Get-Module HGPM).ExportedFunctions.Keys)
+        $Commands = @((Get-Module HMAD).ExportedFunctions.Keys)
         foreach ($Language in 'en', 'fr') {
             $Pages = Join-Path $PSScriptRoot '..' '..' 'docs' $Language 'reference' 'commands'
             @(Get-ChildItem -LiteralPath $Pages -Filter '*.md').Count | Should -Be $Commands.Count
@@ -134,7 +134,7 @@ Describe 'Help of the commands' {
 
 Describe 'Before Initialize-PSGPOAdmx' {
     BeforeAll {
-        InModuleScope HGPM { [GPOToolsUtility]::RemoveAll() }
+        InModuleScope HMAD { [GPOToolsUtility]::RemoveAll() }
     }
 
     It '<Command> warns that nothing is loaded' -ForEach @(
@@ -208,7 +208,7 @@ Describe 'After Initialize-PSGPOAdmx' {
 
     Context 'GUI policy tree (New-PSGPOPolicyTree)' {
         It 'Places every policy under its own category, in Policies > Administrative Templates' {
-            InModuleScope HGPM {
+            InModuleScope HMAD {
                 $Roots = New-PSGPOPolicyTree
                 $Roots.Header | Should -Be @('Computer Configuration', 'User Configuration')
                 # As the Group Policy editor: Policies (Windows Settings, Administrative Templates), then Preferences.
@@ -234,7 +234,7 @@ Describe 'After Initialize-PSGPOAdmx' {
         }
 
         It 'Filters on the display name, case-insensitively and without wildcards' {
-            InModuleScope HGPM {
+            InModuleScope HMAD {
                 $Expected = @([GPOToolsUtility]::Policies | Where-Object { $_.DisplayName -like '*bitlocker*' }).Count
                 $Expected | Should -BeGreaterThan 0
 
@@ -254,7 +254,7 @@ Describe 'After Initialize-PSGPOAdmx' {
         }
 
         It 'Says on Administrative Templates where the ADMX files come from: the central store in a colour of its own' {
-            InModuleScope HGPM -Parameters @{ PolicyDefinitions = $PolicyDefinitions } {
+            InModuleScope HMAD -Parameters @{ PolicyDefinitions = $PolicyDefinitions } {
                 param($PolicyDefinitions)
                 $Loaded = $script:PSGPOAdmxFolder
                 $Loaded.Path | Should -Be (Get-Item -LiteralPath $PolicyDefinitions).FullName -Because 'Initialize-PSGPOAdmx keeps the folder it loaded'

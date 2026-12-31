@@ -17,7 +17,7 @@ function Get-PSGPOProductAdmx {
     .OUTPUTS
         PSGPOTools.AdmxProduct
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpoproductadmx/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpoproductadmx/
     .LINK
         Install-PSGPOProductAdmx
     #>

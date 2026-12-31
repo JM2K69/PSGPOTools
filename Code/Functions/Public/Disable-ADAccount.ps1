@@ -5,7 +5,7 @@ function Disable-ADAccount {
 
     .DESCRIPTION
         Disables a user, a computer or a service account. The change is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Identity
         The account: a distinguished name, a GUID, a SID or an account name (sAMAccountName; that of
@@ -20,7 +20,7 @@ function Disable-ADAccount {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -41,7 +41,7 @@ function Disable-ADAccount {
         Says which users that no longer log on would be disabled.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/disable-adaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/disable-adaccount/
 
     .LINK
         Disable-PSGPOAccount

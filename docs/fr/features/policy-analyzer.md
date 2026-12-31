@@ -2,15 +2,15 @@
 
 Le [Security Compliance Toolkit](https://www.microsoft.com/download/details.aspx?id=55319) de
 Microsoft contient Policy Analyzer : il compare des ensembles de GPO paramètre par paramètre, et
-montre les paramètres qu'un ensemble configure deux fois ou avec des valeurs différentes. HGPM fait
+montre les paramètres qu'un ensemble configure deux fois ou avec des valeurs différentes. HMAD fait
 la même chose, sous Windows et sous Linux, avec les mêmes fichiers : les fichiers `.PolicyRules`
 des baselines de sécurité de Microsoft, et ceux faits par Policy Analyzer ou `GPO2PolicyRules.exe`,
-sont lus tels quels, et les fichiers qu'écrit HGPM s'ouvrent dans Policy Analyzer.
+sont lus tels quels, et les fichiers qu'écrit HMAD s'ouvrent dans Policy Analyzer.
 
 ## La fenêtre
 
 **Policy Analyzer** est une page de l'outil Stratégies de groupe, dans la
-[fenêtre HGPM](start-hgpm.md) ; `Show-PolicyAnalyzerAvalonia` ouvre la fenêtre dessus. Il n'a pas besoin de domaine : les GPO du
+[fenêtre HMAD](start-hmad.md) ; `Show-PolicyAnalyzerAvalonia` ouvre la fenêtre dessus. Il n'a pas besoin de domaine : les GPO du
 domaine sont lues la première fois qu'elles sont demandées (`-Server`, sinon le domaine de
 l'ordinateur). Les paramètres sont nommés avec les fichiers ADMX chargés, sinon ceux du magasin
 central ou de `%windir%\PolicyDefinitions` (`-PolicyDefinitions` ailleurs) ; sans eux, une valeur
@@ -25,7 +25,7 @@ Show-PolicyAnalyzerAvalonia -Server dc.contoso.com -Path '.\Windows 11 v25H2 Sec
 *Jeux de règles dans* (`Documents\PolicyAnalyzer` par défaut, comme Policy Analyzer : copiez-y les
 fichiers des baselines de sécurité de Microsoft), et les jeux ajoutés avec **GPO du domaine...**
 (les GPO choisies, telles qu'elles sont) ou **Sauvegardes...** (le dossier `GPOs` d'une
-baseline, ou les sauvegardes de HGPM : les centrales du Tier 0 d'abord). Cochez les jeux à
+baseline, ou les sauvegardes de HMAD : les centrales du Tier 0 d'abord). Cochez les jeux à
 comparer, puis **Afficher / Comparer**.
 
 ![Des GPO du domaine comme jeu de règles](../assets/screenshots/54-policy-analyzer-gpos.fr.png)
@@ -57,8 +57,8 @@ côté client. Les préférences et les scripts n'en font pas partie, comme dans
 |---|---|
 | fichiers `.PolicyRules`, ou tous ceux d'un dossier (`Documents\PolicyAnalyzer` pour Policy Analyzer) | `Get-PSGPOPolicyRuleSet -Path` |
 | GPO du domaine, telles qu'elles sont | `Get-PSGPOPolicyRuleSet -Name` |
-| sauvegardes de HGPM | `Get-PSGPOBackup ... \| Get-PSGPOPolicyRuleSet` |
-| sauvegardes de GPMC (le dossier `GPOs` d'une baseline de sécurité) ou de HGPM (leur dossier, une GPO, une sauvegarde) | `Get-PSGPOPolicyRuleSet -BackupPath` |
+| sauvegardes de HMAD | `Get-PSGPOBackup ... \| Get-PSGPOPolicyRuleSet` |
+| sauvegardes de GPMC (le dossier `GPOs` d'une baseline de sécurité) ou de HMAD (leur dossier, une GPO, une sauvegarde) | `Get-PSGPOPolicyRuleSet -BackupPath` |
 | les GPO qui s'appliquent à un domaine ou une UO, par priorité | `Get-PSGPOPolicyRuleSet -Container` |
 | l'état effectif de cet ordinateur pour les paramètres d'autres jeux (Windows uniquement) | `Get-PSGPOPolicyRuleSet -EffectiveState` |
 
@@ -77,7 +77,7 @@ Get-PSGPOPolicyRuleSet -GpmcBackupPath '.\Windows 11 v25H2 Security Baseline\GPO
 
 ## Les GPO d'une UO, par priorité
 
-Policy Analyzer ne dit pas quelle GPO d'un jeu l'emporte. HGPM le fait pour les GPO qui
+Policy Analyzer ne dit pas quelle GPO d'un jeu l'emporte. HMAD le fait pour les GPO qui
 s'appliquent à un domaine ou une UO : `Get-PSGPOPolicyRuleSet -Container`, ou *Les GPO qui
 s'appliquent à un domaine ou une UO, par ordre de priorité* dans **GPO du domaine...** de la
 fenêtre, les ordonne comme l'onglet *Héritage de stratégie de groupe* de GPMC :
@@ -149,13 +149,13 @@ le même paramètre.
 ## L'état effectif de cet ordinateur (Windows uniquement)
 
 !!! note "Windows uniquement"
-    L'état effectif est celui de l'ordinateur Windows sur lequel HGPM tourne : le bouton
+    L'état effectif est celui de l'ordinateur Windows sur lequel HMAD tourne : le bouton
     **Comparer à l'état effectif** n'apparaît que sous Windows, et `Get-PSGPOPolicyRuleSet
     -EffectiveState` s'arrête sous Linux.
 
 Comme **Compare to Effective State** de Policy Analyzer, **Comparer à l'état effectif** compare
 les jeux cochés à ce qu'ont maintenant cet ordinateur et l'utilisateur de la session. Pour chaque
-paramètre des jeux, HGPM lit :
+paramètre des jeux, HMAD lit :
 
 | Paramètres | Lus dans | Administrateur |
 |---|---|---|
@@ -220,7 +220,7 @@ Get-PSGPOPolicyRuleSet -Path .\MSFT-Win11-v25H2.PolicyRules |
 ## Classeur Excel
 
 `Export-PSGPOPolicyRuleComparison` enregistre une comparaison dans un classeur Excel, écrit par
-HGPM (ni Excel ni aucun module ne sont nécessaires, sur toutes les plateformes) : une feuille
+HMAD (ni Excel ni aucun module ne sont nécessaires, sur toutes les plateformes) : une feuille
 *Comparison* avec les couleurs ci-dessus, l'en-tête figé et des filtres sur chaque colonne, et une
 feuille *GPOs* avec les GPO de chaque jeu. Avec `-All`, comme « Export all data to Excel », il
 contient aussi la valeur de chaque GPO, l'explication et la référence de chaque paramètre.

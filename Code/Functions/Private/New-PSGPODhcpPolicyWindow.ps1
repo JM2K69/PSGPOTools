@@ -4,7 +4,7 @@
     sends: its vendor class, its user class, its MAC address, its identifier, its name, what the
     relay agent adds; each equal to one of its values or to none of them, all of them or one of them
     holding), its ranges of addresses in its scope and the lease duration of its clients. The client
-    classes of Kea are its policies; one HGPM did not write keeps its test, shown. OK writes the
+    classes of Kea are its policies; one HMAD did not write keeps its test, shown. OK writes the
     policy (New-PSGPODhcpPolicy, Set-PSGPODhcpPolicy: the add-ons, the audit log); the window stays
     open with the reason when it is refused.
 #>
@@ -170,7 +170,7 @@ function New-PSGPODhcpPolicyWindow {
             $shown.Ui.policyLeasePanel.IsEnabled = [bool]$shown.Ui.policyLeaseCheckBox.IsChecked
         })
 
-    # A client class of Kea HGPM did not write: its test as Kea has it, not changed here.
+    # A client class of Kea HMAD did not write: its test as Kea has it, not changed here.
     $foreign = $Policy -and -not @($Policy.Conditions | Where-Object { $_ }).Count -and $Policy.Expression
     if ($foreign) {
         $ui.policyExpressionTextBlock.IsVisible = $true
@@ -181,7 +181,7 @@ function New-PSGPODhcpPolicyWindow {
         $ui.policyErrorTextBlock.Text = Get-PSGPOText 'The policies of {0} are read here, not changed ({1}).' $DhcpServer.Name $DhcpServer.Source
     } elseif ($foreign) {
         $ui.policyOkButton.IsEnabled = $false
-        $ui.policyErrorTextBlock.Text = Get-PSGPOText 'The policy {0} was not written by HGPM: it is changed in the configuration of the server.' $Policy.Name
+        $ui.policyErrorTextBlock.Text = Get-PSGPOText 'The policy {0} was not written by HMAD: it is changed in the configuration of the server.' $Policy.Name
     }
     $ui.policyOkButton.Add_Click({ param($control) Invoke-PSGPODhcpPolicyWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.policyCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })

@@ -6,12 +6,12 @@
 # controller made for the tests (Fixtures/LdapServer.ps1): it makes it, then it refers it, with
 # the answers of System.DirectoryServices.Protocols itself. Nothing here needs a domain.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
         Add-Type -AssemblyName System.DirectoryServices.Protocols

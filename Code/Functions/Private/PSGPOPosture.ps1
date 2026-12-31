@@ -2,7 +2,7 @@
     The security posture of the management of the GPOs of a domain: who can create, change and
     link GPOs beyond the Tier 0 and the delegations of the approval workflow, who owns the folders
     of SYSVOL the consoles and the computers read (Policies, the central store, the configuration of
-    HGPM), and what the configuration of HGPM leaves open. Test-PSGPOSecurityPosture returns the
+    HMAD), and what the configuration of HMAD leaves open. Test-PSGPOSecurityPosture returns the
     findings; with -SystemLog, those of severity High go to the log of the system (event 4001), with
     a summary (event 4000), for a SIEM.
 
@@ -341,11 +341,11 @@ function Get-PSGPOPostureData {
             }
         }
 
-        # 6 to 8. The folders of SYSVOL: Policies, the central store, the configuration of HGPM.
+        # 6 to 8. The folders of SYSVOL: Policies, the central store, the configuration of HMAD.
         $folders = @(
             @{ Check = 'PoliciesFolder'; Path = "$($Directory.DomainName)\Policies"; Why = 'the folders of the GPOs, which the computers apply' }
             @{ Check = 'CentralStore'; Path = "$($Directory.DomainName)\Policies\PolicyDefinitions"; Why = 'the central store, the ADMX files every console reads' }
-            @{ Check = 'ConfigurationFolder'; Path = "$($Directory.DomainName)\PSGPOTools"; Why = 'the configuration of HGPM: its workflow, its roles' }
+            @{ Check = 'ConfigurationFolder'; Path = "$($Directory.DomainName)\PSGPOTools"; Why = 'the configuration of HMAD: its workflow, its roles' }
         )
         foreach ($folder in $folders) {
             $target = "\\$($Directory.Server)\SYSVOL\$($folder.Path)"
@@ -387,7 +387,7 @@ function Get-PSGPOPostureData {
     }
     foreach ($finding in $findings) { if ($finding.Principal -and $names.ContainsKey($finding.Principal)) { $finding.Principal = $names[$finding.Principal] } }
 
-    # 9 to 11. The configuration of HGPM: its workflow, its logs.
+    # 9 to 11. The configuration of HMAD: its workflow, its logs.
     if ($setting.Enabled) {
         if ($configured.Owner) {
             foreach ($problem in @(Test-PSGPOWorkflowRole -Approvers $configured.Approvers -Creators $configured.Creators -Owner $configured.Owner -DomainSid $domainSid)) {

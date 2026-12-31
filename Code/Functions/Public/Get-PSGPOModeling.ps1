@@ -45,7 +45,7 @@ function Get-PSGPOModeling {
     .OUTPUTS
         PSGPOTools.Modeling
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpomodeling/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpomodeling/
     .LINK
         Get-PSGPOInheritance
     #>

@@ -1,6 +1,6 @@
 # Well-known accounts
 
-The accounts every computer has, and those every domain has by their RID, as HGPM knows them: the
+The accounts every computer has, and those every domain has by their RID, as HMAD knows them: the
 same table names the SIDs of a GPO (the user rights, the restricted groups, the delegation), finds
 the names typed, and gives the suggestions while typing and the completion of the commands
 ([policy editor](../features/policy-editor.md#accounts-and-sids)).

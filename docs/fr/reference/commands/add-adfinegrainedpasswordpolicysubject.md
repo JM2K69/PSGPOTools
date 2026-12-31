@@ -12,9 +12,9 @@ Add-ADFineGrainedPasswordPolicySubject [-Identity] <Object> [-Subjects] <Object[
 
 ## Description
 
-Applies a password settings object (PSO) to users and to groups. The members of a group get it when the group is a global security group (on Samba, any security group that is not a builtin one): HGPM warns about the others. A computer or another object is refused. One that has the policy already is left.
+Applies a password settings object (PSO) to users and to groups. The members of a group get it when the group is a global security group (on Samba, any security group that is not a builtin one): HMAD warns about the others. A computer or another object is refused. One that has the policy already is left.
 
-All the subjects of a call are looked for first: when one is not there, nothing is changed. The change is written to the audit log of HGPM.
+All the subjects of a call are looked for first: when one is not there, nothing is changed. The change is written to the audit log of HMAD.
 
 ## Paramètres
 
@@ -52,7 +52,7 @@ Users and groups: distinguished names, GUIDs, SIDs, account names or objects.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

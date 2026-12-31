@@ -2,17 +2,17 @@
 
 # The commands named as those of the GroupPolicy module of Microsoft, for the links of the GPOs, the
 # inheritance and the permissions: New-GPLink, Set-GPLink, Remove-GPLink, Get-GPInheritance,
-# Set-GPInheritance, Get-GPPermission and Set-GPPermission (Code/HGPM). On the sample directory changed
+# Set-GPInheritance, Get-GPPermission and Set-GPPermission (Code/HMAD). On the sample directory changed
 # in memory; what goes to the domain, and the accounts it finds, on LDAP entries without a domain controller.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         # A command that must fail without stopping: its errors.
         function Get-CommandError {
             param([scriptblock]$Script)
@@ -123,7 +123,7 @@ InModuleScope -ModuleName HGPM {
                 $Problem[0].Exception.Message | Should -BeLike "*$Why*"
             }
 
-            It 'Refuses a site clearly: HGPM reads their links only' {
+            It 'Refuses a site clearly: HMAD reads their links only' {
                 $null = $Directory.AddSite('Lyon', "CN=Lyon,CN=Sites,CN=Configuration,$DomainDN")
                 $Problem = Get-CommandError { New-GPLink -Name $Kiosks -Target 'Lyon' }
                 $Problem[0].FullyQualifiedErrorId | Should -BeLike 'GpoSiteTargetNotSupported*'

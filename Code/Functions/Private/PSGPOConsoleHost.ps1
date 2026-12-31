@@ -1,5 +1,5 @@
 <#
-    What makes the consoles of HGPM the pages of one window: Start-HGPM opens it on a tool, and the
+    What makes the consoles of HMAD the pages of one window: Start-HMAD opens it on a tool, and the
     command of a console (Show-GPOManagerAvalonia, Show-UsersAndComputersAvalonia...) on its page.
 
     A console is a function (Start-*Window) whose variables and inner functions are found by its
@@ -7,10 +7,10 @@
     is closed. Two consoles in the loop of one window would take the variables of each other. So
     each console of the window runs in a dynamic module of its own: the functions Start-* and
     Initialize-*, which are the consoles, are made again in it and dot-sourced, so that their
-    variables are those of that module and stay; every other function is the one of HGPM, with the
-    state of HGPM (the language, the theme, the caches, the add-ons).
+    variables are those of that module and stay; every other function is the one of HMAD, with the
+    state of HMAD (the language, the theme, the caches, the add-ons).
 
-    $script:PSGPOHost, while the window of Start-HGPM is open:
+    $script:PSGPOHost, while the window of Start-HMAD is open:
         Window     the window
         Building   the page being built (Open-PSGPOPageConsole), $null else
         Field      the fields of the add-ons in its header, by name (Get-PSGPOHostField)
@@ -20,7 +20,7 @@
 $script:PSGPOHost = $null
 
 # Opens a console (Start-PSGPOUsersWindow @Parameter): in the page being built, or in the window of
-# HGPM opened on its page (Show-PSGPOConsolePage, which the console calls itself).
+# HMAD opened on its page (Show-PSGPOConsolePage, which the console calls itself).
 function Open-PSGPOConsole {
     [CmdletBinding()]
     param(
@@ -38,7 +38,7 @@ function Open-PSGPOConsole {
         if ($function.ModuleName -eq $MyInvocation.MyCommand.ModuleName) { $functions[$function.Name] = $function.ScriptBlock }
     }
     # An alias of the module (not one of PowerShell, which every module has; the mocks of the tests are
-    # aliases): called in HGPM.
+    # aliases): called in HMAD.
     $allScope = [System.Management.Automation.ScopedItemOptions]::AllScope
     foreach ($alias in Get-Alias -Scope Script -ErrorAction Ignore | Where-Object { $_.ResolvedCommand -is [System.Management.Automation.FunctionInfo] -and -not ($_.Options -band $allScope) }) {
         $functions[$alias.Name] = $MyInvocation.MyCommand.Module.NewBoundScriptBlock([scriptblock]::Create(@"
@@ -47,12 +47,12 @@ function Open-PSGPOConsole {
             if (`$MyInvocation.ExpectingInput) { `$input | $($alias.Name) @other @given } else { $($alias.Name) @other @given }
 "@))
     }
-    $page.Module = New-Module -Name "HGPM.Page.$($page.Name)" -ScriptBlock { }
+    $page.Module = New-Module -Name "HMAD.Page.$($page.Name)" -ScriptBlock { }
     foreach ($key in @($functions.Keys)) {
         # The code of a console: its variables are those of the module of the page.
         if ($key -match '^(Start|Initialize)-PSGPO\w*(Window|Console|View)$' -and $key -ne 'Start-PSGPOMainWindow') { $functions[$key] = $page.Module.NewBoundScriptBlock($functions[$key]) }
     }
-    # The variables of the module HGPM these functions read ($script:): the same ones.
+    # The variables of the module HMAD these functions read ($script:): the same ones.
     foreach ($variable in 'PSGPOLanguage', 'PSGPOScriptKind', 'PSGPODnsWritableType', 'PSGPODnsTypeText', 'PSGPOIconBrush', 'PSGPODelegationTask') {
         $shared = Get-Variable -Name $variable -Scope Script -ErrorAction Ignore
         if ($shared) { $page.Module.SessionState.PSVariable.Set($shared) }
@@ -64,7 +64,7 @@ function Open-PSGPOConsole {
     . $page.Module { param([string]$Name, [hashtable]$Parameter) . $Name @Parameter } $Name $Parameter
 }
 
-# The window of HGPM opened on the page of a console, with the parameters given to it; until the
+# The window of HMAD opened on the page of a console, with the parameters given to it; until the
 # window is closed. The other tools read the same domain.
 function Show-PSGPOConsolePage {
     [CmdletBinding()]
@@ -76,7 +76,7 @@ function Show-PSGPOConsolePage {
     )
 
     $consolePage = @((Get-PSGPOTool).Pages | Where-Object { $_.Console -eq $Name })[0]
-    if (-not $consolePage) { throw "The console $Name is not a page of the window of HGPM." }
+    if (-not $consolePage) { throw "The console $Name is not a page of the window of HMAD." }
     $consoleGiven = @{}
     foreach ($consoleKey in $Parameter.Keys) { $consoleGiven[$consoleKey] = $Parameter[$consoleKey] }
 
@@ -120,7 +120,7 @@ function Split-PSGPOArgument {
     @{ Given = $given; Other = $other.ToArray() }
 }
 
-# Whether a page of the window of Start-HGPM is being built: the console started now goes in it.
+# Whether a page of the window of Start-HMAD is being built: the console started now goes in it.
 function Test-PSGPOConsoleBuilding {
     [CmdletBinding()]
     [OutputType([bool])]
@@ -129,7 +129,7 @@ function Test-PSGPOConsoleBuilding {
     [bool]($script:PSGPOHost -and $script:PSGPOHost.Building)
 }
 
-# The fields of the add-ons (their hook ConsoleField), in the header of the window of Start-HGPM for all
+# The fields of the add-ons (their hook ConsoleField), in the header of the window of Start-HMAD for all
 # its tools: addOnFieldPanel, addOnField<Name> (the box of each one), AddOnFields (Boxes) and
 # SubmitAddOnField. Given to -OnShown by the window, and by the console of the GPOs, which had them.
 function Get-PSGPOHostField {
@@ -140,7 +140,7 @@ function Get-PSGPOHostField {
     if ($script:PSGPOHost -and $script:PSGPOHost.Field) { $script:PSGPOHost.Field } else { @{} }
 }
 
-# Whether a window is the one of Start-HGPM.
+# Whether a window is the one of Start-HMAD.
 function Test-PSGPOHostWindow {
     [CmdletBinding()]
     [OutputType([bool])]
@@ -149,7 +149,7 @@ function Test-PSGPOHostWindow {
     [bool]($script:PSGPOHost -and [object]::ReferenceEquals($Window, $script:PSGPOHost.Window))
 }
 
-# The window of a console from its XAML: the window of HGPM, the content of the XAML in the container
+# The window of a console from its XAML: the window of HMAD, the content of the XAML in the container
 # of the page being built with its resources and styles. While no page is built, a window of its own
 # (Settings, which the console of the GPOs opens over itself).
 function New-PSGPOConsoleWindow {
@@ -173,7 +173,7 @@ function New-PSGPOConsoleWindow {
     # Never shown: only the reader of its XAML.
     $window.Close()
 
-    # What the window of Start-HGPM has already: its logo, its theme, its status bar.
+    # What the window of Start-HMAD has already: its logo, its theme, its status bar.
     foreach ($name in 'logoImage', 'themeToggleButton', 'statusBar') {
         $control = $page.Scope.Find($name)
         if ($control) { $control.IsVisible = $false }

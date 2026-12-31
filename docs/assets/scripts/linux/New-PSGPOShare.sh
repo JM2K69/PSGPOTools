@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates a share of HGPM on a Samba server (an AD domain controller or a member server): the
+# Creates a share of HMAD on a Samba server (an AD domain controller or a member server): the
 # central audit log (gpo-audit) or the central backups of the GPOs (gpo-backups). A folder, and a
 # section of smb.conf whose permissions are the NT ACLs that Initialize-PSGPOAuditShare or
 # Initialize-PSGPOBackupShare write (acl_xattr), not those of the file system.
@@ -15,7 +15,7 @@
 # and Audit.Path or Backup.Path in the Settings of the console (the configuration of the domain).
 # What is there is kept: the script can run again.
 #
-# https://jm2k69.github.io/PSGPOTools/en/features/audit-log/
+# https://jm2k69.github.io/HMAD/en/features/audit-log/
 set -euo pipefail
 
 share="${1:-gpo-audit}"
@@ -47,7 +47,7 @@ else
 	acl_xattr:ignore system acls = yes
 	map acl inherit = yes
 	store dos attributes = yes
-	comment = HGPM: $share
+	comment = HMAD: $share
 EOF
     echo "[$share] added to $config."
 fi

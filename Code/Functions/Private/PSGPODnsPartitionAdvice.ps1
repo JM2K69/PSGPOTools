@@ -1,12 +1,12 @@
 <#
-    The recommendation of Repair-PSGPODnsPartition when HGPM opens (Start-PSGPOMainWindow): the
+    The recommendation of Repair-PSGPODnsPartition when HMAD opens (Start-PSGPOMainWindow): the
     partitions of the DNS of a domain made by Samba have no domain of reference, and a domain
-    controller of Windows refuses new names there. HGPM writes nothing by itself: the window says it
+    controller of Windows refuses new names there. HMAD writes nothing by itself: the window says it
     in a banner, with the command to run, to an account that may write the setting.
 #>
 
 # What the check found, by domain, for the window made again in another language, and the domains
-# whose recommendation was closed since Start-HGPM.
+# whose recommendation was closed since Start-HMAD.
 $script:PSGPODnsPartitionAdvice = @{}
 $script:PSGPODnsPartitionLater = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
 
@@ -17,7 +17,7 @@ function Get-PSGPODnsPartitionAdvice {
     [CmdletBinding()]
     [OutputType([hashtable])]
     param(
-        # Server, Credential, UseSsl: those of Start-HGPM.
+        # Server, Credential, UseSsl: those of Start-HMAD.
         [hashtable]$DomainParameters = @{}
     )
 

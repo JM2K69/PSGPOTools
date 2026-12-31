@@ -113,14 +113,14 @@ Path of the JSON file.
 ### Exemple 1
 
 ```powershell
-$Directory = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'Directory.sample.json')
+$Directory = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'Directory.sample.json')
 Show-GPOManagerAvalonia -Directory $Directory
 ```
 
 ### Exemple 2
 
 ```powershell
-$Directory = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HGPM).Path) 'Samples' 'UsersAndComputers.sample.json')
+$Directory = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'UsersAndComputers.sample.json')
 Show-UsersAndComputersAvalonia -Directory $Directory
 ```
 

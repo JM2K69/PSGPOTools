@@ -32,7 +32,7 @@ function Set-PSGPOWmiFilterPermission {
     .OUTPUTS
         PSGPOTools.WmiFilterPermission
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgpowmifilterpermission/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgpowmifilterpermission/
     .LINK
         Get-PSGPOWmiFilterPermission
     #>

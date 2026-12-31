@@ -36,7 +36,7 @@ Function Remove-GPPrefRegistryValue {
 
         Replaces the items of a value in all the GPOs that have one.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-gpprefregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-gpprefregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

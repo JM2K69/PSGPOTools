@@ -7,7 +7,7 @@ function Get-ADComputerServiceAccount {
     .DESCRIPTION
         Gets the managed service accounts linked to a computer (msDS-HostServiceAccount): the
         standalone ones. A group managed service account is not linked to a computer:
-        Get-ADServiceAccount says who may read its password. HGPM reads the directory over LDAP:
+        Get-ADServiceAccount says who may read its password. HMAD reads the directory over LDAP:
         Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
         An object that is not there is an error a script catches with try and catch
@@ -24,7 +24,7 @@ function Get-ADComputerServiceAccount {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -45,7 +45,7 @@ function Get-ADComputerServiceAccount {
         Those of all the computers.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adcomputerserviceaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adcomputerserviceaccount/
 
     .LINK
         Get-PSGPOObject

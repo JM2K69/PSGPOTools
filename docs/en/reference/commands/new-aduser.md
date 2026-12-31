@@ -14,7 +14,7 @@ New-ADUser [-Name] <string> [-AccountExpirationDate <datetime>] [-AccountNotDele
 
 Makes a user in -Path, by default in the container Users of the domain. Without -SamAccountName its account name is -Name. A user is disabled unless -Enabled $true and -AccountPassword are given.
 
-The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HGPM. Microsoft's module leaves a disabled user when its password is refused; HGPM leaves nothing. An enabled user without a password is refused before anything is made, unless -PasswordNotRequired $true.
+The object is made in one go: when one of its attributes is refused, it is deleted again and the command fails. The change is written to the audit log of HMAD. Microsoft's module leaves a disabled user when its password is refused; HMAD leaves nothing. An enabled user without a password is refused before anything is made, unless -PasswordNotRequired $true.
 
 ## Parameters
 
@@ -484,7 +484,7 @@ User logon name, name@suffix (userPrincipalName). None by default.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

@@ -15,11 +15,11 @@ Restore-GPO -All -Path <string> [-Domain <string>] [-Server <string>] [-WhatIf] 
 
 ## Description
 
-Same name, parameters and output as Restore-GPO of the GroupPolicy module of Microsoft. It restores the settings, the name, the status, the WMI filter link and the permissions of the GPO, from a backup of GPMC (Backup-GPO, of Microsoft or of HGPM) or of HGPM (Backup-PSGPO). The links of the GPO are not in a backup: they stay as they are.
+Same name, parameters and output as Restore-GPO of the GroupPolicy module of Microsoft. It restores the settings, the name, the status, the WMI filter link and the permissions of the GPO, from a backup of GPMC (Backup-GPO, of Microsoft or of HMAD) or of HMAD (Backup-PSGPO). The links of the GPO are not in a backup: they stay as they are.
 
-A backup is restored in its own domain only, on the GPO it was made from, found by its GUID. A GPO deleted since is an error, as Microsoft documents it: Import-GPO -CreateIfNeeded makes a new one of its settings, and Restore-PSGPO creates it again from a backup of HGPM.
+A backup is restored in its own domain only, on the GPO it was made from, found by its GUID. A GPO deleted since is an error, as Microsoft documents it: Import-GPO -CreateIfNeeded makes a new one of its settings, and Restore-PSGPO creates it again from a backup of HMAD.
 
-What differs: -BackupId also takes the name of the folder of a backup of HGPM; the owner is not restored; with the approval workflow of HGPM, which gives the permissions, they are not restored either. A warning says what is not restored.
+What differs: -BackupId also takes the name of the folder of a backup of HMAD; the owner is not restored; with the approval workflow of HMAD, which gives the permissions, they are not restored either. A warning says what is not restored.
 
 ## Paramètres
 

@@ -15,7 +15,7 @@ Set-GPLink [[-Name] <string>] -Target <string> [-LinkEnabled <PSGPOLinkState>] [
 
 Same name, parameters and output as Set-GPLink of the GroupPolicy module of Microsoft. What is not given, or is Unspecified, does not change; the other links of the target move to make room for a new link order.
 
-What differs: the links of the sites are read, not changed, by HGPM, and a GPO is linked in its own domain only.
+What differs: the links of the sites are read, not changed, by HMAD, and a GPO is linked in its own domain only.
 
 ## Parameters
 

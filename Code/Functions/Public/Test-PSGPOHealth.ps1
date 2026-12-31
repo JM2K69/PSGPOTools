@@ -45,7 +45,7 @@ function Test-PSGPOHealth {
         # Nothing returned: no problem
         if (-not (Test-PSGPOHealth -Server dc.hardenbox.labo)) { 'The GPOs are healthy.' }
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/test-psgpohealth/
+        https://jm2k69.github.io/HMAD/en/reference/commands/test-psgpohealth/
     .LINK
         Get-PSGPOReplicationStatus
     #>

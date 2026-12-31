@@ -4,7 +4,7 @@
     and Services and repadmin /syncall do. What is asked for is worked out from the topology of the
     forest (Get-PSGPOReplicationRequest): for each destination, its sources (its connections) and
     the naming contexts they share; each one is a request of its own, whose answer is known. The
-    domain controllers do the work: HGPM asks them (PSGPOServerRpc.ps1).
+    domain controllers do the work: HMAD asks them (PSGPOServerRpc.ps1).
 #>
 
 # The NTDS Settings of the domain controllers of the forest: the GUID the replication names each

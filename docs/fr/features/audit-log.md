@@ -1,7 +1,7 @@
 # Journal d'audit
 
-`Show-AuditLogAvalonia` (ou **Journal d'audit** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) montre le journal d'audit
-de HGPM : chaque modification acceptée par le domaine, depuis une console ou une commande, la plus
+`Show-AuditLogAvalonia` (ou **Journal d'audit** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) montre le journal d'audit
+de HMAD : chaque modification acceptée par le domaine, depuis une console ou une commande, la plus
 récente d'abord. Qui, quand, depuis quel ordinateur, sur quel contrôleur de domaine, quoi et sur
 quelle GPO, UO ou réglage. Il ne demande aucun droit sur le domaine : seulement la lecture du
 dossier du journal.
@@ -32,13 +32,13 @@ Show-AuditLogAvalonia -Server dc.hardenbox.labo -Language fr-FR
 | **Tier** | le dossier du journal central où elle est : Tier 0, 1, 2, Sans tier |
 | **Vérification** | si la modification est celle que son compte a écrite : *Vérifiée*, *Altérée*, *Tier différent*, *Propriétaire différent*, *Non chaînée* ([plus bas](#un-journal-fiable)) |
 | **Ordinateur**, **Domaine** | d'où, sur quel domaine |
-| **Module** | lequel de HGPM et d'OADUC l'a écrite ; là seulement quand une modification est [d'OADUC](#les-modifications-doaduc) |
+| **Module** | lequel de HMAD et d'OADUC l'a écrite ; là seulement quand une modification est [d'OADUC](#les-modifications-doaduc) |
 
 - **La période** : les dernières 24 heures, 7 jours, 30 jours (au départ) ou tout.
 - **Le domaine** et **l'action** : ceux que contient le journal.
 - **La recherche** lit tous les textes d'une modification, détails compris : chaque mot doit être
   trouvé (`registry.pol tiers1`).
-- **Les colonnes des add-ons**, quand un add-on est installé avec HGPM : après *GPO ou objet* (un
+- **Les colonnes des add-ons**, quand un add-on est installé avec HMAD : après *GPO ou objet* (un
   ticket de changement, par exemple), chacune avec une liste de ses valeurs, les plus récentes
   d'abord, qui filtre les modifications ([add-ons](../technical/add-ons.md#une-colonne-du-journal-daudit)).
 - **Les détails** de la modification choisie : tout ce que le journal en garde, comme le contrôleur
@@ -76,21 +76,21 @@ est dans la table des [identifiants d'événements](#le-journal-du-systeme-pour-
 
 ### Les modifications d'OADUC { #les-modifications-doaduc }
 
-[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HGPM, avait son propre journal
-d'audit. Ses modifications sont affichées avec celles de HGPM, marquées *OADUC* dans la colonne **Module**
+[OADUC](../getting-started/from-oaduc.md), qui fait maintenant partie de HMAD, avait son propre journal
+d'audit. Ses modifications sont affichées avec celles de HMAD, marquées *OADUC* dans la colonne **Module**
 (la recherche les trouve avec `oaduc`), vérifiées et filtrées de la même façon :
 
-- celles de ses fichiers (`-oaduc.jsonl`) dans le dossier du journal de HGPM, quand les deux écrivent sur
+- celles de ses fichiers (`-oaduc.jsonl`) dans le dossier du journal de HMAD, quand les deux écrivent sur
   le même partage ;
 - celles de son propre dossier, quand il en avait un : `Oaduc.AuditPath` de la [configuration du
   domaine](../reference/configuration.md#oaduc), sinon le dossier que nomme la configuration d'OADUC, sinon
   celui qu'il écrivait sur cet ordinateur sans journal central. Elles sont lues avec le dossier de la
-  configuration de HGPM, pas avec un autre dossier choisi (`-Path`, **Parcourir...**).
+  configuration de HMAD, pas avec un autre dossier choisi (`-Path`, **Parcourir...**).
 
 `Get-PSGPOAuditLog` les donne aussi, avec le `Module` de chacune, et le fichier CSV a une colonne
-`Module`. Un dossier d'OADUC injoignable est signalé, les modifications de HGPM affichées quand même.
+`Module`. Un dossier d'OADUC injoignable est signalé, les modifications de HMAD affichées quand même.
 
-![Les modifications d'OADUC avec celles de HGPM](../assets/screenshots/164-audit-log-oaduc.fr.png)
+![Les modifications d'OADUC avec celles de HMAD](../assets/screenshots/164-audit-log-oaduc.fr.png)
 
 ```powershell
 Get-PSGPOAuditLog | Where-Object Module -EQ 'OADUC'
@@ -220,7 +220,7 @@ Import-PSGPOAuditLog -Path "$HOME/PSGPOTools Backups/Audit" -Remove
 
 Chaque modification va dans le fichier de son compte, de son ordinateur et de son mois, dans le
 dossier du tier de son compte ; une modification déjà présente n'est pas écrite deux fois, et
-`-Remove` supprime les fichiers lus. Seuls les fichiers écrits par HGPM sont pris : un fichier d'OADUC
+`-Remove` supprime les fichiers lus. Seuls les fichiers écrits par HMAD sont pris : un fichier d'OADUC
 reste où il est, un avertissement le nomme.
 
 ## Un journal fiable { #un-journal-fiable }
@@ -268,9 +268,9 @@ journal lui-même (`PurgeAuditLog`).
 
 Les fichiers d'[OADUC](#les-modifications-doaduc) ont la même rétention, dans des archives à part,
 `Archive\audit-oaduc-<aaaa-MM>.zip` (celles qu'OADUC a faites reçoivent les fichiers écrits depuis) : sur
-le partage de HGPM, et dans le dossier d'OADUC quand il a le sien, où le compte de la rétention a besoin des
+le partage de HMAD, et dans le dossier d'OADUC quand il a le sien, où le compte de la rétention a besoin des
 mêmes droits (un purgeur du journal d'OADUC). Un dossier d'OADUC qui ne peut pas être archivé est une
-erreur, le journal de HGPM archivé quand même.
+erreur, le journal de HMAD archivé quand même.
 
 Seuls les administrateurs du domaine et les purgeurs suppriment des fichiers du partage.
 Planifiez-la avec un purgeur, pas avec un administrateur : mettez un compte dédié dans un groupe de
@@ -290,9 +290,9 @@ domaine.
 
     Invoke-PSGPOAuditRetention -WhatIf
     # Chaque mois, en tant que gMSA : -LogonType Password sans mot de passe, Windows le récupère
-    $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HGPM; Invoke-PSGPOAuditRetention"'
+    $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention"'
     $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-purge$' -LogonType Password
-    Register-ScheduledTask -TaskName 'HGPM audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
+    Register-ScheduledTask -TaskName 'HMAD audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
     ```
 
 === "Linux (un keytab)"
@@ -309,7 +309,7 @@ domaine.
     sudo install -o hgpm -g hgpm -m 600 hgpm-purge.keytab /etc/hgpm/hgpm-purge.keytab
 
     # Chaque mois
-    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HGPM; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
+    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
     ```
 
 ## Le journal du système, pour un SIEM
@@ -322,18 +322,18 @@ du journal technique partent aussi dans le journal du système, où un SIEM les 
 
 | | Windows | Linux |
 |---|---|---|
-| Où | le journal d'événements **Application**, source **HGPM** | syslog / journald, étiquette **hgpm** (`logger`) |
+| Où | le journal d'événements **Application**, source **HMAD** | syslog / journald, étiquette **hgpm** (`logger`) |
 | Une modification | Information, l'ID d'événement de son action | `user.notice`, `[<ID d'événement>]` |
 | Un avertissement, une erreur | Warning 2000, Error 3000 | `user.warning`, `user.err` |
 | La [posture](../technical/hardening.md#posture) (`Test-PSGPOSecurityPosture -SystemLog`) | 4000 un résumé (Information ; Warning avec un constat *High*), Warning 4001 chaque constat *High* | `[4000]`, `[4001]` |
 | Une fois par ordinateur | `Register-PSGPOEventSource`, en administrateur | rien |
 
-![Les événements de HGPM dans l'Observateur d'événements](../assets/screenshots/67-event-viewer.png)
+![Les événements de HMAD dans l'Observateur d'événements](../assets/screenshots/67-event-viewer.png)
 
 Le message dit quoi, par qui, d'où et sur quoi, puis l'entrée du journal d'audit en JSON :
 
 ```text
-HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 - Servers - Proxy - CN={AFE8...}
+HMAD audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 - Servers - Proxy - CN={AFE8...}
 {"Format":"PSGPOTools.Audit/1","Time":"2026-10-24T15:44:02Z","Domain":"hardenbox.labo",...}
 ```
 
@@ -397,12 +397,17 @@ HGPM audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 
 ```powershell
 Register-PSGPOEventSource                                                # Windows, une fois, en administrateur
-Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'HGPM' } -MaxEvents 20
+Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'HMAD' } -MaxEvents 20
 ```
 
 ```bash
-journalctl -t hgpm --since today                                         # Linux
+journalctl -t hmad --since today                                         # Linux
 ```
+
+Jusqu'à la 0.5.2, le module s'appelait HGPM : ses événements avaient la source `HGPM` et le tag
+`hgpm`. Un ordinateur Windows où seule la source `HGPM` est enregistrée continue d'écrire avec elle,
+pour que rien ne soit perdu, jusqu'à ce que `Register-PSGPOEventSource` y enregistre `HMAD` ; une
+règle de SIEM qui filtre sur la source ou le tag prend les deux d'ici là.
 
 ## Le journal technique
 

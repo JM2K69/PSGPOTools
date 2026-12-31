@@ -265,7 +265,7 @@ confirmation.
 ![Exporter un filtre WMI](../assets/screenshots/48-export-wmi-filter.fr.png)
 
 **Importer...**, dans le menu contextuel de Filtres WMI, lit un fichier `.mof` exporté par GPMC ou
-par HGPM : **Lire le fichier** montre son filtre (son domaine, sa description et ses requêtes), puis
+par HMAD : **Lire le fichier** montre son filtre (son domaine, sa description et ses requêtes), puis
 **Importer** le crée dans le domaine, sous son nom ou un autre. Il reçoit un nouvel Id : un fichier
 de ce domaine est donc importé à côté de son filtre ; un nom que le domaine a déjà est refusé. Comme
 dans GPMC, la console importe un fichier d'un seul filtre ; `Import-PSGPOWmiFilter` les importe
@@ -273,9 +273,9 @@ tous.
 
 ![Importer un filtre WMI](../assets/screenshots/49-import-wmi-filter.fr.png)
 
-Les fichiers ont été vérifiés sur un domaine Windows : un filtre exporté par HGPM est recréé par
+Les fichiers ont été vérifiés sur un domaine Windows : un filtre exporté par HMAD est recréé par
 Windows à partir de son fichier (le fournisseur `root\policy` des filtres, comme GPMC), et un
-fichier de Windows est importé par HGPM, puis lu par GPMC.
+fichier de Windows est importé par HMAD, puis lu par GPMC.
 
 ```powershell
 Export-PSGPOWmiFilter -Name '*' -Path C:\Exports
@@ -301,7 +301,7 @@ Saisissez un groupe ou un utilisateur, choisissez son niveau puis **Définir l'a
 total de Filtres WMI) est montrée, pas modifiée. Seuls les administrateurs du domaine changent qui
 crée des filtres, et un compte change les autorisations des filtres qu'il peut modifier. Chaque
 modification va dans le [journal d'audit](backup-history.md) (`SetWmiFilterPermission`). Lu et
-écrit dans les deux sens avec l'API de GPMC sur un domaine Windows : ce que HGPM donne, GPMC le lit
+écrit dans les deux sens avec l'API de GPMC sur un domaine Windows : ce que HMAD donne, GPMC le lit
 à ce niveau, et inversement.
 
 ![Qui crée des filtres WMI](../assets/screenshots/51-wmi-filters-delegation.fr.png)
@@ -489,7 +489,7 @@ ajoute avec le dossier, en lecture seule ; les **Personnalisés** sont ceux du d
 - **Supprimer l'objet GPO Starter...** supprime un objet personnalisé ; les GPO créées à partir de
   lui gardent leurs paramètres.
 
-GPMC lit les objets GPO Starter qu'écrit HGPM, et crée des GPO à partir d'eux, comme HGPM le fait à
+GPMC lit les objets GPO Starter qu'écrit HMAD, et crée des GPO à partir d'eux, comme HMAD le fait à
 partir de ceux de GPMC (vérifié sur un domaine Windows). Les modifications vont dans le
 [journal d'audit](audit-log.md) (`SaveStarterGpo`, `RemoveStarterGpo`).
 

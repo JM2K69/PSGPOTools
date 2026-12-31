@@ -16,7 +16,7 @@ Function Get-GPOReport {
         settings, the advanced audit policy, the scripts and the preferences. The other ones are not
         written as GPMC does: the Windows Firewall, AppLocker, the certificates and the name resolution
         policy are registry values of the extension Registry; the software installation, the folder
-        redirection and the wireless policies are left out. The HTML report is the one of HGPM.
+        redirection and the wireless policies are left out. The HTML report is the one of HMAD.
     .PARAMETER Guid
         GUID of the GPO, with or without braces.
     .PARAMETER Name
@@ -42,7 +42,7 @@ Function Get-GPOReport {
 
         The GPOs linked nowhere.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gporeport/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gporeport/
     .LINK
         Get-PSGPOReport
     #>

@@ -1,7 +1,7 @@
 <#
     Private implementation of Show-PSOManagerAvalonia: the console of the fine-grained password
     policies of a domain, as the Active Directory Administrative Center manages them, from the PSO
-    Manager of HGPM. The Password Settings view: the PSOs by order of priority, the details of the
+    Manager of HMAD. The Password Settings view: the PSOs by order of priority, the details of the
     selected one (its settings, the users and groups it directly applies to), the password policy of
     the domain under them; the menu of a right-click on the list: New Password Settings, Properties,
     Delete (once confirmed; one protected from accidental deletion is kept). The Resultant Password
@@ -44,7 +44,7 @@ function Start-PSGPOPasswordPolicyWindow {
         [scriptblock]$OnShown
     )
 
-    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    # HMAD has one window: this console is a page of it (PSGPOConsoleHost.ps1).
     if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime

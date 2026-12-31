@@ -7,7 +7,7 @@ function Add-ADGroupMember {
         Adds users, groups, computers or service accounts to a group. When one of them is not found,
         or cannot be in a group of this scope, none is added. A member that is one already is left,
         unless -DisablePermissiveModify. A temporary member (-MemberTimeToLive) is not supported: an
-        error. The change is written to the audit log of HGPM.
+        error. The change is written to the audit log of HMAD.
 
     .PARAMETER Identity
         The group: a distinguished name, a GUID, a SID or an account name (sAMAccountName), or an
@@ -22,7 +22,7 @@ function Add-ADGroupMember {
         they are left as they are.
 
     .PARAMETER MemberTimeToLive
-        How long the members stay in the group, which HGPM does not write: an error.
+        How long the members stay in the group, which HMAD does not write: an error.
 
     .PARAMETER PassThru
         Returns the object. By default the command returns nothing.
@@ -33,7 +33,7 @@ function Add-ADGroupMember {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -54,7 +54,7 @@ function Add-ADGroupMember {
         Adds the computers of a site to a group.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/add-adgroupmember/
+        https://jm2k69.github.io/HMAD/en/reference/commands/add-adgroupmember/
 
     .LINK
         Add-PSGPOGroupMember
@@ -93,7 +93,7 @@ function Add-ADGroupMember {
     process {
         Use-PSGPOActiveDirectoryCallerPreference -Cmdlet $PSCmdlet
         if ($PSBoundParameters.ContainsKey('MemberTimeToLive')) {
-            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-MemberTimeToLive is not supported: HGPM does not write the temporary members of a group.')
+            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-MemberTimeToLive is not supported: HMAD does not write the temporary members of a group.')
             return
         }
         $target = Resolve-PSGPOActiveDirectoryTarget -Cmdlet $PSCmdlet -BoundParameters $PSBoundParameters -Identity $Identity -Type Group

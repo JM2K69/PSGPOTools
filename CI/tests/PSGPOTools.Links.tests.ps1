@@ -4,14 +4,14 @@
 # Inheritance, the status of a GPO; on a directory in memory, the gPLink a domain gets, and the
 # commands.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json'
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
         $Users = 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
         function Get-Order { param($Som) @($Som.Links | Sort-Object Order | ForEach-Object { $_.GetDisplayName() }) }
     }

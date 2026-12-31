@@ -12,7 +12,7 @@ Remove-ADComputer [-Identity] <Object> [-Partition <string>] [-Server <string>] 
 
 ## Description
 
-Deletes a computer account of the domain. A computer that holds other objects (a printer, a BitLocker recovery key) is refused, as with Microsoft's module: Remove-ADObject -Recursive deletes them with it. It asks for a confirmation; a script passes -Confirm:$false. An object protected from accidental deletion is refused: clear its protection first. The deletion is written to the audit log of HGPM.
+Deletes a computer account of the domain. A computer that holds other objects (a printer, a BitLocker recovery key) is refused, as with Microsoft's module: Remove-ADObject -Recursive deletes them with it. It asks for a confirmation; a script passes -Confirm:$false. An object protected from accidental deletion is refused: clear its protection first. The deletion is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -34,7 +34,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

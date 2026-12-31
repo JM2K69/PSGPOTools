@@ -7,8 +7,8 @@ function Remove-ADObject {
     .DESCRIPTION
         Deletes an object; with what it holds only when -Recursive is given. It asks for a
         confirmation; a script passes -Confirm:$false. An object protected from accidental deletion
-        is refused: clear its protection first. The deletion is written to the audit log of HGPM.
-        HGPM does not delete for good an object already deleted: -IncludeDeletedObjects is an error.
+        is refused: clear its protection first. The deletion is written to the audit log of HMAD.
+        HMAD does not delete for good an object already deleted: -IncludeDeletedObjects is an error.
 
     .PARAMETER Identity
         The object: a distinguished name or a GUID, or an object another command returned. Not an
@@ -18,7 +18,7 @@ function Remove-ADObject {
         Deletes what the object holds too. Without it, one that is not empty is refused.
 
     .PARAMETER IncludeDeletedObjects
-        Finds the deleted objects too, to delete them for good, which HGPM does not do: an error.
+        Finds the deleted objects too, to delete them for good, which HMAD does not do: an error.
 
     .PARAMETER Partition
         Distinguished name of the naming context where -Identity is looked for when it is not a
@@ -26,7 +26,7 @@ function Remove-ADObject {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -47,7 +47,7 @@ function Remove-ADObject {
         Deletes the contacts of an organizational unit without asking.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-adobject/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-adobject/
 
     .LINK
         Remove-PSGPOObject
@@ -79,7 +79,7 @@ function Remove-ADObject {
     process {
         Use-PSGPOActiveDirectoryCallerPreference -Cmdlet $PSCmdlet
         if ($IncludeDeletedObjects) {
-            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-IncludeDeletedObjects is not supported: HGPM does not delete for good an object already deleted.')
+            Write-PSGPOActiveDirectoryError -Cmdlet $PSCmdlet -TargetObject $Identity -ErrorObject (New-PSGPOActiveDirectoryException -Type 'ADInvalidOperationException' -Message '-IncludeDeletedObjects is not supported: HMAD does not delete for good an object already deleted.')
             return
         }
         $target = Resolve-PSGPOActiveDirectoryTarget -Cmdlet $PSCmdlet -BoundParameters $PSBoundParameters -Identity $Identity -Type Object

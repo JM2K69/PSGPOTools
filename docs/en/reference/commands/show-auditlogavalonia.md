@@ -13,7 +13,7 @@ Show-AuditLogAvalonia -Directory <GPOToolsDirectory> [-Path <string>] [-Language
 
 ## Description
 
-The audit log of HGPM (Get-PSGPOAuditLog) in a window: each change the domain accepted, from a console or a command, newest first, with when, which account, from which computer, on which domain controller, what and on what (a GPO, a container, the configuration).
+The audit log of HMAD (Get-PSGPOAuditLog) in a window: each change the domain accepted, from a console or a command, newest first, with when, which account, from which computer, on which domain controller, what and on what (a GPO, a container, the configuration).
 
 - Filters: the period (the last 24 hours, 7 days, 30 days, everything), the domain, the
 action, a search in every text of a change (account, GPO, computer, details).
@@ -23,7 +23,7 @@ link changed, the file saved with its SHA-256 and its new version...).
 
 The log is read from Audit.Path of the configuration of the domain (a share the administrators write, the same for every console): the domain is read once the window is shown (-Server, else the domain of the computer); without a domain, or when its configuration sets no folder, the folder Audit of the backups of the account. -Path reads another folder. The log is on by default: Audit.Enabled = $false in the configuration of the domain stops it.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
 Hosted on Avalonia UI under PowerShell 7+, as Show-GPOManagerAvalonia; the call blocks until the window is closed.
 

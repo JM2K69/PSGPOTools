@@ -1,7 +1,7 @@
-function Start-HGPM {
+function Start-HMAD {
     <#
     .SYNOPSIS
-        Opens HGPM: every tool of the module in one window.
+        Opens HMAD: every tool of the module in one window.
     .DESCRIPTION
         One window with a navigation bar: Group Policy (the management of the GPOs, the WMI filter
         creator, Policy Analyzer), the users and computers, the password policies, the delegation,
@@ -19,14 +19,17 @@ function Start-HGPM {
 
         The window opens on the Group Policy tool, or on the one of -View. The command of a
         tool opens this same window on it, with its own parameters (Show-GPOManagerAvalonia,
-        Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia...): HGPM has one window. About gives the version of HGPM
+        Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia...): HMAD has one window. About gives the version of HMAD
         installed and the folder it runs from, and links to its documentation, its source code and
-        https://hardenad.net/: HGPM is a product of the Hardenad community.
+        https://hardenad.net/: HMAD is a product of the Hardenad community.
 
         When the DNS partitions of the domain have no domain of reference for their permissions, which
         Samba leaves out when it makes a domain, a banner recommends Repair-PSGPODnsPartition to an
-        account that may write it. It is optional: HGPM writes nothing by itself, and the banner can
+        account that may write it. It is optional: HMAD writes nothing by itself, and the banner can
         be closed for now (Later) or for good (Do not recommend again).
+
+        HMAD (Harden Box for Samba AD - Management Tools) was named HGPM up to 0.5.2: Start-HGPM is an
+        alias of this command.
 
         Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the
         window is closed.
@@ -44,19 +47,19 @@ function Start-HGPM {
         Language of the interface: en-US or fr-FR; by default the one chosen last in the window, else
         the one of the session, English when the module has no translation for it.
     .EXAMPLE
-        Start-HGPM
+        Start-HMAD
 
-        Opens HGPM on the domain of the computer.
+        Opens HMAD on the domain of the computer.
     .EXAMPLE
-        Start-HGPM -View Users -Server dc1.corp.example -Credential (Get-Credential)
+        Start-HMAD -View Users -Server dc1.corp.example -Credential (Get-Credential)
 
         Opens it on the users and computers of a domain the computer is not in.
     .EXAMPLE
-        Start-HGPM -Language fr-FR
+        Start-HMAD -Language fr-FR
 
         The window in French, kept for the next time when it is chosen in its header.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/start-hgpm/
+        https://jm2k69.github.io/HMAD/en/reference/commands/start-hmad/
     .LINK
         Show-GPOManagerAvalonia
     .LINK
@@ -83,6 +86,8 @@ function Start-HGPM {
         Show-ConfigurationAvalonia
     #>
     [CmdletBinding()]
+    # The name of the command up to 0.5.2, when the module was HGPM.
+    [Alias('Start-HGPM')]
     param(
         # Checked below, not by a ValidateSet: the language was the first argument before 0.4.1.
         [ArgumentCompletions('Gpo', 'Users', 'Passwords', 'Delegation', 'Dns', 'Dhcp', 'Sites', 'Editor', 'Audit', 'Configuration')]
@@ -100,7 +105,7 @@ function Start-HGPM {
     if (-not $Language -and $View -match '^[a-z]{2}(-[a-z]{2})?$') { $Language, $View = $View, '' }
     $tools = 'Gpo', 'Users', 'Passwords', 'Delegation', 'Dns', 'Dhcp', 'Sites', 'Editor', 'Audit', 'Configuration'
     if ($View -and $View -notin $tools) {
-        $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([System.ArgumentException]::new("HGPM has no tool '$View': give one of $($tools -join ', ').", 'View'), 'ToolNotFound', 'InvalidArgument', $View))
+        $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([System.ArgumentException]::new("HMAD has no tool '$View': give one of $($tools -join ', ').", 'View'), 'ToolNotFound', 'InvalidArgument', $View))
     }
     if (-not $View) { $View = $tools[0] }
     if (-not $Language) {

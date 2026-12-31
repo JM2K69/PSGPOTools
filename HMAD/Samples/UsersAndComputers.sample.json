@@ -2,7 +2,7 @@
     "domain": "corp.contoso.com",
     "netBiosName": "CORP",
     "domainSid": "S-1-5-21-1004336348-1177238915-682003330",
-    "description": "The sample domain of HGPM: the tiers of HardenAD, two sites.",
+    "description": "The sample domain of HMAD: the tiers of HardenAD, two sites.",
     "passwordPolicy": {
         "minPasswordLength": 10, "passwordHistoryCount": 24, "complexityEnabled": true, "reversibleEncryptionEnabled": false,
         "minPasswordAgeDays": 1, "maxPasswordAgeDays": 90,

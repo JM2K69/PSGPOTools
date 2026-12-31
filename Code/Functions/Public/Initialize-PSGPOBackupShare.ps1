@@ -17,7 +17,7 @@ function Initialize-PSGPOBackupShare {
         Run it once by an account that can change the permissions of the share, and again when the
         approvers change: the backups are kept. The share is made first (New-PSGPOShare.ps1 on
         Windows, New-PSGPOShare.sh on Samba). On Linux, the consoles of Tier 0 mount the share
-        (New-PSGPOShareMount.sh): HGPM finds where in /proc/mounts.
+        (New-PSGPOShareMount.sh): HMAD finds where in /proc/mounts.
     .PARAMETER Path
         The share: \\server\share (//server/share on Linux too), or a folder in it. Backup.Path of the
         configuration of the domain by default.
@@ -36,7 +36,7 @@ function Initialize-PSGPOBackupShare {
     .OUTPUTS
         PSGPOTools.BackupShare
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/initialize-psgpobackupshare/
+        https://jm2k69.github.io/HMAD/en/reference/commands/initialize-psgpobackupshare/
     .LINK
         Initialize-PSGPOAuditShare
     .LINK

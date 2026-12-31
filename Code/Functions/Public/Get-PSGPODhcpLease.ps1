@@ -17,7 +17,7 @@ function Get-PSGPODhcpLease {
     .OUTPUTS
         GPOToolsDhcpLease
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodhcplease/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodhcplease/
     .LINK
         Remove-PSGPODhcpLease
     .LINK

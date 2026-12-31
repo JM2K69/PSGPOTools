@@ -33,7 +33,7 @@ function New-PSGPOReplicationSite {
     .OUTPUTS
         GPOToolsReplicationSite
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgporeplicationsite/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgporeplicationsite/
     .LINK
         Get-PSGPOReplicationSite
     .LINK

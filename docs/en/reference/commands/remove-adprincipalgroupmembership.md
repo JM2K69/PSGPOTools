@@ -12,7 +12,7 @@ Remove-ADPrincipalGroupMembership [-Identity] <Object> [-MemberOf] <Object[]> [-
 
 ## Description
 
-Removes a user, a computer, a service account or a group from one or several groups. It asks for a confirmation; a script passes -Confirm:$false. When one of the groups is not found, it is removed from none. An account is not removed from its primary group. The change is written to the audit log of HGPM, group by group.
+Removes a user, a computer, a service account or a group from one or several groups. It asks for a confirmation; a script passes -Confirm:$false. When one of the groups is not found, it is removed from none. An account is not removed from its primary group. The change is written to the audit log of HMAD, group by group.
 
 ## Parameters
 
@@ -50,7 +50,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

@@ -6,17 +6,17 @@
 .DESCRIPTION
     Run by the Release workflow on the module the tests ran (the artifact of the build job of the
     CI), and locally to check a release. In -OutputPath, which must be empty:
-    - HGPM/: the package of the PowerShell Gallery: the module without the Avalonia runtime, with
+    - HMAD/: the package of the PowerShell Gallery: the module without the Avalonia runtime, with
       LICENSE and NOTICE; signed when a certificate is given;
-    - HGPM-<version>.zip: the same package, as an archive;
-    - HGPM-<version>-<rid>.zip: the same with the Avalonia runtime of <rid> in Avalonia/bin/<rid>,
+    - HMAD-<version>.zip: the same package, as an archive;
+    - HMAD-<version>-<rid>.zip: the same with the Avalonia runtime of <rid> in Avalonia/bin/<rid>,
       for the computers without internet, its packages and files checked against those pinned;
-    - SHA256SUMS: the SHA-256 of each file of the package (HGPM/...) and of each archive, as
+    - SHA256SUMS: the SHA-256 of each file of the package (HMAD/...) and of each archive, as
       sha256sum writes them: the release attests them (GitHub artifact attestations).
 
     Signing (Windows): with -CertificatePath (a PFX with its private key) and
     -CertificatePassword, each .ps1, .psm1 and .psd1 of the package is signed with Authenticode
-    and timestamped, then a catalog of the package (HGPM.cat) is made and signed: Test-FileCatalog
+    and timestamped, then a catalog of the package (HMAD.cat) is made and signed: Test-FileCatalog
     checks every file of it.
 .PARAMETER OutputPath
     The folder of the release, empty or not there.
@@ -51,7 +51,7 @@ $ErrorActionPreference = 'Stop'
 # The module is imported to install the runtimes: not to read the PowerShell Gallery.
 $env:PSGPOTOOLS_SKIP_UPDATE_CHECK = '1'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$moduleName = 'HGPM'
+$moduleName = 'HMAD'
 $source = Join-Path $root $moduleName
 if (-not (Test-Path -LiteralPath (Join-Path $source "$moduleName.psm1"))) { throw 'The module is not built: run CI/03_Build.ps1 first.' }
 $data = Import-PowerShellDataFile -Path (Join-Path $source "$moduleName.psd1")
@@ -87,7 +87,7 @@ if ($CertificatePath) {
             throw "$($file.Name) is not signed: $($signature.StatusMessage)"
         }
     }
-    # The catalog of every file of the package, signed: Test-FileCatalog -CatalogFilePath HGPM.cat.
+    # The catalog of every file of the package, signed: Test-FileCatalog -CatalogFilePath HMAD.cat.
     $catalog = Join-Path $package "$moduleName.cat"
     $null = New-FileCatalog -Path $package -CatalogFilePath $catalog -CatalogVersion 2.0
     $signature = Set-AuthenticodeSignature -LiteralPath $catalog @sign

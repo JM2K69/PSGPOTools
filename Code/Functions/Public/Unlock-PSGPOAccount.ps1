@@ -30,7 +30,7 @@ function Unlock-PSGPOAccount {
     .OUTPUTS
         GPOToolsUser
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/unlock-psgpoaccount/
+        https://jm2k69.github.io/HMAD/en/reference/commands/unlock-psgpoaccount/
     .LINK
         Set-PSGPOAccountPassword
     #>

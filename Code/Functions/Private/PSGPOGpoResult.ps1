@@ -46,7 +46,7 @@ function Get-PSGPOGpresultArgument {
 }
 
 # A result of Get-PSGPOResult as the XML of gpresult /x, with what it has: its reader takes it back.
-# The settings samba-gpupdate gives have no place there: in elements of HGPM.
+# The settings samba-gpupdate gives have no place there: in elements of HMAD.
 function ConvertTo-PSGPORsopXml {
     [CmdletBinding()]
     [OutputType([string])]
@@ -54,7 +54,7 @@ function ConvertTo-PSGPORsopXml {
 
     $rsop = 'http://www.microsoft.com/GroupPolicy/Rsop'
     $types = 'http://www.microsoft.com/GroupPolicy/Types'
-    $own = 'https://github.com/JM2K69/PSGPOTools/rsop'
+    $own = 'https://github.com/JM2K69/HMAD/rsop'
     $settings = [System.Xml.XmlWriterSettings]::new()
     $settings.Indent = $true
     $settings.CheckCharacters = $false

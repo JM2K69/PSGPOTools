@@ -1,6 +1,6 @@
 #!/bin/bash
 # Two domain controllers of Samba AD on this computer, for the tests that need more than one
-# (HGPM/CI/tests/PSGPOTools.Replication.tests.ps1): the domain REPL.TEST, thrown away with the computer.
+# (HMAD/CI/tests/PSGPOTools.Replication.tests.ps1): the domain REPL.TEST, thrown away with the computer.
 # Each has its own network, host name and folders of Samba, in the namespaces of a process that
 # sleeps: a command runs beside the first one with
 #     nsenter -t "$(cat <folder>/dc1/pid)" -n -m -u <command>

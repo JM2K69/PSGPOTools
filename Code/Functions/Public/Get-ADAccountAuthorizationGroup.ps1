@@ -8,7 +8,7 @@ function Get-ADAccountAuthorizationGroup {
         Gets the security groups a user, a computer or a service account belongs to, directly or
         through other groups, its primary group too: those the domain controller puts in its token
         (tokenGroups). A group of another domain, or an identity that is no object of this one, is
-        not returned. HGPM reads the directory over LDAP: Active Directory Web Services are not
+        not returned. HMAD reads the directory over LDAP: Active Directory Web Services are not
         used, and a Samba domain answers as a Windows one.
 
         An object that is not there is an error a script catches with try and catch
@@ -25,7 +25,7 @@ function Get-ADAccountAuthorizationGroup {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -46,7 +46,7 @@ function Get-ADAccountAuthorizationGroup {
         Says whether a user is an administrator of the domain, by any way.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-adaccountauthorizationgroup/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-adaccountauthorizationgroup/
 
     .LINK
         Get-PSGPOObject

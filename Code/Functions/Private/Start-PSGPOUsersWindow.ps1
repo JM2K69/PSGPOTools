@@ -37,7 +37,7 @@ function Start-PSGPOUsersWindow {
         [scriptblock]$OnShown
     )
 
-    # HGPM has one window: this console is a page of it (PSGPOConsoleHost.ps1).
+    # HMAD has one window: this console is a page of it (PSGPOConsoleHost.ps1).
     if (-not (Test-PSGPOConsoleBuilding)) { Show-PSGPOConsolePage -Name $MyInvocation.MyCommand.Name -Parameter $PSBoundParameters; return }
 
     Initialize-PSGPOAvaloniaRuntime
@@ -55,7 +55,7 @@ function Start-PSGPOUsersWindow {
     # Directory: the domain shown; Tree: its root node; Container: the container listed; Reading:
     # the reading of its objects, posted; Mode: Container or Search (its search in Search, the
     # objects found at most in SearchLimit); SelectAfterRead: the DN of an object to select once
-    # its container is listed; VersionItems: the version of HGPM, read once.
+    # its container is listed; VersionItems: the version of HMAD, read once.
     $console = @{
         Directory = $Directory; DirectoryError = $DirectoryError; DomainParameters = $DomainParameters
         Advanced = $false; Tree = $null; Container = $null; Reading = $null; VersionItems = @(Get-PSGPOVersionStatusItem)

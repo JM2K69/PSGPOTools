@@ -12,7 +12,7 @@ Add-ADGroupMember [-Identity] <Object> [-Members] <Object[]> [-DisablePermissive
 
 ## Description
 
-Adds users, groups, computers or service accounts to a group. When one of them is not found, or cannot be in a group of this scope, none is added. A member that is one already is left, unless -DisablePermissiveModify. A temporary member (-MemberTimeToLive) is not supported: an error. The change is written to the audit log of HGPM.
+Adds users, groups, computers or service accounts to a group. When one of them is not found, or cannot be in a group of this scope, none is added. A member that is one already is left, unless -DisablePermissiveModify. A temporary member (-MemberTimeToLive) is not supported: an error. The change is written to the audit log of HMAD.
 
 ## Parameters
 
@@ -42,7 +42,7 @@ Refuses the change when one of them is already as asked (a member, or not one). 
 
 ### -MemberTimeToLive
 
-How long the members stay in the group, which HGPM does not write: an error.
+How long the members stay in the group, which HMAD does not write: an error.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ Distinguished name of the naming context where -Identity is looked for when it i
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Required | Position | Default value | Accepts pipeline input |
 |---|---|---|---|---|

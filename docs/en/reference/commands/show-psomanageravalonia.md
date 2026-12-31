@@ -30,9 +30,9 @@ word (msDS-ResultantPSO).
 
 Refresh (F5) reads the domain again. Each change is written to the domain controller the domain is read from, then to the audit log; an add-on may refuse it. Windows and Samba AD (4.9 and later) domains alike; by default, only the administrators of the domain read and change the PSOs. When the computer is in no domain and no -Server is given, sample policies are shown (Samples/PasswordPolicy.sample.json), as a demonstration: their changes stay in memory.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Parameters
 
@@ -119,5 +119,5 @@ Show-PSOManagerAvalonia -Identity adm-t0-amartin -Language fr-FR
 
 - [Get-PSGPOFineGrainedPasswordPolicy](get-psgpofinegrainedpasswordpolicy.md)
 - [Get-PSGPOResultantPasswordPolicy](get-psgporesultantpasswordpolicy.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [All the commands](../commands.md)

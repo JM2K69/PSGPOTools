@@ -13,7 +13,7 @@ function Set-ADFineGrainedPasswordPolicy {
         -Instance takes an object the Get command returned whose properties were changed, and writes
         only those. Who the policy applies to is changed by Add-ADFineGrainedPasswordPolicySubject
         and Remove-ADFineGrainedPasswordPolicySubject. The change is written to the audit log of
-        HGPM.
+        HMAD.
 
     .PARAMETER Identity
         The password policy: a distinguished name, a GUID or a name, or an object another command
@@ -82,7 +82,7 @@ function Set-ADFineGrainedPasswordPolicy {
 
     .PARAMETER Server
         Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or
-        the name of its domain. By default, the domain controller HGPM finds for this computer.
+        the name of its domain. By default, the domain controller HMAD finds for this computer.
 
     .PARAMETER Credential
         Account to connect with. By default, the one of the session (Kerberos). Outside Windows its
@@ -103,7 +103,7 @@ function Set-ADFineGrainedPasswordPolicy {
         Says which policies would get a lockout.
 
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-adfinegrainedpasswordpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-adfinegrainedpasswordpolicy/
 
     .LINK
         Set-PSGPOFineGrainedPasswordPolicy

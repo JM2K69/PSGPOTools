@@ -2,7 +2,7 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    Creates a share of HGPM on a Windows file server: the central audit log or the central backups.
+    Creates a share of HMAD on a Windows file server: the central audit log or the central backups.
 .DESCRIPTION
     A folder and its SMB share. The share lets the authenticated users change files and the
     administrators do everything: the NTFS permissions decide, written by
@@ -27,7 +27,7 @@
 .EXAMPLE
     .\New-PSGPOShare.ps1 -Name gpo-backups -Path E:\Shares\GPO-Backups -WhatIf
 .LINK
-    https://jm2k69.github.io/PSGPOTools/en/features/audit-log/
+    https://jm2k69.github.io/HMAD/en/features/audit-log/
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -53,6 +53,6 @@ if (Get-SmbShare -Name $Name -ErrorAction SilentlyContinue) {
 } elseif ($PSCmdlet.ShouldProcess("\\$env:COMPUTERNAME\$Name", 'Create the share')) {
     # Share permissions: change for the accounts of the domain, the NTFS permissions decide.
     $null = New-SmbShare -Name $Name -Path $Path -FullAccess 'BUILTIN\Administrators' -ChangeAccess 'NT AUTHORITY\Authenticated Users' `
-        -FolderEnumerationMode AccessBased -Description "HGPM: $Name"
+        -FolderEnumerationMode AccessBased -Description "HMAD: $Name"
     Write-Output "Share \\$env:COMPUTERNAME\$Name created: $Path"
 }

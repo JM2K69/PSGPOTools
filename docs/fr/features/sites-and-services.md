@@ -1,6 +1,6 @@
 # Sites et services
 
-`Show-SitesAndServicesAvalonia` (ou **Sites et services** dans la [fenêtre HGPM](start-hgpm.md), `Start-HGPM`) ouvre la console de
+`Show-SitesAndServicesAvalonia` (ou **Sites et services** dans la [fenêtre HMAD](start-hmad.md), `Start-HMAD`) ouvre la console de
 la **topologie de la réplication** de la forêt, comme *Sites et services Active Directory* de Windows
 (dssite.msc) : les sites et leurs sous-réseaux, les transports intersites, les liens de sites et leurs
 ponts, les serveurs des sites avec leurs NTDS Settings, et les connexions des contrôleurs de domaine.
@@ -59,7 +59,7 @@ une, deux ou quatre fois par heure).
 
 ![Le planning d'un lien de sites](../assets/screenshots/146-sites-schedule.fr.png)
 
-L'annuaire refuse ce que dssite.msc refuse, et HGPM le dit avant :
+L'annuaire refuse ce que dssite.msc refuse, et HMAD le dit avant :
 
 - un nom de site est une étiquette DNS (lettres, chiffres, traits d'union, 63 caractères au plus) ;
   un sous-réseau est l'adresse de son réseau (`10.0.4.0/24`, `fd00:10::/64`) ;

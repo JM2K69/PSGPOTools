@@ -64,7 +64,7 @@ function Get-PSGPODhcpServer {
     .OUTPUTS
         GPOToolsDhcpServer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-psgpodhcpserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-psgpodhcpserver/
     .LINK
         Get-PSGPODhcpScope
     .LINK

@@ -31,7 +31,7 @@ Function Get-GPRegistryValue {
 
         What the GPO has two levels under a key: the subkeys go through the pipeline.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpregistryvalue/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpregistryvalue/
     .LINK
         Get-PSGPOPolicyRuleSet
     #>

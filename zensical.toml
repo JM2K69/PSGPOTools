@@ -1,17 +1,17 @@
-# Documentation of HGPM, in English: https://jm2k69.github.io/PSGPOTools/en/
+# Documentation of HMAD, in English: https://jm2k69.github.io/HMAD/en/
 # The French one is zensical.fr.toml. Both are built by .github/workflows/docs.yml, which also
 # copies docs/assets (the screenshots, shared) into each of them:
 #   zensical build --clean                          (docs/en -> site/en)
 #   zensical build --clean -f zensical.fr.toml      (docs/fr -> site/fr)
 
 [project]
-site_name = "HGPM"
+site_name = "HMAD"
 site_description = "Consoles for the Group Policies, the users and computers, the DNS and the DHCP of Samba AD and Active Directory, on Windows and Linux, in PowerShell 7 and Avalonia."
 site_author = "JM2K69"
-site_url = "https://jm2k69.github.io/PSGPOTools/en/"
-copyright = "&copy; JM2K69 and the HGPM contributors"
-repo_url = "https://github.com/JM2K69/PSGPOTools"
-repo_name = "JM2K69/PSGPOTools"
+site_url = "https://jm2k69.github.io/HMAD/en/"
+copyright = "&copy; JM2K69 and the HMAD contributors"
+repo_url = "https://github.com/JM2K69/HMAD"
+repo_name = "JM2K69/HMAD"
 # The branch of the "Edit" links: master, where the work happens.
 edit_uri = "edit/master/docs/en/"
 docs_dir = "docs/en"
@@ -28,8 +28,8 @@ nav = [
     "getting-started/from-oaduc.md",
   ] },
   { "Features" = [
-    "features/start-hgpm.md",
-    # A section for each tool of the window of HGPM (Start-HGPM), in the order of its navigation bar.
+    "features/start-hmad.md",
+    # A section for each tool of the window of HMAD (Start-HMAD), in the order of its navigation bar.
     { "Group Policy Management" = [
       "features/console.md",
       "features/gpo-management.md",
@@ -93,7 +93,7 @@ nav = [
     "reference/compatibility-grouppolicy.md",
     "reference/compatibility-activedirectory.md",
     # The pages of the commands, written by CI/Update-CommandReference.ps1.
-    { "Commands of HGPM" = [
+    { "Commands of HMAD" = [
       "reference/commands/add-psgpodhcpauthorizedserver.md",
       "reference/commands/add-psgpodhcpclass.md",
       "reference/commands/add-psgpodhcpoptiondefinition.md",
@@ -284,7 +284,7 @@ nav = [
       "reference/commands/show-sitesandservicesavalonia.md",
       "reference/commands/show-usersandcomputersavalonia.md",
       "reference/commands/show-wmifiltercreatoravalonia.md",
-      "reference/commands/start-hgpm.md",
+      "reference/commands/start-hmad.md",
       "reference/commands/sync-psgporeplication.md",
       "reference/commands/test-psgpohealth.md",
       "reference/commands/test-psgposecurityposture.md",
@@ -435,13 +435,13 @@ exclude = ["changelog.md"]
 
 [project.extra]
 alternate = [
-  { name = "English", link = "https://jm2k69.github.io/PSGPOTools/en/", lang = "en" },
-  { name = "Français", link = "https://jm2k69.github.io/PSGPOTools/fr/", lang = "fr" },
+  { name = "English", link = "https://jm2k69.github.io/HMAD/en/", lang = "en" },
+  { name = "Français", link = "https://jm2k69.github.io/HMAD/fr/", lang = "fr" },
 ]
 
 [project.theme]
-# The logo of HGPM in the header of the site, and as the icon of its tabs (docs/assets/logo).
-logo = "assets/logo/hgpm.png"
+# The logo of HMAD in the header of the site, and as the icon of its tabs (docs/assets/logo).
+logo = "assets/logo/hmad.png"
 favicon = "assets/logo/favicon.png"
 language = "en"
 features = [

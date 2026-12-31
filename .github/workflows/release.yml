@@ -33,7 +33,7 @@ jobs:
     # are given.
     environment:
       name: psgallery
-      url: https://www.powershellgallery.com/packages/HGPM
+      url: https://www.powershellgallery.com/packages/HMAD
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -41,7 +41,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: module
-          path: HGPM
+          path: HMAD
 
       - name: Check the version and the API key
         shell: pwsh
@@ -74,7 +74,7 @@ jobs:
           }
 
       - name: Attest the files of the release
-        # gh attestation verify <file> --repo JM2K69/PSGPOTools: built by this workflow, from this tag.
+        # gh attestation verify <file> --repo JM2K69/HMAD: built by this workflow, from this tag.
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-checksums: ${{ runner.temp }}/release/SHA256SUMS
@@ -83,7 +83,7 @@ jobs:
         shell: pwsh
         env:
           PSGALLERY_API_KEY: ${{ secrets.PSGALLERY_API_KEY }}
-        run: ./CI/04_Publish.ps1 -Tag '${{ github.ref_name }}' -ApiKey $env:PSGALLERY_API_KEY -PackagePath "$env:RUNNER_TEMP/release/HGPM"
+        run: ./CI/04_Publish.ps1 -Tag '${{ github.ref_name }}' -ApiKey $env:PSGALLERY_API_KEY -PackagePath "$env:RUNNER_TEMP/release/HMAD"
 
       - name: Create the release of GitHub
         shell: pwsh
@@ -93,7 +93,7 @@ jobs:
           $tag = '${{ github.ref_name }}'
           $release = "$env:RUNNER_TEMP/release"
           $files = @(Get-ChildItem -LiteralPath $release -Filter '*.zip' | ForEach-Object FullName) + "$release/SHA256SUMS"
-          $arguments = @('release', 'create', $tag, '--title', "HGPM $tag", '--notes-file', "$env:RUNNER_TEMP/notes.md")
+          $arguments = @('release', 'create', $tag, '--title', "HMAD $tag", '--notes-file', "$env:RUNNER_TEMP/notes.md")
           if ($tag -like '*-*') { $arguments += '--prerelease' }
           gh @arguments @files
           if ($LASTEXITCODE) { throw "gh release create failed ($LASTEXITCODE)." }

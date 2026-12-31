@@ -16,13 +16,13 @@ Show-DhcpManagerAvalonia -DhcpServer <GPOToolsDhcpServer[]> [-Language <string>]
 
 The DHCP servers of the domain: those of Windows Server authorized in its Active Directory, and the servers of Kea and ISC dhcpd of Dhcp.Servers of its configuration (Register- GPOToolsDhcpServer). The tree: the servers, their scopes and server options; a scope its address pool, address leases, reservations (each with its options) and scope options. The list: what the node selected holds, its columns those of its kind (a double-click on a server, a scope, a folder or a reservation opens it).
 
-A right-click gives what can be done where it is clicked: New Scope, New Exclusion Range, New Reservation, Add to Reservation (a lease), Configure Options, Activate and Deactivate (a scope of Windows), Credentials (the password of the API of Kea, the key of OMAPI of ISC dhcpd, kept for the session), Authorize a DHCP Server and Unauthorize (Windows), Delete and Properties. Each change goes through the commands of HGPM: the add-ons of the domain are asked first, and the change is written to its audit log.
+A right-click gives what can be done where it is clicked: New Scope, New Exclusion Range, New Reservation, Add to Reservation (a lease), Configure Options, Activate and Deactivate (a scope of Windows), Credentials (the password of the API of Kea, the key of OMAPI of ISC dhcpd, kept for the session), Authorize a DHCP Server and Unauthorize (Windows), Delete and Properties. Each change goes through the commands of HMAD: the add-ons of the domain are asked first, and the change is written to its audit log.
 
-Refresh (F5) reads the servers again. When the computer is in no domain and no -Server is given, the sample domain of HGPM is shown, as a demonstration.
+Refresh (F5) reads the servers again. When the computer is in no domain and no -Server is given, the sample domain of HMAD is shown, as a demonstration.
 
-Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the window is closed.
 
 ## Parameters
 
@@ -100,5 +100,5 @@ Show-DhcpManagerAvalonia -DhcpServer (Get-PSGPODhcpServer -KeaUri http://kea1:80
 
 - [Get-PSGPODhcpServer](get-psgpodhcpserver.md)
 - [Get-PSGPODhcpScope](get-psgpodhcpscope.md)
-- [Start-HGPM](start-hgpm.md)
+- [Start-HMAD](start-hmad.md)
 - [All the commands](../commands.md)

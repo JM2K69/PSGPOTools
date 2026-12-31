@@ -30,7 +30,7 @@ function New-PSGPOComputer {
     .OUTPUTS
         GPOToolsComputer
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-psgpocomputer/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-psgpocomputer/
     #>
     [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium', DefaultParameterSetName = 'Domain')]
     [OutputType([GPOToolsComputer])]

@@ -46,7 +46,7 @@ function Set-PSGPOReplicationConnection {
     .OUTPUTS
         GPOToolsReplicationConnection
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/set-psgporeplicationconnection/
+        https://jm2k69.github.io/HMAD/en/reference/commands/set-psgporeplicationconnection/
     .LINK
         Get-PSGPOReplicationConnection
     .LINK

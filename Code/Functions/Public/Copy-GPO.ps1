@@ -11,7 +11,7 @@ Function Copy-GPO {
         permissions of the accounts that domain does not have, unless a migration table names them: a
         warning says so.
 
-        What differs: with the approval workflow of HGPM, -CopyAcl is refused to an account whose GPOs
+        What differs: with the approval workflow of HMAD, -CopyAcl is refused to an account whose GPOs
         wait for an approval, which gives the permissions.
     .PARAMETER SourceGuid
         GUID of the GPO to copy, with or without braces.
@@ -37,7 +37,7 @@ Function Copy-GPO {
     .EXAMPLE
         Copy-GPO -SourceName 'Workstations' -SourceDomain lab.contoso.com -TargetName 'Workstations' -TargetDomain contoso.com -MigrationTable ./lab.migtable
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/copy-gpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/copy-gpo/
     .LINK
         Copy-PSGPO
     #>

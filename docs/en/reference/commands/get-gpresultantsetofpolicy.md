@@ -16,7 +16,7 @@ Same name, parameters and output as Get-GPResultantSetOfPolicy of the GroupPolic
 
 On Windows the report is the one of gpresult. The part of a computer needs an administrator, and the firewall of another computer has to let RSoP through.
 
-On Linux this computer only is read, by samba-gpupdate as root, and the user part needs -User. The XML has the elements of the one of gpresult for what samba-gpupdate says: the GPOs applied and their order, not the denied ones, nor the versions, the links, the groups and the extensions; the settings are in elements of HGPM. Html is a page of HGPM. Namespace is empty.
+On Linux this computer only is read, by samba-gpupdate as root, and the user part needs -User. The XML has the elements of the one of gpresult for what samba-gpupdate says: the GPOs applied and their order, not the denied ones, nor the versions, the links, the groups and the extensions; the settings are in elements of HMAD. Html is a page of HMAD. Namespace is empty.
 
 ## Parameters
 

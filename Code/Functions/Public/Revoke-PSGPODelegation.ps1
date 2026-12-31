@@ -33,7 +33,7 @@ function Revoke-PSGPODelegation {
     .EXAMPLE
         Revoke-PSGPODelegation -Identity 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -Principal 'GG-Paris-Helpdesk' -Task UnlockUsers -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/revoke-psgpodelegation/
+        https://jm2k69.github.io/HMAD/en/reference/commands/revoke-psgpodelegation/
     .LINK
         Grant-PSGPODelegation
     .LINK

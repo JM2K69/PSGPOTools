@@ -1,14 +1,15 @@
-# HGPM
+# HMAD
 
-**HGPM** manages the Group Policies and the objects of a domain, in the spirit of GPMC and of Active
+**HMAD** (Harden Box for Samba AD - Management Tools) manages the Group Policies and the objects of a domain, in the spirit of GPMC and of Active
 Directory Users and Computers, written in PowerShell 7 with an [Avalonia](https://avaloniaui.net/)
 interface: the GPOs, the users and computers, the delegation, the password policies, the DNS, the
 DHCP and the sites. It runs on **Windows and Linux**, with **Samba AD** and **Windows Active
-Directory** domains alike.
+Directory** domains alike. It was named HGPM up to 0.5.2: `Start-HGPM` still opens it, and a domain
+in service needs nothing to change.
 
 !!! info "A product of the Hardenad community"
-    HGPM is a product of the [Hardenad](https://hardenad.net/) community. **About**, in the
-    [window of HGPM](features/start-hgpm.md#about), gives the version of the module installed
+    HMAD is a product of the [Hardenad](https://hardenad.net/) community. **About**, in the
+    [window of HMAD](features/start-hmad.md#about), gives the version of the module installed
     and links to [hardenad.net](https://hardenad.net/).
 
 === "Samba AD (Linux)"
@@ -25,9 +26,9 @@ Directory** domains alike.
 
 - **One window**
 
-    `Start-HGPM`: every tool of the module in one window, in the same language, the same theme and on
+    `Start-HMAD`: every tool of the module in one window, in the same language, the same theme and on
     the same domain.
-    [The HGPM window](features/start-hgpm.md)
+    [The HMAD window](features/start-hmad.md)
 
 - **The commands of Microsoft**
 
@@ -128,7 +129,7 @@ Directory** domains alike.
 ## Where to start
 
 1. [Install the module](getting-started/installation.md) and what it needs on your platform.
-2. [Open HGPM](getting-started/first-steps.md) on your domain.
+2. [Open HMAD](getting-started/first-steps.md) on your domain.
 3. Follow a [workflow](workflows/index.md): create and link a GPO, back it up and restore it,
    approve the GPOs of the Tier 1 technicians.
 

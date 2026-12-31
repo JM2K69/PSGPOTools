@@ -1,15 +1,15 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# GUI tests of the one window of HGPM (Start-HGPM), on the sample directories: each test opens the
+# GUI tests of the one window of HMAD (Start-HMAD), on the sample directories: each test opens the
 # real window (-OnShown of Start-PSGPOMainWindow), drives it, then the window closes. Skipped when the
 # Avalonia runtime is not installed.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     $Rid = Get-PSGPOAvaloniaRid
     $AvaloniaMissing = -not (Get-PSGPOAvaloniaPath -Rid $Rid)
 
@@ -81,13 +81,13 @@ InModuleScope -ModuleName HGPM {
         Mock Get-PSGPOAdmxStartSource { @{ Path = (Join-Path $PSScriptRoot 'NoAdmx'); UICulture = 'en-US'; CentralStore = @(); StoreProblem = $null } }
     }
 
-    Describe 'Window of Start-HGPM' -Skip:$AvaloniaMissing {
-        It 'Has a tool for each console of HGPM' {
+    Describe 'Window of Start-HMAD' -Skip:$AvaloniaMissing {
+        It 'Has a tool for each console of HMAD' {
             $Pages = @(Get-PSGPOTool | ForEach-Object { $_.Pages })
-            foreach ($Command in (Get-Module HGPM).ExportedFunctions.Values | Where-Object Name -Like 'Show-*') {
+            foreach ($Command in (Get-Module HMAD).ExportedFunctions.Values | Where-Object Name -Like 'Show-*') {
                 $Pages.Command | Should -Contain $Command.Name
             }
-            foreach ($Page in $Pages) { Get-Command -Name $Page.Command -Module HGPM -ErrorAction Ignore | Should -Not -BeNullOrEmpty -Because $Page.Command }
+            foreach ($Page in $Pages) { Get-Command -Name $Page.Command -Module HMAD -ErrorAction Ignore | Should -Not -BeNullOrEmpty -Because $Page.Command }
             @($Pages.Name | Sort-Object -Unique).Count | Should -Be $Pages.Count
         }
 
@@ -167,7 +167,7 @@ InModuleScope -ModuleName HGPM {
                 Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
                 $List = Get-PageVariable $Ui.State.Page 'statusBarList'
                 @($Ui.mainStatusList.ItemsSource).Text | Should -Be @($List.ItemsSource).Text
-                @($Ui.mainStatusList.ItemsSource).Text | Should -Contain "HGPM $(Get-PSGPOEditionVersion)"
+                @($Ui.mainStatusList.ItemsSource).Text | Should -Contain "HMAD $(Get-PSGPOEditionVersion)"
                 $List.ItemsSource = @(@($List.ItemsSource)[0])
                 @($Ui.mainStatusList.ItemsSource).Count | Should -Be 1 -Because 'it follows the console'
             }
@@ -381,9 +381,9 @@ InModuleScope -ModuleName HGPM {
                 $Ui.mainAboutPanel.IsVisible | Should -BeTrue
                 $Ui.mainVersionTextBlock.Text | Should -BeLike "*$(Get-PSGPOEditionVersion)*"
                 $Ui.mainPathTextBlock.Text | Should -BeLike "*$((Get-PSGPOModuleVersion).Path)*"
-                $Ui.mainSourceLink.NavigateUri | Should -Be ([uri]'https://github.com/JM2K69/PSGPOTools')
-                $Ui.mainDocsLink.NavigateUri | Should -Be ([uri]'https://jm2k69.github.io/PSGPOTools/en/')
-                (Get-PSGPOMainWindowXaml) | Should -BeLike "*HGPM is a product of the Hardenad community:*NavigateUri='https://hardenad.net/'*"
+                $Ui.mainSourceLink.NavigateUri | Should -Be ([uri]'https://github.com/JM2K69/HMAD')
+                $Ui.mainDocsLink.NavigateUri | Should -Be ([uri]'https://jm2k69.github.io/HMAD/en/')
+                (Get-PSGPOMainWindowXaml) | Should -BeLike "*HMAD is a product of the Hardenad community:*NavigateUri='https://hardenad.net/'*"
                 Send-Key $Ui.Window 'Escape'
                 $Ui.mainAboutPanel.IsVisible | Should -BeFalse
             }
@@ -445,7 +445,7 @@ InModuleScope -ModuleName HGPM {
             $script:Asked | Should -Be 1
         }
 
-        It 'Has its own status bar on a tool that has none: the computer, its addresses and the version of HGPM, as they are drawn' {
+        It 'Has its own status bar on a tool that has none: the computer, its addresses and the version of HMAD, as they are drawn' {
             Start-PSGPOMainWindow -View 'Configuration' -OnShown {
                 param($Ui)
                 Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
@@ -456,7 +456,7 @@ InModuleScope -ModuleName HGPM {
                 $Drawn[0].Text | Should -BeLike "$($script:TestPlatform.ComputerName) - *"
                 $Drawn[1].Text | Should -Not -BeNullOrEmpty
                 $Drawn[2].Text | Should -Be 'Not in a domain'
-                $Drawn[3].Text | Should -BeLike 'HGPM *'
+                $Drawn[3].Text | Should -BeLike 'HMAD *'
             }
         }
 
@@ -502,7 +502,7 @@ InModuleScope -ModuleName HGPM {
             }
         }
 
-        It 'Is the only window of HGPM: each console opens in it, on its page' {
+        It 'Is the only window of HMAD: each console opens in it, on its page' {
             Mock Start-PSGPOMainWindow { }
             foreach ($Tab in (Get-PSGPOTool).Pages) {
                 & $Tab.Console -Language 'fr-FR'
@@ -513,7 +513,7 @@ InModuleScope -ModuleName HGPM {
 
         It 'Reads the same domain in the other tools as the command that opened it' {
             Mock Start-PSGPOMainWindow { }
-            $Offline = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+            $Offline = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json')
             Show-UsersAndComputersAvalonia -Directory $Offline -Language 'en-US'
             Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Users' -and [object]::ReferenceEquals($DomainParameters.Directory, $Offline) -and [object]::ReferenceEquals($Console.Users.Directory, $Offline) }
             Mock Get-PSGPODirectory { throw 'LDAP connection failed' }
@@ -523,7 +523,7 @@ InModuleScope -ModuleName HGPM {
 
         It 'Opens a console on the directory of its command, named in the header, and keeps it in another language' {
             $script:TestSeen = [System.Collections.Generic.List[string]]::new()
-            $Offline = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json')
+            $Offline = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json')
             Start-PSGPOMainWindow -View 'Users' -Console @{ Users = @{ Directory = $Offline } } -OnShown {
                 param($Ui)
                 Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
@@ -536,33 +536,33 @@ InModuleScope -ModuleName HGPM {
             Set-PSGPOUserSetting -Values @{ Language = $null } -Confirm:$false
         }
 
-        It 'Is opened by Start-HGPM, on the tool asked for, with the domain and the language given' {
+        It 'Is opened by Start-HMAD, on the tool asked for, with the domain and the language given' {
             Mock Start-PSGPOMainWindow { }
-            Start-HGPM -Language 'fr-FR'
+            Start-HMAD -Language 'fr-FR'
             Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Gpo' -and $Language -eq 'fr-FR' -and -not $DomainParameters.Count }
-            Start-HGPM -View Dns -Server 'dc1.contoso.com' -UseSsl
+            Start-HMAD -View Dns -Server 'dc1.contoso.com' -UseSsl
             Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Dns' -and $DomainParameters.Server -eq 'dc1.contoso.com' -and $DomainParameters.UseSsl }
             # The language was its first argument.
-            Start-HGPM it-IT
+            Start-HMAD it-IT
             Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Gpo' -and $Language -eq 'it-IT' }
-            { Start-HGPM Nowhere } | Should -Throw "*no tool 'Nowhere'*Gpo, Users*"
+            { Start-HMAD Nowhere } | Should -Throw "*no tool 'Nowhere'*Gpo, Users*"
             # In English, whatever the language of the session: the count below is of the French ones.
-            foreach ($Name in @(Get-PSGPOTool).Name) { { Start-HGPM -View $Name -Language 'en-US' } | Should -Not -Throw }
+            foreach ($Name in @(Get-PSGPOTool).Name) { { Start-HMAD -View $Name -Language 'en-US' } | Should -Not -Throw }
             # The language chosen last in the window.
             try {
                 Set-PSGPOUserSetting -Values @{ Language = 'fr-FR' } -Confirm:$false
-                Start-HGPM -View Sites
+                Start-HMAD -View Sites
                 Should -Invoke Start-PSGPOMainWindow -Times 1 -Exactly -ParameterFilter { $View -eq 'Sites' -and $Language -eq 'fr-FR' }
             } finally { Set-PSGPOUserSetting -Values @{ Language = $null } -Confirm:$false }
         }
     }
 
-    Describe 'Fields of the add-ons in the window of Start-HGPM' -Skip:$AvaloniaMissing {
+    Describe 'Fields of the add-ons in the window of Start-HMAD' -Skip:$AvaloniaMissing {
         BeforeAll {
             # An add-on that asks for a ticket, and refuses a change of the domain without it.
             function Add-TestField {
                 param([hashtable[]]$Field)
-                Add-PSGPOAddOnItem -Name 'HGPM.Contoso' -Version '1.0' -Contract 1 -State Loaded -ConsoleField @($Field | ForEach-Object { ConvertTo-PSGPOAddOnConsoleField -Field $_ }) -BeforeChange {
+                Add-PSGPOAddOnItem -Name 'HMAD.Contoso' -Version '1.0' -Contract 1 -State Loaded -ConsoleField @($Field | ForEach-Object { ConvertTo-PSGPOAddOnConsoleField -Field $_ }) -BeforeChange {
                     if (-not $global:PSGPOTestTicket) { throw 'Type the ticket of the change first.' }
                 }
             }

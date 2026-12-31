@@ -17,8 +17,8 @@
     month: <domain>-<yyyy-MM>.jsonl. On by default: Audit.Enabled = $false in the configuration of
     the domain stops it.
 
-    OADUC, now part of HGPM, wrote its own log the same way, in files of its own (-oaduc), most
-    often in the same folder: its entries are read with those of HGPM, each saying which one wrote
+    OADUC, now part of HMAD, wrote its own log the same way, in files of its own (-oaduc), most
+    often in the same folder: its entries are read with those of HMAD, each saying which one wrote
     it (Module), and are never changed; the retention archives its files too, apart.
 #>
 
@@ -90,7 +90,7 @@ function Get-PSGPOAuditTierText {
 $script:PSGPOAuditCheckText = [ordered]@{
     Verified = @('Verified', 'Its line follows the previous one of its file, its tier is the folder of its file, and its file belongs to its account.')
     Altered = @('Altered', 'A line before it in its file was changed or removed: the chain of its file breaks here.')
-    NotChained = @('Not chained', 'Written before HGPM 0.1.15: its line is not chained, it is not checked.')
+    NotChained = @('Not chained', 'Written before HMAD 0.1.15: its line is not chained, it is not checked.')
     TierMismatch = @('Tier differs', 'Its tier is not the folder of its file: it was written elsewhere than in its tier.')
     OwnerMismatch = @('Owner differs', 'Its file does not belong to its account (nor to the account that imported it): someone else wrote it.')
 }
@@ -501,7 +501,7 @@ function Write-PSGPOAuditSystemLog {
     $id = $script:PSGPOAuditEventId["$($Entry.Action)"]
     if (-not $id) { $id = 1000 }
     $on = @($Entry.GpoName, $Entry.ObjectName, $Entry.Target | Where-Object { $_ }) -join ' - '
-    $text = "HGPM audit: $($Entry.Action) by $($Entry.Account) from $($Entry.Computer) on $($Entry.Domain): $on" + [Environment]::NewLine + (ConvertTo-Json -InputObject $Entry -Depth 5 -Compress)
+    $text = "HMAD audit: $($Entry.Action) by $($Entry.Account) from $($Entry.Computer) on $($Entry.Domain): $on" + [Environment]::NewLine + (ConvertTo-Json -InputObject $Entry -Depth 5 -Compress)
     Write-PSGPOSystemLog -Level Information -EventId $id -Message $text
 }
 
@@ -647,7 +647,7 @@ function Read-PSGPOAuditEntry {
     }
 }
 
-# What wrote a file of the log, HGPM or OADUC, whose log can share the folder: its first line says
+# What wrote a file of the log, HMAD or OADUC, whose log can share the folder: its first line says
 # it (its Format; empty for a format that is not of the log), else its name (-oaduc).
 function Get-PSGPOAuditFileModule {
     [CmdletBinding()]
@@ -736,7 +736,7 @@ function Get-PSGPOAuditShareOwner {
 # chained to the previous one of its file, its tier is the folder of its file, the owner of its
 # file is its account, or the account that imported it), Altered (the chain breaks: a line
 # before it was changed or removed), TierMismatch, OwnerMismatch, or NotChained (written before
-# 0.1.15). $Owner: the owner (SID) of each file, by its full path. Module: HGPM, or OADUC, whose
+# 0.1.15). $Owner: the owner (SID) of each file, by its full path. Module: HMAD, or OADUC, whose
 # lines are written and checked the same way.
 function Read-PSGPOAuditFile {
     [CmdletBinding()]

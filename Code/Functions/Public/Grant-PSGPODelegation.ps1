@@ -47,7 +47,7 @@ function Grant-PSGPODelegation {
     .OUTPUTS
         GPOToolsDelegation
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/grant-psgpodelegation/
+        https://jm2k69.github.io/HMAD/en/reference/commands/grant-psgpodelegation/
     .LINK
         Revoke-PSGPODelegation
     .LINK

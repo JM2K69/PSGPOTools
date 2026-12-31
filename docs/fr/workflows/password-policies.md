@@ -144,7 +144,7 @@ Set-PSGPOFineGrainedPasswordPolicy -Server dc.hardenbox.labo -Name 'PSO - Tier 1
 Remove-PSGPOFineGrainedPasswordPolicy -Server dc.hardenbox.labo -Name 'PSO - Tier 1 Admins'
 ```
 
-Chaque modification est dans le journal d'audit de HGPM :
+Chaque modification est dans le journal d'audit de HMAD :
 
 ```powershell
 Get-PSGPOAuditLog -Action '*PasswordPolicy' | Format-Table Time, Account, Action, Target

@@ -21,7 +21,7 @@ Function New-GPStarterGPO {
     .EXAMPLE
         New-GPStarterGPO 'Kiosks' -Domain contoso.com
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/new-gpstartergpo/
+        https://jm2k69.github.io/HMAD/en/reference/commands/new-gpstartergpo/
     .LINK
         New-PSGPOStarterGpo
     #>
@@ -52,7 +52,7 @@ Function New-GPStarterGPO {
                 return
             }
             if (-not $PSCmdlet.ShouldProcess("Starter GPO '$title' in $($directory.DomainName)", 'Create it')) { return }
-            # The names are checked: the command of HGPM asks nothing more.
+            # The names are checked: the command of HMAD asks nothing more.
             $starter = New-PSGPOStarterGpo -Name $title -Description "$Comment" -Directory $directory -Confirm:$false
             ConvertTo-PSGPOStarterGpo -Directory $directory -StarterGpo $starter
         } catch {

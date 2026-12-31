@@ -1,5 +1,5 @@
 <#
-    The passwords HGPM gives (New-PSGPOPassword, the reset of a password, a new account): a
+    The passwords HMAD gives (New-PSGPOPassword, the reset of a password, a new account): a
     password of random characters, or a passphrase of words; every character and every word drawn
     by the cryptographic random generator of .NET, never Get-Random. A password has at least one
     uppercase letter, one lowercase letter, one digit and one symbol; a passphrase its words
@@ -7,7 +7,7 @@
     holds a part of the name of the account (the complexity of a domain refuses it), and both have
     at least the minimum length of the password policy of the domain.
 
-    The words of a passphrase are those of Resources/Words/<language>.txt, written for HGPM: 2048
+    The words of a passphrase are those of Resources/Words/<language>.txt, written for HMAD: 2048
     common words a line, 4 to 8 letters without accents (11 bits each).
 #>
 
@@ -80,7 +80,7 @@ function Get-PSGPOWordList {
     $path = Join-Path $Folder "$file.txt"
     if (-not $script:PSGPOWordLists.ContainsKey($path)) {
         $words = @([System.IO.File]::ReadAllLines($path) | Where-Object { $_ -match '^[a-z]+$' })
-        if ($words.Count -lt 1024) { throw "The word list $file of the passphrases has $($words.Count) words: it is not the one of HGPM." }
+        if ($words.Count -lt 1024) { throw "The word list $file of the passphrases has $($words.Count) words: it is not the one of HMAD." }
         $script:PSGPOWordLists[$path] = [string[]]$words
     }
     # A comma: the array is given as one.

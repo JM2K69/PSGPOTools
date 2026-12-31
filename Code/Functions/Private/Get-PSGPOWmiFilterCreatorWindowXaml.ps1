@@ -42,7 +42,7 @@ $(Get-PSGPOWindowResourceXaml)
                             <TextBlock Text='New' VerticalAlignment='Center'/>
                         </StackPanel>
                     </Button>
-                    <Button Name='openFilterButton' Height='36' ToolTip.Tip='Open a .mof file exported by GPMC or HGPM'>
+                    <Button Name='openFilterButton' Height='36' ToolTip.Tip='Open a .mof file exported by GPMC or HMAD'>
                         <StackPanel Orientation='Horizontal' Spacing='8'>
                             <PathIcon Data='{StaticResource Icon.arrow-import}'/>
                             <TextBlock Text='Open .mof...' VerticalAlignment='Center'/>
@@ -294,7 +294,7 @@ $(Get-PSGPOWindowResourceXaml)
                             <Border Padding='10' CornerRadius='6' Background='{DynamicResource SecondaryBackgroundBrush}'>
                                 <StackPanel Spacing='6'>
                                     <TextBlock Text='Export' FontWeight='SemiBold' Foreground='{DynamicResource TextBrush}'/>
-                                    <TextBlock Text='A .mof file in the format of GPMC: Import... on WMI Filters in GPMC or HGPM creates the filter in a domain'
+                                    <TextBlock Text='A .mof file in the format of GPMC: Import... on WMI Filters in GPMC or HMAD creates the filter in a domain'
                                                FontSize='11' TextWrapping='Wrap' Foreground='{DynamicResource SecondaryTextBrush}'/>
                                     <Grid ColumnDefinitions='*,Auto,Auto'>
                                         <TextBox Grid.Column='0' Name='exportPathTextBox' FontSize='12' Watermark='Path of the .mof file'/>

@@ -13,7 +13,7 @@ Function Get-GPResultantSetOfPolicy {
         On Linux this computer only is read, by samba-gpupdate as root, and the user part needs -User. The
         XML has the elements of the one of gpresult for what samba-gpupdate says: the GPOs applied and
         their order, not the denied ones, nor the versions, the links, the groups and the extensions; the
-        settings are in elements of HGPM. Html is a page of HGPM. Namespace is empty.
+        settings are in elements of HMAD. Html is a page of HMAD. Namespace is empty.
     .PARAMETER ReportType
         Xml or Html.
     .PARAMETER Path
@@ -29,7 +29,7 @@ Function Get-GPResultantSetOfPolicy {
 
         Get-PSGPOResult -Path ./rsop.xml reads this file.
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/get-gpresultantsetofpolicy/
+        https://jm2k69.github.io/HMAD/en/reference/commands/get-gpresultantsetofpolicy/
     .LINK
         Get-PSGPOResult
     #>
@@ -74,7 +74,7 @@ Function Get-GPResultantSetOfPolicy {
                 try {
                     $result = Get-PSGPOResult @read
                 } catch {
-                    # The -Path the message of HGPM speaks of is not the one of this command.
+                    # The -Path the message of HMAD speaks of is not the one of this command.
                     if ($_.Exception.Message -match 'run it as root') { throw 'samba-gpupdate reads the policy with the account of this computer: run the command as root (sudo pwsh).' }
                     throw
                 }

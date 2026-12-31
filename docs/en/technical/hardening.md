@@ -1,12 +1,12 @@
 # Hardening
 
-HGPM gives technicians of Tier 1 and Tier 2 the creation of GPOs, and approvers of Tier 0 the
+HMAD gives technicians of Tier 1 and Tier 2 the creation of GPOs, and approvers of Tier 0 the
 power to make them apply. Each right a technician has is a way to make Tier 0 act for it: this
 page lists what the console does not trust, what it does instead, and what was tested, by the
 tests of the module (`CI/tests/PSGPOTools.Hardening.tests.ps1` and others) and on both labs
 ([hardenbox.labo, Samba AD and powershell.labo, Active Directory](../getting-started/lab.md)).
 
-| What a technician controls | What HGPM does |
+| What a technician controls | What HMAD does |
 |---|---|
 | the `gPCFileSysPath` of its GPO (it owns it while it waits) | [uses the folder of the GPO only](#redirected-gpo), refuses a redirected GPO |
 | the permissions of its GPO, outside the console | the approval [rebuilds them](../workflows/approval.md#4-approve-it-tier-0) from what an approved GPO may hold; the [drift](../workflows/drift.md#its-permissions-too) shows a change since |
@@ -71,7 +71,7 @@ its folder (ADSI Edit, `ldbedit`): it was not approved.
   *Read only*;
 - the deletion sets the attribute back before `samba-tool gpo del` or `Remove-GPO`.
 
-On both labs, with a decoy folder `SYSVOL\<domain>\HGPM-decoy` (one file):
+On both labs, with a decoy folder `SYSVOL\<domain>\HMAD-decoy` (one file):
 
 | Step | hardenbox.labo (Samba AD) | powershell.labo (Active Directory) |
 |---|---|---|
@@ -481,7 +481,7 @@ The permissions of the folders: a test GPO whose folder gives `tiers1` full cont
 
 - **`Test-PSGPOSecurityPosture`** reads the owner and the DACL of `CN=Policies`, of each GPO, of
   the domain and of each OU, the members of Group Policy Creator Owners, and the ACLs of the
-  `Policies` folder, of the central store and of the configuration of HGPM in SYSVOL. It says what
+  `Policies` folder, of the central store and of the configuration of HMAD in SYSVOL. It says what
   an account outside of Tier 0 can do there (*High*): create GPOs beyond the creators, change a GPO
   that applies to the domain controllers, link GPOs to the domain, to their OU or to a site (its
   domain controllers apply them), own or change these folders; and what a group of every account can do anywhere. *Medium*: no central store
@@ -550,7 +550,7 @@ On both labs, problems made on purpose, then undone:
   of every archive, attested by GitHub (`actions/attest`, Sigstore): `gh attestation verify` says a
   file was built by the release workflow from the commit of the tag.
 - **Authenticode, when the certificate is given**: the scripts of the module signed and
-  timestamped, and the catalog `HGPM.cat` of all its files (`Test-FileCatalog`); the certificate is
+  timestamped, and the catalog `HMAD.cat` of all its files (`Test-FileCatalog`); the certificate is
   a secret of the environment of the release.
 - **Offline archives**: the module with the Avalonia runtime of each platform, for the computers
   without internet ([offline installation](../getting-started/offline.md)).
@@ -626,5 +626,5 @@ These were found by the same review, and are not fixed yet:
 - `Test-PSGPOHealth` compares the domain controllers to the baseline, it does not replicate them: a
   domain controller behind stays behind until the replication (or a copy of SYSVOL with Samba)
   catches up;
-- a change made with another tool than HGPM is not in its audit log: the drift shows what changed,
+- a change made with another tool than HMAD is not in its audit log: the drift shows what changed,
   the [domain controllers](dc-audit.md) who changed it.

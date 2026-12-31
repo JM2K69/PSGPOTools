@@ -72,7 +72,7 @@ function ConvertTo-PSGPODnsRecordValue {
                 (ConvertTo-PSGPOBigEndianBytes -Value $Record.Expire) + (ConvertTo-PSGPOBigEndianBytes -Value $Record.MinimumTimeToLive) +
                 (ConvertTo-PSGPODnsCountName -Name $Record.PrimaryServer) + (ConvertTo-PSGPODnsCountName -Name $Record.ResponsiblePerson))
         }
-        default { throw "The records of type $($Record.Type) are not written by HGPM." }
+        default { throw "The records of type $($Record.Type) are not written by HMAD." }
     }
     $data = [byte[]]$data
     $hours = if ($Record.TimeStamp) { [uint32][Math]::Floor((([datetime]$Record.TimeStamp).ToUniversalTime() - [datetime]::new(1601, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalHours) } else { [uint32]0 }

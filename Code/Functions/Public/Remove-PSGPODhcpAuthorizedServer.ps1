@@ -28,7 +28,7 @@ function Remove-PSGPODhcpAuthorizedServer {
     .EXAMPLE
         Remove-PSGPODhcpAuthorizedServer -DnsName dhcp1.contoso.com -IPAddress 10.0.0.20 -WhatIf
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/remove-psgpodhcpauthorizedserver/
+        https://jm2k69.github.io/HMAD/en/reference/commands/remove-psgpodhcpauthorizedserver/
     .LINK
         Add-PSGPODhcpAuthorizedServer
     #>

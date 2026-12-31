@@ -62,7 +62,7 @@ function Get-PSGPOPolicyAnalyzerViewXaml {
                                     <TextBlock Text='GPOs of the domain...' VerticalAlignment='Center'/>
                                 </StackPanel>
                             </Button>
-                            <Button Name='analyzerAddGpmcButton' Margin='0,0,6,6' ToolTip.Tip='A rule set of backups of GPMC (the GPOs folder of a security baseline of Microsoft) or of HGPM'>
+                            <Button Name='analyzerAddGpmcButton' Margin='0,0,6,6' ToolTip.Tip='A rule set of backups of GPMC (the GPOs folder of a security baseline of Microsoft) or of HMAD'>
                                 <StackPanel Orientation='Horizontal' Spacing='6'>
                                     <PathIcon Data='{StaticResource Icon.folder}'/>
                                     <TextBlock Text='Backups...' VerticalAlignment='Center'/>

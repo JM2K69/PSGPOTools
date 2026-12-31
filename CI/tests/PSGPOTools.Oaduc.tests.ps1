@@ -1,18 +1,18 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# What OADUC, now part of HGPM, left in a domain: the roles and the DHCP servers of its configuration
-# (SYSVOL\<domain>\OADUC\Configuration.psd1), used with those of HGPM until one is changed, and its
-# audit log, shown with the one of HGPM. The retention of its files is in PSGPOTools.Log.tests.ps1.
+# What OADUC, now part of HMAD, left in a domain: the roles and the DHCP servers of its configuration
+# (SYSVOL\<domain>\OADUC\Configuration.psd1), used with those of HMAD until one is changed, and its
+# audit log, shown with the one of HMAD. The retention of its files is in PSGPOTools.Log.tests.ps1.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
-        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'UsersAndComputers.sample.json'
-        # A domain in memory with the configuration of OADUC $Oaduc and the one of HGPM $Hgpm (none
+        $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
+        # A domain in memory with the configuration of OADUC $Oaduc and the one of HMAD $Hgpm (none
         # when empty), in use.
         function New-OaducDomain {
             param([string]$Oaduc, [string]$Hgpm)
@@ -26,7 +26,7 @@ InModuleScope -ModuleName HGPM {
         # What a call says besides its result.
         function Get-StreamText { param([object[]]$Output, [type]$Kind) @($Output | Where-Object { $_ -is $Kind } | ForEach-Object { "$_" }) }
 
-        # As OADUC wrote it: other settings of its own are not those of HGPM.
+        # As OADUC wrote it: other settings of its own are not those of HMAD.
         $OaducText = @'
 @{
     Audit = @{ Path = '\\files\oaduc-audit'; Tiers = @{ Tier1 = 'GG-Tier1' } }
@@ -119,14 +119,14 @@ InModuleScope -ModuleName HGPM {
             $Domain.ReadConfigurationFile() | Should -BeNullOrEmpty -Because 'granting a role does not change it'
         }
 
-        It 'Gives the role and the server of HGPM when both have the same name, and says so' {
-            $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm "@{ Delegation = @{ Roles = @(@{ Name = 'HELPDESK'; Description = 'Of HGPM'; Tasks = @('UnlockUsers') }, @{ Name = 'Readers'; Tasks = @('ReadUsers') }) }; Dhcp = @{ Servers = @(@{ Name = 'kea lab'; Kind = 'Kea'; Uri = 'http://10.0.0.99:8000/' }) } }"
+        It 'Gives the role and the server of HMAD when both have the same name, and says so' {
+            $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm "@{ Delegation = @{ Roles = @(@{ Name = 'HELPDESK'; Description = 'Of HMAD'; Tasks = @('UnlockUsers') }, @{ Name = 'Readers'; Tasks = @('ReadUsers') }) }; Dhcp = @{ Servers = @(@{ Name = 'kea lab'; Kind = 'Kea'; Uri = 'http://10.0.0.99:8000/' }) } }"
             $Output = @(Get-PSGPODelegationRole -Directory $Domain -Verbose 4>&1)
             $Roles = @($Output | Where-Object { $_ -is [GPOToolsDelegationRole] })
-            $Roles.Name | Should -Be @('HELPDESK', 'Readers', 'Phone book') -Because 'those of HGPM first'
+            $Roles.Name | Should -Be @('HELPDESK', 'Readers', 'Phone book') -Because 'those of HMAD first'
             $Roles.Source | Should -Be @('HGPM', 'HGPM', 'OADUC')
-            $Roles[0].Description | Should -Be 'Of HGPM'
-            Get-StreamText $Output ([System.Management.Automation.VerboseRecord]) | Should -Contain "The role 'Helpdesk' of OADUC is left out: HGPM has one of the same name."
+            $Roles[0].Description | Should -Be 'Of HMAD'
+            Get-StreamText $Output ([System.Management.Automation.VerboseRecord]) | Should -Contain "The role 'Helpdesk' of OADUC is left out: HMAD has one of the same name."
             $Entries = @(Get-PSGPODhcpServerEntry)
             @($Entries | ForEach-Object { $_['Name'] }) | Should -Be @('kea lab', 'ISC lab')
             $Entries[0]['Uri'] | Should -Be 'http://10.0.0.99:8000/'
@@ -143,7 +143,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODhcpServerEntry).Count | Should -Be 1
         }
 
-        It 'Leaves out a configuration of OADUC that <Case>, says why, and keeps that of HGPM' -ForEach @(
+        It 'Leaves out a configuration of OADUC that <Case>, says why, and keeps that of HMAD' -ForEach @(
             @{ Case = 'is not PowerShell data'; Content = '@{ Delegation = '; Message = '*it is not PowerShell data*' }
             @{ Case = 'runs code'; Content = '@{ Delegation = @{ Roles = (Get-Date) } }'; Message = '*it is not PowerShell data*' }
             @{ Case = 'has a role without a name'; Content = "@{ Delegation = @{ Roles = @(@{ Name = 'Good'; Tasks = 'ReadUsers' }, @{ Tasks = 'ReadUsers' }) } }"; Message = '*A role of Delegation.Roles has no Name.*' }
@@ -182,14 +182,14 @@ InModuleScope -ModuleName HGPM {
             Should -Invoke Read-PSGPOSysvolItem -Times 1 -Exactly -ParameterFilter { $Path -like '*\OADUC\*' }
         }
 
-        It 'Does not read it when the configuration of HGPM cannot be: it may say not to' {
+        It 'Does not read it when the configuration of HMAD cannot be: it may say not to' {
             $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm '@{ NewGpo = ' 3>$null
             @(Get-PSGPODelegationRoleList).Count | Should -Be 0
             (Get-PSGPOConfiguration).Oaduc.Read | Should -BeFalse
             { New-PSGPODelegationRole -Directory $Domain -Name 'Readers' -Task ReadUsers 3>$null } | Should -Throw '*cannot be read, its roles are not saved*'
         }
 
-        It 'Reads it in the SYSVOL share of the domain controller, beside the one of HGPM' {
+        It 'Reads it in the SYSVOL share of the domain controller, beside the one of HMAD' {
             $Directory = [GPOToolsLdapDirectory]::new('contoso.com', 'DC=contoso,DC=com', 'dc1.contoso.com', 'Samba AD')
             $Directory.GetOaducConfigurationPath() | Should -Be '\\dc1.contoso.com\SYSVOL\contoso.com\OADUC\Configuration.psd1'
             Mock Read-PSGPOSysvolItem { , [byte[]](64, 123, 125) }
@@ -217,7 +217,7 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'Roles and DHCP servers of OADUC taken over by HGPM' {
+    Describe 'Roles and DHCP servers of OADUC taken over by HMAD' {
         It 'Copies them all with the first change of a role, and reads those of OADUC no more' {
             $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm "@{ NewGpo = @{ Status = 'UserOnly' }; Dhcp = @{ Servers = @(@{ Name = 'KEA LAB'; Kind = 'Kea'; Uri = 'http://10.0.0.99:8000/' }) } }"
             $Before = [System.Convert]::ToHexString($Domain.OaducConfigurationBytes)
@@ -227,7 +227,7 @@ InModuleScope -ModuleName HGPM {
             $Saved.Delegation.Roles[0].Tasks | Should -Be @('ReadUsers')
             $Saved.Delegation.Roles[0].Description | Should -Be 'Of OADUC'
             $Saved.Delegation.Roles[1].Permissions[0].objectType | Should -Be 'telephoneNumber'
-            @($Saved.Dhcp.Servers | ForEach-Object { $_.Name }) | Should -Be @('KEA LAB', 'ISC lab') -Because 'the server of HGPM wins'
+            @($Saved.Dhcp.Servers | ForEach-Object { $_.Name }) | Should -Be @('KEA LAB', 'ISC lab') -Because 'the server of HMAD wins'
             $Saved.Dhcp.Servers[0].Uri | Should -Be 'http://10.0.0.99:8000/'
             $Saved.Dhcp.Servers[1].Port | Should -Be 7911
             $Saved.NewGpo.Status | Should -Be 'UserOnly' -Because 'the other settings are kept'
@@ -250,7 +250,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODhcpServerEntry | ForEach-Object { $_['Name'] }) | Should -Be @('Kea lab', 'ISC lab')
         }
 
-        It 'Does not bring back the role of OADUC that one of HGPM hid' {
+        It 'Does not bring back the role of OADUC that one of HMAD hid' {
             $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm "@{ Delegation = @{ Roles = @(@{ Name = 'Helpdesk'; Tasks = @('UnlockUsers') }) } }"
             Remove-PSGPODelegationRole -Directory $Domain -Name 'Helpdesk'
             @(Get-PSGPODelegationRole -Directory $Domain).Name | Should -Be @('Phone book')
@@ -307,7 +307,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPODelegationRoleList).Source | Should -Be @('OADUC', 'OADUC')
         }
 
-        It 'Does not name the folder of its audit log when HGPM reads it already, in <Path>' -ForEach @(
+        It 'Does not name the folder of its audit log when HMAD reads it already, in <Path>' -ForEach @(
             @{ Path = '\\files\oaduc-audit' }, @{ Path = '//FILES/oaduc-audit/' }, @{ Path = '\\files\oaduc-audit\' }
         ) {
             $Domain = New-OaducDomain -Oaduc $OaducText -Hgpm "@{ Audit = @{ Enabled = `$false; Path = '$Path' } }"
@@ -318,7 +318,7 @@ InModuleScope -ModuleName HGPM {
         }
     }
 
-    Describe 'Audit log of OADUC, shown with the one of HGPM' {
+    Describe 'Audit log of OADUC, shown with the one of HMAD' {
         BeforeAll {
             # A file of the log of $Format: its lines chained, a change per time (yyyy-MM-dd HH:mm).
             function Write-AuditFile {
@@ -370,7 +370,7 @@ InModuleScope -ModuleName HGPM {
 
         It 'Reads the folder the configuration of OADUC names, by default only' {
             Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
-            # A file of HGPM there is not of OADUC: another log.
+            # A file of HMAD there is not of OADUC: another log.
             Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1.jsonl') -Format 'PSGPOTools.Audit/1' -Time '2026-12-02 11:00'
             $null = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Own' } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm' } }"
             @(Get-PSGPOAuditLog).Module | Should -Be @('HGPM', 'OADUC', 'HGPM')
@@ -379,7 +379,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPOAuditLog -Path $Hgpm).Module | Should -Be @('HGPM', 'HGPM') -Because 'the folder given is read alone'
         }
 
-        It 'Reads the folder of Oaduc.AuditPath once HGPM took over the roles of OADUC' {
+        It 'Reads the folder of Oaduc.AuditPath once HMAD took over the roles of OADUC' {
             Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
             $Domain = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Own' }; Delegation = @{ Roles = @(@{ Name = 'Helpdesk'; Tasks = @('UnlockUsers') }) } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm'; Enabled = `$false } }"
             Remove-PSGPODelegationRole -Directory $Domain -Name 'Helpdesk'
@@ -405,7 +405,7 @@ InModuleScope -ModuleName HGPM {
             @(Get-PSGPOAuditLog).Count | Should -Be 3
         }
 
-        It 'Lists the changes of HGPM when the folder of OADUC is not there, and says so' {
+        It 'Lists the changes of HMAD when the folder of OADUC is not there, and says so' {
             $null = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Own' } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm' } }"
             $Output = @(Get-PSGPOAuditLog 3>&1)
             Get-StreamText $Output ([System.Management.Automation.WarningRecord]) | Should -Be @("The audit log of OADUC is not read: the folder $Own is not there.")
@@ -419,7 +419,7 @@ InModuleScope -ModuleName HGPM {
             @(Import-Csv -LiteralPath $Csv).Module | Should -Be @('OADUC', 'HGPM', 'HGPM')
         }
 
-        It 'Imports and deletes the files of HGPM only' {
+        It 'Imports and deletes the files of HMAD only' {
             $Old = Join-Path $Root 'old'
             Write-AuditFile -Path (Join-Path $Old 'contoso.com-2026-11.jsonl') -Format 'OADUC.Audit/1' -Time '2026-11-02 10:00'
             Write-AuditFile -Path (Join-Path $Old 'contoso.com-2026-10-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-10-02 10:00'
@@ -427,7 +427,7 @@ InModuleScope -ModuleName HGPM {
             $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
             Mock Read-PSGPOSysvolItem { }
             $Output = @(Import-PSGPOAuditLog -Path $Old -Destination (Join-Path $Root 'central') -Directory $Directory -Remove -Confirm:$false 3>&1)
-            Get-StreamText $Output ([System.Management.Automation.WarningRecord]) | Should -BeLike '2 file(s) not written by HGPM left as they are*'
+            Get-StreamText $Output ([System.Management.Automation.WarningRecord]) | Should -BeLike '2 file(s) not written by HMAD left as they are*'
             @(Get-ChildItem -LiteralPath $Old -File).Count | Should -Be 2 -Because '-Remove does not delete what is not imported'
             Test-Path -LiteralPath (Join-Path $Root 'central') | Should -BeFalse
         }

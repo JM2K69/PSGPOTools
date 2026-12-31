@@ -1,5 +1,5 @@
 <#
-    What Get-ADRootDSE, Get-ADDomain, Get-ADForest and Get-ADDomainController of HGPM say of the
+    What Get-ADRootDSE, Get-ADDomain, Get-ADForest and Get-ADDomainController of HMAD say of the
     domain: the rootDSE of its domain controller, its containers, its operations masters, its
     functional levels, the domain controllers the configuration of the forest names. All read over
     LDAP; a directory in memory answers what it knows.
@@ -27,7 +27,7 @@ $script:PSGPOWellKnownContainer = [ordered]@{
     UsersContainer = 'A9D1CA15768811D1ADED00C04FD8D5CD', 'CN=Users'
 }
 
-# The name of a functional level; its number for one HGPM does not know, nothing without one.
+# The name of a functional level; its number for one HMAD does not know, nothing without one.
 function Get-PSGPOFunctionalLevelName {
     [CmdletBinding()]
     [OutputType([string])]
@@ -185,7 +185,7 @@ function Get-PSGPOActiveDirectoryController {
 }
 
 # The domain controller Get-ADDomainController -Discover chooses among those of the domain, the one
-# HGPM works with first. An ADIdentityNotFoundException when none has what is asked.
+# HMAD works with first. An ADIdentityNotFoundException when none has what is asked.
 function Find-PSGPOActiveDirectoryController {
     [CmdletBinding()]
     param(

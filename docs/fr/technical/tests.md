@@ -30,15 +30,15 @@ tous les autres.
 | `PSGPOTools.Ldap.tests.ps1` | LDAP, gPLink, samba-tool, RSAT (simulés), et face à un contrôleur de domaine |
 | `PSGPOTools.GpoAccountName.tests.ps1`, `GpoDeletedLink` | les comptes des paramètres affichés par leur nom, ceux d'une sauvegarde que le domaine n'a pas ; une GPO supprimée avec ses liens, relus dans le domaine |
 | `PSGPOTools.PasswordPolicy.tests.ps1` | les stratégies de mot de passe affinées : les valeurs de l'annuaire, les vérifications, le PSO qui s'applique et pourquoi, les commandes |
-| `PSGPOTools.Gui.tests.ps1` | la fenêtre HGPM sur les stratégies de groupe, les stratégies de mot de passe et le journal d'audit (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
+| `PSGPOTools.Gui.tests.ps1` | la fenêtre HMAD sur les stratégies de groupe, les stratégies de mot de passe et le journal d'audit (`-OnShown`), une erreur qu'aucun gestionnaire n'a traitée |
 | `PSGPOTools.Object.tests.ps1`, `ObjectChange`, `NewObject`, `Property`, `Account`, `Password`, `GroupMember` | les utilisateurs, groupes, ordinateurs et conteneurs : lus, créés, modifiés, déplacés, supprimés, leurs comptes, mots de passe et membres |
 | `PSGPOTools.Permission.tests.ps1`, `ObjectPermission`, `Laps` | les autorisations d'un objet, les délégations et les rôles, les mots de passe LAPS |
 | `PSGPOTools.Dns.tests.ps1`, `Dhcp`, `ReplicationSite`, `DirectoryEditor` | les zones et enregistrements DNS, les serveurs DHCP, les sites de la forêt, les entrées des contextes de nommage |
-| `PSGPOTools.DnsServer.tests.ps1` | ce que HGPM demande à un serveur DNS de Windows, sur un vrai seulement : les zones qu'il garde dans des fichiers, une zone convertie, les erreurs lues quand il n'a pas d'annuaire, `ntdsapi.dll` |
+| `PSGPOTools.DnsServer.tests.ps1` | ce que HMAD demande à un serveur DNS de Windows, sur un vrai seulement : les zones qu'il garde dans des fichiers, une zone convertie, les erreurs lues quand il n'a pas d'annuaire, `ntdsapi.dll` |
 | `PSGPOTools.Replication.tests.ps1` | la réplication forcée, un objet répliqué, une zone DNS déplacée vers chaque partition, les deux répondant à ses noms : entre deux contrôleurs de domaine d'un domaine jetable seulement (`CI/Start-SambaReplicationLab.sh`) |
 | `PSGPOTools.GuiConsole.tests.ps1` | les vraies fenêtres des autres consoles : utilisateurs et ordinateurs, délégation, DNS, DHCP, sites, éditeur de l'annuaire, configuration |
 | `PSGPOTools.LdapObject.tests.ps1` | les objets, le DNS et les sites en LDAP, et face à un contrôleur de domaine |
-| `PSGPOTools.GuiMain.tests.ps1` | la fenêtre unique (`Start-HGPM`) : chaque outil avec ses propres variables, laissé comme il était, un outil qui ne s'ouvre pas, le thème et la langue de tous les outils, la commande de chaque outil, À propos |
+| `PSGPOTools.GuiMain.tests.ps1` | la fenêtre unique (`Start-HMAD`) : chaque outil avec ses propres variables, laissé comme il était, un outil qui ne s'ouvre pas, le thème et la langue de tous les outils, la commande de chaque outil, À propos |
 | `PSGPOTools.CentralStore.tests.ps1` | le magasin central : quand la console le propose, sa fenêtre, un produit en échec, le menu du domaine |
 | `PSGPOTools.GroupPolicy.tests.ps1`, `GroupPolicyLink`, `GroupPolicyRegistry`, `GroupPolicyResult`, `GroupPolicyModule` | les commandes du module GroupPolicy : leurs paramètres, leurs objets, ce qu'elles font sur un annuaire en mémoire, leurs sauvegardes lues par GPMC |
 | `PSGPOTools.ActiveDirectory.tests.ps1`, `ActiveDirectoryFilter`, `ActiveDirectoryPolicy`, `ActiveDirectorySite` | les commandes du module ActiveDirectory : le langage de `-Filter`, leurs paramètres comparés à ceux de Microsoft, leurs objets, les requêtes envoyées à un contrôleur de domaine |
@@ -51,7 +51,7 @@ tous les autres.
 | `PSGPOTools.WellKnownSid.tests.ps1` | les comptes bien connus : leur table, les noms saisis en anglais ou en français, les suggestions pendant la frappe et la complétion des commandes |
 | `PSGPOTools.Release.tests.ps1` | la construction reproductible, le paquet d'une release (SHA256SUMS, signature, catalogue), les règles des workflows |
 | `PSGPOTools.Public.tests.ps1` | les commandes exportées |
-| `PSGPOTools.Update.tests.ps1` | les versions de HGPM et `Test-PSGPOUpdate` (la Gallery simulée) |
+| `PSGPOTools.Update.tests.ps1` | les versions de HMAD et `Test-PSGPOUpdate` (la Gallery simulée) |
 
 ## Face à un contrôleur de domaine
 
@@ -146,7 +146,7 @@ Le dépôt ne garde aucun fichier de Microsoft. Les tests lisent les fichiers AD
 `sources/PolicyDefinitions`, qui n'est pas dans Git : `CI/Get-AdmxSource.ps1` les y installe avec
 `Install-PSGPOAdmx -AllLanguages`, depuis le paquet de Microsoft qu'épingle le module, gardé dans
 `sources/package` (la CI le met en cache). `Install-PSGPOAdmx` n'installe que le paquet qu'épingle
-`HGPM/Resources/PolicyDefinitions.json` (son adresse, sa taille et son SHA-256), et de lui que les
+`HMAD/Resources/PolicyDefinitions.json` (son adresse, sa taille et son SHA-256), et de lui que les
 fichiers épinglés (chaque ensemble, les `.admx` et chaque langue : son nombre de fichiers et un
 SHA-256, la casse des noms mise à part). Pour un nouveau paquet de Microsoft,
 `CI/Update-AdmxCatalog.ps1 -MsiPath` réécrit le catalogue ; un test le vérifie.
@@ -158,7 +158,7 @@ sous Windows, avec les droits dont il a besoin et ceux-là seulement :
 1. `CI/04_Publish.ps1` vérifie la version (le tag est la version du manifeste, `CHANGELOG.md` a sa
    section, la galerie ne l'a pas encore) ;
 2. `CI/05_Package.ps1` fait le paquet à partir du module que les tests ont exécuté (l'artefact `module`,
-   jamais une construction à lui) : signé avec Authenticode, avec son catalogue `HGPM.cat`, quand les
+   jamais une construction à lui) : signé avec Authenticode, avec son catalogue `HMAD.cat`, quand les
    secrets `CODE_SIGNING_PFX` (le PFX en Base64) et `CODE_SIGNING_PASSWORD` sont donnés ; son archive,
    les [archives hors ligne](../getting-started/offline.md) avec le runtime Avalonia de chaque
    plateforme, et `SHA256SUMS` ;

@@ -24,7 +24,7 @@ function Invoke-PSGPOUpdate {
     .OUTPUTS
         PSGPOTools.UpdateResult
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/invoke-psgpoupdate/
+        https://jm2k69.github.io/HMAD/en/reference/commands/invoke-psgpoupdate/
     .LINK
         Get-PSGPOResult
     #>
@@ -66,7 +66,7 @@ function Invoke-PSGPOUpdate {
         $run = Invoke-PSGPONativeCommand -FilePath (Join-Path ([Environment]::SystemDirectory) 'gpupdate.exe') -ArgumentList $switches -TimeoutSeconds 700
         return & $result $env:COMPUTERNAME ($run.ExitCode -eq 0) (@($run.Output) + @($run.Error))
     }
-    # That of the GroupPolicy module of RSAT, by its full name: HGPM may have one of the same name.
+    # That of the GroupPolicy module of RSAT, by its full name: HMAD may have one of the same name.
     $gpmc = Get-Command -Name 'GroupPolicy\Invoke-GPUpdate' -ErrorAction SilentlyContinue
     foreach ($computer in $ComputerName) {
         if (-not $PSCmdlet.ShouldProcess($computer, $(if ($gpmc) { 'Apply the GPOs (Invoke-GPUpdate, as GPMC)' } else { 'Apply the GPOs (gpupdate through PowerShell remoting)' }))) { continue }

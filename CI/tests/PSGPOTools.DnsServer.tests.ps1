@@ -1,18 +1,18 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
-# What HGPM asks a DNS server of Windows, on a real one: PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER has its name.
+# What HMAD asks a DNS server of Windows, on a real one: PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER has its name.
 # The one of the CI is not a domain controller: the zones in files are listed and converted from one
 # file to another, and what needs Active Directory is refused by the server, whose errors are read.
 # A zone moved between the partitions, or put in Active Directory, needs a domain controller of
 # Windows. From Linux (the RPC of the DNS server), PSGPOTOOLS_TEST_WINDOWS_DNS_USER and _PASSWORD name an
 # administrator of the server. These tests make and delete zones named oaduc-*.test.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     Describe 'A DNS server of Windows' -Skip:(-not $env:PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER) {
         BeforeAll {
             $Server = $env:PSGPOTOOLS_TEST_WINDOWS_DNS_SERVER

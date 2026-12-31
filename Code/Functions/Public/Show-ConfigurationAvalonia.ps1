@@ -1,10 +1,10 @@
 function Show-ConfigurationAvalonia {
     <#
     .SYNOPSIS
-        Opens the window of the configuration of HGPM for the domain: its settings, changed and
+        Opens the window of the configuration of HMAD for the domain: its settings, changed and
         saved in SYSVOL, on Windows and Linux.
     .DESCRIPTION
-        The configuration of the domain (Configuration.psd1 in SYSVOL\<domain>\HGPM, read by every
+        The configuration of the domain (Configuration.psd1 in SYSVOL\<domain>\HMAD, read by every
         console of the domain) in a window, as Get-PSGPOConfiguration gives it:
 
         - The list: each setting (NewGpo, Backup, Workflow, Audit, Log, Password, View, Console)
@@ -27,12 +27,12 @@ function Show-ConfigurationAvalonia {
 
         The domain is read before the window opens (-Server, else the domain of the computer, from
         its PDC emulator); -Directory gives one already read. When the computer is in no domain and
-        no -Server is given, the sample domain of HGPM is shown, as a demonstration: its changes
+        no -Server is given, the sample domain of HMAD is shown, as a demonstration: its changes
         stay in memory.
 
-        Opens the window of HGPM (Start-HGPM) on this tool, the others beside it.
+        Opens the window of HMAD (Start-HMAD) on this tool, the others beside it.
 
-        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HGPM; the call blocks until the
+        Hosted on Avalonia UI under PowerShell 7.4+, as Start-HMAD; the call blocks until the
         window is closed.
     .PARAMETER Server
         Domain controller to read the domain from: its DNS name. By default, the domain of the
@@ -53,11 +53,11 @@ function Show-ConfigurationAvalonia {
         kinit administrator@HARDENBOX.LABO
         Show-ConfigurationAvalonia -Server dc.hardenbox.labo
     .LINK
-        https://jm2k69.github.io/PSGPOTools/en/reference/commands/show-configurationavalonia/
+        https://jm2k69.github.io/HMAD/en/reference/commands/show-configurationavalonia/
     .LINK
         Get-PSGPOConfiguration
     .LINK
-        Start-HGPM
+        Start-HMAD
     #>
     [CmdletBinding(DefaultParameterSetName = 'Domain')]
     param(
@@ -89,7 +89,7 @@ function Show-ConfigurationAvalonia {
             $window.DirectoryError = $_.Exception.GetBaseException().Message
         }
     } else {
-        # No domain: the sample of HGPM, as a demonstration.
+        # No domain: the sample of HMAD, as a demonstration.
         $sample = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot 'Samples' 'UsersAndComputers.sample.json')
         $sample.IsDemonstration = $true
         $window.Directory = $sample

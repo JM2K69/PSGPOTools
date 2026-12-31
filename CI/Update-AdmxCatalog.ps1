@@ -1,7 +1,7 @@
 #Requires -Version 7.4
 <#
     .SYNOPSIS
-        Pins the package of Microsoft that holds the ADMX files of Windows, and its files, in HGPM/Resources/PolicyDefinitions.json.
+        Pins the package of Microsoft that holds the ADMX files of Windows, and its files, in HMAD/Resources/PolicyDefinitions.json.
     .DESCRIPTION
         Install-PSGPOAdmx installs only the package this catalog pins (its address, size and
         SHA-256) and, from it, only the files pinned: for each set (the .admx files, then each
@@ -31,14 +31,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Path $PSScriptRoot -Parent
-$catalog = Join-Path $root 'HGPM' 'Resources' 'PolicyDefinitions.json'
+$catalog = Join-Path $root 'HMAD' 'Resources' 'PolicyDefinitions.json'
 $pinned = (Get-Content -LiteralPath $catalog -Raw | ConvertFrom-Json).Package
 if (-not $Uri) { $Uri = $pinned.Uri }
 if (-not $Name) { $Name = $pinned.Name }
 if (-not $Page) { $Page = $pinned.Page }
 $MsiPath = (Resolve-Path -LiteralPath $MsiPath).ProviderPath
 
-$module = Import-Module (Join-Path $root 'HGPM' 'HGPM.psd1') -Force -PassThru
+$module = Import-Module (Join-Path $root 'HMAD' 'HMAD.psd1') -Force -PassThru
 $sets = & $module {
     param($Package)
     $work = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-Catalog-$([guid]::NewGuid().ToString('N'))"

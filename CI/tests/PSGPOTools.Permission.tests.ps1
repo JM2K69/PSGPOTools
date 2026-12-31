@@ -4,12 +4,12 @@
 # the levels read from a DACL as Samba and GPMC write it, the ACEs a change writes, the directory
 # in memory and over LDAP, and Get-/Set-PSGPOPermission.
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Domain = 'S-1-5-21-99285962-3314789183-2679996994'
         $Apply = [GPOToolsSecurityDescriptor]::ApplyGroupPolicy
@@ -164,7 +164,7 @@ InModuleScope -ModuleName HGPM {
 
     Describe 'Permissions of the GPOs of a directory' {
         BeforeEach {
-            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HGPM' 'Samples' 'Directory.sample.json')
+            $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
         }
 

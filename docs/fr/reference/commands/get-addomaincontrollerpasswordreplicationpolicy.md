@@ -13,7 +13,7 @@ Get-ADDomainControllerPasswordReplicationPolicy [-Identity] <Object> -Denied [-S
 
 ## Description
 
-Gets the users, the computers and the groups whose passwords a read-only domain controller may keep (-Allowed, the default: msDS-RevealOnDemandGroup) or never keeps (-Denied: msDS-NeverRevealGroup). A writable domain controller has no such policy: it is an error. HGPM reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
+Gets the users, the computers and the groups whose passwords a read-only domain controller may keep (-Allowed, the default: msDS-RevealOnDemandGroup) or never keeps (-Denied: msDS-NeverRevealGroup). A writable domain controller has no such policy: it is an error. HMAD reads the directory over LDAP: Active Directory Web Services are not used, and a Samba domain answers as a Windows one.
 
 ## Paramètres
 
@@ -43,7 +43,7 @@ Those whose passwords it never keeps.
 
 ### -Server
 
-Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HGPM finds for this computer.
+Domain controller to work with, by its DNS name (dc1.example.com, dc1.example.com:636), or the name of its domain. By default, the domain controller HMAD finds for this computer.
 
 | Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
 |---|---|---|---|---|

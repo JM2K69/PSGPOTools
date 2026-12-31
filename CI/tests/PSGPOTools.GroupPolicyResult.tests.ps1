@@ -1,15 +1,15 @@
 #Requires -Modules @{ ModuleName = 'Pester'; ModuleVersion = '5.5.0' }
 
 # Get-GPResultantSetOfPolicy and Invoke-GPUpdate, named as those of the GroupPolicy module of Microsoft
-# (Code/HGPM): the arguments they give to gpresult, samba-gpupdate and Invoke-PSGPOUpdate, mocked, and
+# (Code/HMAD): the arguments they give to gpresult, samba-gpupdate and Invoke-PSGPOUpdate, mocked, and
 # the report written from a result of Samba (Fixtures/Rsop).
 BeforeDiscovery {
-    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HGPM' 'HGPM.psd1'
-    Get-Module HGPM | Remove-Module -Force
+    $ModuleManifest = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'HMAD.psd1'
+    Get-Module HMAD | Remove-Module -Force
     Import-Module $ModuleManifest -Force
 }
 
-InModuleScope -ModuleName HGPM {
+InModuleScope -ModuleName HMAD {
     BeforeAll {
         $Fixtures = Join-Path $PSScriptRoot 'Fixtures' 'Rsop'
         # A command that must fail without stopping: its errors.
@@ -54,7 +54,7 @@ InModuleScope -ModuleName HGPM {
             $Read.Computer | Should -Be 'dc1 & "co"'
             $Read.User | Should -BeNullOrEmpty
             @($Read.ComputerGpos | ForEach-Object { "$($_.Precedence) $($_.Name) $($_.Applied)" }) | Should -Be @($Result.ComputerGpos | ForEach-Object { "$($_.Precedence) $($_.Name) $($_.Applied)" })
-            # The settings too, in elements of HGPM.
+            # The settings too, in elements of HMAD.
             @(([xml]$Xml).SelectNodes("//*[local-name()='Setting']")).Count | Should -Be @($Result.Settings).Count
         }
 
