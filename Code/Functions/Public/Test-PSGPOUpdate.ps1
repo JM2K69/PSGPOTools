@@ -10,8 +10,11 @@ function Test-PSGPOUpdate {
 
         The prereleases of the Gallery count when the version loaded is one, or with -Prerelease; a
         stable version is otherwise only compared with the stable ones. The result gives the command
-        that updates the module: Update-PSResource when it was installed from the Gallery,
-        Install-PSResource otherwise (a copy of the repository, for instance).
+        that updates the module, the one of what installed it: Update-PSResource (with -Scope AllUsers
+        when it is there for all the users) or Update-Module (PowerShellGet) from the Gallery; apt for
+        the Debian package with the APT repository of HMAD, the page of the release without it;
+        Install-PSResource otherwise (an archive, a copy of the repository). With -Repository,
+        Update-PSResource when HMAD was installed from it, Install-PSResource otherwise.
 
         The add-ons installed that follow the Gallery (their manifest requires a minimum version of
         HMAD, ModuleVersion) are compared too, in AddOns, and the command updates those installed

@@ -1,0 +1,22 @@
+Package: hmad
+Version: @VERSION@
+Architecture: @ARCHITECTURE@
+Maintainer: JM2K69 <JM2K69@users.noreply.github.com>
+Installed-Size: @SIZE@
+Depends: powershell (>= 7.4) | powershell-lts (>= 7.4), libldap2 | libldap-2.5-0, libsasl2-modules-gssapi-mit, libfontconfig1, libice6, libsm6, libx11-6, libxcursor1, libxext6, libxi6, libxrandr2
+Recommends: krb5-user, smbclient, python3-samba, samba-common-bin, msitools, cabextract
+Suggests: cifs-utils, keyutils
+Section: admin
+Priority: optional
+Homepage: https://github.com/JM2K69/HMAD
+Description: Harden Box for Samba AD, management tools (one console, one module)
+ HMAD manages a Samba AD or Windows Active Directory domain: its Group Policy,
+ its users, groups and computers, its password settings, its delegation, its
+ DNS, its DHCP and its sites. It is one PowerShell module with one console.
+ .
+ The command hmad opens the console. Every user of the computer has the module
+ in PowerShell: Import-Module HMAD, or the name of one of its commands.
+ .
+ HMAD works through LDAP and SMB, with the Kerberos ticket of the user (kinit).
+ PowerShell comes from the repository of Microsoft, not from Debian. The
+ Avalonia runtime of the console is in the package.

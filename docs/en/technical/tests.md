@@ -130,6 +130,7 @@ and the site generator to a version):
 | `test-replication` | `PSGPOTools.Replication.tests.ps1` between two Samba AD domain controllers on the runner (Ubuntu 26.04), each in network and mount namespaces of its own |
 | `test-windows-dns` | `PSGPOTools.DnsServer.tests.ps1` on the DNS server of Windows installed on the runner, which is not a domain controller: a zone moved between the partitions, or put in Active Directory, is not tested there |
 | `test-dhcp` | the tests against DHCP servers installed on the runner: Kea over the REST API of its control agent, ISC dhcpd over OMAPI and its files; both must run (the DHCP server of Windows is checked on the labs only) |
+| `test-debian` | the Debian packages (`CI/06_Debian.ps1`) and their APT repository, signed with a key of the job (`CI/07_AptRepository.ps1`); then, in a new container of Debian 12 and 13 and of Ubuntu 24.04 and 26.04, `CI/Test-DebianPackage.sh`: `apt` refuses an index that was changed, installs HMAD, the command `hmad` opens the window, a purge leaves nothing |
 
 The page of each public command (`docs/<language>/reference/commands/`, and its entry in the menu) is
 written from its help by `CI/Update-CommandReference.ps1`, after `CI/03_Build.ps1`; the first `.LINK` of
@@ -146,11 +147,11 @@ case of the names aside). For a new package of Microsoft, `CI/Update-AdmxCatalog
 writes the catalog again; a test checks it.
 
 `.github/workflows/release.yml` publishes the module on the PowerShell Gallery for a tag of a version
-(`v0.1.3-alpha`) only, never for a commit. It runs the jobs of the CI on the tagged commit, then, on
-Windows, with the rights it needs and those only:
+(`v1.0.0`, `v1.1.0-preview1`) only, never for a commit. It runs the jobs of the CI on the tagged commit,
+then, each job with the rights it needs and those only, on Windows:
 
-1. `CI/04_Publish.ps1` checks the version (the tag is the version of the manifest, `CHANGELOG.md` has its
-   section, the gallery does not have it yet);
+1. `CI/04_Publish.ps1` checks the version (the tag is the version of the manifest, a prerelease is a
+   label and one digit at most, `CHANGELOG.md` has its section, the gallery does not have it yet);
 2. `CI/05_Package.ps1` makes the package from the module the tests ran (the artifact `module`, never a
    build of its own): signed with Authenticode, with its catalog `HMAD.cat`, when the secrets
    `CODE_SIGNING_PFX` (the PFX in Base64) and `CODE_SIGNING_PASSWORD` are given; its archive, the
@@ -158,14 +159,32 @@ Windows, with the rights it needs and those only:
    `SHA256SUMS`;
 3. `actions/attest` attests every file of `SHA256SUMS` (`gh attestation verify`);
 4. `CI/04_Publish.ps1` publishes the package with the secret `PSGALLERY_API_KEY`, and the release of
-   GitHub is created with the notes of the version, the archives and `SHA256SUMS`.
+   GitHub is created with the notes of the version, the archives and `SHA256SUMS`;
+
+then on Linux:
+
+5. `CI/06_Debian.ps1` makes the Debian packages from the archives `linux-x64` and `linux-arm64` of the
+   release; `actions/attest` attests them, and they are added to the release with `SHA256SUMS`, which
+   has their lines too;
+6. the Documentation workflow is started: the site, and the APT repository with the new packages.
 
 The secrets are those of the environment `psgallery`, whose protection rules apply before they are
-given.
+given: `CI/Set-GalleryApiKey.ps1` reserves it for the tags `v*` and gives it a new API key of the
+Gallery (a key expires after a year at most).
+
+The **APT repository** (`<site>/apt`) is made again at each publication of the site, by the job `apt` of
+`.github/workflows/docs.yml`, from the releases of GitHub: the last five versions and the last five
+prereleases. A package is taken only with the attestation of the Release workflow for the tag of its
+release. `CI/07_AptRepository.ps1` makes the suites `stable` (without the prereleases) and `preview`, and
+signs them. The private key is the secret `APT_SIGNING_KEY` of the environment `apt`, which serves the
+branch `master` only; the public one is `CI/debian/hmad-archive-keyring.asc`, and no other key can sign.
+`CI/New-AptSigningKey.ps1` makes both, once, and writes the fingerprint in the pages Installation.
+Without the public key in the repository, there is no APT repository; with it, a site that cannot be
+signed is not published.
 
 The documentation is built and published by `.github/workflows/docs.yml`: built for each pull request
 that changes it (a page or a configuration broken fails it), published on GitHub Pages from the branch
-only. It makes the Changelog page from `CHANGELOG.md`, and puts the version of the module (`ModuleVersion`
+only, and again by each release. It makes the Changelog page from `CHANGELOG.md`, and puts the version of the module (`ModuleVersion`
 of its manifest) and the commit the site is built from in the footer of every page. It fetches the whole
 history of git: each page says its authors (`git-authors`, Zensical 0.1.5) and the dates of its last
 change and of its creation (`git-revision-date-localized`).

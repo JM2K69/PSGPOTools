@@ -30,10 +30,80 @@ function Get-PSGPOModuleVersion {
     }
 }
 
-# The command that installs a newer version: Update-PSResource for a module installed from the
-# repository, Install-PSResource otherwise (a copy of the repository, for instance). The add-ons
-# that follow the Gallery (Get-PSGPOGalleryAddOn) and were installed from the repository are
-# updated with HMAD, in the same command: Update-PSResource -Name HMAD, HMAD.Contoso.
+# Whether a folder is the module of the Debian package (CI/debian), given as such or by the link of the
+# package in the folder of the modules of every user.
+function Test-PSGPODebianPackage {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)] [string]$Path)
+
+    $target = try { [System.IO.Directory]::ResolveLinkTarget($Path, $true).FullName } catch { Write-Verbose "$Path is not a link: $($_.Exception.Message)" }
+    if (-not $target) { $target = $Path }
+    $target.StartsWith('/usr/lib/hmad/', [System.StringComparison]::Ordinal)
+}
+
+# Whether apt has a source that offers the package of HMAD: a package installed from the file of a
+# release has none, and apt then answers that HMAD is up to date; the suite stable never has a
+# prerelease.
+function Test-PSGPOAptSource {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([switch]$Prerelease, [string]$Path = '/etc/apt')
+
+    $files = @(Join-Path $Path 'sources.list') + @(Get-ChildItem -LiteralPath (Join-Path $Path 'sources.list.d') -File -ErrorAction Ignore | Where-Object Extension -In '.list', '.sources' | ForEach-Object { $_.FullName })
+    foreach ($file in $files) {
+        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { continue }
+        try {
+            $lines = @([System.IO.File]::ReadAllLines($file) | Where-Object { $_ -notmatch '^\s*#' })
+        } catch {
+            Write-Verbose "$file cannot be read, apt is taken to have a source of HMAD: $($_.Exception.Message)"
+            return $true
+        }
+        # A source is a paragraph in a .sources file, a line in the others.
+        foreach ($source in $(if ($file.EndsWith('.sources')) { ($lines -join "`n") -split '\n\s*\n' } else { $lines })) {
+            if ($source -notmatch '(?i)hmad-archive-keyring\.gpg|jm2k69\.github\.io/HMAD/apt') { continue }
+            $suites = if ($file.EndsWith('.sources')) {
+                if ($source -match '(?im)^Enabled:\s*(no|false|off|0)\s*$') { continue }
+                [regex]::Match($source, '(?im)^Suites:(.*)$').Groups[1].Value
+            } else {
+                [regex]::Match($source, '^\s*deb\s+(?:\[[^\]]*\]\s*)?\S+\s+(\S+)').Groups[1].Value
+            }
+            $suites = @(-split $suites)
+            if ($suites -contains 'preview' -or (-not $Prerelease -and $suites -contains 'stable')) { return $true }
+        }
+    }
+    $false
+}
+
+# Whether Install-Module (PowerShellGet) installed this module from the PowerShell Gallery: the file
+# it writes in the folder names that folder, where PSResourceGet names the one above. PSResourceGet
+# does not find a prerelease installed this way.
+function Test-PSGPOGalleryModule {
+    [CmdletBinding()]
+    [OutputType([bool])]
+    param([Parameter(Mandatory)] [string]$Path)
+
+    $file = Join-Path $Path 'PSGetModuleInfo.xml'
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
+    try {
+        $information = Import-Clixml -LiteralPath $file
+        $information.Repository -eq 'PSGallery' -and "$($information.InstalledLocation)".TrimEnd('\', '/') -eq $Path.TrimEnd('\', '/')
+    } catch {
+        Write-Verbose "$file cannot be read: $($_.Exception.Message)"
+        $false
+    }
+}
+
+# The command that installs a newer version, the one of what installed HMAD:
+# - from the PowerShell Gallery: apt for the Debian package with the APT repository of HMAD among
+#   its sources (the page of the release without it), Update-PSResource for a module of
+#   PSResourceGet, Update-Module for one of PowerShellGet (Install-Module);
+# - from another repository (-Repository): Update-PSResource when HMAD was installed from it;
+# - else (an archive, a copy of the repository): Install-PSResource.
+# The add-ons that follow the Gallery (Get-PSGPOGalleryAddOn) and were installed by PSResourceGet
+# are updated with HMAD: Update-PSResource -Name HMAD, HMAD.Contoso. PSResourceGet reads and
+# updates the modules of the user, or those of all the users when it is told to
+# (-Scope AllUsers), never both: one command for each scope, the one of HMAD first.
 function Get-PSGPOUpdateCommand {
     [CmdletBinding()]
     [OutputType([string])]
@@ -43,22 +113,43 @@ function Get-PSGPOUpdateCommand {
         [string]$Repository = 'PSGallery'
     )
 
-    $names = @('HMAD')
-    $fromRepository = $false
+    $addOns = @()
+    $found = @()
     try {
         $addOns = @(Get-PSGPOGalleryAddOn)
-        # One name not installed is an error of PSResourceGet: the others are still listed.
-        $installed = @(Get-InstalledPSResource -Name (@('HMAD') + @($addOns | ForEach-Object { $_.Name })) -ErrorAction SilentlyContinue)
-        $within = { param($Resource, [string]$Path) $Resource.InstalledLocation -and $Path.StartsWith($Resource.InstalledLocation, [System.StringComparison]::OrdinalIgnoreCase) }
-        $fromRepository = [bool]@($installed | Where-Object { $_.Name -eq 'HMAD' -and (& $within $_ $InstalledPath) })
-        foreach ($addOn in $addOns) {
-            if (@($installed | Where-Object { $_.Name -eq $addOn.Name -and (& $within $_ $addOn.ModuleBase) }).Count) { $names += $addOn.Name }
-        }
+        $wanted = @('HMAD') + @($addOns | ForEach-Object { $_.Name })
+        $found = @(foreach ($scope in 'CurrentUser', 'AllUsers') {
+                # One name not installed is an error of PSResourceGet: the others are still listed.
+                Get-InstalledPSResource -Name $wanted -Scope $scope -ErrorAction SilentlyContinue |
+                    ForEach-Object { [pscustomobject]@{ Name = $_.Name; Location = "$($_.InstalledLocation)"; Scope = $scope } }
+            })
     } catch {
         Write-Verbose "The modules installed by PSResourceGet cannot be read: $($_.Exception.Message)"
     }
-    '{0}-PSResource -Name {1}{2}{3}' -f $(if ($fromRepository) { 'Update' } else { 'Install' }), ($names -join ', '),
-        $(if ($Latest.PreReleaseLabel) { ' -Prerelease' }), $(if ($Repository -ne 'PSGallery') { " -Repository $Repository" })
+    $find = { param([string]$Name, [string]$Path) $found | Where-Object { $_.Name -eq $Name -and $_.Location -and $Path.StartsWith($_.Location, [System.StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1 }
+    $resource = & $find 'HMAD' $InstalledPath
+    $group = @(foreach ($addOn in $addOns) { & $find $addOn.Name $addOn.ModuleBase })
+    $label = if ($Latest.PreReleaseLabel) { ' -Prerelease' }
+    $options = "$label$(if ($Repository -ne 'PSGallery') { " -Repository $Repository" })"
+    $gallery = $Repository -eq 'PSGallery'
+
+    $first = $null
+    if ($gallery -and (Test-PSGPODebianPackage -Path $InstalledPath)) {
+        $first = if (Test-PSGPOAptSource -Prerelease:([bool]$Latest.PreReleaseLabel)) { 'sudo apt update && sudo apt install hmad' }
+        else { "Start-Process 'https://github.com/JM2K69/HMAD/releases/tag/v$Latest'" }
+    } elseif ($resource) {
+        $group = @($resource) + $group
+    } elseif ($gallery -and (Test-PSGPOGalleryModule -Path $InstalledPath)) {
+        $first = "Update-Module -Name HMAD$(if ($Latest.PreReleaseLabel) { ' -AllowPrerelease' })"
+    } else {
+        $group = @([pscustomobject]@{ Name = 'HMAD'; Scope = 'CurrentUser'; Missing = $true }) + $group
+    }
+    $others = foreach ($scope in @($group.Scope | Select-Object -Unique)) {
+        $names = @($group | Where-Object Scope -EQ $scope)
+        $verb = if ($names[0].PSObject.Properties['Missing']) { 'Install' } else { 'Update' }
+        "$verb-PSResource -Name $($names.Name -join ', ')$options$(if ($scope -eq 'AllUsers') { ' -Scope AllUsers' })"
+    }
+    @(@($first) + @($others) | Where-Object { $_ }) -join '; '
 }
 
 # Whether a version is newer than another: its numbers first (four, the missing ones 0), then its

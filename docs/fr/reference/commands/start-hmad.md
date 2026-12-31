@@ -24,7 +24,7 @@ When the DNS partitions of the domain have no domain of reference for their perm
 
 HMAD (Harden Box for Samba AD - Management Tools) was named HGPM up to 0.5.2: Start-HGPM is an alias of this command.
 
-Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the window is closed.
+Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the window is closed. On Debian and Ubuntu, the package hmad has the command hmad, which runs this one with the same parameters.
 
 ## Paramètres
 

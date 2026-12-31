@@ -5,7 +5,8 @@ else it needs depends on what you do with it and where.
 
 ## The module
 
-Install it from the PowerShell Gallery, or build it from the repository (the branch `master`):
+Install it from the PowerShell Gallery, with `apt` on Debian and Ubuntu, or build it from the repository
+(the branch `master`):
 
 === "PowerShell Gallery"
 
@@ -20,6 +21,50 @@ Install it from the PowerShell Gallery, or build it from the repository (the bra
     Since 0.2.0, HMAD has releases: no `-Prerelease`. An alpha version installed before (0.1.x-alpha,
     with `-Prerelease`) goes to the release with `Update-PSResource -Name HMAD`, which also installs
     the newer versions later ([updates](#updates)).
+
+=== "Debian and Ubuntu"
+
+    HMAD has its APT repository, for Debian 12 and 13 (amd64, arm64) and Ubuntu 24.04 and 26.04
+    (amd64): the module of the release, with the Avalonia runtime. PowerShell comes from the
+    repository of Microsoft: skip the first commands when PowerShell is installed already.
+
+    ```bash
+    # PowerShell: the repository of Microsoft
+    sudo apt update && sudo apt install ca-certificates curl
+    . /etc/os-release
+    folder=$(mktemp -d)
+    curl -fsSLo "$folder/microsoft.deb" "https://packages.microsoft.com/config/$ID/$VERSION_ID/packages-microsoft-prod.deb" \
+      && sudo dpkg -i "$folder/microsoft.deb"
+    ```
+
+    ```bash
+    # HMAD: its key, its repository, its package
+    sudo curl -fsSLo /usr/share/keyrings/hmad-archive-keyring.gpg https://jm2k69.github.io/HMAD/apt/hmad-archive-keyring.gpg
+    sudo chmod 0644 /usr/share/keyrings/hmad-archive-keyring.gpg
+    echo "deb [signed-by=/usr/share/keyrings/hmad-archive-keyring.gpg] https://jm2k69.github.io/HMAD/apt stable main" \
+      | sudo tee /etc/apt/sources.list.d/hmad.list
+    sudo apt update
+    sudo apt install hmad
+    ```
+
+    ```bash
+    kinit administrator@HARDENBOX.LABO
+    hmad                                # or HMAD, in the menu of the applications
+    ```
+
+    - The key must have this fingerprint, which `gpg --show-keys /usr/share/keyrings/hmad-archive-keyring.gpg`
+      shows: `APT-KEY-FINGERPRINT`.
+    - The package installs what HMAD needs on Linux ([below](#linux)) and has the Avalonia runtime:
+      nothing is downloaded at the first window.
+    - `hmad` takes the parameters of `Start-HMAD` (`hmad -Server dc.example.com -View Users`). Every
+      user has the module in PowerShell too: `Import-Module HMAD`.
+    - The suite `stable` has the versions; the suite `preview` has their prereleases too.
+    - Delete a copy installed otherwise before (`Uninstall-PSResource -Name HMAD`, or the folders
+      `~/.local/share/powershell/Modules/HMAD` and `/usr/local/share/powershell/Modules/HMAD`):
+      PowerShell would load that one.
+
+    To remove it: `sudo apt purge hmad`. Without the APT repository, a release has the package:
+    [offline installation](offline.md).
 
 === "From the repository"
 
@@ -307,6 +352,8 @@ identity of the session.
 
 ## Linux
 
+The [Debian package](#the-module) installs all of this, except `cifs-utils` and `keyutils`.
+
 | Need | Why | Debian / Ubuntu | RHEL / Fedora |
 |---|---|---|---|
 | OpenLDAP client library | LDAP from .NET | `apt install libldap2` | `dnf install openldap` |
@@ -367,8 +414,8 @@ PowerShell Gallery has it:
 
 ```text
 PS> Import-Module HMAD
-HMAD 0.4.0
-HMAD 0.4.1 is available on the PowerShell Gallery: Update-PSResource -Name HMAD, then open a new PowerShell session.
+HMAD 1.0.0
+HMAD 1.0.1 is available on the PowerShell Gallery: Update-PSResource -Name HMAD, then open a new PowerShell session.
 ```
 
 The import reads the Gallery at most once a day (`UpdateCheck.json` in the local data folder of
@@ -376,6 +423,16 @@ the user, `PSGPOTools`), and waits 8 seconds at most: without network, it gives 
 It does not read it in a CI, in a session started with `-NonInteractive`, nor with
 `PSGPOTOOLS_SKIP_UPDATE_CHECK=1`. The new version is used by a new PowerShell session: the one
 running keeps the module it imported.
+
+The command is the one of what installed HMAD:
+
+| HMAD comes from | The command |
+|---|---|
+| the PowerShell Gallery, with `Install-PSResource` | `Update-PSResource -Name HMAD`, with `-Scope AllUsers` when it is there for all the users |
+| the PowerShell Gallery, with `Install-Module` | `Update-Module -Name HMAD` |
+| the APT repository | `sudo apt update && sudo apt install hmad` |
+| the Debian package of a release, without the APT repository | the page of the release, opened in the browser |
+| an archive, or the repository | `Install-PSResource -Name HMAD` |
 
 `Test-PSGPOUpdate` tells whether a newer version of HMAD is published on the PowerShell Gallery,
 and gives the command that installs it. It compares the version loaded with the latest of the
@@ -385,8 +442,8 @@ prereleases count when the version loaded is one (or with `-Prerelease`).
 ```powershell
 Test-PSGPOUpdate
 # Name             : HMAD
-# InstalledVersion : 0.4.0
-# LatestVersion    : 0.4.1
+# InstalledVersion : 1.0.0
+# LatestVersion    : 1.0.1
 # UpdateAvailable  : True
 # UpdateCommand    : Update-PSResource -Name HMAD
 
@@ -415,6 +472,15 @@ the add-on in `Package`.
         installed for all users (`-Scope AllUsers`) is updated as an administrator, with
         `-Scope AllUsers` (`sudo pwsh` on Linux). Installed with PowerShellGet (`Install-Module`):
         `Update-Module -Name HMAD`.
+
+    === "Debian and Ubuntu"
+
+        ```bash
+        sudo apt update && sudo apt install hmad
+        ```
+
+        Without the APT repository, install the package of the new release over the old one:
+        [offline installation](offline.md#install-it).
 
     === "From the repository"
 

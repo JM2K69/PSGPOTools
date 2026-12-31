@@ -64,19 +64,32 @@ describes the suite.
 ### Releases
 
 A commit never publishes the module: the CI only tests it. A version is published on the
-[PowerShell Gallery](https://www.powershellgallery.com/packages/HMAD) when its tag is pushed:
+[PowerShell Gallery](https://www.powershellgallery.com/packages/HMAD), in the releases of the
+repository and in the APT repository beside the documentation when its tag is pushed:
 
-1. In `HMAD/HMAD.psd1`, `ModuleVersion` (and `Prerelease`, `alpha` while the module is
-   one); in `CHANGELOG.md`, the changes under `## <ModuleVersion> - <Prerelease>` (`## 0.1.3 - alpha`).
-2. Check it: `./CI/03_Build.ps1; ./CI/04_Publish.ps1 -Tag v0.1.3-alpha` (without `-ApiKey`, nothing is sent).
-3. Tag the commit and push the tag: `git tag v0.1.3-alpha; git push origin v0.1.3-alpha`.
+1. In `HMAD/HMAD.psd1`, `ModuleVersion` (and `Prerelease`, `preview1` for instance, while the version is
+   one: a label and one digit at most, `rc1` after `preview9`); in `CHANGELOG.md`, the changes under
+   `## <ModuleVersion> - <Prerelease>` (`## 1.1.0 - preview1`).
+2. Check it: `./CI/03_Build.ps1; ./CI/04_Publish.ps1 -Tag v1.1.0-preview1` (without `-ApiKey`, nothing is sent).
+3. Tag the commit and push the tag: `git tag v1.1.0-preview1; git push origin v1.1.0-preview1`.
 
 The Release workflow (`.github/workflows/release.yml`) runs every test of the CI on the tagged
 commit, then `CI/04_Publish.ps1`: the tag must be the version of the manifest, the version must have
 its section in the changelog and not be on the gallery yet. It publishes the module without the
 Avalonia runtime (downloaded at the first window), then creates the release of GitHub with the notes
-of the changelog. The API key is the secret `PSGALLERY_API_KEY` of the environment `psgallery` of the
-repository (Settings > Environments), whose rules (a reviewer to approve) apply before it is given.
+of the changelog. On Linux, `CI/06_Debian.ps1` makes the Debian packages from the archives of the
+release and adds them to it, then the Documentation workflow makes the APT repository again.
+
+An administrator of the repository gives the keys, before the tag:
+
+- `./CI/Set-GalleryApiKey.ps1`: the API key of the PowerShell Gallery, in the secret `PSGALLERY_API_KEY`
+  of the environment `psgallery`, which it reserves for the tags `v*` first (`-Reviewer <login>`: who
+  approves each release). A key expires after a year at most: run it again with the new one.
+- `./CI/New-AptSigningKey.ps1`, once: the key of the APT repository, in the environment `apt` reserved
+  for the branch `master`. Commit the public key it writes, and the two pages Installation where it
+  writes its fingerprint.
+- The certificate that signs the module, when there is one, in the secrets `CODE_SIGNING_PFX` and
+  `CODE_SIGNING_PASSWORD` of the environment `psgallery`.
 
 ### Pull requests
 

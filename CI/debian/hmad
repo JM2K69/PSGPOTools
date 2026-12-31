@@ -1,0 +1,9 @@
+#!/bin/sh
+# Opens the console of HMAD: the arguments are those of Start-HMAD (man hmad).
+for shell in pwsh pwsh-lts; do
+    if command -v "$shell" >/dev/null 2>&1; then
+        exec "$shell" -NoLogo -NoProfile -File /usr/lib/hmad/hmad.ps1 "$@"
+    fi
+done
+echo 'hmad: PowerShell 7.4 or later is not installed (package powershell, from the repository of Microsoft).' >&2
+exit 127

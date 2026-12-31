@@ -12,10 +12,15 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 * The events go to the Windows event log with the source `HMAD`, and to syslog/journald with the tag `hmad`. A computer where only the source of HGPM is registered goes on writing with `HGPM`, so that nothing is lost, until an administrator runs `Register-PSGPOEventSource` there; the messages begin with `HMAD`.
 
+* The archives of a platform (`HMAD-<version>-<rid>.zip`) have the licenses of SkiaSharp and HarfBuzzSharp beside their libraries. A prerelease is a label and one digit at most (`preview9`, then `rc1`): the semantic versions compare it as text, and would put `preview10` before `preview9`.
+
 ### Added
 
+* **HMAD installs with `apt` on Debian and Ubuntu**: each release has a Debian package `hmad`, for amd64 and arm64 (the module of the release with its Avalonia runtime, the command `hmad` that opens the window, an entry in the menu of the applications, the manual page `man hmad`), and the documentation has its signed APT repository beside it (https://jm2k69.github.io/HMAD/apt, the suites `stable` and `preview`). Every user of the computer has the module in PowerShell. The CI installs it with `apt` in Debian 12 and 13 and Ubuntu 24.04 and 26.04, and opens its window.
 
-* A domain made by Samba with a domain controller of Windows: Samba leaves out the domain of reference of the permissions of the partitions `DomainDnsZones` and `ForestDnsZones` (`msDS-SDReferenceDomain`), and the domain controller of Windows then refuses the new DNS names there, and its DNS server to move or convert a zone there. `Repair-PSGPODnsPartition` writes it where it is missing, on the domain naming master of the forest, once for the domain (`RepairDnsPartition` in the audit log, event 1169). `Start-HGPM` recommends it in a banner to an account that may write it: **Copy the command**, **Later**, **Do not recommend again**. Tried on Windows Server 2022.
+* `Test-PSGPOUpdate`, the import of the module and the status bar give the command of what installed HMAD: `sudo apt update && sudo apt install hmad` for the APT repository, `Update-Module` for a module installed by `Install-Module`, `-Scope AllUsers` for a module of all the users, which `Update-PSResource` does not update without it.
+
+* A domain made by Samba with a domain controller of Windows: Samba leaves out the domain of reference of the permissions of the partitions `DomainDnsZones` and `ForestDnsZones` (`msDS-SDReferenceDomain`), and the domain controller of Windows then refuses the new DNS names there, and its DNS server to move or convert a zone there. `Repair-PSGPODnsPartition` writes it where it is missing, on the domain naming master of the forest, once for the domain (`RepairDnsPartition` in the audit log, event 1169). `Start-HMAD` recommends it in a banner to an account that may write it: **Copy the command**, **Later**, **Do not recommend again**. Tried on Windows Server 2022.
 
 * Without that setting, a zone or a record created over LDAP on a domain controller of Windows gets the default permissions of its class, as Windows would give them, instead of being refused; moving or converting a zone there is refused first, with the command that sets it.
 
@@ -25,7 +30,7 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 * A zone taken to a file whose name is on the DNS server of Windows already says so: a zone put back in Active Directory leaves its file there. A zone deleted says that the DNS servers of Windows answer its names a few minutes more.
 
-* A change a domain controller does not make itself (a read-only one, one without the role the change needs) and refers to another one is an error: .NET returns that answer as it returns a success, and HGPM said the change was made, and wrote it to the audit log. Every change HGPM writes over LDAP goes through one function that reads the answer: the GPOs with their links, permissions and WMI filters, the accounts, the groups, the objects and their permissions, the password policies, the DNS, the DHCP servers, the replication. The error names the domain controller referred to.
+* A change a domain controller does not make itself (a read-only one, one without the role the change needs) and refers to another one is an error: .NET returns that answer as it returns a success, and HGPM said the change was made, and wrote it to the audit log. Every change HMAD writes over LDAP goes through one function that reads the answer: the GPOs with their links, permissions and WMI filters, the accounts, the groups, the objects and their permissions, the password policies, the DNS, the DHCP servers, the replication. The error names the domain controller referred to.
 
 * A change of a fine-grained password policy refused without an answer of the domain controller says why: its error had no text.
 

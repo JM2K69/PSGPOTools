@@ -32,7 +32,8 @@ function Start-HMAD {
         alias of this command.
 
         Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the
-        window is closed.
+        window is closed. On Debian and Ubuntu, the package hmad has the command hmad, which runs this
+        one with the same parameters.
     .PARAMETER View
         The tool shown first: Gpo, Users, Passwords, Delegation, Dns, Dhcp, Sites, Editor, Audit or
         Configuration.

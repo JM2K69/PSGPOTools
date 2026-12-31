@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=HMAD
+GenericName=Samba AD management
+GenericName[fr]=Gestion de Samba AD
+Comment=Manage the Group Policy, the accounts, the DNS and the DHCP of a Samba AD or Windows AD domain
+Comment[fr]=Gérer les stratégies de groupe, les comptes, le DNS et le DHCP d'un domaine Samba AD ou Windows AD
+Exec=hmad
+Icon=hmad
+Terminal=false
+Categories=System;Network;
+Keywords=samba;active directory;gpo;group policy;dns;dhcp;

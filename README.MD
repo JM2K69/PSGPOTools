@@ -65,6 +65,10 @@ Start-HMAD                          # every tool, in one window
 Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.example.com
 ```
 
+On Debian and Ubuntu, `sudo apt install hmad` once
+[the APT repository of HMAD](https://jm2k69.github.io/HMAD/en/getting-started/installation/#the-module)
+is added: the command `hmad` opens the window.
+
 Or from the repository:
 
 ```powershell
@@ -77,7 +81,9 @@ Show-GPOManagerAvalonia             # the domain of the computer, or -Server dc.
 ```
 
 The first time a window opens, the console downloads its Avalonia runtime from nuget.org, each
-package checked against its pinned SHA-512. What each platform needs (RSAT on Windows; Kerberos,
+package checked against its pinned SHA-512; the Debian package has it already, and so do the
+archives `HMAD-<version>-win-x64.zip`, `-linux-x64`... of the releases, for a computer without
+internet. What each platform needs (RSAT on Windows; Kerberos,
 `samba-tool`, `smbclient` and the SASL GSSAPI module on Linux) is in
 [Installation](https://jm2k69.github.io/HMAD/en/getting-started/installation/).
 

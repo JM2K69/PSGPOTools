@@ -9,3 +9,5 @@ CI/tests/Fixtures/PolicyRules/GPOs/** binary
 *.sh text eol=lf
 # gpresult /x writes UTF-16: kept byte for byte
 CI/tests/Fixtures/Rsop/*.xml binary
+# The files of the Debian package (CI/06_Debian.ps1): LF line endings on every platform
+CI/debian/** text eol=lf

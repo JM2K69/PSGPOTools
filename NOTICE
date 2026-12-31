@@ -44,8 +44,14 @@ Third-party components shipped with HMAD, under their own licenses:
 - Fluent UI System Icons (HMAD/Resources/Icons), Copyright (c) 2020 Microsoft
   Corporation, MIT License: HMAD/Resources/Icons/LICENSE.
 
-Downloaded at the first start, not shipped: the Avalonia runtime (nuget.org), under
-the licenses of its packages.
+The Avalonia runtime is downloaded at the first start (nuget.org), under the licenses of
+its packages. The archives of a platform (HMAD-<version>-<platform>.zip) and the Debian
+packages of a release have it (HMAD/Avalonia/bin/<platform>), from the packages of
+nuget.org its file packages.json names, all under the MIT License: Avalonia, Copyright
+2013-2024 The AvaloniaUI Project; MicroCom.Runtime, Copyright 2021 Nikita Tsukanov;
+Tmds.DBus.Protocol, Tom Deseyn; SkiaSharp and HarfBuzzSharp, Copyright (c) 2015-2016
+Xamarin, Inc., Copyright (c) 2017-2018 Microsoft Corporation, with the third-party
+material of THIRD-PARTY-NOTICES.txt, in the same folder.
 
 Neither shipped nor kept in the repository: the ADMX files of Windows. Install-PSGPOAdmx
 downloads them from Microsoft (Administrative Templates (.admx) for Windows 11, on

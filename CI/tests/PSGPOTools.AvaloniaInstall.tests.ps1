@@ -56,6 +56,7 @@ InModuleScope -ModuleName HMAD {
                 $Files = Get-PSGPOAvaloniaFileHash -Rid $Rid
                 $Files.Count | Should -BeGreaterThan 20 -Because "$Rid has its runtime pinned"
                 foreach ($Hash in $Files.Values) { $Hash | Should -Match '^[0-9A-F]{64}$' }
+                @($Files.Keys | Where-Object { [System.IO.Path]::GetExtension($_) -notin '.dll', '.so', '.dylib' }) | Should -BeNullOrEmpty -Because 'a runtime installed by a former HMAD does not have the licenses'
                 $Files.Keys | Should -Contain 'Avalonia.dll'
                 $Files.Keys | Should -Contain 'Avalonia.Markup.Xaml.Loader.dll'
             }
@@ -82,7 +83,7 @@ InModuleScope -ModuleName HMAD {
     Describe 'Install of the Avalonia runtime' {
         BeforeEach {
             $Managed = New-TestPackage 'Test.Managed' @{ 'lib/net8.0/Test.Managed.dll' = 'managed'; 'lib/netstandard2.0/Old.dll' = 'old' }
-            $Native = New-TestPackage 'Test.Native' @{ 'runtimes/linux-x64/native/libtest.so' = 'native'; 'runtimes/win-x64/native/test.dll' = 'windows' }
+            $Native = New-TestPackage 'Test.Native' @{ 'runtimes/linux-x64/native/libtest.so' = 'native'; 'runtimes/win-x64/native/test.dll' = 'windows'; 'LICENSE.txt' = 'license'; 'THIRD-PARTY-NOTICES.txt' = 'notices'; 'README.md' = 'readme' }
             $Served = @{ 'test.managed' = $Managed.Path; 'test.native' = $Native.Path }
             $script:PSGPOAvaloniaPackages = [pscustomobject]@{
                 Packages = @(
@@ -98,10 +99,10 @@ InModuleScope -ModuleName HMAD {
             Mock Start-Sleep { }
         }
 
-        It 'Downloads the packages of the runtime, and puts their .NET 8 assemblies and native libraries in place' {
+        It 'Downloads the packages of the runtime, and puts their .NET 8 assemblies, native libraries and licenses in place' {
             $Destination = Join-Path $TestDrive 'runtime' 'linux-x64'
             Install-PSGPOAvaloniaRuntime -Rid linux-x64 -Destination $Destination | Should -Be $Destination
-            @(Get-ChildItem -LiteralPath $Destination -File).Name | Sort-Object | Should -Be @('libtest.so', 'packages.json', 'Test.Managed.dll')
+            @(Get-ChildItem -LiteralPath $Destination -File).Name | Sort-Object | Should -Be @('libtest.so', 'LICENSE.txt', 'packages.json', 'Test.Managed.dll', 'THIRD-PARTY-NOTICES.txt')
             (Get-Content -LiteralPath (Join-Path $Destination 'packages.json') -Raw | ConvertFrom-Json).Id | Should -Be @('Test.Managed', 'Test.Native')
             Should -Invoke Invoke-WebRequest -Times 2 -Exactly -ParameterFilter { $Uri -like 'https://api.nuget.org/v3-flatcontainer/test.*/1.0.0/test.*.1.0.0.nupkg' }
             # Already there: nothing is downloaded again.

@@ -1,0 +1,48 @@
+.TH HMAD 1 "@DATE@" "HMAD @VERSION@" "User Commands"
+.SH NAME
+hmad \- manage a Samba AD or Windows Active Directory domain
+.SH SYNOPSIS
+.B hmad
+.RB [ \-View
+.IR tool ]
+.RB [ \-Server
+.IR name ]
+.RB [ \-UseSsl ]
+.RB [ \-Language
+.IR language ]
+.SH DESCRIPTION
+Opens the console of HMAD (Harden Box for Samba AD \- Management Tools): the Group Policy, the users and
+computers, the password policies, the delegation, the DNS, the DHCP and the sites of a domain, in one
+window. It is the command
+.B Start\-HMAD
+of the PowerShell module HMAD, and takes its parameters.
+.PP
+HMAD connects with the Kerberos ticket of the user: run
+.BR kinit (1)
+first.
+.SH OPTIONS
+.TP
+.BI \-View " tool"
+The tool shown first: Gpo, Users, Passwords, Delegation, Dns, Dhcp, Sites, Editor, Audit or Configuration.
+.TP
+.BI \-Server " name"
+The domain controller, or the domain, to work on; by default, those of the computer.
+.TP
+.B \-UseSsl
+Connects with LDAPS (port 636).
+.TP
+.BI \-Language " language"
+en\-US or fr\-FR.
+.SH FILES
+.TP
+.I /usr/lib/hmad/Modules/HMAD
+The module, linked in /usr/local/share/powershell/Modules, where PowerShell finds the modules of every user.
+.SH SEE ALSO
+.BR pwsh (1),
+.BR kinit (1),
+.BR klist (1)
+.PP
+In PowerShell:
+.B Get\-Help Start\-HMAD \-Full
+.PP
+https://jm2k69.github.io/HMAD/

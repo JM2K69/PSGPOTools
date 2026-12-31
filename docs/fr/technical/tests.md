@@ -136,6 +136,7 @@ PSScriptAnalyzer et le générateur du site à une version) :
 | `test-replication` | `PSGPOTools.Replication.tests.ps1` entre deux contrôleurs de domaine Samba AD sur la machine de la CI (Ubuntu 26.04), chacun dans ses propres espaces de noms (réseau et montages) |
 | `test-windows-dns` | `PSGPOTools.DnsServer.tests.ps1` sur le serveur DNS de Windows installé sur la machine de la CI, qui n'est pas un contrôleur de domaine : une zone déplacée entre les partitions, ou placée dans Active Directory, n'y est pas testée |
 | `test-dhcp` | les tests contre des serveurs DHCP installés sur la machine de la CI : Kea par l'API REST de son agent de contrôle, ISC dhcpd par OMAPI et ses fichiers ; les deux doivent tourner (le serveur DHCP de Windows n'est vérifié que sur les labos) |
+| `test-debian` | les paquets Debian (`CI/06_Debian.ps1`) et leur dépôt APT, signé avec une clé du job (`CI/07_AptRepository.ps1`) ; puis, dans un conteneur neuf de Debian 12 et 13 et d'Ubuntu 24.04 et 26.04, `CI/Test-DebianPackage.sh` : `apt` refuse un index modifié, installe HMAD, la commande `hmad` ouvre la fenêtre, une purge ne laisse rien |
 
 La page de chaque commande publique (`docs/<langue>/reference/commands/`, et son entrée dans le menu) est
 écrite à partir de son aide par `CI/Update-CommandReference.ps1`, après `CI/03_Build.ps1` ; le premier
@@ -152,11 +153,11 @@ SHA-256, la casse des noms mise à part). Pour un nouveau paquet de Microsoft,
 `CI/Update-AdmxCatalog.ps1 -MsiPath` réécrit le catalogue ; un test le vérifie.
 
 `.github/workflows/release.yml` publie le module sur la PowerShell Gallery pour un tag de version
-(`v0.1.3-alpha`) seulement, jamais pour un commit. Il lance les jobs de la CI sur le commit tagué, puis,
-sous Windows, avec les droits dont il a besoin et ceux-là seulement :
+(`v1.0.0`, `v1.1.0-preview1`) seulement, jamais pour un commit. Il lance les jobs de la CI sur le commit
+tagué, puis, chaque job avec les droits dont il a besoin et ceux-là seulement, sous Windows :
 
-1. `CI/04_Publish.ps1` vérifie la version (le tag est la version du manifeste, `CHANGELOG.md` a sa
-   section, la galerie ne l'a pas encore) ;
+1. `CI/04_Publish.ps1` vérifie la version (le tag est la version du manifeste, une préversion est un
+   libellé et un chiffre au plus, `CHANGELOG.md` a sa section, la galerie ne l'a pas encore) ;
 2. `CI/05_Package.ps1` fait le paquet à partir du module que les tests ont exécuté (l'artefact `module`,
    jamais une construction à lui) : signé avec Authenticode, avec son catalogue `HMAD.cat`, quand les
    secrets `CODE_SIGNING_PFX` (le PFX en Base64) et `CODE_SIGNING_PASSWORD` sont donnés ; son archive,
@@ -164,14 +165,32 @@ sous Windows, avec les droits dont il a besoin et ceux-là seulement :
    plateforme, et `SHA256SUMS` ;
 3. `actions/attest` atteste chaque fichier de `SHA256SUMS` (`gh attestation verify`) ;
 4. `CI/04_Publish.ps1` publie le paquet avec le secret `PSGALLERY_API_KEY`, et la release GitHub est
-   créée avec les notes de la version, les archives et `SHA256SUMS`.
+   créée avec les notes de la version, les archives et `SHA256SUMS` ;
+
+puis sous Linux :
+
+5. `CI/06_Debian.ps1` fait les paquets Debian à partir des archives `linux-x64` et `linux-arm64` de la
+   release ; `actions/attest` les atteste, et ils sont ajoutés à la release avec `SHA256SUMS`, qui a
+   aussi leurs lignes ;
+6. le workflow Documentation est lancé : le site, et le dépôt APT avec les nouveaux paquets.
 
 Les secrets sont ceux de l'environnement `psgallery`, dont les règles de protection s'appliquent avant
-qu'ils soient donnés.
+qu'ils soient donnés : `CI/Set-GalleryApiKey.ps1` le réserve aux tags `v*` et lui donne une nouvelle clé
+d'API de la Gallery (une clé expire au bout d'un an au plus).
+
+Le **dépôt APT** (`<site>/apt`) est refait à chaque publication du site, par le job `apt` de
+`.github/workflows/docs.yml`, à partir des releases de GitHub : les cinq dernières versions et les cinq
+dernières préversions. Un paquet n'est pris qu'avec l'attestation du workflow Release pour le tag de sa
+release. `CI/07_AptRepository.ps1` fait les suites `stable` (sans les préversions) et `preview`, et les
+signe. La clé privée est le secret `APT_SIGNING_KEY` de l'environnement `apt`, qui ne sert que la branche
+`master` ; la clé publique est `CI/debian/hmad-archive-keyring.asc`, et aucune autre clé ne peut signer.
+`CI/New-AptSigningKey.ps1` fait les deux, une fois, et écrit l'empreinte dans les pages Installation.
+Sans la clé publique dans le dépôt, il n'y a pas de dépôt APT ; avec elle, un site qui ne peut pas être
+signé n'est pas publié.
 
 La documentation est construite et publiée par `.github/workflows/docs.yml` : construite pour chaque pull
 request qui la modifie (une page ou une configuration cassée la fait échouer), publiée sur GitHub Pages
-depuis la branche seulement. Il fait la page Historique des versions à partir de `CHANGELOG.md`, et met la
+depuis la branche seulement, et de nouveau par chaque release. Il fait la page Historique des versions à partir de `CHANGELOG.md`, et met la
 version du module (`ModuleVersion` de son manifeste) et le commit à partir duquel le site est construit en
 pied de chaque page. Il récupère tout l'historique de git : chaque page dit ses auteurs (`git-authors`,
 Zensical 0.1.5) et les dates de sa dernière modification et de sa création

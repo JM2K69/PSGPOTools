@@ -1,0 +1,24 @@
+#!/bin/sh
+# Links the module into /usr/local/share/powershell/Modules, the folder of the modules of every user
+# that each pwsh reads. The policy of Debian keeps a package out of /usr/local (9.1.2): this link is a
+# deliberate exception, the only one, and postrm removes it. PowerShell has no other folder that does
+# not belong to its own package, and a profile.d file would miss cron, sudo, ssh and systemd.
+# What an administrator put there (a release extracted by hand) is left as it is, and said.
+set -e
+
+LINK=/usr/local/share/powershell/Modules/HMAD
+TARGET=/usr/lib/hmad/Modules/HMAD
+
+if [ "$1" = configure ]; then
+    if [ -L "$LINK" ] && [ "$(readlink "$LINK")" != "$TARGET" ]; then
+        echo "hmad: $LINK links to another folder and was left as it is: PowerShell loads that copy." >&2
+    elif [ -e "$LINK" ] && [ ! -L "$LINK" ]; then
+        echo "hmad: $LINK is another copy of HMAD and was left as it is: PowerShell loads that copy." >&2
+        echo "hmad: delete it, then run 'dpkg-reconfigure hmad', to use the one of the package." >&2
+    else
+        (umask 022 && mkdir -p "${LINK%/*}")
+        ln -sfn "$TARGET" "$LINK"
+    fi
+fi
+
+exit 0

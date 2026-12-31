@@ -626,3 +626,45 @@ jobs:
         with:
           name: test-results-dhcp
           path: TestResults-dhcp.xml
+
+  test-debian:
+    # The Debian package, made from this module and installed by apt from its signed repository, in a
+    # new container of each release of Debian and Ubuntu PowerShell is packaged for.
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['debian:12', 'debian:13', 'ubuntu:24.04', 'ubuntu:26.04']
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the module
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: module
+          path: HMAD
+
+      - name: Make the packages of both architectures
+        shell: pwsh
+        run: |
+          ./CI/05_Package.ps1 -OutputPath release -Rid linux-x64, linux-arm64
+          ./CI/06_Debian.ps1 -ReleasePath release
+
+      - name: Make the repository, signed with a key of this job
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apt-utils >/dev/null
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+          install -d -m 0700 "$GNUPGHOME"
+          gpg --batch --quiet --passphrase '' --quick-generate-key 'HMAD tests' rsa3072 sign 1d
+          gpg --batch --armor --export 'HMAD tests' > "$RUNNER_TEMP/tests.asc"
+          pwsh -NoProfile -File CI/07_AptRepository.ps1 -PackagePath release -OutputPath apt -PublicKeyPath "$RUNNER_TEMP/tests.asc"
+
+      - name: Install HMAD from it, open its window, remove it
+        # The suite of the version of the manifest: a preview is not in the one of the versions.
+        run: |
+          suite=stable
+          ls release/hmad_*-*_amd64.deb >/dev/null 2>&1 && suite=preview
+          docker run --rm -v "$PWD:/src:ro" '${{ matrix.image }}' sh /src/CI/Test-DebianPackage.sh /src/apt "$suite"

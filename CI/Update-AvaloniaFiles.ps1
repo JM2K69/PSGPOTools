@@ -33,7 +33,8 @@ foreach ($runtime in $Rid) {
         $work = Join-Path ([System.IO.Path]::GetTempPath()) "PSGPOTools-AvaloniaFiles-$([guid]::NewGuid())"
         try {
             $folder = Install-PSGPOAvaloniaRuntime -Rid $Runtime -Destination (Join-Path $work $Runtime) -Force -NoFileCheck
-            $names = @(Get-ChildItem -LiteralPath $folder -File | Where-Object Name -NE 'packages.json' | ForEach-Object Name)
+            # The libraries only: a runtime installed by a former HMAD does not have the licenses beside them.
+            $names = @(Get-ChildItem -LiteralPath $folder -File | Where-Object Extension -In '.dll', '.so', '.dylib' | ForEach-Object Name)
             [Array]::Sort($names, [System.StringComparer]::Ordinal)
             $result = [ordered]@{}
             foreach ($name in $names) { $result[$name] = [Convert]::ToHexString([System.Security.Cryptography.SHA256]::HashData([System.IO.File]::ReadAllBytes((Join-Path $folder $name)))) }

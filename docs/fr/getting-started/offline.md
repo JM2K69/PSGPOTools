@@ -11,7 +11,8 @@ depuis le commit du tag.
 |---|---|
 | `HMAD-<version>.zip` | le module, comme sur la PowerShell Gallery (sans le runtime Avalonia) |
 | `HMAD-<version>-win-x64.zip`, `-win-arm64`, `-linux-x64`, `-linux-arm64` | le module avec le runtime Avalonia de la plateforme, dans `Avalonia/bin/<rid>` |
-| `SHA256SUMS` | le SHA-256 de chaque archive et de chaque fichier du module |
+| `hmad_<version>_amd64.deb`, `hmad_<version>_arm64.deb` | le paquet Debian, avec le module et le runtime Avalonia |
+| `SHA256SUMS` | le SHA-256 de chaque archive, de chaque paquet et de chaque fichier du module |
 
 Le module des archives, et de la PowerShell Gallery, est celui que les tests de la CI ont exécuté :
 il est construit une fois, et la construction est reproductible (les mêmes octets depuis les mêmes
@@ -42,7 +43,7 @@ poste d'administration, exigez le workflow de release et le tag attendu : un aut
 fichier attesté par un autre workflow, échoue alors.
 
 ```bash
-gh attestation verify HMAD-1.0.0-win-x64.zip --repo JM2K69/HMAD --signer-workflow JM2K69/HMAD/.github/workflows/release.yml --source-ref refs/tags/v0.4.0
+gh attestation verify HMAD-1.0.0-win-x64.zip --repo JM2K69/HMAD --signer-workflow JM2K69/HMAD/.github/workflows/release.yml --source-ref refs/tags/v1.0.0
 ```
 
 ## L'installer
@@ -55,16 +56,25 @@ Unblock-File .\HMAD-1.0.0-win-x64.zip
 Expand-Archive .\HMAD-1.0.0-win-x64.zip -DestinationPath $env:TEMP\HMAD-1.0.0
 $modules = "$env:ProgramFiles\PowerShell\Modules\HMAD"      # tous les utilisateurs ; $HOME\Documents\PowerShell\Modules\HMAD pour un seul
 New-Item -ItemType Directory -Path $modules -Force | Out-Null
-Copy-Item $env:TEMP\HMAD-1.0.0\HMAD "$modules\0.4.0" -Recurse
+Copy-Item $env:TEMP\HMAD-1.0.0\HMAD "$modules\1.0.0" -Recurse
 ```
 
 Linux :
 
 ```bash
-unzip HMAD-1.0.0-linux-x64.zip -d /tmp/hgpm
+unzip HMAD-1.0.0-linux-x64.zip -d /tmp/hmad
 mkdir -p ~/.local/share/powershell/Modules/HMAD      # un utilisateur ; /usr/local/share/powershell/Modules pour tous
-cp -r /tmp/hgpm/HMAD ~/.local/share/powershell/Modules/HMAD/0.4.0
+cp -r /tmp/hmad/HMAD ~/.local/share/powershell/Modules/HMAD/1.0.0
 ```
+
+Debian et Ubuntu, avec le paquet à la place (`apt` prend ce dont il dépend dans les dépôts de
+l'ordinateur : ceux de Debian ou d'Ubuntu, et [celui de PowerShell](installation.md#le-module)) :
+
+```bash
+sudo apt install ./hmad_1.0.0_amd64.deb
+```
+
+Un paquet plus récent s'installe par-dessus l'ancien avec la même commande : il n'y a rien à supprimer.
 
 Ensuite, pour que rien ne soit jamais cherché sur internet :
 
@@ -108,7 +118,7 @@ release), chaque script du module est signé, et le catalogue `HMAD.cat` liste c
 module :
 
 ```powershell
-$module = "$env:ProgramFiles\PowerShell\Modules\HMAD\0.4.0"
+$module = "$env:ProgramFiles\PowerShell\Modules\HMAD\1.0.0"
 Get-AuthenticodeSignature "$module\HMAD.psm1"
 # Le runtime d'une archive hors ligne n'est pas dans le catalogue (le module le vérifie, ci-dessus), ni le fichier qu'ajoute Install-PSResource.
 $skip = @(Get-ChildItem "$module\Avalonia\bin" -Recurse -File -ErrorAction SilentlyContinue).Name + 'PSGetModuleInfo.xml'
@@ -124,7 +134,7 @@ ci-dessus.
 Chacun peut reconstruire le module depuis le tag, et le comparer à la release :
 
 ```powershell
-git clone --branch v0.4.0 https://github.com/JM2K69/HMAD
+git clone --branch v1.0.0 https://github.com/JM2K69/HMAD
 cd HMAD
 ./CI/03_Build.ps1
 (Get-FileHash HMAD/HMAD.psm1 -Algorithm SHA256).Hash.ToLower()   # la ligne HMAD/HMAD.psm1 de SHA256SUMS

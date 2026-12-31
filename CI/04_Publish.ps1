@@ -9,6 +9,8 @@
         Before anything is sent, it checks that:
         - the tag is the version of the manifest: v<ModuleVersion>, with -<Prerelease> when the
           manifest has one (v0.1.3-alpha for 0.1.3 and alpha);
+        - the prerelease is a label and one digit at most (preview1, rc1): semantic versions compare it as
+          text, so HMAD and the PowerShell Gallery put preview10 before preview9, and apt after it;
         - CHANGELOG.md has a section for this version (## 0.1.3 - alpha);
         - the manifest is valid (Test-ModuleManifest) and the module is built;
         - this version is not on the gallery yet (the gallery refuses a version twice).
@@ -53,6 +55,8 @@ $data = Import-PowerShellDataFile -Path $manifestPath
 $prerelease = "$($data.PrivateData.PSData.Prerelease)".Trim()
 $version = if ($prerelease) { "$($data.ModuleVersion)-$prerelease" } else { "$($data.ModuleVersion)" }
 if ($Tag -cne "v$version") { throw "The tag '$Tag' is not the version of the manifest: tag v$version, or change ModuleVersion and Prerelease of $moduleName.psd1." }
+
+if ($prerelease -and $prerelease -cnotmatch '^[a-z]+[0-9]?$') { throw "The prerelease '$prerelease' is not a label in lowercase and one digit at most: after preview9 comes a label that sorts after it, rc1 for instance." }
 
 # The section of the version in CHANGELOG.md: its notes.
 $changelog = [System.IO.File]::ReadAllText((Join-Path $root 'CHANGELOG.md')) -replace '\r\n', "`n"

@@ -92,6 +92,108 @@ InModuleScope -ModuleName HMAD {
         }
     }
 
+    Describe 'The command that updates HMAD' {
+        BeforeEach {
+            $Modules = Join-Path $TestDrive "module-$([guid]::NewGuid().ToString('N'))"
+            $Folder = Join-Path $Modules 'HMAD' '1.0.0'
+            $null = New-Item -ItemType Directory -Path $Folder -Force
+            # What PSResourceGet finds: in the folders of the user, or in those of all the users.
+            $script:Found = @{ CurrentUser = @(); AllUsers = @() }
+            Mock Get-InstalledPSResource { $script:Found[$Scope ? "$Scope" : 'CurrentUser'] }
+            $FromGallery = { param([string]$Name) [pscustomobject]@{ Name = $Name; InstalledLocation = $Modules; Repository = 'PSGallery' } }
+            # The file PowerShellGet and PSResourceGet write in the folder of the module.
+            $Write = { param([string]$Repository, [string]$Location) [pscustomobject]@{ Name = 'HMAD'; Repository = $Repository; InstalledLocation = $Location } | Export-Clixml -LiteralPath (Join-Path $Folder 'PSGetModuleInfo.xml') }
+            $script:AddOns = @()
+            Mock Get-PSGPOGalleryAddOn { $script:AddOns }
+            $Contoso = [pscustomobject]@{ Name = 'HMAD.Contoso'; ModuleBase = Join-Path $Modules 'HMAD.Contoso' '1.0.0' }
+            $Update = { param([string]$Latest = '1.0.0-preview2', [string]$Repository = 'PSGallery', [string]$Path = $Folder) Get-PSGPOUpdateCommand -InstalledPath $Path -Latest $Latest -Repository $Repository }
+        }
+
+        It 'Is the one of PSResourceGet, installed by it from the PowerShell Gallery, with its add-ons' {
+            & $Write 'PSGallery' $Modules
+            $script:Found.CurrentUser = @((& $FromGallery 'HMAD'), (& $FromGallery 'HMAD.Contoso'))
+            & $Update | Should -Be 'Update-PSResource -Name HMAD -Prerelease'
+            & $Update '1.0.0' | Should -Be 'Update-PSResource -Name HMAD'
+            $script:AddOns = @($Contoso)
+            & $Update '1.0.0' | Should -Be 'Update-PSResource -Name HMAD, HMAD.Contoso'
+        }
+
+        It 'Names the scope of a module installed for all the users, which PSResourceGet does not update without it' {
+            & $Write 'PSGallery' $Modules
+            $script:Found.AllUsers = @(& $FromGallery 'HMAD')
+            & $Update | Should -Be 'Update-PSResource -Name HMAD -Prerelease -Scope AllUsers'
+            & $Update '1.0.0' -Repository 'Internal' | Should -Be 'Update-PSResource -Name HMAD -Repository Internal -Scope AllUsers'
+            # An add-on of the user beside it: a command of its own.
+            $script:Found.CurrentUser = @(& $FromGallery 'HMAD.Contoso')
+            $script:AddOns = @($Contoso)
+            & $Update '1.0.0' | Should -Be 'Update-PSResource -Name HMAD -Scope AllUsers; Update-PSResource -Name HMAD.Contoso'
+        }
+
+        It 'Is Update-Module, installed by Install-Module, which PSResourceGet does not find' {
+            & $Write 'PSGallery' $Folder
+            & $Update | Should -Be 'Update-Module -Name HMAD -AllowPrerelease'
+            & $Update '1.0.0' | Should -Be 'Update-Module -Name HMAD'
+            # Written by PSResourceGet, or for a module copied from there: Update-Module does not know it.
+            & $Write 'PSGallery' $Modules
+            & $Update '1.0.0' | Should -Be 'Install-PSResource -Name HMAD'
+            # From another repository: the one of PSResourceGet.
+            & $Write 'PSGallery' $Folder
+            & $Update '1.0.0' -Repository 'Internal' | Should -Be 'Install-PSResource -Name HMAD -Repository Internal'
+        }
+
+        It 'Installs from the repository a module that was not installed from it, or whose file cannot be read' {
+            & $Update '1.0.0' | Should -Be 'Install-PSResource -Name HMAD'
+            & $Write 'Internal' $Folder
+            & $Update '1.0.0' | Should -Be 'Install-PSResource -Name HMAD'
+            Set-Content -LiteralPath (Join-Path $Folder 'PSGetModuleInfo.xml') -Value 'not XML'
+            & $Update '1.0.0' | Should -Be 'Install-PSResource -Name HMAD'
+            # The add-ons of the user installed by PSResourceGet go with it.
+            $script:Found.CurrentUser = @(& $FromGallery 'HMAD.Contoso')
+            $script:AddOns = @($Contoso)
+            & $Update '1.0.0' | Should -Be 'Install-PSResource -Name HMAD, HMAD.Contoso'
+        }
+
+        It 'Is apt for the Debian package, given by its folder or by the link to it, when apt has it' -Skip:(-not $IsLinux) {
+            Test-PSGPODebianPackage -Path '/usr/lib/hmad/Modules/HMAD' | Should -BeTrue
+            $Link = Join-Path $Modules 'link'
+            $null = New-Item -ItemType SymbolicLink -Path $Link -Target '/usr/lib/hmad/Modules/HMAD'
+            Test-PSGPODebianPackage -Path $Link | Should -BeTrue
+            Test-PSGPODebianPackage -Path $Folder | Should -BeFalse
+            Mock Test-PSGPOAptSource { $script:Preview = [bool]$Prerelease; $true }
+            & $Update '1.0.0' -Path $Link | Should -Be 'sudo apt update && sudo apt install hmad'
+            $script:Preview | Should -BeFalse
+            & $Update -Path $Link | Should -Be 'sudo apt update && sudo apt install hmad'
+            $script:Preview | Should -BeTrue -Because 'a preview is only in the suite preview'
+            # An add-on installed by PSResourceGet: updated by it, after.
+            $script:Found.CurrentUser = @(& $FromGallery 'HMAD.Contoso')
+            $script:AddOns = @($Contoso)
+            & $Update '1.0.0' -Path $Link | Should -Be 'sudo apt update && sudo apt install hmad; Update-PSResource -Name HMAD.Contoso'
+            # Installed from the file of a release: apt would answer that HMAD is up to date.
+            $script:AddOns = @()
+            Mock Test-PSGPOAptSource { $false }
+            & $Update '1.0.0' -Path $Link | Should -Be "Start-Process 'https://github.com/JM2K69/HMAD/releases/tag/v1.0.0'"
+            # Another repository: the one of PSResourceGet, beside the package.
+            & $Update '1.0.0' -Path $Link -Repository 'Internal' | Should -Be 'Install-PSResource -Name HMAD -Repository Internal'
+        }
+
+        It 'Knows whether apt has HMAD, and its previews: <Name>' -ForEach @(
+            @{ Name = 'no source'; File = 'debian.list'; Text = 'deb http://deb.debian.org/debian trixie main'; Version = $false; Preview = $false }
+            @{ Name = 'the suite preview'; File = 'hmad.list'; Text = "# HMAD`ndeb [signed-by=/usr/share/keyrings/hmad-archive-keyring.gpg] https://example.com/apt preview main"; Version = $true; Preview = $true }
+            @{ Name = 'the suite stable'; File = 'hmad.list'; Text = 'deb [arch=amd64 signed-by=/usr/share/keyrings/hmad-archive-keyring.gpg] https://example.com/apt stable main'; Version = $true; Preview = $false }
+            @{ Name = 'a source in a comment'; File = 'hmad.list'; Text = '# deb [signed-by=/usr/share/keyrings/hmad-archive-keyring.gpg] https://example.com/apt preview main'; Version = $false; Preview = $false }
+            @{ Name = 'a file apt does not read'; File = 'hmad.list.save'; Text = 'deb [signed-by=/usr/share/keyrings/hmad-archive-keyring.gpg] https://example.com/apt preview main'; Version = $false; Preview = $false }
+            @{ Name = 'a paragraph'; File = 'hmad.sources'; Text = "Types: deb`nURIs: https://deb.debian.org/debian`nSuites: trixie`n`nTypes: deb`nURIs: https://jm2k69.github.io/HMAD/apt`nSuites: preview`nComponents: main"; Version = $true; Preview = $true }
+            @{ Name = 'a paragraph turned off'; File = 'hmad.sources'; Text = "Enabled: no`nTypes: deb`nURIs: https://example.com/apt`nSuites: preview`nComponents: main`nSigned-By: /usr/share/keyrings/hmad-archive-keyring.gpg"; Version = $false; Preview = $false }
+        ) {
+            $Apt = Join-Path $TestDrive "apt-$([guid]::NewGuid().ToString('N'))"
+            Test-PSGPOAptSource -Path $Apt | Should -BeFalse -Because 'the folder is not there'
+            $null = New-Item -ItemType Directory -Path (Join-Path $Apt 'sources.list.d')
+            Set-Content -LiteralPath (Join-Path $Apt 'sources.list.d' $File) -Value $Text
+            Test-PSGPOAptSource -Path $Apt | Should -Be $Version
+            Test-PSGPOAptSource -Path $Apt -Prerelease | Should -Be $Preview
+        }
+    }
+
     Describe 'At the import of the module' {
         BeforeEach {
             $script:Cache = Join-Path $TestDrive 'UpdateCheck.json'

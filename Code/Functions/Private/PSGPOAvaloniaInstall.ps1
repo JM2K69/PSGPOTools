@@ -221,6 +221,8 @@ function Install-PSGPOAvaloniaRuntime {
                 if (Test-Path -LiteralPath $native) { Get-ChildItem -LiteralPath $native -File | Copy-Item -Destination $staging -Force }
                 elseif ($package.Assets -eq 'Native') { throw "$($package.Id) has no native library for $Rid." }
             }
+            # The licenses a package has go with its files (SkiaSharp and HarfBuzzSharp: the same ones).
+            Get-ChildItem -LiteralPath $extracted -File | Where-Object Name -In 'LICENSE.txt', 'THIRD-PARTY-NOTICES.txt' | Copy-Item -Destination $staging -Force
         }
         Write-Progress -Activity "Installing the Avalonia runtime ($Rid)" -Completed
         if (-not $NoFileCheck) { Assert-PSGPOAvaloniaRuntime -Path $staging -Rid $Rid }
