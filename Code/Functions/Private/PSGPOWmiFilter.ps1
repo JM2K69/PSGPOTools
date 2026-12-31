@@ -126,7 +126,7 @@ function Set-PSGPODomainWmiFilterLink {
         $request.DistinguishedName = $Gpo.DistinguishedName
         Add-PSGPOLdapValueChange -Request $request -Name 'gPCWQLFilter' -Old $old -New $new
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -in 'NoSuchAttribute', 'AttributeOrValueExists') {
@@ -165,7 +165,7 @@ function New-PSGPODomainWmiFilter {
     foreach ($name in $values.Keys) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($name, [string]$values[$name])) }
     $connection = New-PSGPODirectoryConnection -Directory $Directory
     try {
-        [void]$connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         $base = $_.Exception.GetBaseException()
         if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -eq 'InsufficientAccessRights') {
@@ -211,7 +211,7 @@ function Set-PSGPODomainWmiFilter {
         [void]$date.Add($(if ($Changed.ChangeDate) { $Changed.ChangeDate } else { [GPOToolsWmiFilter]::GetDate() }))
         [void]$request.Modifications.Add($date)
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -in 'NoSuchAttribute', 'AttributeOrValueExists') {
@@ -242,7 +242,7 @@ function Remove-PSGPODomainWmiFilter {
                 -Filter "(gPCWQLFilter=*$(ConvertTo-PSGPOLdapFilterValue $Filter.Id.ToString())*)" -Attribute 'displayName')
         if ($users.Count) { throw "The WMI filter '$($Filter.Name)' is used by $(@($users | ForEach-Object { Get-PSGPOLdapValue $_ 'displayName' }) -join ', '): it is not deleted." }
         try {
-            [void]$connection.SendRequest([System.DirectoryServices.Protocols.DeleteRequest]::new($Filter.DistinguishedName))
+            Send-PSGPOLdapChange -Connection $connection -Request ([System.DirectoryServices.Protocols.DeleteRequest]::new($Filter.DistinguishedName))
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -eq 'InsufficientAccessRights') {

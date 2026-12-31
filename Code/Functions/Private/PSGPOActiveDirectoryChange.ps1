@@ -775,7 +775,7 @@ function Set-PSGPOActiveDirectoryPassword {
     }
     $connection = New-PSGPODirectoryConnection -Directory $directory
     try {
-        $null = $connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "ChangePassword of $dn on $($directory.Server) failed." -ErrorRecord $_
         throw (Get-PSGPOLdapChangeErrorMessage -ErrorRecord $_ -Change "The password of $($Target.Name)" -Directory $directory)

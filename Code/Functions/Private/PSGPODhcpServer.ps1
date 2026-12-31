@@ -127,21 +127,21 @@ function Set-PSGPODhcpAuthorization {
                     $kept = @($values | Where-Object { $parsedValue = ConvertFrom-PSGPODhcpServerValue -Value $_; -not ($parsedValue -and $parsedValue.IPAddress -eq $IPAddress -and $parsedValue.DnsName -eq $DnsName) })
                     if ($kept.Count -eq $values.Count) { continue }
                     if ($holder[1] -eq $distinguishedName -and -not $kept.Count) {
-                        [void]$connection.SendRequest([System.DirectoryServices.Protocols.DeleteRequest]::new($distinguishedName))
+                        Send-PSGPOLdapChange -Connection $connection -Request ([System.DirectoryServices.Protocols.DeleteRequest]::new($distinguishedName))
                         continue
                     }
                     $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($holder[1])
                     $modification = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'dhcpServers'; Operation = 'Delete' }
                     foreach ($each in @($values | Where-Object { $_ -notin $kept })) { [void]$modification.Add([string]$each) }
                     [void]$request.Modifications.Add($modification)
-                    [void]$connection.SendRequest($request)
+                    Send-PSGPOLdapChange -Connection $connection -Request $request
                 }
             } else {
                 # The root of the DHCP servers, as the first authorization of a forest makes it.
                 if (-not $rootEntry) {
                     $request = [System.DirectoryServices.Protocols.AddRequest]::new($root, 'dHCPClass')
                     foreach ($pair in @(@('dhcpUniqueKey', '0'), @('dhcpType', '0'), @('dhcpFlags', '0'), @('dhcpIdentification', 'This is a server'))) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($pair[0], [string]$pair[1])) }
-                    [void]$connection.SendRequest($request)
+                    Send-PSGPOLdapChange -Connection $connection -Request $request
                 }
                 if ($object) {
                     $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($distinguishedName, [System.DirectoryServices.Protocols.DirectoryAttributeOperation]::Add, 'dhcpServers', [string]$value)
@@ -149,7 +149,7 @@ function Set-PSGPODhcpAuthorization {
                     $request = [System.DirectoryServices.Protocols.AddRequest]::new($distinguishedName, 'dHCPClass')
                     foreach ($pair in @(@('dhcpUniqueKey', '0'), @('dhcpType', '1'), @('dhcpFlags', '0'), @('dhcpIdentification', 'DHCP Server object'), @('dhcpServers', $value))) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($pair[0], [string]$pair[1])) }
                 }
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
             }
         } catch {
             Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The DHCP server $DnsName ($IPAddress) cannot be $(if ($Remove) { 'unauthorized' } else { 'authorized' }) on $($Directory.Server)." -ErrorRecord $_

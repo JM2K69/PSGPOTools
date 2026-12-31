@@ -519,7 +519,7 @@ function Set-PSGPODomainOwnerAndDacl {
         [System.DirectoryServices.Protocols.DirectoryAttributeOperation]::Replace, 'nTSecurityDescriptor', [byte[]](Get-PSGPOExplicitDescriptor -Descriptor $Descriptor).ToBytes())
     [void]$request.Controls.Add([System.DirectoryServices.Protocols.SecurityDescriptorFlagControl]::new([System.DirectoryServices.Protocols.SecurityMasks]'Owner,Dacl'))
     try {
-        [void]$Connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $Connection -Request $request
     } catch {
         $base = $_.Exception.GetBaseException()
         if ($base.PSObject.Properties['Response'] -and "$($base.Response.ResultCode)" -in 'InsufficientAccessRights', 'ConstraintViolation') {

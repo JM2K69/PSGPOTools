@@ -114,7 +114,7 @@ function New-PSGPOLdapObject {
         # A user is added disabled: it has no password yet.
         if ($isUser) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('userAccountControl', "$(0x200 -bor 0x2)")) }
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "New $class $dn on $($Directory.Server) failed." -ErrorRecord $_
             $base = $_.Exception.GetBaseException()
@@ -138,7 +138,7 @@ function New-PSGPOLdapObject {
             } catch {
                 Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The password or the account of the new user $dn on $($Directory.Server) failed: the user is deleted again." -ErrorRecord $_
                 $message = Get-PSGPOLdapChangeErrorMessage -ErrorRecord $_ -Change "The password of $($Object.Name)" -Directory $Directory
-                try { [void]$connection.SendRequest([System.DirectoryServices.Protocols.DeleteRequest]::new($dn)) }
+                try { Send-PSGPOLdapChange -Connection $connection -Request ([System.DirectoryServices.Protocols.DeleteRequest]::new($dn)) }
                 catch { $message += " The user $dn is left disabled: it could not be deleted again ($($_.Exception.GetBaseException().Message))." }
                 throw $message
             } finally {
@@ -187,7 +187,7 @@ function New-PSGPOLdapOrganizationalUnit {
         $request = [System.DirectoryServices.Protocols.AddRequest]::new($DistinguishedName, 'organizationalUnit')
         if ($Description) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('description', $Description)) }
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "New organizationalUnit $DistinguishedName on $($Directory.Server) failed." -ErrorRecord $_
             $base = $_.Exception.GetBaseException()

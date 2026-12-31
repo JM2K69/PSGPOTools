@@ -61,7 +61,7 @@ function Invoke-PSGPOLdapModify {
         if ($value -is [byte[]]) { [void]$modification.Add([byte[]]$value) } else { [void]$modification.Add([string]$value) }
         [void]$request.Modifications.Add($modification)
     }
-    [void]$Connection.SendRequest($request)
+    Send-PSGPOLdapChange -Connection $Connection -Request $request
 }
 
 # Why the domain controller refused a change, with what it means.

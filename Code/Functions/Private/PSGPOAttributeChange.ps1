@@ -188,7 +188,7 @@ function Set-PSGPOLdapAttribute {
     if (-not $request.Modifications.Count) { return }
     $connection = New-PSGPODirectoryConnection -Directory $Directory
     try {
-        [void]$connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The attributes of $($Item.DistinguishedName) cannot be changed on $($Directory.Server)." -ErrorRecord $_
         $base = $_.Exception.GetBaseException()

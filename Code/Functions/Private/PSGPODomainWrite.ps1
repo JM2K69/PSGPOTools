@@ -332,7 +332,7 @@ function Update-PSGPODomainGpLink {
             [void]$request.Modifications.Add($add)
         }
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -in 'NoSuchAttribute', 'AttributeOrValueExists') {
@@ -400,7 +400,7 @@ function Reset-PSGPODomainFileSysPath {
         [void]$add.Add($canonical)
         [void]$request.Modifications.Add($add)
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             $code = if ($base.PSObject.Properties['Response']) { "$($base.Response.ResultCode)" }
@@ -440,7 +440,7 @@ function Set-PSGPODomainGpoName {
         [void]$add.Add($DisplayName)
         [void]$request.Modifications.Add($add)
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             $code = if ($base.PSObject.Properties['Response']) { "$($base.Response.ResultCode)" }
@@ -643,7 +643,7 @@ function Set-PSGPODomainBlockInheritance {
         $request.DistinguishedName = $Som.DistinguishedName
         Add-PSGPOLdapValueChange -Request $request -Name 'gPOptions' -Old $old -New "$options"
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -in 'NoSuchAttribute', 'AttributeOrValueExists') {

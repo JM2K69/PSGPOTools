@@ -84,7 +84,7 @@ function Move-PSGPOLdapObject {
     $request.DeleteOldRdn = $true
     $connection = New-PSGPODirectoryConnection -Directory $Directory
     try {
-        [void]$connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "$Action of $old to $NewDistinguishedName on $($Directory.Server) failed." -ErrorRecord $_
         $base = $_.Exception.GetBaseException()
@@ -159,7 +159,7 @@ function Remove-PSGPOLdapObject {
         $request = [System.DirectoryServices.Protocols.DeleteRequest]::new($dn)
         if ($children.Count) { [void]$request.Controls.Add([System.DirectoryServices.Protocols.TreeDeleteControl]::new()) }
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "RemoveObject of $dn on $($Directory.Server) failed." -ErrorRecord $_
             throw (Get-PSGPOLdapChangeErrorMessage -ErrorRecord $_ -Change "Deleting $($Item.Name)" -Directory $Directory)

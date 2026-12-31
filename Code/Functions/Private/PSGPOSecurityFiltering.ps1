@@ -53,7 +53,7 @@ function Set-PSGPODomainGpoStatus {
         $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($Gpo.DistinguishedName,
             [System.DirectoryServices.Protocols.DirectoryAttributeOperation]::Replace, 'flags', "$Flags")
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -eq 'InsufficientAccessRights') {
@@ -92,7 +92,7 @@ function New-PSGPODomainGroup {
         [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('groupType', "$groupType"))
         if ($Description) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('description', $Description)) }
         try {
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             $code = if ($base.PSObject.Properties['Response']) { "$($base.Response.ResultCode)" }
@@ -152,7 +152,7 @@ function Set-PSGPODomainDacl {
         [System.DirectoryServices.Protocols.DirectoryAttributeOperation]::Replace, 'nTSecurityDescriptor', [byte[]]$Descriptor.ToBytes())
     [void]$request.Controls.Add([System.DirectoryServices.Protocols.SecurityDescriptorFlagControl]::new([System.DirectoryServices.Protocols.SecurityMasks]::Dacl))
     try {
-        [void]$Connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $Connection -Request $request
     } catch {
         $base = $_.Exception.GetBaseException()
         if ($base.PSObject.Properties['Response'] -and $base.Response.ResultCode -eq 'InsufficientAccessRights') {

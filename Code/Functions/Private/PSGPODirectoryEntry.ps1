@@ -458,7 +458,7 @@ function Set-PSGPOLdapEntry {
             $request = New-PSGPOLdapEntryRequest -Change $each
             if (-not $request) { continue }
             try {
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
                 $done.Add($each)
             } catch {
                 Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "$($each.Kind) of $($each.DistinguishedName) failed on $($Directory.Server)." -ErrorRecord $_
@@ -468,7 +468,7 @@ function Set-PSGPOLdapEntry {
                     if (-not $undo) { continue }
                     try {
                         $back = New-PSGPOLdapEntryRequest -Change $undo
-                        if ($back) { [void]$connection.SendRequest($back) }
+                        if ($back) { Send-PSGPOLdapChange -Connection $connection -Request $back }
                     } catch {
                         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "$($undo.Kind) of $($undo.DistinguishedName) could not undo a change on $($Directory.Server)." -ErrorRecord $_
                     }

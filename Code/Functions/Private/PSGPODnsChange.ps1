@@ -346,7 +346,7 @@ function Set-PSGPOLdapDnsRecord {
             # A DirectoryAttribute is a collection: added one by one, never through an array of the pipeline.
             $request = [System.DirectoryServices.Protocols.AddRequest]::new($node, 'dnsNode')
             [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dnsRecord', [byte[]]$newValue))
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } elseif ($tombstoned -or -not $remaining) {
             # Brought back with its record, or tombstoned with its last one gone (as the DNS server does).
             $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($node)
@@ -356,12 +356,12 @@ function Set-PSGPOLdapDnsRecord {
             [void]$flag.Add($(if ($remaining) { 'FALSE' } else { 'TRUE' }))
             [void]$request.Modifications.Add($records)
             [void]$request.Modifications.Add($flag)
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } else {
             $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($node)
             if ($oldValue) { $delete = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'dnsRecord'; Operation = 'Delete' }; [void]$delete.Add([byte[]]$oldValue); [void]$request.Modifications.Add($delete) }
             if ($newValue) { $add = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'dnsRecord'; Operation = 'Add' }; [void]$add.Add([byte[]]$newValue); [void]$request.Modifications.Add($add) }
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         }
     } catch {
         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "$what of $($Zone.Name) cannot be written on $($Directory.Server)." -ErrorRecord $_
@@ -409,7 +409,7 @@ function Step-PSGPOLdapDnsSerial {
         [void]$request.Modifications.Add($delete)
         [void]$request.Modifications.Add($add)
         try {
-            [void]$Connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $Connection -Request $request
             return $soa.SerialNumber
         } catch {
             $base = $_.Exception.GetBaseException()

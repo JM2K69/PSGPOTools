@@ -91,7 +91,7 @@ function Set-PSGPOLdapGroupMember {
         foreach ($item in $Member) {
             $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($Group.DistinguishedName, $operation, 'member', [string]$item.DistinguishedName)
             try {
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
                 $changed.Add($item)
             } catch {
                 $base = $_.Exception.GetBaseException()

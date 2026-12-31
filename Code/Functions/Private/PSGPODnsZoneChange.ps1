@@ -202,11 +202,11 @@ function Set-PSGPOLdapDnsZone {
                 # A DirectoryAttribute is a collection: added one by one, never through an array of the pipeline.
                 $request = [System.DirectoryServices.Protocols.AddRequest]::new($Zone.DistinguishedName, 'dnsZone')
                 [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dNSProperty', [object[]]$values))
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
                 $apex = @(foreach ($record in @(New-PSGPODnsZoneApex -Zone $Zone -PrimaryServer $PrimaryServer)) { , [byte[]](ConvertTo-PSGPODnsRecordValue -Record $record) })
                 $request = [System.DirectoryServices.Protocols.AddRequest]::new("DC=@,$($Zone.DistinguishedName)", 'dnsNode')
                 [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dnsRecord', [object[]]$apex))
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
                 $Zone.WhenCreated = [datetime]::UtcNow
             }
             'Set' {
@@ -226,7 +226,7 @@ function Set-PSGPOLdapDnsZone {
                     $modification = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'dNSProperty'; Operation = 'Replace' }
                     foreach ($id in ($written.Keys | Sort-Object)) { [void]$modification.Add([byte[]](ConvertTo-PSGPODnsPropertyValue -Id $id -Data $written[$id])) }
                     [void]$request.Modifications.Add($modification)
-                    [void]$connection.SendRequest($request)
+                    Send-PSGPOLdapChange -Connection $connection -Request $request
                     foreach ($key in $zoneSettings) { $Zone.$key = $Setting[$key] }
                 }
                 $soaSettings = @{}
@@ -236,7 +236,7 @@ function Set-PSGPOLdapDnsZone {
             'Remove' {
                 $request = [System.DirectoryServices.Protocols.DeleteRequest]::new($Zone.DistinguishedName)
                 [void]$request.Controls.Add([System.DirectoryServices.Protocols.TreeDeleteControl]::new())
-                [void]$connection.SendRequest($request)
+                Send-PSGPOLdapChange -Connection $connection -Request $request
             }
         }
     } catch {

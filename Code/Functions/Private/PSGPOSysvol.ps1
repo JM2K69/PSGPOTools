@@ -581,7 +581,7 @@ function Save-PSGPODomainGpoFile {
             if ($extensions -ne $oldExtensions) {
                 Add-PSGPOLdapValueChange -Request $request -Name $extensionAttribute -Old $oldExtensions -New $extensions
             }
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             $problems = @(Undo-PSGPOSysvolWrite -Directory $Directory -Gpo $Gpo -Previous $previous -Changed $changed)
@@ -670,7 +670,7 @@ function Restore-PSGPODomainGpo {
             Add-PSGPOLdapValueChange -Request $request -Name 'flags' -Old (Get-PSGPOLdapValue $entry 'flags') -New "$Flags"
             Add-PSGPOLdapValueChange -Request $request -Name 'gPCMachineExtensionNames' -Old (Get-PSGPOLdapValue $entry 'gPCMachineExtensionNames') -New $MachineExtensionNames
             Add-PSGPOLdapValueChange -Request $request -Name 'gPCUserExtensionNames' -Old (Get-PSGPOLdapValue $entry 'gPCUserExtensionNames') -New $UserExtensionNames
-            [void]$connection.SendRequest($request)
+            Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
             $base = $_.Exception.GetBaseException()
             $problems = @(Undo-PSGPOSysvolWrite -Directory $Directory -Gpo $Gpo -Previous $previous -Changed $changed)

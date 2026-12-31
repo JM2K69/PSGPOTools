@@ -2834,4 +2834,8 @@
     'the directory partition does not exist on this DNS server' = 'la partition d''annuaire n''existe pas sur ce serveur DNS'
     'the DNS server is not enlisted in this directory partition' = 'le serveur DNS n''est pas inscrit dans cette partition d''annuaire'
     'the directory partition is not ready: do it again later' = 'la partition d''annuaire n''est pas prête : recommencez plus tard'
+
+    # --- A change referred to another domain controller (Send-PSGPOLdapChange) ---------------------
+    '{0} is not changed: this domain controller does not write it, and names another one ({1}).' = '{0} n''est pas modifié : ce contrôleur de domaine ne l''écrit pas, et en désigne un autre ({1}).'
+    '{0} is not changed: this domain controller does not write it, and refers to another one without naming it.' = '{0} n''est pas modifié : ce contrôleur de domaine ne l''écrit pas, et renvoie à un autre sans le nommer.'
 }

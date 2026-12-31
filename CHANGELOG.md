@@ -1,5 +1,13 @@
 # HGPM Release History
 
+## Unreleased
+
+### Fixed
+
+* A change a domain controller does not make itself (a read-only one, one without the role the change needs) and refers to another one is an error: .NET returns that answer as it returns a success, and HGPM said the change was made, and wrote it to the audit log. Every change HGPM writes over LDAP goes through one function that reads the answer: the GPOs with their links, permissions and WMI filters, the accounts, the groups, the objects and their permissions, the password policies, the DNS, the DHCP servers, the replication. The error names the domain controller referred to.
+
+* A change of a fine-grained password policy refused without an answer of the domain controller says why: its error had no text.
+
 ## 0.5.2
 
 ### Added

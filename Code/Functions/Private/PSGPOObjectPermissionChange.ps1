@@ -196,7 +196,7 @@ function Set-PSGPOLdapOwner {
         $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($Item.DistinguishedName,
             [System.DirectoryServices.Protocols.DirectoryAttributeOperation]::Replace, 'nTSecurityDescriptor', [byte[]]$descriptor.ToBytes())
         [void]$request.Controls.Add([System.DirectoryServices.Protocols.SecurityDescriptorFlagControl]::new([System.DirectoryServices.Protocols.SecurityMasks]::Owner))
-        [void]$connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message "The owner of $($Item.DistinguishedName) cannot be changed on $($Directory.Server)." -ErrorRecord $_
         throw (Get-PSGPOPermissionChangeError -ErrorRecord $_ -Change "The owner of $($Item.Name)" -Directory $Directory)

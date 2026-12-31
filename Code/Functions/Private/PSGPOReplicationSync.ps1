@@ -197,7 +197,7 @@ function Sync-PSGPOLdapObject {
         $modification = [System.DirectoryServices.Protocols.DirectoryAttributeModification]@{ Name = 'replicateSingleObject'; Operation = 'Replace' }
         [void]$modification.Add("$($Source.NtdsSettingsDistinguishedName):$DistinguishedName$(if ($SecretsOnly) { ':SECRETS_ONLY' })")
         [void]$request.Modifications.Add($modification)
-        [void]$connection.SendRequest($request)
+        Send-PSGPOLdapChange -Connection $connection -Request $request
     } catch {
         throw (Get-PSGPOLdapChangeErrorMessage -ErrorRecord $_ -Change "The replication of $DistinguishedName from $($Source.Name) to $($Destination.Name)" -Directory $Directory)
     } finally {
