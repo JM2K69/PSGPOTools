@@ -18,7 +18,9 @@
 .PARAMETER Reviewer
     The users of GitHub who can approve a release: each job that reads the secrets waits for one of them.
 .PARAMETER Repository
-    The repository on GitHub.
+    The repository on GitHub; by default the one of this checkout (its remote origin, as gh sees it),
+    whatever its name: JM2K69/PSGPOTools before it was renamed JM2K69/HMAD. Its environments and their
+    secrets go with it when it is renamed.
 .EXAMPLE
     ./CI/Set-GalleryApiKey.ps1
 #>
@@ -26,7 +28,7 @@
 param(
     [string[]]$Reviewer = @(),
 
-    [string]$Repository = 'JM2K69/HMAD'
+    [string]$Repository
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,9 +36,15 @@ $PSNativeCommandUseErrorActionPreference = $true
 $environment = 'psgallery'
 $secret = 'PSGALLERY_API_KEY'
 $tags = 'v*'
-$address = "repos/$Repository/environments/$environment"
 
 if (-not (Get-Command -Name gh -CommandType Application -ErrorAction Ignore)) { throw 'gh is missing.' }
+
+# The repository of this checkout: GitHub answers with its current name.
+if (-not $Repository) {
+    Push-Location -LiteralPath $PSScriptRoot
+    try { $Repository = gh repo view --json nameWithOwner --jq .nameWithOwner } finally { Pop-Location }
+}
+$address = "repos/$Repository/environments/$environment"
 
 # The rules the environment has: a rule that is not sent again is removed.
 $rules = @(if (@(gh api "repos/$Repository/environments" --jq '.environments[].name') -contains $environment) { (gh api $address | ConvertFrom-Json).protection_rules })

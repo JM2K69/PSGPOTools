@@ -17,13 +17,15 @@
     another one, each of them has to download it again. So the key never expires (nobody could extend
     it, the secret cannot be read back), and the command refuses to replace it.
 .PARAMETER Repository
-    The repository on GitHub.
+    The repository on GitHub; by default the one of this checkout (its remote origin, as gh sees it),
+    whatever its name: JM2K69/PSGPOTools before it was renamed JM2K69/HMAD. Its environments and their
+    secrets go with it when it is renamed.
 .EXAMPLE
     ./CI/New-AptSigningKey.ps1
 #>
 [CmdletBinding()]
 param(
-    [string]$Repository = 'JM2K69/HMAD'
+    [string]$Repository
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,6 +40,12 @@ $marker = 'APT-KEY-FINGERPRINT'
 foreach ($command in 'gh', 'gpg', 'gpgconf') {
     if (-not (Get-Command -Name $command -CommandType Application -ErrorAction Ignore)) { throw "$command is missing." }
 }
+
+# The repository of this checkout: GitHub answers with its current name.
+if (-not $Repository) {
+    Push-Location -LiteralPath $PSScriptRoot
+    try { $Repository = gh repo view --json nameWithOwner --jq .nameWithOwner } finally { Pop-Location }
+}
 if (Test-Path -LiteralPath $publicKey) { throw "$publicKey is there: the repository has its key." }
 $branch = gh api "repos/$Repository" --jq .default_branch
 # A secret of the repository is read by the workflow of any branch.
@@ -51,17 +59,20 @@ if ($policies -notcontains $branch) { gh api --silent --method POST "repos/$Repo
 if (@(gh secret list --repo $Repository --env $environment --json name --jq '.[].name') -contains $secret) { throw "The environment $environment of $Repository has a secret $secret already: the repository has its key." }
 
 $former = $env:GNUPGHOME
-$env:GNUPGHOME = Join-Path ([System.IO.Path]::GetTempPath()) "hmad-key-$([guid]::NewGuid().ToString('N'))"
-$null = New-Item -ItemType Directory -Path $env:GNUPGHOME
+$folder = Join-Path ([System.IO.Path]::GetTempPath()) "hmad-key-$([guid]::NewGuid().ToString('N'))"
+$null = New-Item -ItemType Directory -Path $folder
+# The gpg of Git for Windows (MSYS) reads a path of its own (/tmp/..., /c/...), not C:\...
+$env:GNUPGHOME = if ($IsWindows -and (Get-Command -Name cygpath -CommandType Application -ErrorAction Ignore)) { cygpath -u $folder } else { $folder }
+Write-Host "The key of the APT repository of $Repository is made (RSA 4096, a minute at most)."
 try {
-    if (-not $IsWindows) { chmod 700 $env:GNUPGHOME }
+    if (-not $IsWindows) { chmod 700 $folder }
     gpg --batch --quiet --passphrase '' --quick-generate-key $identity rsa4096 sign never 2>$null
     $fingerprint = @(gpg --batch --with-colons --list-secret-keys 2>$null | Where-Object { $_ -like 'fpr:*' } | ForEach-Object { ($_ -split ':')[9] })[0]
     gpg --batch --armor --export-secret-keys $fingerprint | gh secret set $secret --repo $Repository --env $environment
     [System.IO.File]::WriteAllText($publicKey, ((gpg --batch --armor --export $fingerprint) -join "`n") + "`n")
 } finally {
     gpgconf --kill all
-    Remove-Item -LiteralPath $env:GNUPGHOME -Recurse -Force
+    Remove-Item -LiteralPath $folder -Recurse -Force
     $env:GNUPGHOME = $former
 }
 
