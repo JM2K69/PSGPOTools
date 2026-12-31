@@ -75,6 +75,9 @@ InModuleScope -ModuleName HGPM {
         $script:TestDirectoryPlatform.DomainName = ''
         Mock Get-PSGPOPlatform { $script:TestPlatform }
         Mock Get-PSGPOPlatform { $script:TestDirectoryPlatform }
+        # The pages do not see a mock of Get-PSGPODirectory (they have their own copy of the functions of
+        # the module), but it finds this one.
+        Mock New-PSGPOLdapConnection { throw 'No domain is read by these tests.' }
         Mock Get-PSGPOAdmxStartSource { @{ Path = (Join-Path $PSScriptRoot 'NoAdmx'); UICulture = 'en-US'; CentralStore = @(); StoreProblem = $null } }
     }
 
@@ -384,6 +387,62 @@ InModuleScope -ModuleName HGPM {
                 Send-Key $Ui.Window 'Escape'
                 $Ui.mainAboutPanel.IsVisible | Should -BeFalse
             }
+        }
+
+        It 'Recommends the repair of the DNS partitions in a banner, that Later closes for every language' {
+            $script:Shown = [System.Collections.Generic.List[string]]::new()
+            Mock Get-PSGPODnsPartitionAdvice { @{ DomainName = 'hardenbox.labo'; Partitions = @('DomainDnsZones', 'ForestDnsZones'); Command = "Repair-PSGPODnsPartition -Server $($DomainParameters.Server)" } }
+            Mock Set-PSGPOUserSetting { }
+            # The console of the audit log asks for this domain too: refused (BeforeAll), it opens all the same.
+            Start-PSGPOMainWindow -View 'Audit' -DomainParameters @{ Server = 'dc.hardenbox.labo' } -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.mainDnsBanner.IsVisible } -TimeoutMilliseconds $(if ($script:Shown.Count -lt 2) { 30000 } else { 1500 })
+                $script:Shown.Add("$($Ui.State.Language) $($Ui.mainDnsBanner.IsVisible)")
+                if ($script:Shown.Count -eq 1) {
+                    $Ui.mainDnsTextBlock.Text | Should -BeLike '*hardenbox.labo (DomainDnsZones, ForestDnsZones)*msDS-SDReferenceDomain*'
+                    $Ui.mainDnsCommandTextBlock.Text | Should -Be 'Repair-PSGPODnsPartition -Server dc.hardenbox.labo'
+                    # Still there in the window made again in another language, without another reading.
+                    Select-Language $Ui 'fr-FR'
+                    Invoke-Click $Ui.mainLanguageNowButton
+                } elseif ($script:Shown.Count -eq 2) {
+                    $Ui.mainDnsTextBlock.Text | Should -BeLike 'Les partitions DNS de hardenbox.labo*'
+                    Invoke-Click $Ui.mainDnsLaterButton
+                    $Ui.mainDnsBanner.IsVisible | Should -BeFalse
+                    Select-Language $Ui 'en-US'
+                    Invoke-Click $Ui.mainLanguageNowButton
+                }
+            }
+            $script:Shown | Should -Be @('en-US True', 'fr-FR True', 'en-US False')
+            Should -Invoke Get-PSGPODnsPartitionAdvice -Times 1 -Exactly
+            Should -Invoke Set-PSGPOUserSetting -Times 0 -Exactly -ParameterFilter { $Values.ContainsKey('DnsPartitionDeclined') }
+        }
+
+        It 'Never recommends the repair of the DNS partitions again when asked, nor when they cannot be read' {
+            Mock Get-PSGPODnsPartitionAdvice { @{ DomainName = 'hardenbox.labo'; Partitions = @('DomainDnsZones'); Command = 'Repair-PSGPODnsPartition' } }
+            Mock Set-PSGPOUserSetting { }
+            Start-PSGPOMainWindow -View 'Audit' -DomainParameters @{ Server = 'dc.hardenbox.labo' } -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $Ui.mainDnsBanner.IsVisible }
+                Invoke-Click $Ui.mainDnsNeverButton
+                $Ui.mainDnsBanner.IsVisible | Should -BeFalse
+            }
+            Should -Invoke Set-PSGPOUserSetting -Times 1 -Exactly -ParameterFilter { $Values.DnsPartitionDeclined -contains 'hardenbox.labo' }
+
+            $script:Asked = 0
+            Mock Get-PSGPODnsPartitionAdvice { $script:Asked++; throw 'No domain controller answers.' }
+            Mock Write-PSGPOLogEntry { }
+            Start-PSGPOMainWindow -View 'Audit' -DomainParameters @{ Server = 'dc.hardenbox.labo' } -OnShown {
+                param($Ui)
+                Invoke-UiLoop -Until { $script:Asked }
+                Invoke-UiLoop -TimeoutMilliseconds 200
+                $Ui.mainDnsBanner.IsVisible | Should -BeFalse
+                $Ui.State.Page.State | Should -Be 'Open'
+            }
+            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Source -eq 'DNS' -and $Message -like '*No domain controller answers.*' }
+
+            # The sample directory: there is no domain to read.
+            Start-PSGPOMainWindow -View 'Audit' -OnShown { param($Ui) Invoke-UiLoop -Until { $Ui.State.DnsCheck } }
+            $script:Asked | Should -Be 1
         }
 
         It 'Has its own status bar on a tool that has none: the computer, its addresses and the version of HGPM, as they are drawn' {

@@ -238,6 +238,7 @@ nav = [
       "reference/commands/remove-psgpostartergpo.md",
       "reference/commands/remove-psgpowmifilter.md",
       "reference/commands/rename-psgpoobject.md",
+      "reference/commands/repair-psgpodnspartition.md",
       "reference/commands/restore-psgpo.md",
       "reference/commands/revoke-psgpodelegation.md",
       "reference/commands/save-psgpoaddonconfiguration.md",

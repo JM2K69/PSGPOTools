@@ -678,15 +678,20 @@ function Invoke-PSGPODnsServerRpc {
 }
 
 # Asks a DNS server of Windows for a change of a zone. One made in Active Directory a moment ago is
-# not loaded by the server yet, which answers that it does not exist (9601): said for what it is.
+# not loaded by the server yet, which answers that it does not exist (9601): said for what it is. So
+# is the file of a zone that is there already (80, ERROR_FILE_EXISTS): a zone put back in Active
+# Directory leaves its own on the server.
 function Invoke-PSGPODnsZoneRequest {
     [CmdletBinding()]
-    param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [Parameter(Mandatory)] [scriptblock]$Operation)
+    param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [Parameter(Mandatory)] [scriptblock]$Operation, [string]$ZoneFile)
 
     try { $null = & $Operation }
     catch {
         # The cmdlets of Microsoft give the code in the identifier of the error, whatever the language.
         $code = if ($_.FullyQualifiedErrorId -match '^WIN32 (\d+)') { [int]$Matches[1] } else { $_.Exception.GetBaseException().Data['Code'] }
+        if ($ZoneFile -and $code -eq 80) {
+            throw (Get-PSGPOText 'The DNS server of {0} has a file {1} already: a zone put back in Active Directory leaves its own there. Nothing is changed: give another name, or delete this file on the server if nothing uses it.' $Directory.Server $ZoneFile)
+        }
         if ($code -ne 9601 -or -not $Zone.IsDsIntegrated) { throw }
         throw (Get-PSGPOText 'The DNS server {0} does not have the zone {1} yet: it reads Active Directory again every 3 minutes by default. Nothing was changed: do it again later.' $Directory.Server $Zone.Name)
     }
@@ -747,16 +752,18 @@ function Move-PSGPODnsServerZone {
     param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [Parameter(Mandatory)] [ValidateSet('Domain', 'Forest', 'Legacy')] [string]$Partition)
 
     $places = Get-PSGPODnsPartitionName -DomainDistinguishedName $Directory.Domain.DistinguishedName -ForestDistinguishedName $Directory.GetNamingContexts().RootDomain
+    Assert-PSGPODnsReferenceDomain -Directory $Directory -Partition $Partition
     if ($IsWindows) {
         $cmdlet = switch ($Zone.ZoneType) { 'Stub' { 'Set-DnsServerStubZone' } 'Forwarder' { 'Set-DnsServerConditionalForwarderZone' } default { 'Set-DnsServerPrimaryZone' } }
         Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name $cmdlet -Parameter @{ Name = $Zone.Name; ReplicationScope = $Partition; Confirm = $false } }
     } else {
         $domain = $Directory.DomainName
         $forest = ConvertTo-PSGPODomainName -DistinguishedName $Directory.GetNamingContexts().RootDomain
-        # The names of a partition: its DNS name, or its DN. The one of Windows 2000 is the container
-        # CN=MicrosoftDNS,CN=System ([MS-DNSP] 2.2.7.1.1). A name the server does not know is refused
-        # (9901), and changes nothing: the next one is tried.
-        $names = @($(switch ($Partition) { 'Domain' { "DomainDnsZones.$domain" } 'Forest' { "ForestDnsZones.$forest" } }); $places[$Partition]; $(if ($Partition -eq 'Legacy') { $domain }) | Where-Object { $_ })
+        # The names of a partition: its DNS name, or its DN; the one of Windows 2000
+        # (CN=MicrosoftDNS,CN=System) has none, and is asked without a name: a DNS server of Windows
+        # refused the names given before. A name the server does not know is refused (9901), and
+        # changes nothing: the next one is tried.
+        $names = @(if ($Partition -eq 'Legacy') { , $null } else { $(if ($Partition -eq 'Domain') { "DomainDnsZones.$domain" } else { "ForestDnsZones.$forest" }); $places[$Partition] })
         for ($i = 0; $i -lt $names.Count; $i++) {
             try { Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerRpc -Directory $Directory -Request @{ operation = 'move'; zone = $Zone.Name; partition = $names[$i] } }; break }
             catch {
@@ -832,15 +839,18 @@ function Convert-PSGPODnsServerZone {
     [CmdletBinding()]
     param([Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory, [Parameter(Mandatory)] [GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile)
 
-    if ($Partition) { $places = Get-PSGPODnsPartitionName -DomainDistinguishedName $Directory.Domain.DistinguishedName -ForestDistinguishedName $Directory.GetNamingContexts().RootDomain }
+    if ($Partition) {
+        $places = Get-PSGPODnsPartitionName -DomainDistinguishedName $Directory.Domain.DistinguishedName -ForestDistinguishedName $Directory.GetNamingContexts().RootDomain
+        Assert-PSGPODnsReferenceDomain -Directory $Directory -Partition $Partition
+    }
     if ($IsWindows) {
         $given = @{ Name = $Zone.Name; Force = $true; Confirm = $false }
         if ($ZoneFile) { $given.ZoneFile = $ZoneFile } else { $given.ReplicationScope = $Partition }
-        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name 'ConvertTo-DnsServerPrimaryZone' -Parameter $given }
+        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -ZoneFile $ZoneFile -Operation { Invoke-PSGPODnsServerCmdlet -Directory $Directory -Name 'ConvertTo-DnsServerPrimaryZone' -Parameter $given }
     } else {
         $request = @{ operation = 'convert'; zone = $Zone.Name }
         if ($ZoneFile) { $request.file = $ZoneFile } else { $request.partition = $Partition }
-        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -Operation { Invoke-PSGPODnsServerRpc -Directory $Directory -Request $request }
+        Invoke-PSGPODnsZoneRequest -Directory $Directory -Zone $Zone -ZoneFile $ZoneFile -Operation { Invoke-PSGPODnsServerRpc -Directory $Directory -Request $request }
     }
     $Directory.DnsZoneAudit = @{}
     # "Secure only" does not exist for a zone in a file: the DNS server of Windows makes it "nonsecure

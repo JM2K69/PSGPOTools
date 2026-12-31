@@ -107,10 +107,10 @@ Sync-PSGPOReplication -DomainController DC02 -Source DC01 -Partition 'DC=corp,DC
 Sync-ADObject -Object 'CN=John Doe,OU=Users,DC=corp,DC=contoso,DC=com' -Source dc01.corp.contoso.com -Destination dc02.corp.contoso.com
 ```
 
-!!! warning
-    The replication was tested between domain controllers of Samba. A domain controller of Windows
-    Server 2025 answers the request from Windows, but it is the only one of its domain: a replication
-    between two of them was not tested yet.
+!!! note
+    The replication was tested between domain controllers of Samba, and between domain controllers of
+    Samba and of Windows Server 2022, both ways: from Linux, and from Windows on the domain controller
+    itself. It was not from another computer of Windows, nor between two domain controllers of Windows.
 
 ## Commands
 

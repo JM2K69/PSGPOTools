@@ -2,7 +2,17 @@
 
 ## Unreleased
 
+### Added
+
+* A domain made by Samba with a domain controller of Windows: Samba leaves out the domain of reference of the permissions of the partitions `DomainDnsZones` and `ForestDnsZones` (`msDS-SDReferenceDomain`), and the domain controller of Windows then refuses the new DNS names there, and its DNS server to move or convert a zone there. `Repair-PSGPODnsPartition` writes it where it is missing, on the domain naming master of the forest, once for the domain (`RepairDnsPartition` in the audit log, event 1169). `Start-HGPM` recommends it in a banner to an account that may write it: **Copy the command**, **Later**, **Do not recommend again**. Tried on Windows Server 2022.
+
+* Without that setting, a zone or a record created over LDAP on a domain controller of Windows gets the default permissions of its class, as Windows would give them, instead of being refused; moving or converting a zone there is refused first, with the command that sets it.
+
 ### Fixed
+
+* The partition of Windows 2000 (`CN=MicrosoftDNS,CN=System`) is asked to the DNS server of Windows without a name, from Linux: the names given before were refused.
+
+* A zone taken to a file whose name is on the DNS server of Windows already says so: a zone put back in Active Directory leaves its file there. A zone deleted says that the DNS servers of Windows answer its names a few minutes more.
 
 * A change a domain controller does not make itself (a read-only one, one without the role the change needs) and refers to another one is an error: .NET returns that answer as it returns a success, and HGPM said the change was made, and wrote it to the audit log. Every change HGPM writes over LDAP goes through one function that reads the answer: the GPOs with their links, permissions and WMI filters, the accounts, the groups, the objects and their permissions, the password policies, the DNS, the DHCP servers, the replication. The error names the domain controller referred to.
 

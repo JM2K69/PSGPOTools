@@ -38,6 +38,8 @@ function Start-PSGPOMainWindow {
 
     if ($script:PSGPOHost) { throw 'The window of HGPM is already open in this session.' }
     Initialize-PSGPOAvaloniaRuntime
+    $script:PSGPODnsPartitionAdvice.Clear()
+    $script:PSGPODnsPartitionLater.Clear()
 
     $next = @{ View = $View; Language = $Language }
     while ($next) {
@@ -65,7 +67,7 @@ function Show-PSGPOMainWindow {
     # Pages: the pages opened, by name; Page: the one shown; Next: what to show once closed.
     $main = @{
         Tools = @(Get-PSGPOTool); Pages = @{}; Page = $null; LastPage = @{}; Next = $null; Navigating = $false; KeySent = $false; Opening = $null; Error = $null
-        Language = $Language; StatusItems = @(); IconOnly = $false
+        Language = $Language; StatusItems = @(); IconOnly = $false; DnsCheck = $null; DnsWorker = $null; DnsCopy = $null
     }
     $script:PSGPOHost = @{ Window = $mainWindow; Building = $null; Field = $null; State = $main }
 
@@ -333,8 +335,61 @@ function Show-PSGPOMainWindow {
                 if ($main.Error) { $mainWindow.Close(); return }
                 Update-PSGPOStatus
                 $null = $opening.Container.Focus()
+                if ($opening.State -eq 'Open') { Start-PSGPODnsPartitionCheck }
             }, [Avalonia.Threading.DispatcherPriority]::Background)
     }
+
+    # The DNS partitions without a domain of reference (PSGPODnsPartitionAdvice.ps1): read once, in
+    # the background, when the first tool is open, and nothing is said when they cannot be. The
+    # domain is the one of the window; none with the sample directory.
+    function Start-PSGPODnsPartitionCheck {
+        if ($main.DnsCheck) { return }
+        $main.DnsCheck = if ($DomainParameters.Server) { "$($DomainParameters.Server)" } else { "$($mainPlatform.DomainName)" }
+        if (-not $main.DnsCheck) { $main.DnsCheck = 'None'; return }
+        # The window made again in another language: what it said before.
+        if ($script:PSGPODnsPartitionAdvice.ContainsKey($main.DnsCheck)) { Show-PSGPODnsPartitionAdvice; return }
+        if (-not $OnShown) { $main.DnsWorker = New-PSGPOWindowWorker }
+        Start-PSGPOWindowOperation -Worker $main.DnsWorker -Language $main.Language -ArgumentList $DomainParameters -ScriptBlock {
+            param([hashtable]$DomainParameters)
+            Get-PSGPODnsPartitionAdvice -DomainParameters $DomainParameters
+        } -Done {
+            param($Result)
+            $script:PSGPODnsPartitionAdvice[$main.DnsCheck] = @($Result)[0]
+            Stop-PSGPODnsPartitionCheck
+            Show-PSGPODnsPartitionAdvice
+        } -Failed {
+            param($Problem)
+            Stop-PSGPODnsPartitionCheck
+            Write-PSGPOLogEntry -Level Warning -Source 'DNS' -Message "The DNS partitions of $($main.DnsCheck) were not checked: $($Problem.Exception.GetBaseException().Message)"
+        }
+    }
+    function Stop-PSGPODnsPartitionCheck {
+        if (-not $main.DnsWorker) { return }
+        # It does not wait for a domain controller that does not answer.
+        Remove-PSGPOWindowWorker -Worker $main.DnsWorker
+        $main.DnsWorker = $null
+    }
+    function Show-PSGPODnsPartitionAdvice {
+        $advice = $script:PSGPODnsPartitionAdvice[$main.DnsCheck]
+        if (-not $advice -or $script:PSGPODnsPartitionLater.Contains($main.DnsCheck)) { return }
+        $mainUi.mainDnsTextBlock.Text = Get-PSGPOText 'The DNS partitions of {0} ({1}) have no domain of reference for their permissions (msDS-SDReferenceDomain): Samba leaves it out when it makes a domain. A domain controller of Windows then refuses new DNS names there. An enterprise administrator runs this command once, in another PowerShell window:' $advice.DomainName ($advice.Partitions -join ', ')
+        $mainUi.mainDnsCommandTextBlock.Text = $advice.Command
+        $mainUi.mainDnsBanner.IsVisible = $true
+    }
+    function Hide-PSGPODnsPartitionAdvice {
+        [void]$script:PSGPODnsPartitionLater.Add($main.DnsCheck)
+        $mainUi.mainDnsBanner.IsVisible = $false
+    }
+    $mainUi.mainDnsCopyButton.Add_Click({
+            # A desktop without a clipboard: the command can still be selected in the banner.
+            try { $main.DnsCopy = $mainWindow.Clipboard.SetTextAsync($mainUi.mainDnsCommandTextBlock.Text); $mainUi.mainDnsCopyButton.Content = Get-PSGPOText 'Copied' }
+            catch { Write-PSGPOLogEntry -Level Warning -Source 'HGPM' -Message "The command was not copied: $($_.Exception.GetBaseException().Message)" }
+        })
+    $mainUi.mainDnsLaterButton.Add_Click({ Hide-PSGPODnsPartitionAdvice })
+    $mainUi.mainDnsNeverButton.Add_Click({
+            Set-PSGPODnsPartitionDeclined -DomainName $script:PSGPODnsPartitionAdvice[$main.DnsCheck].DomainName -Confirm:$false
+            Hide-PSGPODnsPartitionAdvice
+        })
 
     $mainUi.mainToolList.add_SelectionChanged({
             if ($main.Navigating) { return }
@@ -468,6 +523,7 @@ function Show-PSGPOMainWindow {
         if ($main.Error) { throw $main.Error }
     } finally {
         $script:PSGPOHost = $null
+        Stop-PSGPODnsPartitionCheck
         # The modules of the pages are not of this session: nothing of them is left.
         foreach ($entry in $main.Pages.Values) { if ($entry.Module) { Remove-Module -ModuleInfo $entry.Module -Force -ErrorAction Ignore } }
     }

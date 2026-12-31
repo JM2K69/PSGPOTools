@@ -94,7 +94,7 @@ function Get-PSGPODirectory {
         # allowedAttributesEffective: the attributes the account may write, for its rights (RBAC).
         $domain = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $domainDN -Scope Base -Attribute 'gPLink', 'gPOptions', 'wellKnownObjects', 'allowedAttributesEffective', 'fSMORoleOwner'
         if (-not $domain) { throw "The domain object $domainDN cannot be read: the account has no access to the directory (anonymous bind?)." }
-        $pdc = Get-PSGPOPdcEmulator -Connection $connection -DomainEntry $domain
+        $pdc = Get-PSGPORoleOwner -Connection $connection -Entry $domain
         # Found by another domain controller: read from it (below).
         if (-not $chosen -and $pdc -and -not [string]::Equals($pdc, $reached, [System.StringComparison]::OrdinalIgnoreCase)) { $retarget = $pdc }
         if (-not $retarget) {

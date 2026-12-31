@@ -67,6 +67,6 @@ function Remove-PSGPODnsZone {
         }
     }
     end {
-        if ($changed -and (Test-PSGPOWindowsDnsServer -Directory $Directory)) { Write-Warning (Get-PSGPOText 'The DNS servers of Windows answer the change once they read the directory again, within 3 minutes by default.') }
+        if ($changed -and (Test-PSGPOWindowsDnsServer -Directory $Directory)) { Write-Warning (Get-PSGPOText 'The DNS servers of Windows go on answering the names of a deleted zone for a few minutes, until they have read the directory again.') }
     }
 }

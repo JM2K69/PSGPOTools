@@ -23,6 +23,11 @@ function Start-HGPM {
         installed and the folder it runs from, and links to its documentation, its source code and
         https://hardenad.net/: HGPM is a product of the Hardenad community.
 
+        When the DNS partitions of the domain have no domain of reference for their permissions, which
+        Samba leaves out when it makes a domain, a banner recommends Repair-PSGPODnsPartition to an
+        account that may write it. It is optional: HGPM writes nothing by itself, and the banner can
+        be closed for now (Later) or for good (Do not recommend again).
+
         Hosted on Avalonia UI under PowerShell 7.4+, on Windows and Linux; the call blocks until the
         window is closed.
     .PARAMETER View

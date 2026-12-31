@@ -1569,6 +1569,8 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
         if (-not (Test-PSGPOWindowsDnsServer -Directory $this)) { return [GPOToolsDnsZone[]]@() }
         return [GPOToolsDnsZone[]]@(Read-PSGPODnsServerFileZone -Directory $this)
     }
+    hidden [object[]] LoadDnsPartitions() { return [object[]]@(Read-PSGPOLdapDnsPartition -Directory $this) }
+    hidden [bool] SaveDnsPartition([object]$Partition) { return Set-PSGPOLdapDnsPartition -Directory $this -Partition $Partition }
     hidden [GPOToolsDnsZone] SaveDnsZonePlace([GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile, [bool]$IgnoreReplicationError) {
         return Save-PSGPOLdapDnsZonePlace -Directory $this -Zone $Zone -Partition $Partition -ZoneFile $ZoneFile -IgnoreReplicationError:$IgnoreReplicationError
     }

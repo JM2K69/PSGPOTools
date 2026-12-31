@@ -202,11 +202,11 @@ function Set-PSGPOLdapDnsZone {
                 # A DirectoryAttribute is a collection: added one by one, never through an array of the pipeline.
                 $request = [System.DirectoryServices.Protocols.AddRequest]::new($Zone.DistinguishedName, 'dnsZone')
                 [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dNSProperty', [object[]]$values))
-                Send-PSGPOLdapChange -Connection $connection -Request $request
+                Send-PSGPODnsAddRequest -Directory $Directory -Connection $connection -Request $request -ObjectClass 'dnsZone'
                 $apex = @(foreach ($record in @(New-PSGPODnsZoneApex -Zone $Zone -PrimaryServer $PrimaryServer)) { , [byte[]](ConvertTo-PSGPODnsRecordValue -Record $record) })
                 $request = [System.DirectoryServices.Protocols.AddRequest]::new("DC=@,$($Zone.DistinguishedName)", 'dnsNode')
                 [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dnsRecord', [object[]]$apex))
-                Send-PSGPOLdapChange -Connection $connection -Request $request
+                Send-PSGPODnsAddRequest -Directory $Directory -Connection $connection -Request $request -ObjectClass 'dnsNode'
                 $Zone.WhenCreated = [datetime]::UtcNow
             }
             'Set' {

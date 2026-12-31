@@ -346,7 +346,7 @@ function Set-PSGPOLdapDnsRecord {
             # A DirectoryAttribute is a collection: added one by one, never through an array of the pipeline.
             $request = [System.DirectoryServices.Protocols.AddRequest]::new($node, 'dnsNode')
             [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('dnsRecord', [byte[]]$newValue))
-            Send-PSGPOLdapChange -Connection $connection -Request $request
+            Send-PSGPODnsAddRequest -Directory $Directory -Connection $connection -Request $request -ObjectClass 'dnsNode'
         } elseif ($tombstoned -or -not $remaining) {
             # Brought back with its record, or tombstoned with its last one gone (as the DNS server does).
             $request = [System.DirectoryServices.Protocols.ModifyRequest]::new($node)

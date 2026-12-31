@@ -67,6 +67,13 @@ Quand le domaine n'a pas de magasin central et que votre compte l'administre, l'
 groupe propose de le créer : voir
 [le magasin central](../getting-started/installation.md#central-store-proposed).
 
+Quand il manque un réglage des partitions DNS (`msDS-SDReferenceDomain`, que Samba n'écrit pas quand il
+crée un domaine) et que votre compte peut l'écrire, un bandeau recommande la commande
+[`Repair-PSGPODnsPartition`](dns.md#reference-domain) : sans ce réglage, un contrôleur de domaine
+Windows refuse les nouveaux noms DNS. Elle est facultative, et HGPM n'écrit rien de lui-même. **Copier
+la commande** la prend pour la lancer dans une autre fenêtre PowerShell, **Plus tard** ferme le bandeau
+jusqu'au prochain démarrage, et **Ne plus recommander** le ferme pour de bon pour ce domaine.
+
 ## La commande d'un outil
 
 Chaque outil a aussi sa commande, qui ouvre cette même fenêtre sur lui, les autres outils à côté. La

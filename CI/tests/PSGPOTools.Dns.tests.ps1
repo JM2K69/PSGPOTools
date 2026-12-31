@@ -357,6 +357,15 @@ InModuleScope -ModuleName HGPM {
             { New-PSGPODnsZone -Directory $Directory } | Should -Throw '*-Name*-NetworkId*'
             @(Get-PSGPODnsZone -Directory $Directory).Count | Should -Be 3
         }
+
+        It 'Says how long a DNS server of Windows takes: 3 minutes for a zone made, a few more for a zone deleted' {
+            Mock Test-PSGPOWindowsDnsServer { $true }
+            New-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com' -WarningVariable Made -WarningAction SilentlyContinue
+            "$Made" | Should -BeLike '*within 3 minutes*'
+            Remove-PSGPODnsZone -Directory $Directory -Zone 'apps.corp.contoso.com' -Confirm:$false -WarningVariable Deleted -WarningAction SilentlyContinue
+            "$Deleted" | Should -BeLike '*a deleted zone for a few minutes*'
+            "$Deleted" | Should -Not -BeLike '*3 minutes*'
+        }
     }
 
     Describe 'Where a zone is stored, in memory' {
@@ -511,10 +520,163 @@ InModuleScope -ModuleName HGPM {
             Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = ''; Schema = ''; All = @() } }
             Mock Invoke-PSGPOServerRpc { $script:Asked.Add($Request[0].partition); @{ Ok = $false; Code = 9901; Message = 'WERR_DNS_ERROR_DP_DOES_NOT_EXIST'; Result = $null } }
             { Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Legacy -Confirm:$false -ErrorAction Stop } | Should -Throw '*(9901)*'
-            @($script:Asked) | Should -Be @('CN=MicrosoftDNS,CN=System,DC=hardenbox,DC=labo', 'hardenbox.labo')
+            $script:Asked.Count | Should -Be 1
+            $script:Asked[0] | Should -BeNullOrEmpty -Because 'the partition of Windows 2000 has no name: the DNS server takes none for it'
             $script:Asked.Clear()
             { Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Forest -Confirm:$false -ErrorAction Stop } | Should -Throw '*(9901)*'
             @($script:Asked) | Should -Be @('ForestDnsZones.hardenbox.labo', 'DC=ForestDnsZones,DC=hardenbox,DC=labo')
+        }
+
+        It 'Refuses to put a zone in a partition without a domain of reference, says how to set it, and asks the DNS server of Windows for nothing' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Active Directory')
+            $script:Reference = @()
+            Mock Test-PSGPOWindowsDnsServer { $true }
+            Mock Read-PSGPOLdapDnsZone { $Zone }
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
+            Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
+            Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = 'CN=1234,CN=Partitions,CN=Configuration,DC=hardenbox,DC=labo'; Attributes = @{ 'msDS-SDReferenceDomain' = $script:Reference } } }
+            Mock Invoke-PSGPOServerRpc { $script:Asked.Add("$($Request[0].operation)"); @{ Ok = $true; Code = 0; Message = ''; Result = $null } }
+            Mock Invoke-PSGPODnsServerCmdlet { $script:Asked.Add($Name) }
+            Mock Wait-PSGPOLdapDnsZone { $Zone }
+            $Expected = '*no domain of reference*Repair-PSGPODnsPartition -Server dc.hardenbox.labo*'
+            { Move-PSGPODnsServerZone -Directory $Ldap -Zone $Zone -Partition Forest } | Should -Throw $Expected
+            { Convert-PSGPODnsServerZone -Directory $Ldap -Zone $Zone -Partition Domain } | Should -Throw $Expected
+            $script:Asked.Count | Should -Be 0
+            $null = Move-PSGPODnsServerZone -Directory $Ldap -Zone $Zone -Partition Legacy
+            $script:Asked.Count | Should -Be 1 -Because 'the partition of Windows 2000 is in the domain itself'
+            $script:Reference = @('DC=hardenbox,DC=labo')
+            $null = Move-PSGPODnsServerZone -Directory $Ldap -Zone $Zone -Partition Forest
+            $script:Asked.Count | Should -Be 2
+        }
+
+        It 'Sets the domain of reference of the DNS partitions that have none, and leaves the others as they are' {
+            $Ldap = [GPOToolsLdapDirectory]::new('corp.hardenbox.labo', 'DC=corp,DC=hardenbox,DC=labo', 'dc.corp.hardenbox.labo', 'Samba AD')
+            $script:References = @{ 'DC=DomainDnsZones,DC=corp,DC=hardenbox,DC=labo' = ''; 'DC=ForestDnsZones,DC=hardenbox,DC=labo' = '' }
+            $script:Written = [System.Collections.Generic.List[string]]::new()
+            $script:Audited = [System.Collections.Generic.List[string]]::new()
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=corp,DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
+            Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
+            # CN=Partitions, then the object of a partition: neither names another domain controller nor has a value.
+            Mock Invoke-PSGPOLdapSearch -ParameterFilter { "$Scope" -eq 'Base' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{} } }
+            Mock Invoke-PSGPOLdapSearch -ParameterFilter { "$Scope" -eq 'OneLevel' } {
+                $Name = @($script:References.Keys | Where-Object { $Filter -like "*$_*" })[0]
+                [pscustomobject]@{ DistinguishedName = "CN=$(($Name -split '[=,]')[1]),$SearchBase"; Attributes = @{ 'msDS-SDReferenceDomain' = @($script:References[$Name] | Where-Object { $_ }); allowedAttributesEffective = @('description', 'msDS-SDReferenceDomain') } }
+            }
+            Mock Invoke-PSGPOLdapModify { $script:Written.Add("$DistinguishedName = $($Replace['msDS-SDReferenceDomain'])") }
+            Mock Write-PSGPOAuditEntry { $script:Audited.Add("$Action $ObjectName") }
+
+            @(Repair-PSGPODnsPartition -Directory $Ldap -WhatIf).Status | Should -Be @('Missing', 'Missing')
+            $script:Written.Count | Should -Be 0
+
+            $Result = @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false)
+            $Result.Status | Should -Be @('Repaired', 'Repaired')
+            $Result.ReferenceDomain | Should -Be @('DC=corp,DC=hardenbox,DC=labo', 'DC=hardenbox,DC=labo')
+            $script:Written | Should -Be @('CN=DomainDnsZones,CN=Partitions,CN=Configuration,DC=hardenbox,DC=labo = DC=corp,DC=hardenbox,DC=labo', 'CN=ForestDnsZones,CN=Partitions,CN=Configuration,DC=hardenbox,DC=labo = DC=hardenbox,DC=labo')
+            $script:Audited | Should -Be @('RepairDnsPartition DC=DomainDnsZones,DC=corp,DC=hardenbox,DC=labo', 'RepairDnsPartition DC=ForestDnsZones,DC=hardenbox,DC=labo')
+
+            # Another domain chosen by an administrator is theirs.
+            $script:Written.Clear()
+            $script:References['DC=DomainDnsZones,DC=corp,DC=hardenbox,DC=labo'] = 'DC=other,DC=labo'
+            $script:References['DC=ForestDnsZones,DC=hardenbox,DC=labo'] = 'DC=hardenbox,DC=labo'
+            @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false).Status | Should -Be @('Correct', 'Correct')
+            $script:Written.Count | Should -Be 0
+        }
+
+        It 'Sets the domain of reference on the domain naming master, whatever domain controller the domain is read from' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'win.hardenbox.labo', 'Active Directory')
+            $script:OnMaster = @{ 'CN=DomainDnsZones' = ''; 'CN=ForestDnsZones' = '' }
+            $script:Written = [System.Collections.Generic.List[string]]::new()
+            $script:Connected = ''
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
+            Mock New-PSGPODirectoryConnection { $script:Connected = $Server ? $Server : $Directory.Server; [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
+            Mock Invoke-PSGPOLdapSearch {
+                $Found = switch -Wildcard ($SearchBase) {
+                    'CN=Partitions,*' { if ("$Scope" -eq 'Base') { @{ fSMORoleOwner = @('CN=NTDS Settings,CN=SAMBA1,CN=Servers,CN=Site,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo') } } else { @{} } }
+                    'CN=SAMBA1,*' { @{ dNSHostName = @('samba1.hardenbox.labo') } }
+                    default { @{ 'msDS-SDReferenceDomain' = @($script:OnMaster[($SearchBase -split ',')[0]] | Where-Object { $_ }) } }
+                }
+                [pscustomobject]@{ DistinguishedName = if ("$Scope" -eq 'OneLevel') { "CN=$($Filter -match 'DC=(DomainDnsZones|ForestDnsZones)' | ForEach-Object { $Matches[1] }),$SearchBase" } else { $SearchBase }; Attributes = $Found }
+            }
+            Mock Invoke-PSGPOLdapModify { $script:Written.Add("$(($DistinguishedName -split ',')[0]) on $($script:Connected)") }
+            Mock Write-PSGPOAuditEntry { }
+
+            $Result = @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false -WarningAction SilentlyContinue -WarningVariable Said)
+            $Result.Status | Should -Be @('Repaired', 'Repaired')
+            $script:Written | Should -Be @('CN=DomainDnsZones on samba1.hardenbox.labo', 'CN=ForestDnsZones on samba1.hardenbox.labo')
+            @($Said).Count | Should -Be 1
+            "$Said" | Should -BeLike '*samba1.hardenbox.labo*win.hardenbox.labo has it once it has replicated*'
+            Should -Invoke Write-PSGPOAuditEntry -Times 2 -Exactly -ParameterFilter { $Details.WrittenOn -eq 'samba1.hardenbox.labo' }
+
+            # Set there already, and not replicated yet: left as it is, whatever its value.
+            $script:Written.Clear()
+            $script:OnMaster = @{ 'CN=DomainDnsZones' = 'DC=other,DC=labo'; 'CN=ForestDnsZones' = 'DC=hardenbox,DC=labo' }
+            $Result = @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false -WarningAction SilentlyContinue -WarningVariable Said)
+            $Result.Status | Should -Be @('Correct', 'Correct')
+            $Result.ReferenceDomain | Should -Be @('DC=other,DC=labo', 'DC=hardenbox,DC=labo')
+            $script:Written.Count | Should -Be 0
+            "$Said" | Should -BeLike '*win.hardenbox.labo has it once it has replicated*'
+            Should -Invoke Write-PSGPOAuditEntry -Times 2 -Exactly
+        }
+
+        It 'Does not take the referral of a domain controller that writes nothing for a success' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'win.hardenbox.labo', 'Active Directory')
+            Mock Read-PSGPOLdapDnsPartition { [pscustomobject]@{ Partition = 'Domain'; Name = 'DC=DomainDnsZones,DC=hardenbox,DC=labo'; DistinguishedName = 'CN=Domain'; ReferenceDomain = ''; ExpectedDomain = 'DC=hardenbox,DC=labo'; CanWrite = $true; Server = 'win.hardenbox.labo' } }
+            Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{} } }
+            # .NET returns this answer without an exception.
+            Mock New-PSGPODirectoryConnection {
+                [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru |
+                    Add-Member -MemberType ScriptMethod -Name SendRequest -Value { [pscustomobject]@{ ResultCode = [System.DirectoryServices.Protocols.ResultCode]::Referral; Referral = [uri[]]@('ldap://samba1.hardenbox.labo/CN=Domain') } } -PassThru
+            }
+            Mock Write-PSGPOAuditEntry { }
+            $Result = @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false -ErrorAction SilentlyContinue -ErrorVariable Problems)
+            $Result.Status | Should -Be @('Missing')
+            $Result[0].ReferenceDomain | Should -BeNullOrEmpty
+            "$($Problems[0])" | Should -BeLike '*CN=Domain is not changed*samba1.hardenbox.labo*'
+            Should -Invoke Write-PSGPOAuditEntry -Times 0 -Exactly
+        }
+
+        It 'Reads who may write the domain of reference: an account the domain controller lists nothing for may not' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')
+            $script:Effective = @{}
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
+            Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
+            Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = $script:Effective } }
+            @($Ldap.ReadDnsPartitions()).CanWrite | Should -Be @($false, $false)
+            $script:Effective = @{ allowedAttributesEffective = @('description') }
+            @($Ldap.ReadDnsPartitions()).CanWrite | Should -Be @($false, $false)
+            $script:Effective = @{ allowedAttributesEffective = @('description', 'msDS-SDReferenceDomain') }
+            @($Ldap.ReadDnsPartitions()).CanWrite | Should -Be @($true, $true)
+            @($Ldap.ReadDnsPartitions()).Server | Should -Be @('dc.hardenbox.labo', 'dc.hardenbox.labo') -Because 'the owner of the role is not known'
+        }
+
+        It 'Says why the domain of reference of a DNS partition was not set, and goes on with the other one' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Samba AD')
+            $script:Audited = [System.Collections.Generic.List[string]]::new()
+            Mock Read-PSGPOLdapDnsPartition {
+                foreach ($Name in 'Domain', 'Forest') { [pscustomobject]@{ Partition = $Name; Name = "DC=${Name}DnsZones,DC=hardenbox,DC=labo"; DistinguishedName = "CN=$Name"; ReferenceDomain = ''; ExpectedDomain = 'DC=hardenbox,DC=labo'; CanWrite = $true; Server = 'dc.hardenbox.labo' } }
+            }
+            Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
+            Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{} } }
+            Mock Invoke-PSGPOLdapModify { if ($DistinguishedName -eq 'CN=Domain') { throw 'refused by the test' } }
+            Mock Write-PSGPOAuditEntry { $script:Audited.Add("$ObjectName") }
+            $Result = @(Repair-PSGPODnsPartition -Directory $Ldap -Confirm:$false -ErrorAction SilentlyContinue -ErrorVariable Problems)
+            $Result.Status | Should -Be @('Missing', 'Repaired')
+            $Result[0].ReferenceDomain | Should -BeNullOrEmpty
+            "$($Problems[0])" | Should -BeLike '*refused by the test*'
+            $script:Audited | Should -Be @('DC=ForestDnsZones,DC=hardenbox,DC=labo')
+            $Empty = [GPOToolsDirectory]::new('hardenbox.labo')
+            $null = Repair-PSGPODnsPartition -Directory $Empty -WarningAction SilentlyContinue -WarningVariable Said
+            "$Said" | Should -BeLike '*no DNS partition*'
+        }
+
+        It 'Says that the file of a zone is on the DNS server of Windows already' {
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc.hardenbox.labo', 'Active Directory')
+            Mock Test-PSGPOWindowsDnsServer { $true }
+            Mock Read-PSGPOLdapDnsZone { $Zone }
+            Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = ''; Schema = ''; All = @() } }
+            Mock Invoke-PSGPOServerRpc { @{ Ok = $false; Code = 80; Message = 'WERR_FILE_EXISTS'; Result = $null } }
+            Mock Invoke-PSGPODnsServerCmdlet { Write-Error -Message 'The file exists.' -ErrorId 'WIN32 80' -ErrorAction Stop }
+            { Convert-PSGPODnsZone -Directory $Ldap -Zone $Zone -ZoneFile 'apps.dns' -Confirm:$false -ErrorAction Stop } | Should -Throw '*dc.hardenbox.labo has a file apps.dns already*'
         }
 
         It 'Says what cannot be checked once the DNS server of Windows accepted the change: a warning and its audit entry, not an error' {
@@ -790,6 +952,94 @@ InModuleScope -ModuleName HGPM {
             Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewDnsZone' -and $Details.Partition -eq 'Forest' }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'DC=oaduc-tests.hardenbox.labo,CN=MicrosoftDNS,DC=DomainDnsZones,*' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ name = @('oaduc-tests.hardenbox.labo') } } }
             { $Ldap.NewDnsZone($Zone, 'dc.hardenbox.labo') } | Should -Throw '*is there already (in DC=DomainDnsZones,DC=hardenbox,DC=labo)*'
+        }
+
+        It 'Reads the default permissions of a class of the schema for a domain; refuses what it does not know' {
+            $Dacl = @(ConvertFrom-PSGPOSddlDacl -DomainSid 'S-1-5-21-1-2-3' -Sddl 'O:DAG:DAD:AI(A;;RPWPCRCCDCLCLORCWOWDSDDTSW;;;DA)(A;;CC;;;AU)(D;CIIO;0x10;;;S-1-5-21-9-9-9-1104)(OA;CI;RP;4c164200-20c0-11d0-a768-00aa006e0529;bf967aba-0de6-11d0-a285-00aa003049e2;RU)S:(AU;SA;WP;;;WD)')
+            @($Dacl | ForEach-Object { $_.ToSddl() }) | Should -Be @(
+                '(A;;0x000f01ff;;;S-1-5-21-1-2-3-512)'
+                '(A;;0x00000001;;;S-1-5-11)'
+                '(D;CIIO;0x00000010;;;S-1-5-21-9-9-9-1104)'
+                '(OA;CI;0x00000010;4c164200-20c0-11d0-a768-00aa006e0529;bf967aba-0de6-11d0-a285-00aa003049e2;S-1-5-32-554)')
+            { ConvertFrom-PSGPOSddlDacl -DomainSid 'S-1-5-21-1-2-3' -Sddl 'D:(A;;RP;;;ZZ)' } | Should -Throw '*ZZ is not known*'
+            { ConvertFrom-PSGPOSddlDacl -DomainSid 'S-1-5-21-1-2-3' -Sddl 'D:(A;;QQ;;;DA)' } | Should -Throw '*QQ is not known*'
+            { ConvertFrom-PSGPOSddlDacl -DomainSid 'S-1-5-21-1-2-3' -Sddl 'D:(XA;;RP;;;DA;(x))' } | Should -Throw
+            { ConvertFrom-PSGPOSddlDacl -DomainSid 'S-1-5-21-1-2-3' -Sddl 'O:DA' } | Should -Throw '*no list of entries that is known*'
+        }
+
+        Context 'A domain controller of Windows in a domain made by Samba: its DNS partitions name no domain of reference' {
+            BeforeAll {
+                $script:DomainSid = 'S-1-5-21-1-2-3'
+                $WindowsLdap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc.hardenbox.labo', 'Active Directory')
+                # Refuses an object created without permissions, as Windows does; $script:RefusedAs, what it answers.
+                function New-TestWindowsConnection {
+                    [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru |
+                        Add-Member -MemberType ScriptMethod -Name SendRequest -Value {
+                            param($Request)
+                            $Names = @(foreach ($Each in $Request.Attributes) { $Each.Name })
+                            if ($Request -is [System.DirectoryServices.Protocols.AddRequest] -and 'nTSecurityDescriptor' -notin $Names) {
+                                $script:Refusals++
+                                $Problem = [System.InvalidOperationException]::new('The server is unwilling to process the request.')
+                                $Problem | Add-Member -NotePropertyName Response -NotePropertyValue ([pscustomobject]@{ ResultCode = 'UnwillingToPerform'; ErrorMessage = $script:RefusedAs })
+                                throw $Problem
+                            }
+                            $script:Requests.Add($Request)
+                        } -PassThru
+                }
+            }
+            BeforeEach {
+                $script:Refusals = 0
+                $script:RefusedAs = '0000217F: SvcErr: DSID-03330178, problem 5003 (WILL_NOT_PERFORM), data 0'
+                $script:SchemaSddl = 'D:(A;;RPWPCRCCDCLCLORCWOWDSDDTSW;;;DA)(A;;CC;;;AU)(A;;RPLCLORC;;;WD)'
+                $WindowsLdap.AccountSid = "$($script:DomainSid)-1104"
+                # An administrator, as Get-PSGPODirectory reads one with a central audit log: its SID, not its groups.
+                $WindowsLdap.IsDomainAdministrator = $true
+                $WindowsLdap.ManagerSids = $null
+                Mock New-PSGPODirectoryConnection { New-TestWindowsConnection }
+                Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = ''; Schema = 'CN=Schema,CN=Configuration,DC=hardenbox,DC=labo'; All = @() } }
+                Mock Invoke-PSGPOLdapSearch { }
+                Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq '' } { [pscustomobject]@{ DistinguishedName = ''; Attributes = @{ rootDomainNamingContext = @('DC=hardenbox,DC=labo') } } }
+                Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=hardenbox,DC=labo' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ objectSid = @(, [GPOToolsSecurityDescriptor]::ConvertSidToBytes($script:DomainSid)) } } }
+                Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'CN=Schema,*' } { [pscustomobject]@{ DistinguishedName = "CN=x,$SearchBase"; Attributes = @{ defaultSecurityDescriptor = @($script:SchemaSddl) } } }
+                Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq "DC=@,$script:TestZoneDn" } { Get-TestDnsEntry -Node '@' -Record $script:TestValue.SambaSoa, $script:TestValue.SambaNs }
+            }
+
+            It 'Creates a zone in the partition <Partition> with the permissions of its class' -ForEach @(@{ Partition = 'Domain' }, @{ Partition = 'Forest' }) {
+                $Zone = [GPOToolsDnsZone]@{ Name = 'apps.labo'; Partition = $Partition; Kind = 'Forward'; DynamicUpdate = 'Secure'; NoRefreshInterval = 168; RefreshInterval = 168 }
+                $null = Set-PSGPOLdapDnsZone -Directory $WindowsLdap -Zone $Zone -Change New -PrimaryServer 'dc.hardenbox.labo'
+                $script:Refusals | Should -Be 2 -Because 'asked first without them: the domain controller knows best'
+                $script:Requests.Count | Should -Be 2
+                foreach ($Request in $script:Requests) {
+                    $Descriptor = [GPOToolsSecurityDescriptor]::Parse((@(Get-TestRequestValue $Request 'nTSecurityDescriptor')[0]))
+                    $Descriptor.ToSddl() | Should -Be 'O:S-1-5-21-1-2-3-512G:S-1-5-21-1-2-3-512D:(A;;0x000f01ff;;;S-1-5-21-1-2-3-512)(A;;0x00000001;;;S-1-5-11)(A;;0x00020094;;;S-1-1-0)'
+                    @($Request.Controls)[0] | Should -BeOfType ([System.DirectoryServices.Protocols.SecurityDescriptorFlagControl])
+                }
+                @(Get-TestRequestValue $script:Requests[0] 'dNSProperty').Count | Should -Be 7 -Because 'the zone keeps its properties'
+            }
+
+            It 'Adds a record; an account that is not an administrator of the domain owns it' {
+                $WindowsLdap.IsDomainAdministrator = $false
+                $WindowsLdap.ManagerSids = @("$($script:DomainSid)-1104", "$($script:DomainSid)-1101")
+                $null = $WindowsLdap.AddDnsRecord($LabZone, (New-PSGPODnsRecordObject -Zone $LabZone -Name 'www' -Type A -Data '10.0.0.80'))
+                $Descriptor = [GPOToolsSecurityDescriptor]::Parse((@(Get-TestRequestValue $script:Requests[-1] 'nTSecurityDescriptor')[0]))
+                @($Descriptor.Owner, $Descriptor.Group) | Should -Be @('S-1-5-21-1-2-3-1104', 'S-1-5-21-1-2-3-513')
+            }
+
+            It 'Says the refusal of the domain controller when it is another one, or when the permissions are not known' {
+                $Zone = [GPOToolsDnsZone]@{ Name = 'apps.labo'; Partition = 'Domain'; Kind = 'Forward'; DynamicUpdate = 'Secure'; NoRefreshInterval = 168; RefreshInterval = 168 }
+                $script:SchemaSddl = 'D:(A;;RP;;;ZZ)'
+                { Set-PSGPOLdapDnsZone -Directory $WindowsLdap -Zone $Zone -Change New -PrimaryServer 'dc.hardenbox.labo' } | Should -Throw '*0000217F*'
+                $script:RefusedAs = '00000005: SvcErr: DSID-0, problem 5003 (WILL_NOT_PERFORM), data 0'
+                { Set-PSGPOLdapDnsZone -Directory $WindowsLdap -Zone $Zone -Change New -PrimaryServer 'dc.hardenbox.labo' } | Should -Throw '*00000005*'
+                # Neither an administrator nor an account whose SID is known: who would own it is not.
+                $script:RefusedAs = '0000217F: SvcErr: DSID-03330178, problem 5003 (WILL_NOT_PERFORM), data 0'
+                $script:SchemaSddl = 'D:(A;;RP;;;WD)'
+                $WindowsLdap.IsDomainAdministrator = $false
+                $WindowsLdap.AccountSid = ''
+                { Set-PSGPOLdapDnsZone -Directory $WindowsLdap -Zone $Zone -Change New -PrimaryServer 'dc.hardenbox.labo' } | Should -Throw '*0000217F*'
+                $script:Refusals | Should -Be 3
+                $script:Requests.Count | Should -Be 0
+            }
         }
 
         It 'Changes the properties of a zone, keeping those it does not know, and its SOA; deletes a zone with its nodes' {

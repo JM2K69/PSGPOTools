@@ -117,7 +117,7 @@ function Find-PSGPOGpoServer {
             }
             if ($Server -or $attempt) { return $found }
             $entry = Invoke-PSGPOLdapSearch -Connection $connection -SearchBase $domainDN -Scope Base -Attribute 'fSMORoleOwner'
-            $pdc = if ($entry) { Get-PSGPOPdcEmulator -Connection $connection -DomainEntry $entry }
+            $pdc = if ($entry) { Get-PSGPORoleOwner -Connection $connection -Entry $entry }
         } finally {
             $connection.Dispose()
         }

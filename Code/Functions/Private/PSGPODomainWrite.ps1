@@ -179,12 +179,15 @@ function New-PSGPODirectoryConnection {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [GPOToolsLdapDirectory]$Directory
+        [GPOToolsLdapDirectory]$Directory,
+
+        # Another domain controller than the one the directory was read from.
+        [string]$Server
     )
 
     # Linux: a ticket that expired fails the change halfway, with an error that does not say it.
     if (-not $Directory.Credential) { Assert-PSGPOKerberosTicket }
-    New-PSGPOLdapConnection -Server $Directory.Server -Credential $Directory.Credential -UseSsl:$Directory.UseSsl -Port $Directory.Port
+    New-PSGPOLdapConnection -Server $(if ($Server) { $Server } else { $Directory.Server }) -Credential $Directory.Credential -UseSsl:$Directory.UseSsl -Port $Directory.Port
 }
 
 # Creates the GPO in the domain and gives it the identity the domain chose.

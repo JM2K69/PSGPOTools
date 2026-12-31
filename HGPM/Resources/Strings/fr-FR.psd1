@@ -2838,4 +2838,17 @@
     # --- A change referred to another domain controller (Send-PSGPOLdapChange) ---------------------
     '{0} is not changed: this domain controller does not write it, and names another one ({1}).' = '{0} n''est pas modifié : ce contrôleur de domaine ne l''écrit pas, et en désigne un autre ({1}).'
     '{0} is not changed: this domain controller does not write it, and refers to another one without naming it.' = '{0} n''est pas modifié : ce contrôleur de domaine ne l''écrit pas, et renvoie à un autre sans le nommer.'
+
+    # --- The DNS partitions without a domain of reference (Repair-PSGPODnsPartition) ---------------
+    'Nothing is changed: the partition {0} has no domain of reference for its permissions, and a DNS server of Windows cannot put a zone there. Samba leaves it out when it makes a domain (dcdiag /test:CheckSDRefDom says it too). An enterprise administrator sets it once: {1}' = 'Rien n''est modifié : la partition {0} n''a pas de domaine de référence pour ses permissions, et un serveur DNS de Windows ne peut pas y mettre de zone. Samba ne l''écrit pas quand il crée un domaine (dcdiag /test:CheckSDRefDom le signale aussi). Un administrateur de l''entreprise le règle une fois pour toutes : {1}'
+    'The DNS server of {0} has a file {1} already: a zone put back in Active Directory leaves its own there. Nothing is changed: give another name, or delete this file on the server if nothing uses it.' = 'Le serveur DNS de {0} a déjà un fichier {1} : une zone remise dans Active Directory y laisse le sien. Rien n''est modifié : donnez un autre nom, ou supprimez ce fichier sur le serveur si rien ne l''utilise.'
+    'The domain {0} has no DNS partition (DomainDnsZones, ForestDnsZones): there is nothing to repair.' = 'Le domaine {0} n''a pas de partition DNS (DomainDnsZones, ForestDnsZones) : il n''y a rien à réparer.'
+    'The setting is on {0}, the domain naming master of the forest. {1} has it once it has replicated the configuration of the forest: Sync-PSGPOReplication does it at once.' = 'Le réglage est sur {0}, le maître d''attribution de noms de domaine de la forêt. {1} l''aura une fois qu''il aura répliqué la configuration de la forêt : Sync-PSGPOReplication le fait aussitôt.'
+    'The DNS servers of Windows go on answering the names of a deleted zone for a few minutes, until they have read the directory again.' = 'Les serveurs DNS de Windows répondent encore quelques minutes aux noms d''une zone supprimée, le temps de relire l''annuaire.'
+    'Domain of reference of a DNS partition set' = 'Domaine de référence d''une partition DNS défini'
+    'Recommended: repair the DNS partitions of the domain (optional)' = 'Recommandé : réparer les partitions DNS du domaine (facultatif)'
+    'The DNS partitions of {0} ({1}) have no domain of reference for their permissions (msDS-SDReferenceDomain): Samba leaves it out when it makes a domain. A domain controller of Windows then refuses new DNS names there. An enterprise administrator runs this command once, in another PowerShell window:' = 'Les partitions DNS de {0} ({1}) n''ont pas de domaine de référence pour leurs autorisations (msDS-SDReferenceDomain) : Samba ne l''écrit pas quand il crée un domaine. Un contrôleur de domaine Windows y refuse alors les nouveaux noms DNS. Un administrateur de l''entreprise lance cette commande une fois, dans une autre fenêtre PowerShell :'
+    'Copied' = 'Copié'
+    'Copy the command' = 'Copier la commande'
+    'Do not recommend again' = 'Ne plus recommander'
 }

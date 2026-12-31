@@ -72,14 +72,33 @@ $(Get-PSGPOWindowResourceXaml)
                 </DockPanel>
             </Border>
 
-            <Grid Grid.Column='1' RowDefinitions='Auto,*'>
+            <Grid Grid.Column='1' RowDefinitions='Auto,Auto,*'>
+                <!-- The DNS partitions without a domain of reference: the command that sets it, optional -->
+                <Border Grid.Row='0' Name='mainDnsBanner' IsVisible='False' Margin='16,12,16,12' Padding='12,8'
+                        CornerRadius='6' Background='{DynamicResource SecondaryBackgroundBrush}' BorderThickness='1' BorderBrush='#CA5010'>
+                    <Grid ColumnDefinitions='Auto,*,Auto'>
+                        <PathIcon Data='{StaticResource Icon.info}' Foreground='#CA5010' Margin='0,2,10,0' VerticalAlignment='Top'/>
+                        <StackPanel Grid.Column='1' Spacing='6'>
+                            <TextBlock Text='Recommended: repair the DNS partitions of the domain (optional)' FontWeight='SemiBold'
+                                       TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
+                            <TextBlock Name='mainDnsTextBlock' TextWrapping='Wrap' Foreground='{DynamicResource TextBrush}'/>
+                            <SelectableTextBlock Name='mainDnsCommandTextBlock' TextWrapping='Wrap' FontFamily='Cascadia Mono,Consolas,DejaVu Sans Mono,monospace'
+                                                 Foreground='{DynamicResource TextBrush}'/>
+                        </StackPanel>
+                        <StackPanel Grid.Column='2' Spacing='6' Margin='16,0,0,0' VerticalAlignment='Center'>
+                            <Button Name='mainDnsCopyButton' Content='Copy the command' HorizontalAlignment='Stretch' HorizontalContentAlignment='Center'/>
+                            <Button Name='mainDnsLaterButton' Content='Later' HorizontalAlignment='Stretch' HorizontalContentAlignment='Center'/>
+                            <Button Name='mainDnsNeverButton' Content='Do not recommend again' HorizontalAlignment='Stretch' HorizontalContentAlignment='Center'/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
                 <!-- The pages of the tool shown, when it has several -->
-                <Border Grid.Row='0' Name='mainPageBar' IsVisible='False' Padding='16,8' BorderThickness='0,0,0,1'
+                <Border Grid.Row='1' Name='mainPageBar' IsVisible='False' Padding='16,8' BorderThickness='0,0,0,1'
                         BorderBrush='{DynamicResource BorderBrush}'>
                     <StackPanel Name='mainPagePanel' Orientation='Horizontal' Spacing='8'/>
                 </Border>
                 <!-- The pages opened, the one shown alone visible -->
-                <Panel Grid.Row='1' Name='mainPageHost'/>
+                <Panel Grid.Row='2' Name='mainPageHost'/>
             </Grid>
         </Grid>
 

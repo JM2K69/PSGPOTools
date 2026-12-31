@@ -172,8 +172,10 @@ peut ni la déplacer ni la convertir, et HGPM le dit.
 !!! note "Remarque"
     Testé depuis Windows sur un contrôleur de domaine Windows Server 2025, le seul de son domaine :
     une zone de 155 enregistrements déplacée dans les trois partitions, vers un fichier et retour,
-    ses noms toujours résolus. Pas encore testé : la même chose depuis Linux, et avec plusieurs
-    contrôleurs de domaine Windows.
+    ses noms toujours résolus. Testé sur un contrôleur de domaine Windows Server 2022 dans un domaine
+    créé par Samba : depuis Linux, et depuis Windows sur le contrôleur de domaine lui-même. Pas encore
+    testé : depuis un autre ordinateur Windows, ou avec `-Credential`, et avec plusieurs contrôleurs de
+    domaine Windows.
 
 ```powershell
 Move-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Forest
@@ -184,6 +186,48 @@ Convert-PSGPODnsZone -Zone apps.corp.contoso.com -ZoneFile apps.corp.contoso.com
 Get-PSGPODnsZone -FileBacked -Server dc01.corp.contoso.com
 Convert-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Domain -Server dc01.corp.contoso.com
 ```
+
+### Un domaine créé par Samba, avec un contrôleur de domaine Windows { #reference-domain }
+
+Samba n'écrit pas un réglage des partitions `DomainDnsZones` et `ForestDnsZones` quand il crée un
+domaine : le domaine auquel se réfèrent leurs autorisations (`msDS-SDReferenceDomain`). Il s'en passe ;
+un contrôleur de domaine Windows ajouté ensuite, non. Son serveur DNS refuse alors les nouveaux noms
+dans les zones de ces partitions, et d'y déplacer ou d'y convertir une zone, quel que soit l'outil qui
+le demande. `dcdiag /test:CheckSDRefDom` le signale.
+
+[`Repair-PSGPODnsPartition`](../reference/commands/repair-psgpodnspartition.md) écrit le réglage là où
+il manque, sur le maître d'attribution de noms de domaine de la forêt : les autres contrôleurs de domaine
+Windows ne le modifient pas, et l'ont une fois la réplication faite. Il le faut une fois pour le domaine,
+avec un administrateur de l'entreprise ; la commande ne modifie ni les zones ni leurs enregistrements, et
+laisse tel quel un réglage présent :
+
+```powershell
+Repair-PSGPODnsPartition -WhatIf    # dit ce qui manque, et n'écrit rien
+Repair-PSGPODnsPartition
+Sync-PSGPOReplication               # les autres contrôleurs de domaine l'ont aussitôt
+```
+
+`Start-HGPM` la recommande dans un bandeau quand le réglage manque et que le compte peut l'écrire. Elle
+est facultative : un domaine qui n'a que des contrôleurs de domaine Samba s'en passe, et le bandeau peut
+être fermé pour cette fois, ou pour de bon.
+
+Sans ce réglage, HGPM crée quand même les zones et les enregistrements, en LDAP, avec les autorisations
+par défaut de leur classe. Connecté à un contrôleur de domaine Windows, dont le serveur DNS déplace et
+convertit les zones, il vérifie d'abord le réglage : s'il manque, il ne modifie rien et nomme la commande.
+Connecté à un contrôleur de domaine Samba, il déplace une zone sans ce réglage.
+
+La commande a été lancée là où un contrôleur de domaine Samba est le maître d'attribution de noms de
+domaine, pas un contrôleur Windows.
+
+### Ce que le serveur DNS de Windows peut refuser
+
+- **Une zone créée à l'instant** : il relit l'annuaire toutes les 3 minutes par défaut, et ne peut ni
+  déplacer ni convertir une zone avant. HGPM le dit : réessayez un peu plus tard.
+- **Un fichier qui existe déjà** : une zone remise dans Active Directory laisse son fichier sur le
+  serveur DNS (`%windir%\System32\dns`), et la conversion suivante vers un fichier de ce nom est
+  refusée. Donnez un autre nom, ou supprimez le fichier si rien ne l'utilise.
+- **Une zone supprimée** : les serveurs DNS de Windows répondent encore quelques minutes à ses noms, le
+  temps de relire l'annuaire.
 
 ## Sécurité
 
@@ -234,13 +278,15 @@ Get-PSGPODelegationTask -Target DnsZone
 
 Chaque modification est d'abord soumise aux modules complémentaires, puis écrite dans le journal
 d'audit : `AddDnsRecord`, `SetDnsRecord`, `RemoveDnsRecord`, `NewDnsZone`, `SetDnsZone`,
-`RemoveDnsZone`, `MoveDnsZone`, `ConvertDnsZone` (ID d'événement 1161-1168).
+`RemoveDnsZone`, `MoveDnsZone`, `ConvertDnsZone`, `RepairDnsPartition` (ID d'événement
+1161-1169).
 
 ## Commandes
 
 | Quoi | Commandes |
 |---|---|
 | Les zones | [`Get-PSGPODnsZone`](../reference/commands/get-psgpodnszone.md), [`New-PSGPODnsZone`](../reference/commands/new-psgpodnszone.md), [`Set-PSGPODnsZone`](../reference/commands/set-psgpodnszone.md), [`Remove-PSGPODnsZone`](../reference/commands/remove-psgpodnszone.md), [`Move-PSGPODnsZone`](../reference/commands/move-psgpodnszone.md), [`Convert-PSGPODnsZone`](../reference/commands/convert-psgpodnszone.md) |
+| Les partitions du DNS | [`Repair-PSGPODnsPartition`](../reference/commands/repair-psgpodnspartition.md) |
 | Les enregistrements d'une zone | [`Get-PSGPODnsRecord`](../reference/commands/get-psgpodnsrecord.md), [`Add-PSGPODnsRecord`](../reference/commands/add-psgpodnsrecord.md), [`Set-PSGPODnsRecord`](../reference/commands/set-psgpodnsrecord.md), [`Remove-PSGPODnsRecord`](../reference/commands/remove-psgpodnsrecord.md) |
 
 ```powershell

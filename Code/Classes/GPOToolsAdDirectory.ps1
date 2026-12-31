@@ -551,6 +551,21 @@ class GPOToolsAdDirectory {
         return $Placed
     }
 
+    # The partitions of the DNS (DomainDnsZones, ForestDnsZones) and the domain of reference of
+    # their permissions, read each time (Read-PSGPOLdapDnsPartition).
+    [object[]] ReadDnsPartitions() { return [object[]]@($this.LoadDnsPartitions()) }
+
+    # Writes the domain of reference of a partition of ReadDnsPartitions that has none; false when it
+    # was there already where it is written (PSGPODnsPartition.ps1).
+    [bool] RepairDnsPartition([object]$Partition) {
+        if ($null -eq $Partition) { throw 'The partition is required.' }
+        if ($Partition.ReferenceDomain) { throw "The partition $($Partition.Name) has a domain of reference: $($Partition.ReferenceDomain)." }
+        $this.AssertWritable()
+        if (-not $this.SaveDnsPartition($Partition)) { return $false }
+        Write-PSGPOAuditEntry -Directory $this -Action 'RepairDnsPartition' -Target $Partition.DistinguishedName -ObjectClass 'crossRef' -ObjectName $Partition.Name -Details ([ordered]@{ Partition = $Partition.Partition; ReferenceDomain = $Partition.ReferenceDomain; WrittenOn = $Partition.Server })
+        return $true
+    }
+
     # The zones the DNS server of the domain controller keeps out of Active Directory, read each
     # time: none with Samba, which has none.
     [GPOToolsDnsZone[]] ReadDnsFileZones() { return [GPOToolsDnsZone[]]@($this.LoadDnsFileZones()) }
@@ -1149,6 +1164,9 @@ class GPOToolsAdDirectory {
     hidden [string[]]$DnsNotes = @()
     hidden [hashtable]$DnsZoneAudit
     hidden [GPOToolsDnsZone[]] LoadDnsFileZones() { return $this.DnsFileZones }
+    hidden [object[]]$DnsPartitions = @()
+    hidden [object[]] LoadDnsPartitions() { return $this.DnsPartitions }
+    hidden [bool] SaveDnsPartition([object]$Partition) { $Partition.ReferenceDomain = $Partition.ExpectedDomain; return $true }
     hidden [GPOToolsDnsZone] SaveDnsZonePlace([GPOToolsDnsZone]$Zone, [string]$Partition, [string]$ZoneFile, [bool]$IgnoreReplicationError) {
         return Move-PSGPOMemoryDnsZone -Directory $this -Zone $Zone -Partition $Partition -ZoneFile $ZoneFile
     }

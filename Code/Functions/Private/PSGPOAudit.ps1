@@ -47,7 +47,7 @@ $script:PSGPOAuditActionText = [ordered]@{
     ReadLapsPassword = 'LAPS password read'; SetLapsPasswordExpiration = 'LAPS password expiration changed'
     AddPermission = 'Permission added'; RemovePermission = 'Permission removed'; SetOwner = 'Owner changed'; SetInheritance = 'Inheritance of the permissions changed'
     AddDnsRecord = 'DNS record added'; SetDnsRecord = 'DNS record changed'; RemoveDnsRecord = 'DNS record deleted'; NewDnsZone = 'DNS zone created'; SetDnsZone = 'DNS zone changed'; RemoveDnsZone = 'DNS zone deleted'
-    MoveDnsZone = 'DNS zone moved to another partition'; ConvertDnsZone = 'DNS zone converted'
+    MoveDnsZone = 'DNS zone moved to another partition'; ConvertDnsZone = 'DNS zone converted'; RepairDnsPartition = 'Domain of reference of a DNS partition set'
     NewDhcpScope = 'DHCP scope created'; SetDhcpScope = 'DHCP scope changed'; RemoveDhcpScope = 'DHCP scope deleted'
     AddDhcpReservation = 'DHCP reservation added'; SetDhcpReservation = 'DHCP reservation changed'; RemoveDhcpReservation = 'DHCP reservation deleted'
     RemoveDhcpLease = 'DHCP lease deleted'; SetDhcpOption = 'DHCP option set'; RemoveDhcpOption = 'DHCP option deleted'

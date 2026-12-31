@@ -32,23 +32,24 @@ function Resolve-PSGPODomainServer {
     $Server
 }
 
-# The DNS name of the PDC emulator of the domain: the server whose NTDS Settings are the
-# fSMORoleOwner of the domain object; $null when it cannot be read.
-function Get-PSGPOPdcEmulator {
+# The DNS name of the owner of a role: the server whose NTDS Settings are the fSMORoleOwner of
+# $Entry (the domain object: its PDC emulator; CN=Partitions: the domain naming master); $null when it
+# cannot be read.
+function Get-PSGPORoleOwner {
     [CmdletBinding()]
     [OutputType([string])]
     param(
         [Parameter(Mandatory)] $Connection,
-        [AllowNull()] $DomainEntry
+        [AllowNull()] $Entry
     )
 
-    $owner = Get-PSGPOLdapValue $DomainEntry 'fSMORoleOwner'
+    $owner = Get-PSGPOLdapValue $Entry 'fSMORoleOwner'
     if (-not $owner -or $owner -notmatch '^CN=NTDS Settings,(.+)$') { return $null }
     try {
         $serverEntry = Invoke-PSGPOLdapSearch -Connection $Connection -SearchBase $Matches[1] -Scope Base -Attribute 'dNSHostName' -AllowMissing
         if ($serverEntry) { Get-PSGPOLdapValue $serverEntry 'dNSHostName' }
     } catch {
-        Write-Verbose "The PDC emulator of the domain is not read: $($_.Exception.GetBaseException().Message)"
+        Write-Verbose "The owner of the role of $($Entry.DistinguishedName) is not read: $($_.Exception.GetBaseException().Message)"
         $null
     }
 }

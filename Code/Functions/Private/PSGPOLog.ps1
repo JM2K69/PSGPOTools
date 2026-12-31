@@ -37,9 +37,10 @@ $script:PSGPOAuditEventId = @{
     # The permissions of an object: an entry added or removed, its owner, its inheritance.
     AddPermission = 1151; RemovePermission = 1152; SetOwner = 1153; SetInheritance = 1154
     # The DNS: a record added, changed, deleted; a zone created, changed, deleted, moved to another
-    # partition, converted (stored in Active Directory or in a file of the DNS server).
+    # partition, converted (stored in Active Directory or in a file of the DNS server); the domain of
+    # reference of a partition set.
     AddDnsRecord = 1161; SetDnsRecord = 1162; RemoveDnsRecord = 1163; NewDnsZone = 1164; SetDnsZone = 1165; RemoveDnsZone = 1166
-    MoveDnsZone = 1167; ConvertDnsZone = 1168
+    MoveDnsZone = 1167; ConvertDnsZone = 1168; RepairDnsPartition = 1169
     # The DHCP: a scope created, changed, deleted; a reservation added, changed, deleted; a lease
     # deleted; an option set, deleted; a server authorized in the domain, or no longer; an option
     # defined, its definition changed, deleted; a class added, changed, deleted; a policy created,

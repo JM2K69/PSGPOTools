@@ -363,7 +363,7 @@ function Start-PSGPODnsManagerWindow {
 
     # The zone and the node shown read again after a change; what was done said.
     function Update-DnsAfterChange {
-        param([string]$ZoneName, [string]$Folder, [string]$Text, [switch]$Zones, [switch]$Storage)
+        param([string]$ZoneName, [string]$Folder, [string]$Text, [switch]$Zones, [switch]$Storage, [switch]$Deleted)
         if ($Zones) {
             # Read again from the domain, whatever window changed them (F5 gives the console another object).
             if ($dns.Directory -is [GPOToolsLdapDirectory]) { $dns.Directory.DnsZones = $null }
@@ -380,7 +380,10 @@ function Start-PSGPODnsManagerWindow {
                 if ($found) { Show-DnsNode -Node $found }
             } elseif ($node) { Show-DnsNode -Node $node }
         }
-        if (-not $Storage -and (Test-PSGPOWindowsDnsServer -Directory $dns.Directory)) { $Text = "$Text $(Get-PSGPOText 'The DNS servers of Windows answer the change once they read the directory again, within 3 minutes by default.')" }
+        if (-not $Storage -and (Test-PSGPOWindowsDnsServer -Directory $dns.Directory)) {
+            $delay = if ($Deleted) { Get-PSGPOText 'The DNS servers of Windows go on answering the names of a deleted zone for a few minutes, until they have read the directory again.' } else { Get-PSGPOText 'The DNS servers of Windows answer the change once they read the directory again, within 3 minutes by default.' }
+            $Text = "$Text $delay"
+        }
         Show-DnsStatus -Text $Text
     }
 
@@ -485,7 +488,7 @@ function Start-PSGPODnsManagerWindow {
             -OnAccept {
                 param($Answer, $Context)
                 $dns.Directory.RemoveDnsZone($Context)
-                Update-DnsAfterChange -ZoneName '' -Text (Get-PSGPOText 'Deleted: {0}.' $Context.Name) -Zones
+                Update-DnsAfterChange -ZoneName '' -Text (Get-PSGPOText 'Deleted: {0}.' $Context.Name) -Zones -Deleted
             }
         $dns.ActionWindow = $action
         $action.add_Closed({ param($closed) if ([object]::ReferenceEquals($dns.ActionWindow, $closed)) { $dns.ActionWindow = $null } })

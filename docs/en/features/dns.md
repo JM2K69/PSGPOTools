@@ -159,7 +159,9 @@ convert it, and HGPM says so.
 !!! note
     Tested from Windows on a domain controller of Windows Server 2025, the only one of its domain: a
     zone of 155 records moved through the three partitions, to a file and back, its names answered
-    all along. Not tested yet: the same from Linux, and with several domain controllers of Windows.
+    all along. Tested on a domain controller of Windows Server 2022 in a domain made by Samba: from
+    Linux, and from Windows on the domain controller itself. Not tested yet: from another computer of
+    Windows, or with `-Credential`, and with several domain controllers of Windows.
 
 ```powershell
 Move-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Forest
@@ -170,6 +172,47 @@ Convert-PSGPODnsZone -Zone apps.corp.contoso.com -ZoneFile apps.corp.contoso.com
 Get-PSGPODnsZone -FileBacked -Server dc01.corp.contoso.com
 Convert-PSGPODnsZone -Zone apps.corp.contoso.com -Partition Domain -Server dc01.corp.contoso.com
 ```
+
+### A domain made by Samba, with a domain controller of Windows { #reference-domain }
+
+Samba does not write one setting of the partitions `DomainDnsZones` and `ForestDnsZones` when it
+makes a domain: the domain their permissions refer to (`msDS-SDReferenceDomain`). It does without; a
+domain controller of Windows added later does not. Its DNS server then refuses new names in the zones
+of these partitions, and to move or convert a zone there, whatever tool asks for it.
+`dcdiag /test:CheckSDRefDom` reports it.
+
+[`Repair-PSGPODnsPartition`](../reference/commands/repair-psgpodnspartition.md) writes the setting
+where it is missing, on the domain naming master of the forest: the other domain controllers of Windows
+do not change it, and have it once they have replicated. It is needed once for the domain, with an
+enterprise administrator; it changes neither the zones nor their records, and leaves a setting that is
+there as it is:
+
+```powershell
+Repair-PSGPODnsPartition -WhatIf    # says what is missing, and writes nothing
+Repair-PSGPODnsPartition
+Sync-PSGPOReplication               # the other domain controllers have it at once
+```
+
+`Start-HGPM` recommends it in a banner when the setting is missing and the account may write it. It is
+optional: a domain that has only domain controllers of Samba works without it, and the banner can be
+closed for now, or for good.
+
+Without the setting, HGPM creates the zones and the records all the same, over LDAP, with the default
+permissions of their class. Connected to a domain controller of Windows, whose DNS server moves and
+converts the zones, it checks the setting first: when it is missing, it changes nothing and names the
+command. Connected to a domain controller of Samba, it moves a zone without the setting.
+
+The command was run where a domain controller of Samba is the domain naming master, not one of Windows.
+
+### What the DNS server of Windows may refuse
+
+- **A zone made a moment ago**: it reads the directory every 3 minutes by default, and cannot move or
+  convert a zone before. HGPM says so: try again a moment later.
+- **A file that exists already**: a zone put back in Active Directory leaves its file on the DNS server
+  (`%windir%\System32\dns`), and the next conversion to a file of this name is refused. Give another
+  name, or delete the file if nothing uses it.
+- **A zone deleted**: the DNS servers of Windows go on answering its names for a few minutes, until they
+  have read the directory again.
 
 ## Security
 
@@ -219,13 +262,14 @@ Get-PSGPODelegationTask -Target DnsZone
 
 Each change is asked first to the add-ons, then written to the audit log: `AddDnsRecord`,
 `SetDnsRecord`, `RemoveDnsRecord`, `NewDnsZone`, `SetDnsZone`, `RemoveDnsZone`, `MoveDnsZone`,
-`ConvertDnsZone` (event IDs 1161-1168).
+`ConvertDnsZone`, `RepairDnsPartition` (event IDs 1161-1169).
 
 ## Commands
 
 | What | Commands |
 |---|---|
 | The zones | [`Get-PSGPODnsZone`](../reference/commands/get-psgpodnszone.md), [`New-PSGPODnsZone`](../reference/commands/new-psgpodnszone.md), [`Set-PSGPODnsZone`](../reference/commands/set-psgpodnszone.md), [`Remove-PSGPODnsZone`](../reference/commands/remove-psgpodnszone.md), [`Move-PSGPODnsZone`](../reference/commands/move-psgpodnszone.md), [`Convert-PSGPODnsZone`](../reference/commands/convert-psgpodnszone.md) |
+| The partitions of the DNS | [`Repair-PSGPODnsPartition`](../reference/commands/repair-psgpodnspartition.md) |
 | The records of a zone | [`Get-PSGPODnsRecord`](../reference/commands/get-psgpodnsrecord.md), [`Add-PSGPODnsRecord`](../reference/commands/add-psgpodnsrecord.md), [`Set-PSGPODnsRecord`](../reference/commands/set-psgpodnsrecord.md), [`Remove-PSGPODnsRecord`](../reference/commands/remove-psgpodnsrecord.md) |
 
 ```powershell
