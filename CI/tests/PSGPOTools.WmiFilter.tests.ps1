@@ -242,7 +242,7 @@ InModuleScope -ModuleName HMAD {
         It 'Reads the file of Windows: its filter, escapes and two namespaces included' {
             $Read = @(ConvertFrom-PSGPOWmiFilterMof -Bytes ([System.IO.File]::ReadAllBytes($WindowsMof)))
             $Read.Count | Should -Be 1
-            $Read[0].Name | Should -Be 'HGPM - MOF reference'
+            $Read[0].Name | Should -Be 'HMAD - MOF reference'
             $Read[0].Description | Should -Be 'Workstations "Windows 11" \ not servers'
             $Read[0].Author | Should -Be 'POWERSHELL\Administrator'
             $Read[0].Domain | Should -Be 'powershell.labo'

@@ -1910,7 +1910,7 @@ InModuleScope -ModuleName HMAD {
                     $KeyArgs.RoutedEvent = [Avalonia.Input.InputElement]::KeyDownEvent
                     $KeyArgs.Key = [Avalonia.Input.Key]::Enter
                     $Ui.importWmiFilterPathTextBox.RaiseEvent($KeyArgs)
-                    $Ui.importWmiFilterInfoTextBlock.Text | Should -BeLike "'HGPM - MOF reference', exported from powershell.labo*root\StandardCimv2: SELECT * FROM MSFT_NetAdapter"
+                    $Ui.importWmiFilterInfoTextBlock.Text | Should -BeLike "'HMAD - MOF reference', exported from powershell.labo*root\StandardCimv2: SELECT * FROM MSFT_NetAdapter"
                     $Ui.importWmiFilterErrorTextBlock.Text | Should -BeNullOrEmpty
                     $Ui.importWmiFilterConfirmButton.IsEnabled | Should -BeTrue
                     $Ui.importWmiFilterPathTextBox.Text = $PSCommandPath
