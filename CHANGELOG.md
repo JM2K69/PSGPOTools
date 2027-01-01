@@ -14,6 +14,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 * The archives of a platform (`HMAD-<version>-<rid>.zip`) have the licenses of SkiaSharp and HarfBuzzSharp beside their libraries. A prerelease is a label and one digit at most (`preview9`, then `rc1`): the semantic versions compare it as text, and would put `preview10` before `preview9`.
 
+* The technical log is written in `hmad-<yyyy-MM-dd>.log`: the files `hgpm-<yyyy-MM-dd>.log` of HGPM are deleted after `Log.RetentionDays`, as before.
+
 ### Added
 
 * **HMAD installs with `apt` on Debian and Ubuntu**: each release has a Debian package `hmad`, for amd64 and arm64 (the module of the release with its Avalonia runtime, the command `hmad` that opens the window, an entry in the menu of the applications, the manual page `man hmad`), and the documentation has its signed APT repository beside it (https://jm2k69.github.io/HMAD/apt, the suites `stable` and `preview`). Every user of the computer has the module in PowerShell. The CI installs it with `apt` in Debian 12 and 13 and Ubuntu 24.04 and 26.04, and opens its window.

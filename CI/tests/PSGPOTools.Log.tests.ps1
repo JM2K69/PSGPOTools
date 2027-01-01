@@ -29,7 +29,7 @@ InModuleScope -ModuleName HMAD {
             Test-Path -LiteralPath $env:PSGPOTOOLS_LOG_PATH | Should -BeFalse -Because 'Warning by default: no Information'
             try { throw 'Cannot contact dc1' } catch { $Record = $_ }
             Write-PSGPOLogEntry -Level Error -Source 'LDAP' -Message 'The domain cannot be read.' -Detail ([ordered]@{ Server = 'dc1.contoso.com'; Output = "line 1`nline 2" }) -ErrorRecord $Record
-            $File = Join-Path $env:PSGPOTOOLS_LOG_PATH "hgpm-$([datetime]::UtcNow.ToString('yyyy-MM-dd')).log"
+            $File = Join-Path $env:PSGPOTOOLS_LOG_PATH "hmad-$([datetime]::UtcNow.ToString('yyyy-MM-dd')).log"
             $Lines = @(Get-Content -LiteralPath $File)
             $Lines[0] | Should -Match '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z ERROR\s+LDAP\s+The domain cannot be read\.$'
             $Lines | Should -Contain '    Server: dc1.contoso.com'
@@ -45,14 +45,16 @@ InModuleScope -ModuleName HMAD {
 
         It 'Deletes the files older than Log.RetentionDays, the first time it writes' {
             $null = New-Item -ItemType Directory -Path $env:PSGPOTOOLS_LOG_PATH
-            $Old = Join-Path $env:PSGPOTOOLS_LOG_PATH 'hgpm-2026-01-01.log'
-            $Recent = Join-Path $env:PSGPOTOOLS_LOG_PATH 'hgpm-2026-10-01.log'
-            foreach ($Item in $Old, $Recent) { Set-Content -LiteralPath $Item -Value 'x' }
-            (Get-Item $Old).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-31)
+            # hgpm-: a file of the module up to 0.5.2, named HGPM. other-: not one of the module.
+            $Old = Join-Path $env:PSGPOTOOLS_LOG_PATH 'hmad-2026-01-01.log'
+            $Former = Join-Path $env:PSGPOTOOLS_LOG_PATH 'hgpm-2026-01-02.log'
+            $Other = Join-Path $env:PSGPOTOOLS_LOG_PATH 'other-2026-01-01.log'
+            $Recent = Join-Path $env:PSGPOTOOLS_LOG_PATH 'hmad-2026-10-01.log'
+            foreach ($Item in $Old, $Former, $Other, $Recent) { Set-Content -LiteralPath $Item -Value 'x' }
+            foreach ($Item in $Old, $Former, $Other) { (Get-Item $Item).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-31) }
             (Get-Item $Recent).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-29)
             Write-PSGPOLogEntry -Level Warning -Source 'SYSVOL' -Message 'Slow.'
-            Test-Path -LiteralPath $Old | Should -BeFalse
-            Test-Path -LiteralPath $Recent | Should -BeTrue
+            @($Old, $Former, $Other, $Recent | ForEach-Object { Test-Path -LiteralPath $_ }) | Should -Be @($false, $false, $true, $true)
         }
 
         It 'Keeps a command that fails, with its exit code, its error output and the command' {
@@ -60,7 +62,7 @@ InModuleScope -ModuleName HMAD {
             $Pwsh = (Get-Process -Id $PID).Path
             $Result = Invoke-PSGPONativeCommand -FilePath $Pwsh -ArgumentList '-NoProfile', '-Command', '[Console]::Error.WriteLine(''no ticket''); exit 3'
             $Result.ExitCode | Should -Be 3
-            $Text = Get-Content -LiteralPath (Join-Path $env:PSGPOTOOLS_LOG_PATH "hgpm-$([datetime]::UtcNow.ToString('yyyy-MM-dd')).log") -Raw
+            $Text = Get-Content -LiteralPath (Join-Path $env:PSGPOTOOLS_LOG_PATH "hmad-$([datetime]::UtcNow.ToString('yyyy-MM-dd')).log") -Raw
             $Text | Should -BeLike "*INFORMATION*Exit code 3.*Command: $([System.IO.Path]::GetFileName($Pwsh)) -NoProfile -Command '*exit 3'*Error: no ticket*"
         }
 

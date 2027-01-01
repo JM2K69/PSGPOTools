@@ -15,7 +15,7 @@ A backup is written only when the GPO changed, so the same command can run every
     User=gpo-backup
     # A keytab gives the account its Kerberos ticket without a password: a dedicated account of
     # the domain, its keytab owned by gpo-backup, mode 600 (install -o gpo-backup -m 600 ...).
-    ExecStartPre=/usr/bin/kinit -k -t /etc/hgpm/gpo-backup.keytab gpo-backup@HARDENBOX.LABO
+    ExecStartPre=/usr/bin/kinit -k -t /etc/hmad/gpo-backup.keytab gpo-backup@HARDENBOX.LABO
     ExecStart=/usr/bin/pwsh -NoProfile -Command "Backup-PSGPO -Server dc.hardenbox.labo -Path /srv/gpo-backups"
 
     # /etc/systemd/system/psgpo-backup.timer
@@ -31,7 +31,7 @@ A backup is written only when the GPO changed, so the same command can run every
     $Action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Backup-PSGPO -Path D:\GPO_Backup"'
     $Trigger = New-ScheduledTaskTrigger -Once -At 00:00 -RepetitionInterval (New-TimeSpan -Hours 1)
     # A gMSA (New-ADServiceAccount, Install-ADServiceAccount): no password stored in the task
-    $Principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-backup$' -LogonType Password
+    $Principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hmad-backup$' -LogonType Password
     Register-ScheduledTask -TaskName 'HMAD backup' -Action $Action -Trigger $Trigger -Principal $Principal
     ```
 

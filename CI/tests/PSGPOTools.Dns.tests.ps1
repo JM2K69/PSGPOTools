@@ -455,6 +455,8 @@ InModuleScope -ModuleName HMAD {
             Mock Invoke-PSGPOServerRpc { $script:Asked.Add("$($Request[0].operation) $($Request[0].zone) $($Request[0].partition)"); $script:Place = 'Forest'; @{ Ok = $true; Code = 0; Message = ''; Result = $null } }
             Mock Read-PSGPOLdapDnsZone { [GPOToolsDnsZone]@{ Name = 'apps.hardenbox.labo'; DistinguishedName = "DC=apps.hardenbox.labo,CN=MicrosoftDNS,DC=$($script:Place)DnsZones,DC=hardenbox,DC=labo"; Kind = 'Forward'; Partition = $script:Place } }
             Mock Read-PSGPOLdapNamingContext { @{ Default = 'DC=hardenbox,DC=labo'; RootDomain = 'DC=hardenbox,DC=labo'; Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'; Schema = ''; All = @() } }
+            # A partition with its domain of reference: not the one of a lab the tests may reach.
+            Mock Read-PSGPOLdapDnsPartition { [pscustomobject]@{ Name = 'ForestDnsZones'; ReferenceDomain = 'DC=hardenbox,DC=labo' } }
             (Move-PSGPODnsZone -Directory $Ldap -Zone $Zone -Partition Forest -PassThru -Confirm:$false -WarningAction SilentlyContinue).Partition | Should -Be 'Forest'
             @($script:Asked) | Should -Be @($(if ($IsWindows) { 'Set-DnsServerPrimaryZone apps.hardenbox.labo Forest' } else { 'move apps.hardenbox.labo ForestDnsZones.hardenbox.labo' }))
         }

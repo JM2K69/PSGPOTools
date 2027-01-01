@@ -4,7 +4,7 @@
     - The technical log: what goes wrong where the console runs (LDAP, SYSVOL, samba-tool,
       smbclient, the commands with their output), to find the cause afterwards. One file per day in
       the data of the user (%LOCALAPPDATA%\PSGPOTools\Logs, ~/.local/share/PSGPOTools/Logs):
-      hgpm-<yyyy-MM-dd>.log, an entry per line, its details indented below it. Log.Level of the
+      hmad-<yyyy-MM-dd>.log, an entry per line, its details indented below it. Log.Level of the
       configuration says what it keeps; the files older than Log.RetentionDays are deleted the first
       time the console writes there.
     - The log of the system (Log.SystemLog), for a SIEM: each change of the audit log and each error
@@ -104,11 +104,13 @@ function Write-PSGPOLogEntry {
                 $script:PSGPOLogState.Purged = $true
                 $days = 30
                 if ([int]::TryParse("$($setting.RetentionDays)", [ref]$days) -and $days -gt 0) {
-                    Get-ChildItem -LiteralPath $folder -File -Filter 'hgpm-*.log' -ErrorAction SilentlyContinue |
+                    # hgpm-*.log: the files of the module up to 0.5.2, named HGPM.
+                    Get-ChildItem -LiteralPath $folder -File -Filter '*.log' -ErrorAction SilentlyContinue |
+                        Where-Object Name -Match '^(hmad|hgpm)-\d{4}-\d{2}-\d{2}\.log$' |
                         Where-Object { $_.LastWriteTimeUtc -lt $now.AddDays(-$days) } | Remove-Item -Force -ErrorAction SilentlyContinue
                 }
             }
-            $file = Join-Path $folder ('hgpm-{0}.log' -f $now.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture))
+            $file = Join-Path $folder ('hmad-{0}.log' -f $now.ToString('yyyy-MM-dd', [cultureinfo]::InvariantCulture))
             $bytes = [System.Text.Encoding]::UTF8.GetBytes((($lines -join "`n") + "`n"))
             $stream = [System.IO.FileStream]::new($file, [System.IO.FileMode]::Append, [System.IO.FileAccess]::Write, [System.IO.FileShare]::ReadWrite)
             try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }

@@ -49,13 +49,13 @@ constat *High*).
 
     ```powershell
     # Une fois, en administrateur du domaine
-    New-ADServiceAccount -Name hgpm-posture -DNSHostName hgpm-posture.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
-    Install-ADServiceAccount hgpm-posture                                     # sur ADMIN-SERVER
+    New-ADServiceAccount -Name hmad-posture -DNSHostName hmad-posture.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
+    Install-ADServiceAccount hmad-posture                                     # sur ADMIN-SERVER
     Register-PSGPOEventSource                                                 # sur ADMIN-SERVER, en administrateur
 
     # Chaque jour, en tant que gMSA : -LogonType Password sans mot de passe, Windows le récupère
     $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HMAD; Test-PSGPOSecurityPosture -SystemLog | Out-Null"'
-    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-posture$' -LogonType Password
+    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hmad-posture$' -LogonType Password
     Register-ScheduledTask -TaskName 'HMAD posture' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Daily -At 6am)
     ```
 
@@ -63,13 +63,13 @@ constat *High*).
 
     ```bash
     # Une fois, sur un contrôleur de domaine Samba, en root
-    samba-tool user add hgpm-posture --random-password
-    samba-tool domain exportkeytab /root/hgpm-posture.keytab --principal=hgpm-posture
-    # Copié sur l'ordinateur du contrôle, pour le seul compte hgpm
-    sudo install -o hgpm -g hgpm -m 600 hgpm-posture.keytab /etc/hgpm/hgpm-posture.keytab
+    samba-tool user add hmad-posture --random-password
+    samba-tool domain exportkeytab /root/hmad-posture.keytab --principal=hmad-posture
+    # Copié sur l'ordinateur du contrôle, pour le seul compte hmad
+    sudo install -o hmad -g hmad -m 600 hmad-posture.keytab /etc/hmad/hmad-posture.keytab
 
     # Chaque jour
-    echo '0 6 * * * hgpm kinit -k -t /etc/hgpm/hgpm-posture.keytab hgpm-posture && pwsh -NoProfile -Command "Import-Module HMAD; Test-PSGPOSecurityPosture -Server dc.contoso.com -SystemLog | Out-Null"' | sudo tee /etc/cron.d/hgpm-posture
+    echo '0 6 * * * hmad kinit -k -t /etc/hmad/hmad-posture.keytab hmad-posture && pwsh -NoProfile -Command "Import-Module HMAD; Test-PSGPOSecurityPosture -Server dc.contoso.com -SystemLog | Out-Null"' | sudo tee /etc/cron.d/hmad-posture
     ```
 
 ## La recette

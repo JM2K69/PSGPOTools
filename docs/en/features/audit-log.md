@@ -271,14 +271,14 @@ months and write the archives, with no other right in the domain.
 
     ```powershell
     # Once, as an administrator of the domain (the KDS root key exists already when gMSAs are used)
-    New-ADServiceAccount -Name hgpm-purge -DNSHostName hgpm-purge.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
-    Add-ADGroupMember -Identity 'GPO-Audit-Purgers' -Members 'hgpm-purge$'   # Audit.Purgers = 'GPO-Audit-Purgers'
-    Install-ADServiceAccount hgpm-purge                                       # on ADMIN-SERVER
+    New-ADServiceAccount -Name hmad-purge -DNSHostName hmad-purge.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
+    Add-ADGroupMember -Identity 'GPO-Audit-Purgers' -Members 'hmad-purge$'   # Audit.Purgers = 'GPO-Audit-Purgers'
+    Install-ADServiceAccount hmad-purge                                       # on ADMIN-SERVER
 
     Invoke-PSGPOAuditRetention -WhatIf
     # Each month, as the gMSA: -LogonType Password with no password, Windows gets it
     $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention"'
-    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-purge$' -LogonType Password
+    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hmad-purge$' -LogonType Password
     Register-ScheduledTask -TaskName 'HMAD audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
     ```
 
@@ -289,14 +289,14 @@ months and write the archives, with no other right in the domain.
 
     ```bash
     # Once, on a domain controller of Samba, as root
-    samba-tool user add hgpm-purge --random-password
-    samba-tool group addmembers GPO-Audit-Purgers hgpm-purge
-    samba-tool domain exportkeytab /root/hgpm-purge.keytab --principal=hgpm-purge
-    # Copied to the computer of the retention, for the account hgpm only
-    sudo install -o hgpm -g hgpm -m 600 hgpm-purge.keytab /etc/hgpm/hgpm-purge.keytab
+    samba-tool user add hmad-purge --random-password
+    samba-tool group addmembers GPO-Audit-Purgers hmad-purge
+    samba-tool domain exportkeytab /root/hmad-purge.keytab --principal=hmad-purge
+    # Copied to the computer of the retention, for the account hmad only
+    sudo install -o hmad -g hmad -m 600 hmad-purge.keytab /etc/hmad/hmad-purge.keytab
 
     # Each month
-    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
+    echo '0 3 1 * * hmad kinit -k -t /etc/hmad/hmad-purge.keytab hmad-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hmad-audit-retention
     ```
 
 ## The log of the system, for a SIEM
@@ -307,7 +307,7 @@ log also goes to the log of the system, where a SIEM collects it (the changes ma
 
 | | Windows | Linux |
 |---|---|---|
-| Where | the event log **Application**, source **HMAD** | syslog / journald, tag **hgpm** (`logger`) |
+| Where | the event log **Application**, source **HMAD** | syslog / journald, tag **hmad** (`logger`) |
 | A change | Information, the event ID of its action | `user.notice`, `[<event ID>]` |
 | A warning, an error | Warning 2000, Error 3000 | `user.warning`, `user.err` |
 | The [posture](../technical/hardening.md#posture) (`Test-PSGPOSecurityPosture -SystemLog`) | 4000 a summary (Information; Warning with a *High* finding), Warning 4001 each *High* finding | `[4000]`, `[4001]` |
@@ -404,7 +404,7 @@ of the computer and of its user, not of the domain:
 | | |
 |---|---|
 | Where | `%LOCALAPPDATA%\PSGPOTools\Logs` (Windows), `~/.local/share/PSGPOTools/Logs` (Linux) |
-| Files | `hgpm-<yyyy-MM-dd>.log`, an entry per line, its details indented below it |
+| Files | `hmad-<yyyy-MM-dd>.log`, an entry per line, its details indented below it |
 | What | `Log.Level`: `Error`, `Warning` (by default), `Information` (the commands that fail), `Verbose` (every command) |
 | How long | `Log.RetentionDays` days (30), deleted when the console first writes there |
 

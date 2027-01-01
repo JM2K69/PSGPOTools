@@ -85,7 +85,8 @@ function Test-PSGPOGalleryModule {
     [OutputType([bool])]
     param([Parameter(Mandatory)] [string]$Path)
 
-    $file = Join-Path $Path 'PSGetModuleInfo.xml'
+    # Not Join-Path: a path of another system (a drive C: on Linux) is a text here.
+    $file = [System.IO.Path]::Combine($Path, 'PSGetModuleInfo.xml')
     if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
     try {
         $information = Import-Clixml -LiteralPath $file

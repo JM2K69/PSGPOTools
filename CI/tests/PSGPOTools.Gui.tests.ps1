@@ -4474,7 +4474,7 @@ InModuleScope -ModuleName HMAD {
             $State.Clicks | Should -Be 2
             $State.OpenAfter | Should -BeTrue -Because 'the error is handled, the window goes on'
             $State.Shown | Should -BeTrue -Because 'a notification of the window says it'
-            $Logged = @(Get-ChildItem -LiteralPath (Get-PSGPOLogPath) -File -Filter 'hgpm-*.log' | Select-String -SimpleMatch 'An error was not handled: The handler of the test failed')
+            $Logged = @(Get-ChildItem -LiteralPath (Get-PSGPOLogPath) -File -Filter 'hmad-*.log' | Select-String -SimpleMatch 'An error was not handled: The handler of the test failed')
             $Logged.Count | Should -Be 1 -Because 'the same error twice in a row is said once'
             $Logged[0].Line | Should -Match '\bERROR\b.*Window of the test'
         }

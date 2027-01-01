@@ -16,7 +16,7 @@ heures.
     User=gpo-backup
     # Un keytab donne au compte son ticket Kerberos sans mot de passe : un compte dédié du
     # domaine, son keytab à gpo-backup, en mode 600 (install -o gpo-backup -m 600 ...).
-    ExecStartPre=/usr/bin/kinit -k -t /etc/hgpm/gpo-backup.keytab gpo-backup@HARDENBOX.LABO
+    ExecStartPre=/usr/bin/kinit -k -t /etc/hmad/gpo-backup.keytab gpo-backup@HARDENBOX.LABO
     ExecStart=/usr/bin/pwsh -NoProfile -Command "Backup-PSGPO -Server dc.hardenbox.labo -Path /srv/gpo-backups"
 
     # /etc/systemd/system/psgpo-backup.timer
@@ -32,7 +32,7 @@ heures.
     $Action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Backup-PSGPO -Path D:\GPO_Backup"'
     $Trigger = New-ScheduledTaskTrigger -Once -At 00:00 -RepetitionInterval (New-TimeSpan -Hours 1)
     # Un gMSA (New-ADServiceAccount, Install-ADServiceAccount) : aucun mot de passe dans la tâche
-    $Principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-backup$' -LogonType Password
+    $Principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hmad-backup$' -LogonType Password
     Register-ScheduledTask -TaskName 'HMAD backup' -Action $Action -Trigger $Trigger -Principal $Principal
     ```
 

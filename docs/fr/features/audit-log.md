@@ -284,14 +284,14 @@ domaine.
 
     ```powershell
     # Une fois, en administrateur du domaine (la clé racine KDS existe déjà quand des gMSA sont utilisés)
-    New-ADServiceAccount -Name hgpm-purge -DNSHostName hgpm-purge.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
-    Add-ADGroupMember -Identity 'GPO-Audit-Purgers' -Members 'hgpm-purge$'   # Audit.Purgers = 'GPO-Audit-Purgers'
-    Install-ADServiceAccount hgpm-purge                                       # sur ADMIN-SERVER
+    New-ADServiceAccount -Name hmad-purge -DNSHostName hmad-purge.contoso.com -PrincipalsAllowedToRetrieveManagedPassword 'ADMIN-SERVER$'
+    Add-ADGroupMember -Identity 'GPO-Audit-Purgers' -Members 'hmad-purge$'   # Audit.Purgers = 'GPO-Audit-Purgers'
+    Install-ADServiceAccount hmad-purge                                       # sur ADMIN-SERVER
 
     Invoke-PSGPOAuditRetention -WhatIf
     # Chaque mois, en tant que gMSA : -LogonType Password sans mot de passe, Windows le récupère
     $action = New-ScheduledTaskAction -Execute 'pwsh.exe' -Argument '-NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention"'
-    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hgpm-purge$' -LogonType Password
+    $principal = New-ScheduledTaskPrincipal -UserId 'CONTOSO\hmad-purge$' -LogonType Password
     Register-ScheduledTask -TaskName 'HMAD audit retention' -Action $action -Principal $principal -Trigger (New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek Sunday -At 3am)
     ```
 
@@ -302,14 +302,14 @@ domaine.
 
     ```bash
     # Une fois, sur un contrôleur de domaine Samba, en root
-    samba-tool user add hgpm-purge --random-password
-    samba-tool group addmembers GPO-Audit-Purgers hgpm-purge
-    samba-tool domain exportkeytab /root/hgpm-purge.keytab --principal=hgpm-purge
-    # Copié sur l'ordinateur de la rétention, pour le seul compte hgpm
-    sudo install -o hgpm -g hgpm -m 600 hgpm-purge.keytab /etc/hgpm/hgpm-purge.keytab
+    samba-tool user add hmad-purge --random-password
+    samba-tool group addmembers GPO-Audit-Purgers hmad-purge
+    samba-tool domain exportkeytab /root/hmad-purge.keytab --principal=hmad-purge
+    # Copié sur l'ordinateur de la rétention, pour le seul compte hmad
+    sudo install -o hmad -g hmad -m 600 hmad-purge.keytab /etc/hmad/hmad-purge.keytab
 
     # Chaque mois
-    echo '0 3 1 * * hgpm kinit -k -t /etc/hgpm/hgpm-purge.keytab hgpm-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hgpm-audit-retention
+    echo '0 3 1 * * hmad kinit -k -t /etc/hmad/hmad-purge.keytab hmad-purge && pwsh -NoProfile -Command "Import-Module HMAD; Invoke-PSGPOAuditRetention -Server dc.contoso.com"' | sudo tee /etc/cron.d/hmad-audit-retention
     ```
 
 ## Le journal du système, pour un SIEM
@@ -322,7 +322,7 @@ du journal technique partent aussi dans le journal du système, où un SIEM les 
 
 | | Windows | Linux |
 |---|---|---|
-| Où | le journal d'événements **Application**, source **HMAD** | syslog / journald, étiquette **hgpm** (`logger`) |
+| Où | le journal d'événements **Application**, source **HMAD** | syslog / journald, étiquette **hmad** (`logger`) |
 | Une modification | Information, l'ID d'événement de son action | `user.notice`, `[<ID d'événement>]` |
 | Un avertissement, une erreur | Warning 2000, Error 3000 | `user.warning`, `user.err` |
 | La [posture](../technical/hardening.md#posture) (`Test-PSGPOSecurityPosture -SystemLog`) | 4000 un résumé (Information ; Warning avec un constat *High*), Warning 4001 chaque constat *High* | `[4000]`, `[4001]` |
@@ -419,7 +419,7 @@ C'est le journal de l'ordinateur et de son utilisateur, pas du domaine :
 | | |
 |---|---|
 | Où | `%LOCALAPPDATA%\PSGPOTools\Logs` (Windows), `~/.local/share/PSGPOTools/Logs` (Linux) |
-| Fichiers | `hgpm-<aaaa-MM-jj>.log`, une entrée par ligne, ses détails en retrait dessous |
+| Fichiers | `hmad-<aaaa-MM-jj>.log`, une entrée par ligne, ses détails en retrait dessous |
 | Quoi | `Log.Level` : `Error`, `Warning` (par défaut), `Information` (les commandes qui échouent), `Verbose` (chaque commande) |
 | Combien de temps | `Log.RetentionDays` jours (30), supprimés quand la console y écrit la première fois |
 
