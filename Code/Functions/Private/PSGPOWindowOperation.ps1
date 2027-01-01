@@ -11,21 +11,24 @@
     the operation starts: the language and the configuration of the domain. The ADMX files loaded
     are static members of GPOToolsUtility, shared already.
 
-    A method of a class of HMAD that calls the module runs in the runspace that defined the class,
-    the one of the window, even when the worker calls it (reading the files of a GPO for a report):
-    the worker waits until that runspace takes the call, which it does between two commands of its
-    pipeline, not while it runs the loop of the window. The timer of an operation runs
-    Start-Sleep -Milliseconds 0 every 5 ms, which lets it take them. (NoRunspaceAffinity on the
-    classes is not the way: their methods would then look for the functions of the module in the
-    session of the caller, where a closure or a script of the user does not have them.)
+    A method of a class of HMAD that calls the module runs in the runspace where its object was
+    made. The domain of the window, given with -ArgumentList, is an object of the window: its
+    methods run there, even when the worker calls them (a GPO copied, a Starter GPO written), with
+    the add-ons of the window; the worker waits until that runspace takes the call, which it does
+    between two commands of its pipeline, not while it runs the loop of the window. The timer of an
+    operation runs Start-Sleep -Milliseconds 0 every 5 ms, which lets it take them. An object made
+    in the worker has its methods in the worker, as the functions of the module the block calls:
+    they ask the add-ons the worker loaded, which get the values typed in the fields of the window
+    (ConsoleField) at the start of each operation. (NoRunspaceAffinity on the classes is not the
+    way: their methods would then look for the functions of the module in the session of the
+    caller, where a closure or a script of the user does not have them.)
 
     An operation that keeps a domain controller busy (a DNS zone moved, a replication) is given
     -OwnDirectory: the domain is made again in the worker (Copy-PSGPOWorkerDirectory), so that its
     methods run there and the window answers all along; and what the operation returns is made again
     in the window (Copy-PSGPOWorkerResult), where its methods still answer once the worker is closed.
     What the operation changed is not in the domain the window has: -Done forgets what it had read of
-    it. The add-ons are then those the worker loaded: they get the values typed in the fields of the
-    window (ConsoleField), which they may ask for before a change.
+    it. The add-ons asked for its changes are then those the worker loaded.
 
     Without a worker (-Inline: the GUI tests, whose mocks are in the runspace of the window), the
     block runs on the thread of the window, posted, as before.
@@ -165,16 +168,15 @@ function Start-PSGPOWindowOperation {
         Configuration = (Get-PSGPOConfigurationState).Clone()
         Language      = $(if ($Language) { $Language } else { $script:PSGPOLanguage })
         OwnDirectory  = [bool]$OwnDirectory
-        Fields        = $(if ($OwnDirectory) { @(Get-PSGPOWorkerFieldValue) })
+        Fields        = @(Get-PSGPOWorkerFieldValue)
     }
     $start = {
         $Worker.PowerShell.Commands.Clear()
         [void]$Worker.PowerShell.AddScript({
                 param($Body, $Arguments, $State)
                 $module = Get-Module HMAD
-                & $module { param($State) Set-PSGPOConfigurationState -State $State.Configuration; $null = Set-PSGPOLanguage -Language $State.Language } $State
+                & $module { param($State) Set-PSGPOConfigurationState -State $State.Configuration; $null = Set-PSGPOLanguage -Language $State.Language; Set-PSGPOWorkerFieldValue -Value $State.Fields } $State
                 if ($State.OwnDirectory) {
-                    & $module { param($State) Set-PSGPOWorkerFieldValue -Value $State.Fields } $State
                     for ($i = 0; $i -lt $Arguments.Count; $i++) {
                         if (& $module { param($Value) $Value -is [GPOToolsLdapDirectory] } $Arguments[$i]) { $Arguments[$i] = & $module { param($Value) Copy-PSGPOWorkerDirectory -Directory $Value } $Arguments[$i] }
                     }

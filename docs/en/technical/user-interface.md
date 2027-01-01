@@ -105,15 +105,20 @@ window instead, where their mocks are; the worker has tests of its own (a result
 cancellation, a second operation refused).
 
 !!! note "Classes and runspaces"
-    A method of a class of HMAD that calls the module runs in the runspace that defined the class,
-    the one of the window, even when the worker calls it (reading the files of a GPO for a
-    report). That runspace takes such a call between two commands of its pipeline, never while it
+    A method of a class of HMAD that calls the module runs in the runspace where its object was
+    made. The domain of the window is an object of the window: its methods run there even when the
+    worker calls them (reading the files of a GPO for a report, a GPO copied), with the add-ons of
+    the window. That runspace takes such a call between two commands of its pipeline, never while it
     runs the loop of the window: the worker waited forever. While an operation runs, its timer
     runs `Start-Sleep -Milliseconds 0` every 5 ms, which lets the window take them. The classes
     keep their affinity: with `[NoRunspaceAffinity()]` their methods would look for the functions
     of the module in the session of the caller, where a closure or a script of the user does not
     have them. Checked against the Samba lab and the Windows lab: Refresh, Detect Now and a report
-    in the worker, the window answering meanwhile.
+    in the worker, the window answering meanwhile. An object made in the worker (a domain made
+    again there, with `-OwnDirectory`) has its methods in the worker, as the functions of the module
+    the operation calls (the central store installed): they ask the add-ons the worker loaded,
+    which get the values typed in the fields of the window (`ConsoleField`) at the start of each
+    operation.
 
 ## Tests of the window
 

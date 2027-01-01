@@ -4537,8 +4537,8 @@ InModuleScope -ModuleName HMAD {
                         $script:PSGPOLanguage
                         (Get-PSGPOConfigurationState).Problem
                         [System.Threading.Thread]::CurrentThread.ManagedThreadId
-                        # A method of a class that calls the module (Test-PSGPOPasswordPolicy): it runs
-                        # in the runspace of the window, which takes the call during its loop.
+                        # A method of a class that calls the module (Test-PSGPOPasswordPolicy), of an
+                        # object made in the worker: it runs there.
                         $Store = Get-PSGPOPasswordPolicyStore -Directory (Import-PSGPODirectory -Path $SamplePolicies)
                         $Policy = $Store.Policies[0].Clone()
                         $Policy.Name = 'PSO - Worker'
@@ -4556,7 +4556,7 @@ InModuleScope -ModuleName HMAD {
             $State.Result[1] | Should -Be 'fr-FR' -Because 'the language of the window'
             $State.Result[2] | Should -Be 'Configuration of the window' -Because 'the configuration of the domain of the window'
             $State.Result[3] | Should -Not -Be ([System.Threading.Thread]::CurrentThread.ManagedThreadId) -Because 'another thread runs it'
-            $State.Result[4] | Should -BeLike 'CN=PSO - Worker,*' -Because 'the window takes the calls of the worker to the methods of the classes'
+            $State.Result[4] | Should -BeLike 'CN=PSO - Worker,*' -Because 'a method of a class runs in the worker'
             $State.Ticks | Should -BeGreaterThan 20 -Because 'the window answers meanwhile'
         }
 
@@ -4583,6 +4583,31 @@ InModuleScope -ModuleName HMAD {
             $State.Ticks | Should -BeGreaterThan 20 -Because 'the window answers meanwhile'
         }
 
+        It 'Runs a method in the runspace that made its object: the domain of the window in the window, with its add-ons, one made in the worker there' {
+            $State = @{ Result = $null; Failed = $null; Ticks = 0; Window = $null }
+            $Own = New-PSGPOWindowWorker
+            $AddOnsBefore = $script:PSGPOAddOn
+            $Domain = [GPOToolsLdapDirectory]::new('test.labo', 'DC=test,DC=labo', 'dc1.test.labo', 'Samba AD')
+            try {
+                $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
+                Add-PSGPOAddOnItem -Name 'HMAD.TestWindow' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { throw 'Refused by the add-on of the window.' }
+                Invoke-TestOperationWindow -State $State -Start {
+                    Start-PSGPOWindowOperation -Worker $Own -ArgumentList $Domain -ScriptBlock {
+                        param($Directory)
+                        $script:PSGPOAddOn = @{ Searched = $true; Found = @(); Loaded = $true; Items = [System.Collections.Generic.List[object]]::new(); Logo = @{} }
+                        Add-PSGPOAddOnItem -Name 'HMAD.TestWorker' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { throw 'Refused by the add-on of the worker.' }
+                        $Made = [GPOToolsLdapDirectory]::new('test.labo', 'DC=test,DC=labo', 'dc1.test.labo', 'Samba AD')
+                        foreach ($Each in $Directory, $Made) { try { $Each.AssertWritable(); 'not refused' } catch { $_.Exception.GetBaseException().Message } }
+                    } -Done { param($Result) $State.Result = $Result; $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+                }
+            } finally {
+                $script:PSGPOAddOn = $AddOnsBefore
+                Remove-PSGPOWindowWorker -Worker $Own
+            }
+            $State.Failed | Should -BeNullOrEmpty
+            $State.Result | Should -Be @('Refused by the add-on of the window.', 'Refused by the add-on of the worker.')
+        }
+
         It 'Gives the add-ons of the worker the values typed in the fields of the window, and the state of the window to -Done' {
             $State = @{ Result = $null; Failed = $null; Ticks = 0; Window = $null; Context = $null }
             $Own = New-PSGPOWindowWorker
@@ -4596,18 +4621,22 @@ InModuleScope -ModuleName HMAD {
                 Add-PSGPOAddOnItem -Name 'HMAD.TestTicket' -Version '1.0' -Contract 1 -State Loaded -BeforeChange { if (-not $script:TestTicket) { throw 'Type the ticket.' } } -ConsoleField @(
                     ConvertTo-PSGPOAddOnConsoleField -Field @{ Name = 'Ticket'; Label = 'Ticket'; Get = { $script:TestTicket }; Set = { param($Text) $script:TestTicket = $Text } })
             }
-            $Change = { param($Directory) try { $Directory.AssertWritable(); "changed with $script:TestTicket" } catch { $_.Exception.GetBaseException().Message } }
+            # The domain made again in the worker, or a function of the module the worker runs (the
+            # central store installed): the add-ons of the worker are asked.
+            $Change = { param($Directory, $Own) try { if ($Own) { $Directory.AssertWritable() } else { Invoke-PSGPOAddOnBeforeChange -Directory $Directory }; "changed with $script:TestTicket" } catch { $_.Exception.GetBaseException().Message } }
             try {
                 . $Load
                 Invoke-TestOperationWindow -State $State -Start {
                     Start-PSGPOWindowOperation -Worker $Own -ScriptBlock $Load -Done { param($Result) $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
                 }
-                $Answers = foreach ($Ticket in '', 'CHG-1234') {
-                    $script:TestTicket = $Ticket
-                    Invoke-TestOperationWindow -State $State -Start {
-                        Start-PSGPOWindowOperation -Worker $Own -OwnDirectory -ArgumentList $Domain -Context "window $Ticket" -ScriptBlock $Change -Done { param($Result, $Context) $State.Result = $Result; $State.Context = $Context; $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+                $Answers = foreach ($OwnDirectory in $true, $false) {
+                    foreach ($Ticket in '', 'CHG-1234') {
+                        $script:TestTicket = $Ticket
+                        Invoke-TestOperationWindow -State $State -Start {
+                            Start-PSGPOWindowOperation -Worker $Own -OwnDirectory:$OwnDirectory -ArgumentList $Domain, $OwnDirectory -Context "window $Ticket" -ScriptBlock $Change -Done { param($Result, $Context) $State.Result = $Result; $State.Context = $Context; $State.Window.Close() } -Failed { param($ErrorRecord) $State.Failed = $ErrorRecord; $State.Window.Close() }
+                        }
+                        "$($State.Result) - $($State.Context)"
                     }
-                    "$($State.Result) - $($State.Context)"
                 }
             } finally {
                 $script:PSGPOAddOn = $AddOnsBefore
@@ -4615,7 +4644,7 @@ InModuleScope -ModuleName HMAD {
                 Remove-PSGPOWindowWorker -Worker $Own
             }
             $State.Failed | Should -BeNullOrEmpty
-            $Answers | Should -Be @('Type the ticket. - window ', 'changed with CHG-1234 - window CHG-1234')
+            $Answers | Should -Be @('Type the ticket. - window ', 'changed with CHG-1234 - window CHG-1234', 'Type the ticket. - window ', 'changed with CHG-1234 - window CHG-1234')
         }
 
         It 'Closes a window without waiting for what its worker runs' {

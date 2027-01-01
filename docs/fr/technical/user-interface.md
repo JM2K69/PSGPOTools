@@ -111,16 +111,20 @@ sur le fil de la fenêtre, où sont leurs mocks ; le worker a ses propres tests 
 erreur, une annulation, une seconde opération refusée).
 
 !!! note "Les classes et les runspaces"
-    Une méthode d'une classe de HMAD qui appelle le module s'exécute dans le runspace qui a défini
-    la classe, celui de la fenêtre, même quand le worker l'appelle (la lecture des fichiers d'une
-    GPO pour un rapport). Ce runspace ne prend un tel appel qu'entre deux commandes de son
+    Une méthode d'une classe de HMAD qui appelle le module s'exécute dans le runspace où son objet a
+    été créé. Le domaine de la fenêtre est un objet de la fenêtre : ses méthodes s'y exécutent même
+    quand le worker les appelle (la lecture des fichiers d'une GPO pour un rapport, une GPO copiée),
+    avec les add-ons de la fenêtre. Ce runspace ne prend un tel appel qu'entre deux commandes de son
     pipeline, jamais pendant la boucle de la fenêtre : le worker attendait sans fin. Pendant une
     opération, sa minuterie exécute `Start-Sleep -Milliseconds 0` toutes les 5 ms, ce qui permet
     à la fenêtre de les prendre. Les classes gardent leur affinité : avec `[NoRunspaceAffinity()]`,
     leurs méthodes chercheraient les fonctions du module dans la session de l'appelant, où une
     closure ou un script de l'utilisateur ne les a pas. Vérifié sur le labo Samba et le labo
     Windows : Actualiser, Détecter maintenant et un rapport dans le worker, la fenêtre répondant
-    pendant ce temps.
+    pendant ce temps. Un objet créé dans le worker (un domaine recréé là, avec `-OwnDirectory`) a
+    ses méthodes dans le worker, comme les fonctions du module que l'opération appelle (le magasin
+    central installé) : elles consultent les add-ons que le worker a chargés, qui reçoivent les
+    valeurs saisies dans les champs de la fenêtre (`ConsoleField`) au début de chaque opération.
 
 ## Tests de la fenêtre
 
