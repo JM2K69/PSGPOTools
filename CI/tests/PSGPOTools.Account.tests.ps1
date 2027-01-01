@@ -13,7 +13,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Alice = 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+        $Alice = 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
         function ConvertTo-TestSecureString {
             param([string]$Text)
             $Secure = [securestring]::new()
@@ -41,16 +41,16 @@ InModuleScope -ModuleName HMAD {
 
         It 'Finds an account by its DN, its account name, its user principal name or its name' {
             $Directory.FindAccount('amartin').DistinguishedName | Should -Be $Alice
-            $Directory.FindAccount('CORP\amartin').DistinguishedName | Should -Be $Alice
-            $Directory.FindAccount('amartin@corp.contoso.com').DistinguishedName | Should -Be $Alice
+            $Directory.FindAccount('HARDENBOX\amartin').DistinguishedName | Should -Be $Alice
+            $Directory.FindAccount('amartin@hardenbox.labo').DistinguishedName | Should -Be $Alice
             $Directory.FindAccount($Alice.ToUpperInvariant()).Name | Should -Be 'Alice Martin'
             $Directory.FindAccount('Alice Martin').SamAccountName | Should -Be 'amartin' -Because 'not Alice Martin (T0)'
             $Directory.FindAccount('PAR-WS-001$').Name | Should -Be 'PAR-WS-001'
             $Directory.FindAccount('PAR-WS-001') | Should -BeOfType ([GPOToolsComputer])
-            { $Directory.FindAccount('nobody') } | Should -Throw "*No user or computer 'nobody' in corp.contoso.com*"
+            { $Directory.FindAccount('nobody') } | Should -Throw "*No user or computer 'nobody' in hardenbox.labo*"
             { $Directory.FindAccount('Domain Admins') } | Should -Throw '*No user or computer*' -Because 'a group has no account to act on'
             { $Directory.FindAccount(' ') } | Should -Throw '*account is required*'
-            $null = $Directory.AddObject([GPOToolsUser]@{ Name = 'Alice Martin'; SamAccountName = 'amartin2'; ObjectClass = 'user'; DistinguishedName = 'CN=Alice Martin,OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com' })
+            $null = $Directory.AddObject([GPOToolsUser]@{ Name = 'Alice Martin'; SamAccountName = 'amartin2'; ObjectClass = 'user'; DistinguishedName = 'CN=Alice Martin,OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo' })
             { $Directory.FindAccount('Alice Martin') } | Should -Throw "*Several accounts are named 'Alice Martin'*give the distinguished name*"
         }
 
@@ -66,7 +66,7 @@ InModuleScope -ModuleName HMAD {
             $Computer = $Directory.FindAccount('PAR-WS-001')
             $Directory.SetAccountEnabled($Computer, $false)
             $Computer.IsDisabled | Should -BeTrue
-            $Group = @($Directory.GetObjects('CN=Users,DC=corp,DC=contoso,DC=com', $false) | Where-Object Name -EQ 'Domain Admins')[0]
+            $Group = @($Directory.GetObjects('CN=Users,DC=hardenbox,DC=labo', $false) | Where-Object Name -EQ 'Domain Admins')[0]
             { $Directory.SetAccountEnabled($Group, $false) } | Should -Throw '*Domain Admins is not an account*'
             $Directory.IsReadOnly = $true
             { $Directory.SetAccountEnabled($Account, $false) } | Should -Throw '*read-only*'
@@ -108,9 +108,9 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Accounts over LDAP' {
         BeforeEach {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
-            $Ldap.Account = 'CORP\admin'
+            $Ldap.Account = 'HARDENBOX\admin'
             $Account = [GPOToolsUser]@{ Name = 'Alice Martin'; SamAccountName = 'amartin'; ObjectClass = 'user'; DistinguishedName = $Alice; UserAccountControl = 0x200 }
             Mock New-PSGPODirectoryConnection { New-TestConnection }
             Mock Write-PSGPOAuditEntry { }
@@ -120,11 +120,11 @@ InModuleScope -ModuleName HMAD {
         It 'Finds an account by its DN on the domain controller, or by its names below the domain' {
             Mock Invoke-PSGPOLdapSearch {
                 [pscustomobject]@{ DistinguishedName = $Alice; Attributes = @{ objectClass = [string[]]@('top', 'person', 'organizationalPerson', 'user'); name = [string[]]@('Alice Martin'); sAMAccountName = [string[]]@('amartin') } }
-                [pscustomobject]@{ DistinguishedName = 'CN=amartin,CN=Users,DC=corp,DC=contoso,DC=com'; Attributes = @{ objectClass = [string[]]@('top', 'user'); name = [string[]]@('amartin'); sAMAccountName = [string[]]@('amartin-old') } }
+                [pscustomobject]@{ DistinguishedName = 'CN=amartin,CN=Users,DC=hardenbox,DC=labo'; Attributes = @{ objectClass = [string[]]@('top', 'user'); name = [string[]]@('amartin'); sAMAccountName = [string[]]@('amartin-old') } }
             }
-            $Ldap.FindAccount('CORP\amartin').DistinguishedName | Should -Be $Alice -Because 'its account name, of the two found'
+            $Ldap.FindAccount('HARDENBOX\amartin').DistinguishedName | Should -Be $Alice -Because 'its account name, of the two found'
             Should -Invoke Invoke-PSGPOLdapSearch -Times 1 -Exactly -ParameterFilter {
-                $Scope -eq 'Subtree' -and $SearchBase -eq 'DC=corp,DC=contoso,DC=com' -and $Filter -eq '(&(objectClass=user)(|(sAMAccountName=amartin)(sAMAccountName=amartin$)(userPrincipalName=amartin)(cn=amartin)))'
+                $Scope -eq 'Subtree' -and $SearchBase -eq 'DC=hardenbox,DC=labo' -and $Filter -eq '(&(objectClass=user)(|(sAMAccountName=amartin)(sAMAccountName=amartin$)(userPrincipalName=amartin)(cn=amartin)))'
             }
             Mock Invoke-PSGPOLdapSearch { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ objectClass = [string[]]@('top', 'user'); name = [string[]]@('Alice Martin'); sAMAccountName = [string[]]@('amartin') } } }
             $Ldap.FindAccount($Alice).Name | Should -Be 'Alice Martin'
@@ -181,12 +181,12 @@ InModuleScope -ModuleName HMAD {
                     } -PassThru
             }
             { $Ldap.ResetPassword($Account, (ConvertTo-TestSecureString 'Kp7#'), $true, $false) } | Should -Throw '*The password of Alice Martin was refused: a value does not meet the rules of the domain*the password is too short*'
-            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -like "ResetPassword of $Alice on dc1.corp.contoso.com failed." }
+            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -like "ResetPassword of $Alice on dc1.hardenbox.labo failed." }
             Should -Invoke Write-PSGPOAuditEntry -Times 0 -Exactly
         }
 
         It 'Explains the refusals of a domain controller' -ForEach @(
-            @{ Code = 'InsufficientAccessRights'; Expected = '*Disabling Alice Martin was refused: the account CORP\admin has not the right to make it. Denied*' }
+            @{ Code = 'InsufficientAccessRights'; Expected = '*Disabling Alice Martin was refused: the account HARDENBOX\admin has not the right to make it. Denied*' }
             @{ Code = 'UnwillingToPerform'; Expected = '*refused: the domain controller does not make it (a password needs an encrypted connection*' }
             @{ Code = 'NoSuchObject'; Expected = '*refused: the object is no longer in the directory*' }
             @{ Code = 'Other'; Expected = '*Disabling Alice Martin was refused: Denied' }
@@ -220,9 +220,9 @@ InModuleScope -ModuleName HMAD {
             Disable-PSGPOAccount -Directory $Directory -Identity amartin -WhatIf
             $Directory.FindAccount('amartin').IsDisabled | Should -BeFalse
             (Disable-PSGPOAccount -Directory $Directory -Identity amartin -PassThru).IsDisabled | Should -BeTrue
-            Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -Type User | Disable-PSGPOAccount -Directory $Directory
-            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -Type User | Where-Object { -not $_.IsDisabled }) | Should -BeNullOrEmpty
-            Enable-PSGPOAccount -Directory $Directory -Identity 'CORP\amartin'
+            Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' -Type User | Disable-PSGPOAccount -Directory $Directory
+            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' -Type User | Where-Object { -not $_.IsDisabled }) | Should -BeNullOrEmpty
+            Enable-PSGPOAccount -Directory $Directory -Identity 'HARDENBOX\amartin'
             $Directory.FindAccount('amartin').IsDisabled | Should -BeFalse
             $Directory.FindAccount('amartin').LockoutTime = [datetime]::UtcNow
             (Unlock-PSGPOAccount -Directory $Directory -Identity amartin -PassThru).LockoutTime | Should -BeNullOrEmpty

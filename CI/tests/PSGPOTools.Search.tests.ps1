@@ -34,7 +34,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Finds the GPOs linked to the domain or an OU, by its name or its distinguished name' {
             Get-FoundName (Find-PSGPO -Directory $Directory -LinkedTo 'Pilot') | Should -Be @('C - Workstations - Windows Update Ring Pilot', 'TEST - Edge Policies')
-            Get-FoundName (Find-PSGPO -Directory $Directory -LinkedTo 'corp.contoso.com') | Should -Be @('C - All - Defender Antivirus', 'C - All - LAPS', 'C - All - Windows Firewall', 'Default Domain Policy')
+            Get-FoundName (Find-PSGPO -Directory $Directory -LinkedTo 'hardenbox.labo') | Should -Be @('C - All - Defender Antivirus', 'C - All - LAPS', 'C - All - Windows Firewall', 'Default Domain Policy')
             { Find-PSGPO -Directory $Directory -LinkedTo 'No such OU' } | Should -Throw "*No domain or OU named 'No such OU'*"
         }
 

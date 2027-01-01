@@ -13,7 +13,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Container = "CN=Password Settings Container,CN=System,$Domain"
         $Paris = "OU=Paris,OU=Sites,$Domain"
         $Never = '-9223372036854775808'
@@ -181,11 +181,11 @@ InModuleScope -ModuleName HMAD {
                 $Policy.MaxPasswordAge | Should -Be ([timespan]::FromDays(42))
                 $Policy.ComplexityEnabled | Should -BeTrue
                 $Policy.ReversibleEncryptionEnabled | Should -BeFalse
-                (Get-ADDefaultDomainPasswordPolicy -Identity corp.contoso.com).PasswordHistoryCount | Should -Be 24
+                (Get-ADDefaultDomainPasswordPolicy -Identity hardenbox.labo).PasswordHistoryCount | Should -Be 24
             }
 
             It 'Is changed in one request, and the other bits of pwdProperties stay' {
-                Set-ADDefaultDomainPasswordPolicy -Identity corp.contoso.com -MinPasswordLength 12 -ComplexityEnabled $false -ReversibleEncryptionEnabled $true -MaxPasswordAge 0 -WarningAction SilentlyContinue
+                Set-ADDefaultDomainPasswordPolicy -Identity hardenbox.labo -MinPasswordLength 12 -ComplexityEnabled $false -ReversibleEncryptionEnabled $true -MaxPasswordAge 0 -WarningAction SilentlyContinue
                 $Fake.Requests.Count | Should -Be 1
                 $Fake.Requests[0].DistinguishedName | Should -Be $Domain
                 $Fake.Requests[0].Attribute['pwdProperties'] | Should -Be '24' -Because 'bit 8 is not a setting of the command'
@@ -194,15 +194,15 @@ InModuleScope -ModuleName HMAD {
             }
 
             It 'Is not written when nothing changes, when a value is wrong, or with -WhatIf' {
-                Set-ADDefaultDomainPasswordPolicy -Identity CORP -MinPasswordLength 7 -ComplexityEnabled $null
-                Get-TestError { Set-ADDefaultDomainPasswordPolicy -Identity CORP -MinPasswordAge 1.00:00:00 -MaxPasswordAge 1.00:00:00 } | Should -Not -BeNullOrEmpty
-                Set-ADDefaultDomainPasswordPolicy -Identity CORP -MinPasswordLength 14 -WhatIf
+                Set-ADDefaultDomainPasswordPolicy -Identity HARDENBOX -MinPasswordLength 7 -ComplexityEnabled $null
+                Get-TestError { Set-ADDefaultDomainPasswordPolicy -Identity HARDENBOX -MinPasswordAge 1.00:00:00 -MaxPasswordAge 1.00:00:00 } | Should -Not -BeNullOrEmpty
+                Set-ADDefaultDomainPasswordPolicy -Identity HARDENBOX -MinPasswordLength 14 -WhatIf
                 $Fake.Requests.Count | Should -Be 0
             }
 
             It 'Warns that a group policy puts its values back, on Windows only: <Type>' -ForEach @(@{ Type = 'Samba AD'; Count = 0 }, @{ Type = 'Windows'; Count = 1 }) {
                 $Ldap.ServerType = $Type
-                Set-ADDefaultDomainPasswordPolicy -Identity CORP -MinPasswordLength 12 -WarningVariable Warned -WarningAction SilentlyContinue
+                Set-ADDefaultDomainPasswordPolicy -Identity HARDENBOX -MinPasswordLength 12 -WarningVariable Warned -WarningAction SilentlyContinue
                 @($Warned).Count | Should -Be $Count
             }
         }

@@ -110,12 +110,12 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Detects a domain member, its realm from smb.conf or else from krb5.conf' {
-            $Member = Write-TestFile 'smb-member.conf' "[global]`n security = ads`n realm = corp.contoso.com"
+            $Member = Write-TestFile 'smb-member.conf' "[global]`n security = ads`n realm = hardenbox.labo"
             $Krb5 = Write-TestFile 'krb5-other.conf' "[libdefaults]`n default_realm = OTHER.LAN"
             $Result = Resolve-PSGPOUnixPlatform -SmbConfPath $Member -Krb5ConfPath $Krb5
             $Result.IsDomainController | Should -BeFalse
             $Result.DomainControllerName | Should -BeNullOrEmpty
-            $Result.DomainName | Should -Be 'corp.contoso.com'
+            $Result.DomainName | Should -Be 'hardenbox.labo'
 
             $Result = Resolve-PSGPOUnixPlatform -SmbConfPath (Join-Path $TestDrive 'none.conf') -Krb5ConfPath $Krb5
             $Result.Realm | Should -Be 'OTHER.LAN'
@@ -413,7 +413,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Shows <Case>' -ForEach @(
             @{ Case = 'the demonstration directory'; Demo = $true; Error = $null; Expected = 'No domain controller: demonstration directory' }
-            @{ Case = 'an offline directory'; Demo = $false; Error = $null; Expected = 'No domain controller: corp.contoso.com offline' }
+            @{ Case = 'an offline directory'; Demo = $false; Error = $null; Expected = 'No domain controller: hardenbox.labo offline' }
             @{ Case = 'a domain that could not be read'; Demo = $null; Error = 'LDAP connection failed'; Expected = 'Domain controller not reached' }
             @{ Case = 'no directory'; Demo = $null; Error = $null; Expected = 'No directory read' }
         ) {
@@ -466,7 +466,7 @@ InModuleScope -ModuleName HMAD {
             Mock Get-PSGPOPlatform { [GPOToolsPlatform]@{ OperatingSystem = 'Windows' } }
             Show-GPOManagerAvalonia
             Should -Invoke Get-PSGPODirectory -Times 0 -Exactly
-            $script:Opened.Directory.DomainName | Should -Be 'corp.contoso.com'
+            $script:Opened.Directory.DomainName | Should -Be 'hardenbox.labo'
             $script:Opened.Directory.IsDemonstration | Should -BeTrue
             $script:Opened.DirectoryError | Should -BeNullOrEmpty
             Should -Invoke Initialize-PSGPODomainConfiguration -Times 0 -Exactly
@@ -643,7 +643,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Deletes a GPO with samba-tool gpo del and Kerberos, then checks it is gone' -Skip:$IsWindows {
             $Directory = New-TestLdapDirectory
-            $Gpo = [GPOToolsGpo]@{ Id = [guid]'8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E99'; DisplayName = 'X'; DistinguishedName = 'CN={8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E99},CN=Policies,CN=System,DC=corp,DC=contoso,DC=com' }
+            $Gpo = [GPOToolsGpo]@{ Id = [guid]'8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E99'; DisplayName = 'X'; DistinguishedName = 'CN={8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E99},CN=Policies,CN=System,DC=hardenbox,DC=labo' }
             Mock Invoke-PSGPOSambaTool { }
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch { }

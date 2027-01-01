@@ -16,7 +16,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Workstations = "OU=Workstations,OU=Paris,OU=Sites,$Domain"
         # A binary search entry, as Invoke-PSGPOLdapBinarySearch returns it.
         function New-BinaryEntry {
@@ -146,7 +146,7 @@ InModuleScope -ModuleName HMAD {
             { $Directory.ReadLapsPassword($Directory.FindObject('amartin')) } | Should -Throw '*Alice Martin is not a computer*'
             $Bare = Import-PSGPODirectory -Path $SamplePath
             $Bare.LapsSchema = [string[]]@()
-            { $Bare.ReadLapsPassword($Bare.FindObject('DC01')) } | Should -Throw '*the schema of corp.contoso.com has no LAPS*'
+            { $Bare.ReadLapsPassword($Bare.FindObject('DC01')) } | Should -Throw '*the schema of hardenbox.labo has no LAPS*'
         }
 
         It 'Sets when a LAPS password expires; not for a computer without LAPS, nor in a directory read only' {
@@ -162,16 +162,16 @@ InModuleScope -ModuleName HMAD {
 
         It 'Refuses a LAPS of another kind in a JSON description' {
             $Path = Join-Path $TestDrive 'laps.json'
-            '{ "domain": "corp.contoso.com", "lapsSchema": [ "Other" ] }' | Set-Content -LiteralPath $Path
+            '{ "domain": "hardenbox.labo", "lapsSchema": [ "Other" ] }' | Set-Content -LiteralPath $Path
             { Import-PSGPODirectory -Path $Path } | Should -Throw '*the LAPS of the schema is of kind Other: Windows or Legacy*'
         }
     }
 
     Describe 'LAPS over LDAP' {
         BeforeEach {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
-            $Ldap.Account = 'CORP\adm-t1'
+            $Ldap.Account = 'HARDENBOX\adm-t1'
             $Ldap.LapsSchema = [string[]]@('Windows')
             $script:Requests = [System.Collections.Generic.List[object]]::new()
             $script:Refuse = @{}
@@ -225,7 +225,7 @@ InModuleScope -ModuleName HMAD {
                 $Old[0].IsHistory | Should -BeTrue
                 Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'ReadLapsPassword' -and $Details.History -eq 1 }
 
-                Mock Get-PSGPOGkdiGroupKey { throw 'dc1.corp.contoso.com does not serve the Group Key Distribution Service: the encrypted LAPS passwords need a Windows domain controller (Samba AD does not serve it).' }
+                Mock Get-PSGPOGkdiGroupKey { throw 'dc1.hardenbox.labo does not serve the Group Key Distribution Service: the encrypted LAPS passwords need a Windows domain controller (Samba AD does not serve it).' }
                 $Refused = $Ldap.ReadLapsPassword($Computer)
                 $Refused.Password | Should -BeNullOrEmpty
                 $Refused.DecryptionError | Should -BeLike '*does not serve the Group Key Distribution Service*'
@@ -247,9 +247,9 @@ InModuleScope -ModuleName HMAD {
 
         It 'Says why no password is read: the account may not, or the schema has no LAPS' {
             Mock Invoke-PSGPOLdapBinarySearch { New-BinaryEntry -DistinguishedName $SearchBase }
-            { $Ldap.ReadLapsPassword($Computer) } | Should -Throw '*No LAPS password of PC1 is read: the computer has none, or the account CORP\adm-t1 may not read it (a confidential attribute).*'
+            { $Ldap.ReadLapsPassword($Computer) } | Should -Throw '*No LAPS password of PC1 is read: the computer has none, or the account HARDENBOX\adm-t1 may not read it (a confidential attribute).*'
             $Ldap.LapsSchema = [string[]]@()
-            { $Ldap.ReadLapsPassword($Computer) } | Should -Throw '*the schema of corp.contoso.com has no LAPS (Windows LAPS: Update-LapsADSchema)*'
+            { $Ldap.ReadLapsPassword($Computer) } | Should -Throw '*the schema of hardenbox.labo has no LAPS (Windows LAPS: Update-LapsADSchema)*'
             Should -Invoke Write-PSGPOAuditEntry -Times 0 -Exactly
         }
 
@@ -275,7 +275,7 @@ InModuleScope -ModuleName HMAD {
             $null = $Ldap.SetLapsExpiration($Computer, $When)
             $script:Requests[1].Changes | Should -Be @("Replace ms-Mcs-AdmPwdExpirationTime $($When.ToFileTimeUtc())")
             $script:Refuse = @{ Modify = 'InsufficientAccessRights' }
-            { $Ldap.SetLapsExpiration($Computer, $When) } | Should -Throw '*The LAPS expiration of PC1 was refused: the account CORP\adm-t1 has not the right to make it*'
+            { $Ldap.SetLapsExpiration($Computer, $When) } | Should -Throw '*The LAPS expiration of PC1 was refused: the account HARDENBOX\adm-t1 has not the right to make it*'
             Should -Invoke Write-PSGPOAuditEntry -Times 2 -Exactly
         }
     }
@@ -299,7 +299,7 @@ InModuleScope -ModuleName HMAD {
             $Blob = ConvertFrom-PSGPODpapiNgBlob -Bytes $Bytes
             $Blob.Sid | Should -Be $script:Admins
             $Blob.KeyIdentifier.IsPublicKey | Should -Be ([bool]$Algorithm)
-            $Blob.KeyIdentifier.DomainName | Should -Be 'corp.contoso.com'
+            $Blob.KeyIdentifier.DomainName | Should -Be 'hardenbox.labo'
             $Blob.KeyIdentifier.RootKeyId | Should -Be $script:Root.Id
             $Envelope = New-TestEnvelope -Sid $script:Admins -Algorithm $Algorithm -PrivateKeyLength $(if ($Algorithm -eq 'ECDH_P384') { 384 } elseif ($Algorithm -like 'ECDH*') { 256 } else { 512 })
             $Plain = Unprotect-PSGPODpapiNgBlob -Blob $Blob -Envelope $Envelope
@@ -331,7 +331,7 @@ InModuleScope -ModuleName HMAD {
         It 'Reads a GroupKeyEnvelope as a domain controller gives it' {
             $Text = { param($Value) [System.Text.Encoding]::Unicode.GetBytes("$Value`0") }
             $Kdf = [byte[]](@(0, 0, 0, 0, 1, 0, 0, 0) + [BitConverter]::GetBytes([int]14) + @(0, 0, 0, 0) + (& $Text 'SHA512'))
-            $Parts = [ordered]@{ Kdf = (& $Text 'SP800_108_CTR_HMAC'); KdfParameters = $Kdf; Secret = (& $Text 'DH'); SecretParameters = $script:DhParameters; Domain = (& $Text 'corp.contoso.com'); Forest = (& $Text 'corp.contoso.com'); L1 = [byte[]](1..64); L2 = [byte[]](65..128) }
+            $Parts = [ordered]@{ Kdf = (& $Text 'SP800_108_CTR_HMAC'); KdfParameters = $Kdf; Secret = (& $Text 'DH'); SecretParameters = $script:DhParameters; Domain = (& $Text 'hardenbox.labo'); Forest = (& $Text 'hardenbox.labo'); L1 = [byte[]](1..64); L2 = [byte[]](65..128) }
             $Header = [byte[]]([BitConverter]::GetBytes([int]1) + [System.Text.Encoding]::ASCII.GetBytes('KDSK') + [BitConverter]::GetBytes([int]2) + [BitConverter]::GetBytes([int]361) +
                 [BitConverter]::GetBytes([int]9) + [BitConverter]::GetBytes([int]20) + $script:Root.Id.ToByteArray() +
                 [BitConverter]::GetBytes([int]$Parts.Kdf.Length) + [BitConverter]::GetBytes([int]$Parts.KdfParameters.Length) + [BitConverter]::GetBytes([int]$Parts.Secret.Length) +
@@ -346,7 +346,7 @@ InModuleScope -ModuleName HMAD {
             $Envelope.Hash | Should -Be 'SHA512'
             $Envelope.SecretAgreementAlgorithm | Should -Be 'DH'
             $Envelope.PrivateKeyLength | Should -Be 512
-            $Envelope.DomainName | Should -Be 'corp.contoso.com'
+            $Envelope.DomainName | Should -Be 'hardenbox.labo'
             [System.Convert]::ToHexString($Envelope.L2Key) | Should -Be ([System.Convert]::ToHexString([byte[]](65..128)))
             $Envelope.IsPublicKey | Should -BeFalse
             { ConvertFrom-PSGPOGroupKeyEnvelope -Bytes ([byte[]]$Bytes[0..100]) } | Should -Throw '*cut short*'

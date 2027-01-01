@@ -13,7 +13,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Share = "CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,$Domain"
         # A connection that keeps the changes sent to it in $script:Requests (the operation, the
         # group, the member), and answers $script:Refuse[member DN] with its result code.
@@ -81,7 +81,7 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Members of a group over LDAP' {
         BeforeEach {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
             $Group = [GPOToolsGroup]@{ Name = 'GL-Paris-Share-RW'; ObjectClass = 'group'; DistinguishedName = $Share; ObjectSid = 'S-1-5-21-1-2-3-1311' }
             $Group.SetGroupType([int](0x4 -bor 0x80000000))

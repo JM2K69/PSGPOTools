@@ -176,11 +176,11 @@ InModuleScope -ModuleName HMAD {
                 $Gpo = Get-GPO -Name $Kiosks
                 $Gpo.Id | Should -BeOfType ([guid])
                 $Gpo.Id.Guid | Should -BeExactly "$KiosksId" -Because 'HardenAD reads .Id.guid'
-                $Gpo.DomainName | Should -Be 'corp.contoso.com'
+                $Gpo.DomainName | Should -Be 'hardenbox.labo'
                 $Gpo.Description | Should -BeExactly 'Kiosks of the halls'
                 $Gpo.GpoStatus | Should -Be 'AllSettingsEnabled'
                 "$($Gpo.GpoStatus)" | Should -BeExactly 'AllSettingsEnabled'
-                $Gpo.Path | Should -Be "cn={8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E35},cn=policies,cn=system,DC=corp,DC=contoso,DC=com"
+                $Gpo.Path | Should -Be "cn={8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E35},cn=policies,cn=system,DC=hardenbox,DC=labo"
                 $Gpo.Computer.DSVersion | Should -Be 9
                 $Gpo.Computer.SysvolVersion | Should -Be 9
                 $Gpo.User.DSVersion | Should -Be 4
@@ -219,8 +219,8 @@ InModuleScope -ModuleName HMAD {
             }
 
             It 'Reads the domain of -Domain and -Server, and stops when it cannot, even silently' {
-                $null = Get-GPO -Name $Kiosks -Domain corp.contoso.com -Server dc1
-                $script:TestAsked | Should -Be 'corp.contoso.com|dc1'
+                $null = Get-GPO -Name $Kiosks -Domain hardenbox.labo -Server dc1
+                $script:TestAsked | Should -Be 'hardenbox.labo|dc1'
                 Mock Get-PSGPOGpoDirectory { throw 'The LDAP server is unavailable.' }
                 { Get-GPO -Name $Kiosks -Domain other.test -ErrorAction SilentlyContinue } | Should -Throw '*other.test cannot be read*unavailable*'
             }
@@ -280,7 +280,7 @@ InModuleScope -ModuleName HMAD {
                 $Gpo.WmiFilter = $Filter
                 $Gpo.WmiFilter.Name | Should -BeExactly 'Kiosks'
                 $Gpo.WmiFilter.Description | Should -BeExactly 'Kiosk computers'
-                $Gpo.WmiFilter.Path | Should -BeExactly "MSFT_SomFilter.ID=""{$("$($Filter.Id)".ToUpperInvariant())}"",Domain=""corp.contoso.com"""
+                $Gpo.WmiFilter.Path | Should -BeExactly "MSFT_SomFilter.ID=""{$("$($Filter.Id)".ToUpperInvariant())}"",Domain=""hardenbox.labo"""
                 $Gpo.WmiFilter.GetQueryList() | Should -Be 'root\CIMv2;SELECT * FROM Win32_ComputerSystem'
                 $Other = Get-GPO -Name 'U - Lyon - Printers'
                 $Other.WmiFilter = $Gpo.WmiFilter
@@ -558,7 +558,7 @@ InModuleScope -ModuleName HMAD {
                 $Read.Count | Should -Be 1
                 $Read[0].DisplayName | Should -BeExactly $Kiosks
                 $Read[0].BackupId | Should -Be $Backup.Id
-                $Read[0].Domain | Should -Be 'corp.contoso.com'
+                $Read[0].Domain | Should -Be 'hardenbox.labo'
                 $Read[0].MachineExtensionNames | Should -BeExactly $Source.MachineExtensionNames
                 $State = Read-PSGPOGpoBackupState -Source $Read[0]
                 $State.Flags | Should -Be 1
@@ -877,8 +877,8 @@ InModuleScope -ModuleName HMAD {
                 $Report.GPO.NamespaceURI | Should -Be 'http://www.microsoft.com/GroupPolicy/Settings'
                 $Report.GPO.Name | Should -BeExactly 'C - Servers - Remote Desktop'
                 $Report.GPO.Identifier.Identifier.'#text' | Should -BeExactly '{8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E21}'
-                $Report.GPO.Identifier.Domain.'#text' | Should -Be 'corp.contoso.com'
-                @($Report.GPO.LinksTo.SOMPath | Sort-Object) | Should -Be 'corp.contoso.com/Servers/RDS', 'corp.contoso.com/Servers/SQL Servers'
+                $Report.GPO.Identifier.Domain.'#text' | Should -Be 'hardenbox.labo'
+                @($Report.GPO.LinksTo.SOMPath | Sort-Object) | Should -Be 'hardenbox.labo/Servers/RDS', 'hardenbox.labo/Servers/SQL Servers'
                 @($Report.GPO.LinksTo.Enabled) | Should -Be 'true', 'true'
                 @($Report.GPO.LinksTo.NoOverride) | Should -Be 'false', 'false'
                 $Report.GPO.Computer.Enabled | Should -Be 'true'

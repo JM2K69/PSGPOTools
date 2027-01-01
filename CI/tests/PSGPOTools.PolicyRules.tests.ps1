@@ -326,7 +326,7 @@ InModuleScope -ModuleName HMAD {
     Describe 'GPOs that apply to a domain or an OU, by precedence' {
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Laptops = $Directory.FindSom('OU=Laptops,OU=Workstations,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+            $Laptops = $Directory.FindSom('OU=Laptops,OU=Workstations,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
             # A value in two GPOs of the OU, a **delvals. of the one of higher precedence, and a part
             # of a GPO its status disables.
             $Write = {
@@ -355,12 +355,12 @@ InModuleScope -ModuleName HMAD {
                 '8 C - All - Windows Firewall'
             ) -Because 'the disabled link of OLD - Windows 10 Baseline does not apply'
             # An OU that blocks the inheritance: the enforced links only, then its own.
-            $Kiosks = $Directory.FindSom('OU=Kiosks,OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com')
+            $Kiosks = $Directory.FindSom('OU=Kiosks,OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo')
             @(Get-PSGPOSomPrecedence -Som $Kiosks | ForEach-Object Gpo | ForEach-Object DisplayName) | Should -Be @('C - All - LAPS', 'C - Workstations - Security Baseline Windows 11', 'C - Kiosks - Assigned Access')
         }
 
         It 'Shows the value that wins, the values it overrides, and the values a **delvals. of higher precedence clears' {
-            $Set = Get-PSGPOPolicyRuleSet -Directory $Directory -Container 'OU=Laptops,OU=Workstations,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Set = Get-PSGPOPolicyRuleSet -Directory $Directory -Container 'OU=Laptops,OU=Workstations,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
             $Set.Name | Should -Be 'Laptops (precedence)'
             ($Set.Rules | Where-Object ValueName -EQ 'Value' | Sort-Object Precedence | ForEach-Object { "$($_.PolicyName)=$($_.Precedence)" }) | Should -Be @('C - Laptops - Power Management=3', 'C - Workstations - BitLocker=4')
             @($Set.Rules | Where-Object ValueName -EQ 'Off').Count | Should -Be 0 -Because 'the status of the GPO disables its computer settings'
@@ -385,7 +385,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Finds the OU by its name, and says when several OUs have it' {
-            (Get-PSGPOPolicyRuleSet -Directory $Directory -Container 'Kiosks' -SetName 'Kiosks').Path | Should -Be 'OU=Kiosks,OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            (Get-PSGPOPolicyRuleSet -Directory $Directory -Container 'Kiosks' -SetName 'Kiosks').Path | Should -Be 'OU=Kiosks,OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             { Get-PSGPOPolicyRuleSet -Directory $Directory -Container 'Laptops' } | Should -Throw -ExpectedMessage "Several OUs are named 'Laptops'*"
         }
     }

@@ -27,7 +27,7 @@ InModuleScope -ModuleName HMAD {
             @($Directory.Sites.Name) | Should -Be @('Default-First-Site-Name', 'Lyon-Site', 'Paris-Site')
             $Paris.Kind | Should -Be ([GPOToolsSomKind]::Site)
             $Paris.CanLink | Should -BeFalse
-            $Paris.DistinguishedName | Should -Be 'CN=Paris-Site,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Paris.DistinguishedName | Should -Be 'CN=Paris-Site,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             @($Paris.Links | ForEach-Object { $_.Gpo.DisplayName }) | Should -Be @('U - Paris - Printers', 'C - Workstations - Windows Update Ring Pilot')
             $Paris.Links[1].Enabled | Should -BeFalse
             $Directory.FindSite($Paris.DistinguishedName.ToLowerInvariant()) | Should -Be $Paris
@@ -66,9 +66,9 @@ InModuleScope -ModuleName HMAD {
 
         It 'Refuses a site without a name in the JSON description' {
             $Path = Join-Path $TestDrive 'site.json'
-            Set-Content -LiteralPath $Path -Value '{ "domain": "corp.contoso.com", "gpos": [ { "name": "A" } ], "sites": [ { "links": [ "A" ] } ] }'
+            Set-Content -LiteralPath $Path -Value '{ "domain": "hardenbox.labo", "gpos": [ { "name": "A" } ], "sites": [ { "links": [ "A" ] } ] }'
             { Import-PSGPODirectory -Path $Path } | Should -Throw "*every site needs a 'name'*"
-            Set-Content -LiteralPath $Path -Value '{ "domain": "corp.contoso.com", "sites": [ { "name": "S", "links": [ "B" ] } ] }'
+            Set-Content -LiteralPath $Path -Value '{ "domain": "hardenbox.labo", "sites": [ { "name": "S", "links": [ "B" ] } ] }'
             { Import-PSGPODirectory -Path $Path } | Should -Throw "*the site S is linked to 'B'*"
         }
     }

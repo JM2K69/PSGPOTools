@@ -146,11 +146,11 @@ InModuleScope -ModuleName HMAD {
             # As a script leaves it that replaces the names in the table of another domain.
             $Path = Join-Path $TestDrive "$([guid]::NewGuid()).migtable"
             $Name = "Op$([char]0xE9)rateurs"
-            $Text = "<?xml version=""1.0"" encoding=""$Declared""?>`r`n<MigrationTable xmlns=""http://www.microsoft.com/GroupPolicy/GPOOperations/MigrationTable""><Mapping><Type>GlobalGroup</Type><Source>$Name@contoso.com</Source><Destination>LAB\$Name</Destination></Mapping></MigrationTable>"
+            $Text = "<?xml version=""1.0"" encoding=""$Declared""?>`r`n<MigrationTable xmlns=""http://www.microsoft.com/GroupPolicy/GPOOperations/MigrationTable""><Mapping><Type>GlobalGroup</Type><Source>$Name@hardenbox.labo</Source><Destination>LAB\$Name</Destination></Mapping></MigrationTable>"
             [System.IO.File]::WriteAllText($Path, $Text, $Encoding)
             $Table = @(Read-PSGPOMigrationTable -Path $Path)
             $Table.Count | Should -Be 1
-            "$($Table[0].Source) $($Table[0].Mode) $($Table[0].Destination)" | Should -BeExactly "$Name@contoso.com Explicit LAB\$Name"
+            "$($Table[0].Source) $($Table[0].Mode) $($Table[0].Destination)" | Should -BeExactly "$Name@hardenbox.labo Explicit LAB\$Name"
         }
 
         It 'Refuses what GPMC refuses: <Case>' -ForEach @(

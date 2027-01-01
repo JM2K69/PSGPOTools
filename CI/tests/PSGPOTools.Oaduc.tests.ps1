@@ -52,7 +52,7 @@ InModuleScope -ModuleName HMAD {
         It 'Changes nothing in a domain OADUC was never in' {
             $Domain = New-OaducDomain
             $Read = (Get-PSGPOConfiguration).Oaduc
-            $Read.Path | Should -BeLike 'SYSVOL\corp.contoso.com\OADUC\Configuration.psd1*'
+            $Read.Path | Should -BeLike 'SYSVOL\hardenbox.labo\OADUC\Configuration.psd1*'
             $Read.Read | Should -BeTrue
             $Read.Exists | Should -BeFalse
             $Read.Problem | Should -BeNullOrEmpty
@@ -112,7 +112,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Grants a role of OADUC, and finds who holds it' {
             $Domain = New-OaducDomain -Oaduc $OaducText
-            $Container = 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Container = 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
             Grant-PSGPODelegation -Directory $Domain -Identity $Container -Principal 'GG-Paris-Helpdesk' -Role 'Helpdesk' -Confirm:$false
             $Held = @(Get-PSGPORoleAssignment -Directory $Domain | Where-Object { $_.Role -eq 'Helpdesk' -and $_.DistinguishedName -eq $Container })
             $Held.State | Should -Be @('Granted')
@@ -156,7 +156,7 @@ InModuleScope -ModuleName HMAD {
             $Output = @(Get-PSGPODelegationRole -Directory $Domain 3>&1)
             $Warning = @(Get-StreamText $Output ([System.Management.Automation.WarningRecord]))
             $Warning.Count | Should -Be 1
-            $Warning[0] | Should -BeLike "The configuration of OADUC SYSVOL\corp.contoso.com\OADUC\Configuration.psd1*is not used, its roles and its DHCP servers are left out: $Message"
+            $Warning[0] | Should -BeLike "The configuration of OADUC SYSVOL\hardenbox.labo\OADUC\Configuration.psd1*is not used, its roles and its DHCP servers are left out: $Message"
             @($Output | Where-Object { $_ -is [GPOToolsDelegationRole] }).Name | Should -Be @('Readers')
             (Get-PSGPOConfiguration).Problem | Should -BeNullOrEmpty
             (Get-PSGPOConfiguration).Oaduc.Problem | Should -BeLike $Message
@@ -327,7 +327,7 @@ InModuleScope -ModuleName HMAD {
                 $Previous = $null
                 $Lines = foreach ($One in $Time) {
                     $When = [datetime]::SpecifyKind([datetime]::ParseExact($One, 'yyyy-MM-dd HH:mm', [cultureinfo]::InvariantCulture), 'Utc')
-                    $Entry = [ordered]@{ Format = $Format; Time = $When.ToString('o'); Domain = 'corp.contoso.com'; Account = 'CORP\tech1'; Computer = 'PC1'; Action = $Action; Target = 'CN=Alice'; ObjectClass = 'user'; ObjectName = 'Alice'; Tier = $Tier; Details = @{ MustChange = $true } }
+                    $Entry = [ordered]@{ Format = $Format; Time = $When.ToString('o'); Domain = 'hardenbox.labo'; Account = 'HARDENBOX\tech1'; Computer = 'PC1'; Action = $Action; Target = 'CN=Alice'; ObjectClass = 'user'; ObjectName = 'Alice'; Tier = $Tier; Details = @{ MustChange = $true } }
                     $Previous = Add-PSGPOAuditChain -Line (ConvertTo-Json -InputObject $Entry -Compress) -Previous $Previous
                     $Previous
                 }
@@ -341,12 +341,12 @@ InModuleScope -ModuleName HMAD {
             $Own = Join-Path $Root 'oaduc'
             # The data of OADUC on this computer: none unless a test makes it.
             $env:OADUC_DATA_PATH = Join-Path $Root 'data'
-            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1.jsonl') -Format 'PSGPOTools.Audit/1' -Time '2026-12-01 10:00', '2026-12-03 10:00' -Action 'SaveGpoFile'
+            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1.jsonl') -Format 'PSGPOTools.Audit/1' -Time '2026-12-01 10:00', '2026-12-03 10:00' -Action 'SaveGpoFile'
         }
         AfterAll { $env:OADUC_DATA_PATH = $DataBefore }
 
         It 'Lists the changes of both in one folder, each with what wrote it, checked the same way' {
-            $File = Join-Path $Hgpm 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl'
+            $File = Join-Path $Hgpm 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl'
             Write-AuditFile -Path $File -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00', '2026-12-04 10:00'
             $Read = @(Get-PSGPOAuditLog -Path $Hgpm)
             $Read.Module | Should -Be @('OADUC', 'HGPM', 'OADUC', 'HGPM') -Because 'newest first'
@@ -369,9 +369,9 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads the folder the configuration of OADUC names, by default only' {
-            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
+            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
             # A file of HMAD there is not of OADUC: another log.
-            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1.jsonl') -Format 'PSGPOTools.Audit/1' -Time '2026-12-02 11:00'
+            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1.jsonl') -Format 'PSGPOTools.Audit/1' -Time '2026-12-02 11:00'
             $null = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Own' } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm' } }"
             @(Get-PSGPOAuditLog).Module | Should -Be @('HGPM', 'OADUC', 'HGPM')
             @(Get-PSGPOAuditLog -Action 'Reset*').Count | Should -Be 1 -Because 'the filters apply to it'
@@ -380,7 +380,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads the folder of Oaduc.AuditPath once HMAD took over the roles of OADUC' {
-            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
+            Write-AuditFile -Path (Join-Path $Own 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
             $Domain = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Own' }; Delegation = @{ Roles = @(@{ Name = 'Helpdesk'; Tasks = @('UnlockUsers') }) } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm'; Enabled = `$false } }"
             Remove-PSGPODelegationRole -Directory $Domain -Name 'Helpdesk'
             (Get-SavedConfiguration $Domain).Oaduc.AuditPath | Should -Be $Own
@@ -389,13 +389,13 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads the folder of its data on the computer when OADUC had no central log' {
-            Write-AuditFile -Path (Join-Path $env:OADUC_DATA_PATH 'Audit' 'corp.contoso.com-2026-12.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00' -Tier ''
+            Write-AuditFile -Path (Join-Path $env:OADUC_DATA_PATH 'Audit' 'hardenbox.labo-2026-12.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00' -Tier ''
             $null = New-OaducDomain -Hgpm "@{ Audit = @{ Path = '$Hgpm' } }"
             @(Get-PSGPOAuditLog).Module | Should -Be @('HGPM', 'OADUC', 'HGPM')
         }
 
         It 'Does not list a change twice when both name the same folder, or the same share by another name' {
-            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
+            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-02 10:00'
             $null = New-OaducDomain -Oaduc "@{ Audit = @{ Path = '$Hgpm' } }" -Hgpm "@{ Audit = @{ Path = '$Hgpm' } }"
             Get-PSGPOOaducAuditPath -Path $Hgpm | Should -BeNullOrEmpty
             Get-PSGPOOaducAuditPath -Path $Root | Should -BeNullOrEmpty -Because 'a folder below it is read with it'
@@ -413,7 +413,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Says what wrote each change in the CSV file' {
-            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-04 10:00'
+            Write-AuditFile -Path (Join-Path $Hgpm 'Tier1' 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-12-04 10:00'
             $Csv = Join-Path $Root 'log.csv'
             $null = Export-PSGPOAuditLogCsv -Entry @(Get-PSGPOAuditLog -Path $Hgpm) -Path $Csv
             @(Import-Csv -LiteralPath $Csv).Module | Should -Be @('OADUC', 'HGPM', 'HGPM')
@@ -424,7 +424,7 @@ InModuleScope -ModuleName HMAD {
             Write-AuditFile -Path (Join-Path $Old 'contoso.com-2026-11.jsonl') -Format 'OADUC.Audit/1' -Time '2026-11-02 10:00'
             Write-AuditFile -Path (Join-Path $Old 'contoso.com-2026-10-oaduc.jsonl') -Format 'OADUC.Audit/1' -Time '2026-10-02 10:00'
             Mock New-PSGPODirectoryConnection { [System.IO.MemoryStream]::new() }
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             Mock Read-PSGPOSysvolItem { }
             $Output = @(Import-PSGPOAuditLog -Path $Old -Destination (Join-Path $Root 'central') -Directory $Directory -Remove -Confirm:$false 3>&1)
             Get-StreamText $Output ([System.Management.Automation.WarningRecord]) | Should -BeLike '2 file(s) not written by HMAD left as they are*'

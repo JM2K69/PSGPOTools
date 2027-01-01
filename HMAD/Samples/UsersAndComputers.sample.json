@@ -1,6 +1,6 @@
 {
-    "domain": "corp.contoso.com",
-    "netBiosName": "CORP",
+    "domain": "hardenbox.labo",
+    "netBiosName": "HARDENBOX",
     "domainSid": "S-1-5-21-1004336348-1177238915-682003330",
     "description": "The sample domain of HMAD: the tiers of HardenAD, two sites.",
     "passwordPolicy": {
@@ -20,94 +20,94 @@
         ],
         "zones": [
             {
-                "name": "corp.contoso.com", "partition": "Domain", "dynamicUpdate": "Secure",
+                "name": "hardenbox.labo", "partition": "Domain", "dynamicUpdate": "Secure",
                 "aging": { "enabled": true, "noRefreshHours": 168, "refreshHours": 168 },
                 "permissions": [
                     { "principal": "NT AUTHORITY\\Authenticated Users", "rights": ["CreateChild"] }
                 ],
                 "records": [
-                    { "name": "@", "type": "SOA", "serial": 214, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
-                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
-                    { "name": "@", "type": "NS", "data": "dc02.corp.contoso.com", "ttl": 3600 },
+                    { "name": "@", "type": "SOA", "serial": 214, "primaryServer": "dc01.hardenbox.labo", "responsiblePerson": "hostmaster.hardenbox.labo", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.hardenbox.labo", "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc02.hardenbox.labo", "ttl": 3600 },
                     { "name": "@", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
                     { "name": "@", "type": "A", "data": "10.0.0.11", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
-                    { "name": "@", "type": "MX", "data": "mail.contoso.com", "preference": 10 },
+                    { "name": "@", "type": "MX", "data": "mail.hardenbox.labo", "preference": 10 },
                     { "name": "@", "type": "TXT", "data": "v=spf1 include:spf.protection.outlook.com -all" },
                     { "name": "dc01", "type": "A", "data": "10.0.0.10" },
                     { "name": "dc01", "type": "AAAA", "data": "fd00:10::10" },
                     { "name": "dc02", "type": "A", "data": "10.0.0.11" },
                     { "name": "fs01", "type": "A", "data": "10.0.0.20" },
-                    { "name": "intranet", "type": "CNAME", "data": "fs01.corp.contoso.com" },
+                    { "name": "intranet", "type": "CNAME", "data": "fs01.hardenbox.labo" },
                     { "name": "par-ws-001", "type": "A", "data": "10.0.1.101", "ttl": 1200, "timestamp": "2026-11-25T07:00:00Z" },
                     { "name": "par-ws-002", "type": "A", "data": "10.0.1.102", "ttl": 1200, "timestamp": "2026-10-28T07:00:00Z" },
                     { "name": "DomainDnsZones", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
                     { "name": "ForestDnsZones", "type": "A", "data": "10.0.0.10", "ttl": 600, "timestamp": "2026-11-26T06:00:00Z" },
-                    { "name": "_msdcs", "type": "NS", "data": "dc01.corp.contoso.com" },
-                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
-                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
-                    { "name": "_kerberos._udp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
-                    { "name": "_kpasswd._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 464, "ttl": 600 },
-                    { "name": "_gc._tcp", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
-                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_kerberos._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 }
+                    { "name": "_msdcs", "type": "NS", "data": "dc01.hardenbox.labo" },
+                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp", "type": "SRV", "data": "dc02.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kerberos._tcp", "type": "SRV", "data": "dc02.hardenbox.labo", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kerberos._udp", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_kpasswd._tcp", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 464, "ttl": 600 },
+                    { "name": "_gc._tcp", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
+                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc02.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp.Default-First-Site-Name._sites", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 88, "ttl": 600 }
                 ]
             },
             {
-                "name": "_msdcs.corp.contoso.com", "partition": "Forest", "dynamicUpdate": "Secure",
+                "name": "_msdcs.hardenbox.labo", "partition": "Forest", "dynamicUpdate": "Secure",
                 "records": [
-                    { "name": "@", "type": "SOA", "serial": 87, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
-                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
+                    { "name": "@", "type": "SOA", "serial": 87, "primaryServer": "dc01.hardenbox.labo", "responsiblePerson": "hostmaster.hardenbox.labo", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.hardenbox.labo", "ttl": 3600 },
                     { "name": "gc", "type": "A", "data": "10.0.0.10", "ttl": 600 },
-                    { "name": "2f4c1e6a-3b8d-4d0e-9a71-5c2e8f0b4d13", "type": "CNAME", "data": "dc01.corp.contoso.com", "ttl": 600 },
-                    { "name": "7a0d9c52-81e4-4b6f-a3c9-0e5d2b7f1a86", "type": "CNAME", "data": "dc02.corp.contoso.com", "ttl": 600 },
-                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc02.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
-                    { "name": "_kerberos._tcp.dc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
-                    { "name": "_ldap._tcp.gc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
-                    { "name": "_ldap._tcp.pdc", "type": "SRV", "data": "dc01.corp.contoso.com", "priority": 0, "weight": 100, "port": 389, "ttl": 600 }
+                    { "name": "2f4c1e6a-3b8d-4d0e-9a71-5c2e8f0b4d13", "type": "CNAME", "data": "dc01.hardenbox.labo", "ttl": 600 },
+                    { "name": "7a0d9c52-81e4-4b6f-a3c9-0e5d2b7f1a86", "type": "CNAME", "data": "dc02.hardenbox.labo", "ttl": 600 },
+                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_ldap._tcp.dc", "type": "SRV", "data": "dc02.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 },
+                    { "name": "_kerberos._tcp.dc", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 88, "ttl": 600 },
+                    { "name": "_ldap._tcp.gc", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 3268, "ttl": 600 },
+                    { "name": "_ldap._tcp.pdc", "type": "SRV", "data": "dc01.hardenbox.labo", "priority": 0, "weight": 100, "port": 389, "ttl": 600 }
                 ]
             },
             {
                 "name": "0.10.in-addr.arpa", "partition": "Domain", "dynamicUpdate": "Secure",
                 "records": [
-                    { "name": "@", "type": "SOA", "serial": 41, "primaryServer": "dc01.corp.contoso.com", "responsiblePerson": "hostmaster.corp.contoso.com", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
-                    { "name": "@", "type": "NS", "data": "dc01.corp.contoso.com", "ttl": 3600 },
-                    { "name": "10.0", "type": "PTR", "data": "dc01.corp.contoso.com" },
-                    { "name": "11.0", "type": "PTR", "data": "dc02.corp.contoso.com" },
-                    { "name": "20.0", "type": "PTR", "data": "fs01.corp.contoso.com" },
-                    { "name": "101.1", "type": "PTR", "data": "par-ws-001.corp.contoso.com", "ttl": 1200, "timestamp": "2026-11-25T07:00:00Z" },
-                    { "name": "102.1", "type": "PTR", "data": "par-ws-002.corp.contoso.com", "ttl": 1200, "timestamp": "2026-10-28T07:00:00Z" }
+                    { "name": "@", "type": "SOA", "serial": 41, "primaryServer": "dc01.hardenbox.labo", "responsiblePerson": "hostmaster.hardenbox.labo", "refresh": 900, "retry": 600, "expire": 86400, "minimumTtl": 3600, "ttl": 3600 },
+                    { "name": "@", "type": "NS", "data": "dc01.hardenbox.labo", "ttl": 3600 },
+                    { "name": "10.0", "type": "PTR", "data": "dc01.hardenbox.labo" },
+                    { "name": "11.0", "type": "PTR", "data": "dc02.hardenbox.labo" },
+                    { "name": "20.0", "type": "PTR", "data": "fs01.hardenbox.labo" },
+                    { "name": "101.1", "type": "PTR", "data": "par-ws-001.hardenbox.labo", "ttl": 1200, "timestamp": "2026-11-25T07:00:00Z" },
+                    { "name": "102.1", "type": "PTR", "data": "par-ws-002.hardenbox.labo", "ttl": 1200, "timestamp": "2026-10-28T07:00:00Z" }
                 ]
             }
         ]
     },
     "dhcp": {
         "authorized": [
-            { "dnsName": "dhcp01.corp.contoso.com", "ipAddress": "10.0.0.12" }
+            { "dnsName": "dhcp01.hardenbox.labo", "ipAddress": "10.0.0.12" }
         ],
         "servers": [
             {
-                "name": "dhcp01.corp.contoso.com",
+                "name": "dhcp01.hardenbox.labo",
                 "kind": "Windows",
                 "version": "Windows Server 2025 (10.0)",
-                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "corp.contoso.com" },
+                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "hardenbox.labo" },
                 "scopes": [
                     {
                         "scopeId": "10.0.1.0", "subnetMask": "255.255.255.0", "name": "Paris - Workstations", "description": "Floors 1 to 3",
                         "startRange": "10.0.1.50", "endRange": "10.0.1.250", "exclusions": [ [ "10.0.1.200", "10.0.1.219" ] ], "leaseDuration": "8.00:00:00",
                         "options": { "3": "10.0.1.1" },
                         "reservations": [
-                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "name": "par-prn-001", "description": "Printer, 2nd floor", "options": { "15": "print.corp.contoso.com" } },
+                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "name": "par-prn-001", "description": "Printer, 2nd floor", "options": { "15": "print.hardenbox.labo" } },
                             { "ipAddress": "10.0.1.61", "clientId": "00-15-5d-01-02-61", "name": "par-prn-002", "description": "Printer, 3rd floor" }
                         ],
                         "leases": [
-                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "hostName": "par-prn-001.corp.contoso.com", "expiresInDays": 7 },
-                            { "ipAddress": "10.0.1.101", "clientId": "00-15-5d-01-01-01", "hostName": "par-ws-001.corp.contoso.com", "expiresInDays": 6 },
-                            { "ipAddress": "10.0.1.102", "clientId": "00-15-5d-01-01-02", "hostName": "par-ws-002.corp.contoso.com", "expiresInDays": 3 },
-                            { "ipAddress": "10.0.1.103", "clientId": "00-15-5d-01-01-03", "hostName": "par-ws-003.corp.contoso.com", "expiresInDays": -2, "state": "Expired" },
+                            { "ipAddress": "10.0.1.60", "clientId": "00-15-5d-01-02-60", "hostName": "par-prn-001.hardenbox.labo", "expiresInDays": 7 },
+                            { "ipAddress": "10.0.1.101", "clientId": "00-15-5d-01-01-01", "hostName": "par-ws-001.hardenbox.labo", "expiresInDays": 6 },
+                            { "ipAddress": "10.0.1.102", "clientId": "00-15-5d-01-01-02", "hostName": "par-ws-002.hardenbox.labo", "expiresInDays": 3 },
+                            { "ipAddress": "10.0.1.103", "clientId": "00-15-5d-01-01-03", "hostName": "par-ws-003.hardenbox.labo", "expiresInDays": -2, "state": "Expired" },
                             { "ipAddress": "10.0.1.104", "clientId": "00-15-5d-01-01-04", "state": "Declined", "expiresInDays": 1 }
                         ]
                     },
@@ -119,10 +119,10 @@
                 ]
             },
             {
-                "name": "http://kea01.corp.contoso.com:8000/",
+                "name": "http://kea01.hardenbox.labo:8000/",
                 "kind": "Kea",
                 "version": "Kea 2.6.3",
-                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "corp.contoso.com" },
+                "options": { "6": [ "10.0.0.10", "10.0.0.11" ], "15": "hardenbox.labo" },
                 "scopes": [
                     {
                         "scopeId": "10.0.3.0", "subnetMask": "255.255.255.0", "name": "Lyon - Workstations",
@@ -315,7 +315,7 @@
                     "name": "DC01",
                     "samAccountName": "DC01$",
                     "rid": 1000,
-                    "dnsHostName": "dc01.corp.contoso.com",
+                    "dnsHostName": "dc01.hardenbox.labo",
                     "operatingSystem": "Windows Server 2025 Datacenter",
                     "operatingSystemVersion": "10.0 (26100)",
                     "domainController": true
@@ -325,7 +325,7 @@
                     "name": "DC02",
                     "samAccountName": "DC02$",
                     "rid": 1001,
-                    "dnsHostName": "dc02.corp.contoso.com",
+                    "dnsHostName": "dc02.hardenbox.labo",
                     "operatingSystem": "Windows Server 2025 Datacenter",
                     "operatingSystemVersion": "10.0 (26100)",
                     "domainController": true
@@ -355,7 +355,7 @@
                             "surname": "Martin",
                             "description": "Administrator of Tier 0",
                             "memberOf": [
-                                "CN=GG-Tier0-Admins,OU=Groups,OU=Tier 0,DC=corp,DC=contoso,DC=com"
+                                "CN=GG-Tier0-Admins,OU=Groups,OU=Tier 0,DC=hardenbox,DC=labo"
                             ]
                         }
                     ]
@@ -394,7 +394,7 @@
                             "name": "FS01",
                             "samAccountName": "FS01$",
                             "rid": 1201,
-                            "dnsHostName": "fs01.corp.contoso.com",
+                            "dnsHostName": "fs01.hardenbox.labo",
                             "operatingSystem": "Windows Server 2022 Standard",
                             "operatingSystemVersion": "10.0 (20348)",
                             "description": "File server of Paris",
@@ -445,7 +445,7 @@
                                     "name": "PAR-WS-001",
                                     "samAccountName": "PAR-WS-001$",
                                     "rid": 1321,
-                                    "dnsHostName": "par-ws-001.corp.contoso.com",
+                                    "dnsHostName": "par-ws-001.hardenbox.labo",
                                     "operatingSystem": "Windows 11 Enterprise",
                                     "operatingSystemVersion": "10.0 (26100)",
                                     "laps": { "account": "Administrator", "password": "Tq4#wR8!kM2@vZ6x", "updated": "2026-11-18T07:45:10Z", "expiration": "2026-12-18T07:45:10Z" }
@@ -455,7 +455,7 @@
                                     "name": "PAR-WS-002",
                                     "samAccountName": "PAR-WS-002$",
                                     "rid": 1322,
-                                    "dnsHostName": "par-ws-002.corp.contoso.com",
+                                    "dnsHostName": "par-ws-002.hardenbox.labo",
                                     "operatingSystem": "Windows 11 Enterprise",
                                     "operatingSystemVersion": "10.0 (26100)",
                                     "disabled": true,
@@ -480,11 +480,11 @@
                                     "givenName": "Alice",
                                     "surname": "Martin",
                                     "displayName": "Alice Martin",
-                                    "mail": "alice.martin@contoso.com",
-                                    "userPrincipalName": "amartin@corp.contoso.com",
+                                    "mail": "alice.martin@hardenbox.labo",
+                                    "userPrincipalName": "amartin@hardenbox.labo",
                                     "description": "Accounting",
                                     "memberOf": [
-                                        "CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com"
+                                        "CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo"
                                     ]
                                 },
                                 {
@@ -495,8 +495,8 @@
                                     "givenName": "Bob",
                                     "surname": "Durand",
                                     "displayName": "Bob Durand",
-                                    "mail": "bob.durand@contoso.com",
-                                    "userPrincipalName": "bdurand@corp.contoso.com",
+                                    "mail": "bob.durand@hardenbox.labo",
+                                    "userPrincipalName": "bdurand@hardenbox.labo",
                                     "description": "Sales",
                                     "locked": true
                                 },
@@ -508,7 +508,7 @@
                                     "givenName": "Claire",
                                     "surname": "Petit",
                                     "displayName": "Claire Petit",
-                                    "userPrincipalName": "cpetit@corp.contoso.com",
+                                    "userPrincipalName": "cpetit@hardenbox.labo",
                                     "description": "Left the company",
                                     "disabled": true
                                 },
@@ -549,7 +549,7 @@
                                     "rid": 1312,
                                     "scope": "Universal",
                                     "security": false,
-                                    "mail": "paris@contoso.com",
+                                    "mail": "paris@hardenbox.labo",
                                     "description": "Everyone in Paris"
                                 }
                             ]

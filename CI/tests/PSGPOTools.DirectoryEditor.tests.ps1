@@ -13,7 +13,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Configuration = "CN=Configuration,$Domain"
         $Schema = "CN=Schema,$Configuration"
     }

@@ -82,11 +82,11 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Has at least the minimum length of the password policy of the domain, and refuses a shorter one' {
-            $Directory = [GPOToolsDirectory]::new('corp.contoso.com')
+            $Directory = [GPOToolsDirectory]::new('hardenbox.labo')
             (Get-PSGPOPasswordPolicyStore -Directory $Directory).DomainPolicy.MinPasswordLength = 20
             (New-PSGPOPassword -Directory $Directory).Length | Should -Be 20
             (New-PSGPOPassword -Directory $Directory -Length 24).Length | Should -Be 24
-            { New-PSGPOPassword -Directory $Directory -Length 12 } | Should -Throw "*password policy 'Default domain password policy' of corp.contoso.com asks 20 characters at least, not 12*"
+            { New-PSGPOPassword -Directory $Directory -Length 12 } | Should -Throw "*password policy 'Default domain password policy' of hardenbox.labo asks 20 characters at least, not 12*"
             (Get-PSGPOPasswordPolicyStore -Directory $Directory).DomainPolicy.MinPasswordLength = 70
             (New-PSGPOPassword -Directory $Directory -Kind Passphrase -WordCount 3).Length | Should -BeGreaterOrEqual 70 -Because 'a word more while it is shorter'
             (New-PSGPOPassword).Length | Should -Be 16 -Because 'without a domain, the length of the configuration'
@@ -95,9 +95,9 @@ InModuleScope -ModuleName HMAD {
         It 'Has at least the minimum length of the PSO of the account, and none of its names' {
             $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'PasswordPolicy.sample.json')
             (New-PSGPOPassword -Directory $Directory -Identity 'amartin').Length | Should -Be 20 -Because 'PSO - Tier 0 Admins, through its group'
-            (New-PSGPOPassword -Directory $Directory -Identity 'CORP\svc-backup').Length | Should -Be 24 -Because 'PSO - Backup account, applied to it'
+            (New-PSGPOPassword -Directory $Directory -Identity 'HARDENBOX\svc-backup').Length | Should -Be 24 -Because 'PSO - Backup account, applied to it'
             (New-PSGPOPassword -Directory $Directory -Identity 'jdupont').Length | Should -Be 16 -Because 'the policy of the domain (7) is shorter than the configuration'
-            { New-PSGPOPassword -Directory $Directory -Identity 'bdurand' -Length 12 } | Should -Throw "*password policy 'PSO - Tier 1 Admins' of corp.contoso.com asks 16 characters at least, not 12*"
+            { New-PSGPOPassword -Directory $Directory -Identity 'bdurand' -Length 12 } | Should -Throw "*password policy 'PSO - Tier 1 Admins' of hardenbox.labo asks 16 characters at least, not 12*"
             { New-PSGPOPassword -Identity 'amartin' } | Should -Throw '*give -Directory too*'
             { New-PSGPOPassword -Directory $Directory -Identity 'nobody' } | Should -Throw "*No user or group named 'nobody'*"
             $script:Names = $null
@@ -107,7 +107,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Holds no part of the names of the account' {
-            $Parts = Get-PSGPOAccountNamePart -AccountName 'CORP\amartin', 'Alice Martin', 'a.martin@corp.contoso.com', 'Al'
+            $Parts = Get-PSGPOAccountNamePart -AccountName 'HARDENBOX\amartin', 'Alice Martin', 'a.martin@hardenbox.labo', 'Al'
             @($Parts | Sort-Object { $_ } -Culture 'en-US') | Should -Be @('a.martin', 'Alice', 'Alice Martin', 'amartin', 'Martin') -Because 'the account without its domain, each name and its parts of three characters or more'
             Test-PSGPOPasswordNamePart -Text 'xyMARTIN7!' -NamePart 'Martin' | Should -BeTrue
             Test-PSGPOPasswordNamePart -Text 'xyMart7!' -NamePart 'Martin' | Should -BeFalse

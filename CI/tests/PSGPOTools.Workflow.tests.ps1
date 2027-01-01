@@ -439,7 +439,7 @@ InModuleScope -ModuleName HMAD {
     Describe 'Workflow of a directory in memory' {
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Directory.Account = 'CORP\tech1'
+            $Directory.Account = 'HARDENBOX\tech1'
             $Root = Join-Path $TestDrive "approval-$([guid]::NewGuid())"
         }
 
@@ -458,7 +458,7 @@ InModuleScope -ModuleName HMAD {
         It 'Deletes the GPO when it cannot wait for its approval, rather than leave it applying to everyone' {
             # A directory whose domain refuses the rights of a pending GPO.
             Invoke-Expression 'class PSGPOTestRefusedDirectory : GPOToolsDirectory { PSGPOTestRefusedDirectory([string]$Name) : base($Name) {} hidden [void] SavePendingGpo([GPOToolsGpo]$Gpo) { throw "access denied" } }'
-            $Refusing = Invoke-Expression '[PSGPOTestRefusedDirectory]::new("corp.contoso.com")'
+            $Refusing = Invoke-Expression '[PSGPOTestRefusedDirectory]::new("hardenbox.labo")'
             $Refusing.Workflow = New-Workflow -Creator $true
             { $Refusing.NewGpo('T1 - Refused') } | Should -Throw "*'T1 - Refused' is not created: it cannot wait for its approval (access denied)*"
             $Refusing.FindGpo('T1 - Refused') | Should -BeNullOrEmpty
@@ -469,7 +469,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.Workflow = New-Workflow -Creator $true
             $Pending = $Directory.NewGpo('T1 - Proxy')
             $Deleted = [pscustomobject]@{ PSTypeName = 'PSGPOTools.Backup'; DisplayName = 'Gone'; Id = [guid]::NewGuid(); BackedUp = [datetime]::UtcNow; Status = 'Enabled'; SecurityFiltering = @('Authenticated Users'); DeniedTo = @(); Links = @(); Path = '/tmp/x' }
-            foreach ($Item in @($Directory.Domain, $Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'), $Pending, $Directory.FindGpo('Default Domain Policy'), 'GroupPolicyObjects', 'DeletedGpos', $Deleted)) {
+            foreach ($Item in @($Directory.Domain, $Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'), $Pending, $Directory.FindGpo('Default Domain Policy'), 'GroupPolicyObjects', 'DeletedGpos', $Deleted)) {
                 $Rows = (Get-PSGPODirectoryDetail -Directory $Directory -Item $Item -DeletedGpo @($Deleted)).Properties
                 @($Rows).Count | Should -BeGreaterThan 0
                 [System.Linq.Enumerable]::Count([System.Linq.Enumerable]::OfType[System.Management.Automation.PSObject]([object[]]@($Rows))) | Should -Be 0 -Because "the rows of $Item are bound by the window"
@@ -484,20 +484,20 @@ InModuleScope -ModuleName HMAD {
             $Directory.Workflow = New-Workflow -Creator $true
             $Gpo = $Directory.NewGpo('T1 - Proxy')
             $Directory.Workflow = New-Workflow -Approver $true
-            $Directory.Account = 'CORP\admin'
+            $Directory.Account = 'HARDENBOX\admin'
             Approve-PSGPO -Name 'Default Domain Policy' -Directory $Directory -BackupPath $Root -Confirm:$false -ErrorVariable Refused -ErrorAction SilentlyContinue
             "$Refused" | Should -BeLike '*does not wait for an approval*'
 
             $Result = Approve-PSGPO -Name 'T1 - Proxy' -Directory $Directory -CreatorRights EditSettings -ApplyTo 'APPLY_T1 - Proxy' -BackupPath $Root -Confirm:$false
             $Result.Owner | Should -Be 'Domain Admins'
-            $Result.CreatedBy | Should -Be 'CORP\tech1'
+            $Result.CreatedBy | Should -Be 'HARDENBOX\tech1'
             $Result.AppliedBy | Should -Be 'APPLY_T1 - Proxy'
             $Result.Problem | Should -BeNullOrEmpty
             $Gpo.ApprovalState | Should -Be 'Approved'
             $Gpo.SecurityFiltering | Should -Be @('APPLY_T1 - Proxy')
             $Backup = Get-PSGPOBackup -Path $Root -Approved
             $Backup.Id | Should -Be $Gpo.Id
-            $Backup.Comment | Should -Be 'Approved by CORP\admin, created by CORP\tech1: the creators edit its settings; applied by APPLY_T1 - Proxy.'
+            $Backup.Comment | Should -Be 'Approved by HARDENBOX\admin, created by HARDENBOX\tech1: the creators edit its settings; applied by APPLY_T1 - Proxy.'
             (Get-PSGPODrift -Directory $Directory -Path $Root -Name 'T1 - Proxy').State | Should -Be 'InSync'
         }
 
@@ -512,8 +512,8 @@ InModuleScope -ModuleName HMAD {
             $Result.AppliedBy | Should -Be 'APPLY_T1 - Proxy'
             $Result.DeniedTo | Should -Be 'DENY_T1 - Proxy'
             $Result.GroupsCreated | Should -Be @(
-                'CN=APPLY_T1 - Proxy,OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
-                'CN=DENY_T1 - Proxy,OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+                'CN=APPLY_T1 - Proxy,OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
+                'CN=DENY_T1 - Proxy,OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
             $Gpo.SecurityFiltering | Should -Be @('APPLY_T1 - Proxy')
             $Gpo.DeniedTo | Should -Be @('DENY_T1 - Proxy')
             (Get-PSGPOBackup -Path $Root -Approved).Comment | Should -BeLike '*applied by APPLY_T1 - Proxy, denied to DENY_T1 - Proxy.'

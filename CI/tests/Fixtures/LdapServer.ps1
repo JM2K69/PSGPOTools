@@ -50,7 +50,7 @@ function Add-TestLdapEntry {
 
 # The small domain: Users, Computers, the partitions, one domain controller, a few accounts.
 function New-TestLdapServer {
-    $Domain = 'DC=corp,DC=contoso,DC=com'
+    $Domain = 'DC=hardenbox,DC=labo'
     $Configuration = "CN=Configuration,$Domain"
     $Server = @{
         Domain = $Domain; Configuration = $Configuration; Sid = 'S-1-5-21-1-2-3'; NextRid = 1100
@@ -64,7 +64,7 @@ function New-TestLdapServer {
         objectClass = 'top'
         defaultNamingContext = $Domain; configurationNamingContext = $Configuration; schemaNamingContext = "CN=Schema,$Configuration"; rootDomainNamingContext = $Domain
         namingContexts = $Domain, $Configuration, "CN=Schema,$Configuration", "DC=DomainDnsZones,$Domain"; domainFunctionality = '7'; forestFunctionality = '7'; domainControllerFunctionality = '10'
-        dnshostname = 'dc1.corp.contoso.com'; currentTime = '20261223120000.0Z'; highestCommittedUSN = '1234'; isSynchronized = 'TRUE'; supportedLDAPVersion = '2', '3'
+        dnshostname = 'dc1.hardenbox.labo'; currentTime = '20261223120000.0Z'; highestCommittedUSN = '1234'; isSynchronized = 'TRUE'; supportedLDAPVersion = '2', '3'
     }
     Add-TestLdapEntry $Server $Domain @{
         objectClass = 'domainDNS'; dc = 'corp'; objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes($Server.Sid); 'msDS-Behavior-Version' = '7'; gPLink = "[LDAP://CN={1},CN=Policies,CN=System,$Domain;0]"
@@ -78,16 +78,16 @@ function New-TestLdapServer {
     # The forest
     Add-TestLdapEntry $Server $Configuration @{ objectClass = 'configuration' }
     Add-TestLdapEntry $Server "CN=Schema,$Configuration" @{ objectClass = 'dMD'; fSMORoleOwner = "CN=NTDS Settings,CN=DC1,CN=Servers,CN=Paris,CN=Sites,$Configuration" }
-    Add-TestLdapEntry $Server "CN=Partitions,$Configuration" @{ objectClass = 'crossRefContainer'; 'msDS-Behavior-Version' = '7'; uPNSuffixes = 'contoso.com'; fSMORoleOwner = "CN=NTDS Settings,CN=DC1,CN=Servers,CN=Paris,CN=Sites,$Configuration" }
-    Add-TestLdapEntry $Server "CN=CORP,CN=Partitions,$Configuration" @{ objectClass = 'crossRef'; nCName = $Domain; dnsRoot = 'corp.contoso.com'; nETBIOSName = 'CORP'; systemFlags = '3' }
-    Add-TestLdapEntry $Server "CN=Dns,CN=Partitions,$Configuration" @{ objectClass = 'crossRef'; nCName = "DC=DomainDnsZones,$Domain"; dnsRoot = 'DomainDnsZones.corp.contoso.com'; systemFlags = '5' }
+    Add-TestLdapEntry $Server "CN=Partitions,$Configuration" @{ objectClass = 'crossRefContainer'; 'msDS-Behavior-Version' = '7'; uPNSuffixes = 'hardenbox.labo'; fSMORoleOwner = "CN=NTDS Settings,CN=DC1,CN=Servers,CN=Paris,CN=Sites,$Configuration" }
+    Add-TestLdapEntry $Server "CN=HARDENBOX,CN=Partitions,$Configuration" @{ objectClass = 'crossRef'; nCName = $Domain; dnsRoot = 'hardenbox.labo'; nETBIOSName = 'HARDENBOX'; systemFlags = '3' }
+    Add-TestLdapEntry $Server "CN=Dns,CN=Partitions,$Configuration" @{ objectClass = 'crossRef'; nCName = "DC=DomainDnsZones,$Domain"; dnsRoot = 'DomainDnsZones.hardenbox.labo'; systemFlags = '5' }
     Add-TestLdapEntry $Server "CN=Sites,$Configuration" @{ objectClass = 'sitesContainer' }
     Add-TestLdapEntry $Server "CN=Paris,CN=Sites,$Configuration" @{ objectClass = 'site' }
     Add-TestLdapEntry $Server "CN=Servers,CN=Paris,CN=Sites,$Configuration" @{ objectClass = 'serversContainer' }
     foreach ($Name in 'DC1', 'DC2') {
-        Add-TestLdapEntry $Server "CN=$Name,CN=Servers,CN=Paris,CN=Sites,$Configuration" @{ objectClass = 'server'; dNSHostName = "$($Name.ToLowerInvariant()).corp.contoso.com"; serverReference = "CN=$Name,OU=Sites,$Domain" }
+        Add-TestLdapEntry $Server "CN=$Name,CN=Servers,CN=Paris,CN=Sites,$Configuration" @{ objectClass = 'server'; dNSHostName = "$($Name.ToLowerInvariant()).hardenbox.labo"; serverReference = "CN=$Name,OU=Sites,$Domain" }
         Add-TestLdapEntry $Server "CN=NTDS Settings,CN=$Name,CN=Servers,CN=Paris,CN=Sites,$Configuration" @{ objectClass = 'nTDSDSA'; options = $(if ($Name -eq 'DC1') { '1' } else { '0' }); invocationId = [guid]::NewGuid().ToByteArray(); hasMasterNCs = $Domain, $Configuration }
-        Add-TestLdapEntry $Server "CN=$Name,OU=Sites,$Domain" @{ objectClass = 'computer'; sAMAccountName = "$Name`$"; userAccountControl = '532480'; primaryGroupID = '516'; operatingSystem = 'Windows Server 2025'; dNSHostName = "$($Name.ToLowerInvariant()).corp.contoso.com" }
+        Add-TestLdapEntry $Server "CN=$Name,OU=Sites,$Domain" @{ objectClass = 'computer'; sAMAccountName = "$Name`$"; userAccountControl = '532480'; primaryGroupID = '516'; operatingSystem = 'Windows Server 2025'; dNSHostName = "$($Name.ToLowerInvariant()).hardenbox.labo" }
     }
     # The schema: LDAP name, single valued, syntax
     foreach ($Line in @(
@@ -102,7 +102,7 @@ function New-TestLdapServer {
     # The accounts
     $Paris = "OU=Paris,OU=Sites,$Domain"
     Add-TestLdapEntry $Server "CN=Domain Users,CN=Users,$Domain" @{ objectClass = 'group'; sAMAccountName = 'Domain Users'; groupType = '-2147483646'; objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes("$($Server.Sid)-513") }
-    Add-TestLdapEntry $Server "CN=Alice Martin,$Paris" @{ objectClass = 'user'; sAMAccountName = 'amartin'; givenName = 'Alice'; sn = 'Martin'; mail = 'alice@contoso.com'; userPrincipalName = 'amartin@corp.contoso.com'; pwdLastSet = '134117966450000000'; lastLogonTimestamp = '134117966450000000'; accountExpires = '9223372036854775807'; department = 'IT' }
+    Add-TestLdapEntry $Server "CN=Alice Martin,$Paris" @{ objectClass = 'user'; sAMAccountName = 'amartin'; givenName = 'Alice'; sn = 'Martin'; mail = 'alice@hardenbox.labo'; userPrincipalName = 'amartin@hardenbox.labo'; pwdLastSet = '134117966450000000'; lastLogonTimestamp = '134117966450000000'; accountExpires = '9223372036854775807'; department = 'IT' }
     Add-TestLdapEntry $Server "CN=Bob Durand,$Paris" @{ objectClass = 'user'; sAMAccountName = 'bdurand'; userAccountControl = '514'; 'msDS-User-Account-Control-Computed' = '16'; lockoutTime = '134117966450000000'; description = 'a (b) *' }
     Add-TestLdapEntry $Server "CN=PC1,$Paris" @{ objectClass = 'computer'; sAMAccountName = 'PC1$'; userAccountControl = '4096' }
     Add-TestLdapEntry $Server "CN=Ann Lee,$Paris" @{ objectClass = 'contact'; mail = 'ann@fabrikam.com' }
@@ -113,7 +113,7 @@ function New-TestLdapServer {
 
 # One value of repsFrom or repsTo (REPS_FROM, version 1), as a domain controller writes it.
 function New-TestReplicationPartner {
-    param([guid]$Partner, [guid]$Invocation, [int]$Failures, [long]$Success, [long]$Attempt, [int]$Result, [uint32]$Flags = 0x10000070, [long]$Usn = 4000, [string]$Address = 'partner._msdcs.corp.contoso.com')
+    param([guid]$Partner, [guid]$Invocation, [int]$Failures, [long]$Success, [long]$Attempt, [int]$Result, [uint32]$Flags = 0x10000070, [long]$Usn = 4000, [string]$Address = 'partner._msdcs.hardenbox.labo')
     $Name = [System.Text.Encoding]::ASCII.GetBytes("$Address`0")
     $Bytes = [byte[]]::new(208 + 4 + $Name.Length)
     foreach ($Field in @(@(0, [uint32]1), @(8, [uint32]$Bytes.Length), @(12, [uint32]$Failures), @(16, $Success), @(24, $Attempt), @(32, [uint32]$Result), @(36, [uint32]208), @(40, [uint32](4 + $Name.Length)), @(44, $Flags), @(136, $Usn), @(152, $Usn), @(208, [uint32]$Name.Length))) {
@@ -191,7 +191,7 @@ function Add-TestLdapForest {
     }
     Add-TestLdapEntry $Server "CN=fabrikam.com,CN=System,$Domain" @{ objectClass = 'trustedDomain'; trustPartner = 'fabrikam.com'; flatName = 'FABRIKAM'; trustDirection = '3'; trustType = '2'; trustAttributes = '24' }
     Add-TestLdapEntry $Server "CN=Managed Service Accounts,$Domain" @{ objectClass = 'container' }
-    Add-TestLdapEntry $Server "CN=svc-web,CN=Managed Service Accounts,$Domain" @{ objectClass = 'msDS-GroupManagedServiceAccount'; sAMAccountName = 'svc-web$'; userAccountControl = '4096'; objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes("$($Server.Sid)-2001"); dNSHostName = 'web.corp.contoso.com'; 'msDS-ManagedPasswordInterval' = '30' }
+    Add-TestLdapEntry $Server "CN=svc-web,CN=Managed Service Accounts,$Domain" @{ objectClass = 'msDS-GroupManagedServiceAccount'; sAMAccountName = 'svc-web$'; userAccountControl = '4096'; objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes("$($Server.Sid)-2001"); dNSHostName = 'web.hardenbox.labo'; 'msDS-ManagedPasswordInterval' = '30' }
     Add-TestLdapEntry $Server "CN=svc-old,CN=Managed Service Accounts,$Domain" @{ objectClass = 'msDS-ManagedServiceAccount'; sAMAccountName = 'svc-old$'; userAccountControl = '4096'; objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes("$($Server.Sid)-2002"); 'msDS-HostServiceAccountBL' = "CN=PC1,OU=Paris,OU=Sites,$Domain" }
     $Server.Entries["CN=PC1,OU=Paris,OU=Sites,$Domain"]['msDS-HostServiceAccount'] = [object[]]@("CN=svc-old,CN=Managed Service Accounts,$Domain")
 }
@@ -320,8 +320,8 @@ function New-TestLdapConnection {
 # domain had none, as if all of them were made since.
 function Get-TestLdapDirectory {
     param([hashtable]$Server)
-    $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Server.Domain, 'dc1.corp.contoso.com', 'Samba AD')
-    $Directory.NetBiosName = 'CORP'
+    $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Server.Domain, 'dc1.hardenbox.labo', 'Samba AD')
+    $Directory.NetBiosName = 'HARDENBOX'
     $Directory.ContainersRead = $true
     $Directory
 }

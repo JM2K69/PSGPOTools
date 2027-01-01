@@ -14,6 +14,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 * The archives of a platform (`HMAD-<version>-<rid>.zip`) have the licenses of SkiaSharp and HarfBuzzSharp beside their libraries. A prerelease is a label and one digit at most (`preview9`, then `rc1`): the semantic versions compare it as text, and would put `preview10` before `preview9`.
 
+* The sample domain the tools show when the computer is in no domain is `hardenbox.labo` (NetBIOS `HARDENBOX`), no longer `corp.contoso.com`.
+
 * The technical log is written in `hmad-<yyyy-MM-dd>.log`: the files `hgpm-<yyyy-MM-dd>.log` of HGPM are deleted after `Log.RetentionDays`, as before.
 
 ### Added

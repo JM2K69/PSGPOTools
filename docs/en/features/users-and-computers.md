@@ -331,7 +331,7 @@ groups chosen in the window Select. Those already members are left.
   properties, no menu on the Security page (a LAPS password and the permissions can still be
   read).
 - When the computer is in no domain and no `-Server` is given, the console shows **the sample
-  domain of HMAD** (`corp.contoso.com`), as a demonstration: a banner says so. Its changes are
+  domain of HMAD** (`hardenbox.labo`), as a demonstration: a banner says so. Its changes are
   kept in memory, never written to a domain. `-Directory` shows a domain already read, or one read
   from a file ([`Import-PSGPODirectory`](../reference/commands/import-psgpodirectory.md)).
 

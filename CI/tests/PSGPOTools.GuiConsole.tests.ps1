@@ -50,7 +50,7 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Users and Computers window' -Skip:$AvaloniaMissing {
         BeforeAll {
-            $Paris = 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Paris = 'OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             # Until the objects of the container listed are read (posted after the selection).
             function Wait-ObjectList {
                 param($Ui)
@@ -77,16 +77,16 @@ InModuleScope -ModuleName HMAD {
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Ui.Window.Icon | Should -Not -BeNullOrEmpty
                 $Root = @($Ui.domainTreeView.ItemsSource)[0]
-                $Root.Header | Should -Be 'corp.contoso.com'
+                $Root.Header | Should -Be 'hardenbox.labo'
                 $Root.IsExpanded | Should -BeTrue
                 @($Root.Children.Header) | Should -Be @('Builtin', 'Computers', 'Disabled Objects', 'Domain Controllers', 'ForeignSecurityPrincipals', 'Managed Service Accounts', 'Servers', 'Sites', 'Staging', 'Tier 0', 'Users')
                 @($Root.Children.Header) | Should -Not -Contain 'System' -Because 'kept for the advanced view'
                 $Ui.domainTreeView.SelectedItem | Should -Be $Root
-                $Ui.treeTitleTextBlock.Text | Should -Be 'corp.contoso.com'
-                $Ui.subtitleTextBlock.Text | Should -Be 'corp.contoso.com - read from a file'
+                $Ui.treeTitleTextBlock.Text | Should -Be 'hardenbox.labo'
+                $Ui.subtitleTextBlock.Text | Should -Be 'hardenbox.labo - read from a file'
                 $Ui.demoBanner.IsVisible | Should -BeFalse
                 Wait-ObjectList $Ui
-                $Ui.containerTitleTextBlock.Text | Should -Be 'corp.contoso.com'
+                $Ui.containerTitleTextBlock.Text | Should -Be 'hardenbox.labo'
                 @($Ui.objectGrid.ItemsSource | Where-Object IsContainer).Count | Should -Be 11 -Because 'the containers of the domain are in its list too'
             }
         }
@@ -112,16 +112,16 @@ InModuleScope -ModuleName HMAD {
                 $Sites = @(@($Ui.domainTreeView.ItemsSource)[0].Children | Where-Object Header -EQ 'Sites')[0]
                 $Sites.IsExpanded | Should -BeTrue
 
-                & $Ui.OpenContainer 'CN=Users,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'CN=Users,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Rows = @($Ui.objectGrid.ItemsSource)
                 ($Rows | Where-Object Name -EQ 'Domain Admins').Type | Should -Be 'Security Group - Global'
                 ($Rows | Where-Object Name -EQ 'Enterprise Admins').Type | Should -Be 'Security Group - Universal'
                 ($Rows | Where-Object Name -EQ 'Domain Admins').IconData | Should -Be (Get-PSGPOIconData -Name 'people')
-                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 @($Ui.objectGrid.ItemsSource | ForEach-Object Type) | Should -Be @('Security Group - Global', 'Security Group - Domain Local', 'Distribution Group - Universal')
-                & $Ui.OpenContainer 'OU=Domain Controllers,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Domain Controllers,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 @($Ui.objectGrid.ItemsSource)[0].IconData | Should -Be (Get-PSGPOIconData -Name 'server') -Because 'a domain controller'
             }
@@ -131,7 +131,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Rows = @($Ui.objectGrid.ItemsSource)
                 @($Rows.Name) | Should -Be @('Groups', 'Users', 'Workstations')
@@ -167,13 +167,13 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads the containers of the advanced view from the domain controller the first time' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
             # In the scope of the module: the mock runs from a method of the class, which does not see the test.
             $script:AdvancedDirectory = $Directory
             Mock Read-PSGPOContainerObject { }
             Mock Read-PSGPOAdvancedContainer {
-                $System = $script:AdvancedDirectory.AddContainer($script:AdvancedDirectory.GetRootContainer(), 'System', 'CN=System,DC=corp,DC=contoso,DC=com', 'Container')
+                $System = $script:AdvancedDirectory.AddContainer($script:AdvancedDirectory.GetRootContainer(), 'System', 'CN=System,DC=hardenbox,DC=labo', 'Container')
                 $System.IsAdvanced = $true
             }
             Mock Get-PSGPOStatusBarItem { }
@@ -190,29 +190,29 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Says why the objects of a container cannot be read, in the list and the technical log' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
-            $Directory.Account = 'CORP\admin'
+            $Directory.Account = 'HARDENBOX\admin'
             Mock Read-PSGPOContainerObject { throw 'The server is not operational.' }
             Mock Write-PSGPOLogEntry { }
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 Wait-ObjectList $Ui
-                $Ui.objectStatusTextBlock.Text | Should -Be 'The objects of corp.contoso.com cannot be read: The server is not operational.'
-                $Ui.subtitleTextBlock.Text | Should -Be 'corp.contoso.com - dc1.corp.contoso.com (Samba AD) - Connected as CORP\admin'
-                @($Ui.statusBarList.ItemsSource).Text | Should -Contain 'DC dc1.corp.contoso.com (Samba AD)'
+                $Ui.objectStatusTextBlock.Text | Should -Be 'The objects of hardenbox.labo cannot be read: The server is not operational.'
+                $Ui.subtitleTextBlock.Text | Should -Be 'hardenbox.labo - dc1.hardenbox.labo (Samba AD) - Connected as HARDENBOX\admin'
+                @($Ui.statusBarList.ItemsSource).Text | Should -Contain 'DC dc1.hardenbox.labo (Samba AD)'
             }
             Should -Invoke Write-PSGPOLogEntry -ParameterFilter { $Level -eq 'Error' -and $Source -eq 'Users and Computers' }
         }
 
         It 'Reads the domain again with Refresh, the container selected kept' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
-            $null = $Directory.AddContainer($Directory.GetRootContainer(), 'Users', 'CN=Users,DC=corp,DC=contoso,DC=com', 'Container')
-            $script:Again = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc2.corp.contoso.com', 'Samba AD')
+            $null = $Directory.AddContainer($Directory.GetRootContainer(), 'Users', 'CN=Users,DC=hardenbox,DC=labo', 'Container')
+            $script:Again = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc2.hardenbox.labo', 'Samba AD')
             $script:Again.ContainersRead = $true
-            $null = $script:Again.AddContainer($script:Again.GetRootContainer(), 'Users', 'CN=Users,DC=corp,DC=contoso,DC=com', 'Container')
-            $null = $script:Again.AddContainer($script:Again.GetRootContainer(), 'New OU', 'OU=New OU,DC=corp,DC=contoso,DC=com', 'OrganizationalUnit')
+            $null = $script:Again.AddContainer($script:Again.GetRootContainer(), 'Users', 'CN=Users,DC=hardenbox,DC=labo', 'Container')
+            $null = $script:Again.AddContainer($script:Again.GetRootContainer(), 'New OU', 'OU=New OU,DC=hardenbox,DC=labo', 'OrganizationalUnit')
             # By name, as Get-PSGPODirectory gives them.
             $script:Again.SortContainers()
             Mock Read-PSGPOContainerObject { }
@@ -220,22 +220,22 @@ InModuleScope -ModuleName HMAD {
             Mock Use-PSGPODomainConfiguration { }
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'CN=Users,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'CN=Users,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 Invoke-Click $Ui.refreshButton
                 Wait-ObjectList $Ui
                 $Ui.Console.Directory | Should -Be $script:Again
                 @(@($Ui.domainTreeView.ItemsSource)[0].Children.Header) | Should -Be @('New OU', 'Users')
-                $Ui.containerPathTextBlock.Text | Should -Be 'CN=Users,DC=corp,DC=contoso,DC=com'
-                $Ui.subtitleTextBlock.Text | Should -BeLike 'corp.contoso.com - dc2.corp.contoso.com*'
+                $Ui.containerPathTextBlock.Text | Should -Be 'CN=Users,DC=hardenbox,DC=labo'
+                $Ui.subtitleTextBlock.Text | Should -BeLike 'hardenbox.labo - dc2.hardenbox.labo*'
             }
-            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.corp.contoso.com' }
+            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.hardenbox.labo' }
         }
 
         It 'Says why the domain could not be read, and Refresh tries again' {
             Mock Get-PSGPODirectory { throw 'LDAP connection failed' }
             Mock Write-PSGPOLogEntry { }
-            Start-PSGPOUsersWindow -Directory $null -DirectoryError 'The server is not operational.' -DomainParameters @{ Server = 'dc1.corp.contoso.com' } -OnShown {
+            Start-PSGPOUsersWindow -Directory $null -DirectoryError 'The server is not operational.' -DomainParameters @{ Server = 'dc1.hardenbox.labo' } -OnShown {
                 param($Ui)
                 $Ui.treeEmptyTextBlock.IsVisible | Should -BeTrue
                 $Ui.treeEmptyTextBlock.Text | Should -Be 'The domain could not be read: The server is not operational.'
@@ -245,7 +245,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.refreshButton
                 $Ui.treeEmptyTextBlock.Text | Should -Be 'The domain could not be read: LDAP connection failed'
             }
-            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.corp.contoso.com' }
+            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.hardenbox.labo' }
         }
 
         It 'Finds the objects of the selected container and below, lists them with their folder, and goes back to the container' {
@@ -253,7 +253,7 @@ InModuleScope -ModuleName HMAD {
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $WaitSearch = { Invoke-UiLoop -Until { $Ui.Console.Search -and $Ui.Console.Search.Done } }
-                & $Ui.OpenContainer 'OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.Columns[3].IsVisible | Should -BeFalse -Because 'the folder of the objects of a container is that container'
                 $Ui.searchTextBox.Text = 'martin'
@@ -267,7 +267,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.containerPathTextBlock.Text | Should -Be 'Like "martin" in Sites and below'
                 $Rows = @($Ui.objectGrid.ItemsSource)
                 @($Rows.Name) | Should -Be @('Alice Martin') -Because 'Alice Martin (T0) is not below Sites'
-                $Rows[0].Folder | Should -Be 'corp.contoso.com/Sites/Paris/Users'
+                $Rows[0].Folder | Should -Be 'hardenbox.labo/Sites/Paris/Users'
                 $Ui.objectGrid.Columns[3].IsVisible | Should -BeTrue
                 Invoke-UiLoop -TimeoutMilliseconds 300
                 $Ui.objectGrid.Columns[3].ActualWidth | Should -BeGreaterThan 100 -Because 'the folder, shown once the grid was laid out, gets its room'
@@ -342,7 +342,7 @@ InModuleScope -ModuleName HMAD {
                 $Tabs.SelectedIndex | Should -Be 0
                 $Fields = (Get-TestPageControl $Tabs.Items[0])[0]
                 @($Fields.Children | Where-Object { $_ -is [Avalonia.Controls.TextBlock] -and $_ -isnot [Avalonia.Controls.SelectableTextBlock] } | ForEach-Object Text) | Should -Contain 'First name:'
-                @($Fields.Children | Where-Object { $_ -is [Avalonia.Controls.Grid] } | ForEach-Object { $_.Children } | Where-Object { $_ -is [Avalonia.Controls.TextBox] } | ForEach-Object Text) | Should -Contain 'alice.martin@contoso.com' -Because 'a field that can be changed'
+                @($Fields.Children | Where-Object { $_ -is [Avalonia.Controls.Grid] } | ForEach-Object { $_.Children } | Where-Object { $_ -is [Avalonia.Controls.TextBox] } | ForEach-Object Text) | Should -Contain 'alice.martin@hardenbox.labo' -Because 'a field that can be changed'
                 $Options = @((Get-TestPageControl $Tabs.Items[2])[0].Children | Where-Object { $_ -is [Avalonia.Controls.CheckBox] })
                 $Options.Count | Should -Be 8
                 @($Options | Where-Object { -not $_.IsHitTestVisible } | ForEach-Object Content) | Should -Be @('Unlock account. This account is currently locked out') -Because 'Unlock only when the account is locked out'
@@ -373,7 +373,7 @@ InModuleScope -ModuleName HMAD {
                     param($Ui)
                     $Ui.advancedToggleButton.IsChecked = $true
                     Wait-ObjectList $Ui
-                    & $Ui.OpenContainer 'CN=Users,DC=corp,DC=contoso,DC=com'
+                    & $Ui.OpenContainer 'CN=Users,DC=hardenbox,DC=labo'
                     Wait-ObjectList $Ui
                     & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Domain Admins')[0]
                     $Properties = $Ui.Console.PropertyWindows[0]
@@ -437,7 +437,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click (Get-PSGPOAvaloniaControl $Properties 'propertiesOkButton')
                 Invoke-UiLoop -Until { -not $Properties.IsVisible }
                 $Properties.IsVisible | Should -BeFalse
-                $Directory.ReadAttributes($State.DistinguishedName)['manager'] | Should -Be @("CN=Bob Durand,OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com")
+                $Directory.ReadAttributes($State.DistinguishedName)['manager'] | Should -Be @("CN=Bob Durand,OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo")
 
                 # The Attribute Editor: an attribute of several values added, one the domain controller keeps refused.
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Alice Martin')[0]
@@ -512,11 +512,11 @@ InModuleScope -ModuleName HMAD {
                 $Ui.objectGrid.SelectedItem.IconBrush | Should -Not -Be '#8A8886'
                 $Ui.objectStatusTextBlock.Text | Should -Be 'Object Alice Martin has been enabled.'
 
-                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource)[0]
                 @(& $ShowMenu) | Should -BeNullOrEmpty -Because 'a group has no account'
-                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object { $_.Item -is [GPOToolsComputer] -and -not $_.Item.IsDisabled })[0]
                 & $ShowMenu | Should -Be @('objectDisableMenuItem') -Because 'a computer has no password to reset'
@@ -529,7 +529,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Admin Accounts,OU=Tier 0,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Admin Accounts,OU=Tier 0,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowResetPassword @($Ui.objectGrid.ItemsSource)[0]
                 $Reset = $Ui.Console.ResetPasswordWindow
@@ -579,9 +579,9 @@ InModuleScope -ModuleName HMAD {
                 $Dialog = $New.Tag.Ui
                 $Dialog.newUserPanel.IsVisible | Should -BeTrue
                 $Dialog.newGroupPanel.IsVisible | Should -BeFalse
-                $Dialog.newCreateInTextBlock.Text | Should -Be 'Create in: corp.contoso.com/Sites/Paris/Users'
-                $Dialog.newSuffixTextBlock.Text | Should -Be '@corp.contoso.com'
-                $Dialog.newSamPrefixTextBlock.Text | Should -Be 'CORP\'
+                $Dialog.newCreateInTextBlock.Text | Should -Be 'Create in: hardenbox.labo/Sites/Paris/Users'
+                $Dialog.newSuffixTextBlock.Text | Should -Be '@hardenbox.labo'
+                $Dialog.newSamPrefixTextBlock.Text | Should -Be 'HARDENBOX\'
                 $Dialog.newFirstNameTextBox.Text = 'Zoe'
                 $Dialog.newLastNameTextBox.Text = 'Martin'
                 $Dialog.newFullNameTextBox.Text | Should -Be 'Zoe Martin' -Because 'made from the first and last names'
@@ -605,7 +605,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.objectGrid.SelectedItem.Name | Should -Be 'Zoe Martin' -Because 'the object made is selected'
                 $Ui.objectStatusTextBlock.Text | Should -Be 'Object Zoe Martin has been created.'
                 $User = $Directory.FindAccount('zmartin')
-                $User.UserPrincipalName | Should -Be 'zmartin@corp.contoso.com'
+                $User.UserPrincipalName | Should -Be 'zmartin@hardenbox.labo'
                 $User.GivenName | Should -Be 'Zoey'
                 $User.IsDisabled | Should -BeFalse
                 $User.PasswordLastSet | Should -BeNullOrEmpty -Because 'to change at the next logon'
@@ -626,16 +626,16 @@ InModuleScope -ModuleName HMAD {
                     foreach ($Name in $Check) { $Dialog[$Name].IsChecked = $true }
                     $Dialog
                 }
-                $Dialog = & $Make 'OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' $Ui.objectNewGroupMenuItem @{ newGroupNameTextBox = 'GU-Paris-Print' } @('newScopeUniversalRadio', 'newTypeDistributionRadio')
+                $Dialog = & $Make 'OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' $Ui.objectNewGroupMenuItem @{ newGroupNameTextBox = 'GU-Paris-Print' } @('newScopeUniversalRadio', 'newTypeDistributionRadio')
                 $Dialog.newGroupSamTextBox.Text | Should -Be 'GU-Paris-Print'
                 Invoke-Click $Dialog.newOkButton
                 Wait-ObjectList $Ui
-                $Group = @($Directory.GetObjects('OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com', $false) | Where-Object Name -EQ 'GU-Paris-Print')[0]
+                $Group = @($Directory.GetObjects('OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo', $false) | Where-Object Name -EQ 'GU-Paris-Print')[0]
                 $Group.Scope | Should -Be ([GPOToolsGroupScope]::Universal)
                 $Group.IsSecurity | Should -BeFalse
                 $Ui.objectGrid.SelectedItem.Type | Should -Be 'Distribution Group - Universal'
 
-                $Dialog = & $Make 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' $Ui.objectNewComputerMenuItem @{ newComputerNameTextBox = 'par-ws-003' }
+                $Dialog = & $Make 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' $Ui.objectNewComputerMenuItem @{ newComputerNameTextBox = 'par-ws-003' }
                 $Dialog.newComputerSamTextBox.Text | Should -Be 'PAR-WS-003'
                 Invoke-Click $Dialog.newOkButton
                 Wait-ObjectList $Ui
@@ -648,7 +648,7 @@ InModuleScope -ModuleName HMAD {
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem.Type | Should -Be 'Contact'
 
-                $Dialog = & $Make 'OU=Sites,DC=corp,DC=contoso,DC=com' $Ui.objectNewUnitMenuItem @{ newUnitNameTextBox = 'Lyon' }
+                $Dialog = & $Make 'OU=Sites,DC=hardenbox,DC=labo' $Ui.objectNewUnitMenuItem @{ newUnitNameTextBox = 'Lyon' }
                 $Dialog.newUnitProtectCheckBox.IsChecked | Should -BeTrue
                 Invoke-Click $Dialog.newOkButton
                 $Dialog.newErrorTextBlock.Text | Should -BeLike "*An object named 'Lyon' already exists*"
@@ -700,7 +700,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.treeDeleteMenuItem.IsVisible | Should -BeFalse
                 $Ui.treeChangeSeparator.IsVisible | Should -BeFalse -Because 'nothing between New and Properties'
                 $Ui.treePropertiesSeparator.IsVisible | Should -BeTrue
-                $Groups = "OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com"
+                $Groups = "OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo"
                 $Ui.domainTreeView.SelectedItem = Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName $Groups
                 Wait-ObjectList $Ui
                 $Directory.FindContainer($Groups).CreatableClasses = @('group', 'contact')
@@ -711,8 +711,8 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.treeNewContactMenuItem
                 $Ui.Console.NewObjectWindow.Tag.Container | Should -Be $Groups -Because 'made in the container right-clicked'
                 $Ui.Console.NewObjectWindow.Close()
-                $Directory.FindContainer('CN=Builtin,DC=corp,DC=contoso,DC=com').CreatableClasses = @()
-                $Ui.domainTreeView.SelectedItem = Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName 'CN=Builtin,DC=corp,DC=contoso,DC=com'
+                $Directory.FindContainer('CN=Builtin,DC=hardenbox,DC=labo').CreatableClasses = @()
+                $Ui.domainTreeView.SelectedItem = Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName 'CN=Builtin,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.UpdateTreeMenu | Should -BeTrue
                 $Ui.treeNewMenuItem.IsVisible | Should -BeFalse
@@ -723,7 +723,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Deletes from the menu of the list: to confirm, again for a container that holds objects, the protection cleared first when asked' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $null = $Directory.NewOrganizationalUnit('OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com', 'Kept', '', $true)
+            $null = $Directory.NewOrganizationalUnit('OU=Paris,OU=Sites,DC=hardenbox,DC=labo', 'Kept', '', $true)
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $Select = { param([string]$Name) $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ $Name)[0] }
@@ -742,7 +742,7 @@ InModuleScope -ModuleName HMAD {
                 @($Ui.objectGrid.ItemsSource.Name) | Should -Not -Contain 'Bob Durand'
                 $Ui.objectStatusTextBlock.Text | Should -Be 'Object Bob Durand has been deleted.'
 
-                & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Select 'Groups'
                 Invoke-Click $Ui.objectDeleteMenuItem
@@ -751,7 +751,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.Console.ActionWindow.Tag.Ui.actionOkButton
                 Wait-ObjectList $Ui
                 @($Ui.objectGrid.ItemsSource.Name) | Should -Not -Contain 'Groups'
-                $Directory.FindContainer('OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com') | Should -BeNullOrEmpty
+                $Directory.FindContainer('OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo') | Should -BeNullOrEmpty
 
                 & $Select 'Kept'
                 Invoke-Click $Ui.objectDeleteMenuItem
@@ -784,7 +784,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.objectGrid.SelectedItem.Name | Should -Be 'Alice Dupont'
                 $Ui.objectStatusTextBlock.Text | Should -Be 'Object Alice Dupont has been renamed.'
 
-                $Workstations = 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                $Workstations = 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 $Ui.domainTreeView.SelectedItem = Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName $Workstations
                 Wait-ObjectList $Ui
                 Invoke-Click $Ui.treeMoveMenuItem
@@ -792,17 +792,17 @@ InModuleScope -ModuleName HMAD {
                 $Dialog.actionTreeView.SelectedItem = $null
                 Invoke-Click $Dialog.actionOkButton
                 $Dialog.actionErrorTextBlock.Text | Should -Be 'Select the container to move it to.'
-                $Dialog.actionTreeView.SelectedItem = Find-PSGPOTreeNode -Root @($Dialog.actionTreeView.ItemsSource)[0] -DistinguishedName 'OU=Servers,DC=corp,DC=contoso,DC=com'
+                $Dialog.actionTreeView.SelectedItem = Find-PSGPOTreeNode -Root @($Dialog.actionTreeView.ItemsSource)[0] -DistinguishedName 'OU=Servers,DC=hardenbox,DC=labo'
                 Invoke-Click $Dialog.actionOkButton
                 Wait-ObjectList $Ui
-                $Ui.containerPathTextBlock.Text | Should -Be 'OU=Workstations,OU=Servers,DC=corp,DC=contoso,DC=com' -Because 'the container moved is followed'
+                $Ui.containerPathTextBlock.Text | Should -Be 'OU=Workstations,OU=Servers,DC=hardenbox,DC=labo' -Because 'the container moved is followed'
                 $Ui.objectStatusTextBlock.Text | Should -Be 'Object Workstations has been moved.'
             }
         }
 
         It 'Adds the objects of the rows selected to the groups chosen from Add to a group, and says a refusal in the window' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Share = 'CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Share = 'CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 & $Ui.OpenContainer $Paris
@@ -830,7 +830,7 @@ InModuleScope -ModuleName HMAD {
                 $Directory.FindObject('bdurand').MemberOf | Should -Contain $Share
                 $Directory.FindObject('cpetit').MemberOf | Should -Contain $Share
 
-                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'GL-Paris-Share-RW')[0]
                 & $Ui.ShowAddToGroup
@@ -848,7 +848,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'GL-Paris-Share-RW')[0]
                 $State = $Ui.Console.PropertyWindows[0].Tag
@@ -870,7 +870,7 @@ InModuleScope -ModuleName HMAD {
                 $State.ActionWindow.Tag.Ui.actionMessageTextBlock.Text | Should -Be 'Do you want to remove the selected member(s) from the group GL-Paris-Share-RW?'
                 Invoke-Click $State.ActionWindow.Tag.Ui.actionOkButton
                 @($Members.Grid.ItemsSource.Name) | Should -Be @('Bob Durand')
-                $Directory.FindObject('amartin').MemberOf | Should -Not -Contain 'CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                $Directory.FindObject('amartin').MemberOf | Should -Not -Contain 'CN=GL-Paris-Share-RW,OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
 
                 & $Ui.OpenContainer $Paris
                 Wait-ObjectList $Ui
@@ -904,7 +904,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.IsReadOnly = $true
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Admin Accounts,OU=Tier 0,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Admin Accounts,OU=Tier 0,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Alice Martin (T0)')[0]
                 & $Ui.UpdateObjectMenu | Should -BeTrue
@@ -920,7 +920,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Resultant.Tag.Ui.resultantCloseButton
                 $Ui.Console.ResultantWindows.Count | Should -Be 0
 
-                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource)[0]
                 $null = & $Ui.UpdateObjectMenu
@@ -944,7 +944,7 @@ InModuleScope -ModuleName HMAD {
                 & $Ui.ShowResultantPassword $Bob
                 @($Ui.Console.ResultantWindows)[-1].Tag.Ui.appliedNameTextBlock.Text | Should -Be 'PSO - Tier 0 Admins' -Because 'its groups as the directory has them now'
                 $Ui.Console.ResultantWindows.Count | Should -Be 2 -Because 'several can be open, as the properties'
-                & $Ui.OpenContainer 'OU=Groups,OU=Tier 0,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Groups,OU=Tier 0,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'GG-Tier0-Admins')[0]
                 $null = & $Ui.UpdateObjectMenu
@@ -956,10 +956,10 @@ InModuleScope -ModuleName HMAD {
 
         It 'Protects an object from accidental deletion, or no longer, from the page Object of its properties; a refusal clears it back' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Staging = 'OU=Staging,DC=corp,DC=contoso,DC=com'
+            $Staging = 'OU=Staging,DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Staging')[0] 'Object'
                 $State = $Ui.Console.PropertyWindows[0].Tag
@@ -983,7 +983,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.IsReadOnly = $true
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Staging')[0]
                 $Ui.Console.PropertyWindows[0].Tag.Protection | Should -BeNullOrEmpty -Because 'nothing is changed in a directory read only'
@@ -993,7 +993,7 @@ InModuleScope -ModuleName HMAD {
         It 'Greys what the account does not manage, or shows only what it manages, its changes not offered' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             $Directory.ManagerSids = Get-PSGPOMemoryManagerSid -Directory $Directory -Principal 'GG-Paris-Helpdesk'
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $Ui.subtitleTextBlock.Text | Should -BeLike '* - what it does not manage is greyed'
@@ -1093,7 +1093,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Delegates the control of a container from the menus of the tree and of the list: the users or groups, the tasks' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 & $Ui.OpenContainer "OU=Lyon,OU=Sites,$Domain"
@@ -1108,7 +1108,7 @@ InModuleScope -ModuleName HMAD {
                 $Window.Owner | Should -Be $Ui.Window
                 $Window.Title | Should -Be 'Delegation of Control: Users'
                 $State = $Window.Tag
-                $State.Ui.delegationMessageTextBlock.Text | Should -Be 'Delegate the control of the objects in corp.contoso.com/Sites/Lyon/Users to the users or groups below, for the roles and tasks checked.'
+                $State.Ui.delegationMessageTextBlock.Text | Should -Be 'Delegate the control of the objects in hardenbox.labo/Sites/Lyon/Users to the users or groups below, for the roles and tasks checked.'
                 @($State.Tasks.Keys) | Should -Contain 'ReadLapsPasswords' -Because 'the schema of the sample has LAPS'
                 Invoke-Click $State.Ui.delegationOkButton
                 $State.Ui.delegationErrorTextBlock.Text | Should -Be 'Check at least one role or task.'
@@ -1122,7 +1122,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-PSGPOSelectObjectFind -State $Select
                 $Select.Ui.selectGrid.SelectedItems.Add(@($Select.Ui.selectGrid.ItemsSource)[0])
                 Invoke-Click $Select.Ui.selectOkButton
-                @($State.Ui.delegationPrincipalList.ItemsSource) | Should -Be @('CORP\GG-Paris-Helpdesk')
+                @($State.Ui.delegationPrincipalList.ItemsSource) | Should -Be @('HARDENBOX\GG-Paris-Helpdesk')
                 Invoke-Click $State.Ui.delegationOkButton
                 $State.Done | Should -BeTrue
                 # The shields read again: the container listed again, then the list says it.
@@ -1156,7 +1156,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Delegates a role of the domain from the menus of the tree and of the list, the role checked in the window' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             # No role yet: said in the menu.
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
@@ -1213,7 +1213,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Defines the roles of the domain in the window Delegation of Control, and delegates them' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 & $Ui.OpenContainer "OU=Lyon,OU=Sites,$Domain"
@@ -1294,12 +1294,12 @@ InModuleScope -ModuleName HMAD {
                 # Granted from the window, with a task.
                 $State.Roles['Helpdesk'].IsChecked = $true
                 $State.Tasks['ReadUsers'].IsChecked = $true
-                $State.Principals.Add(@{ Name = 'CORP\GG-Paris-Helpdesk'; Sid = (Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'GG-Paris-Helpdesk') })
+                $State.Principals.Add(@{ Name = 'HARDENBOX\GG-Paris-Helpdesk'; Sid = (Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'GG-Paris-Helpdesk') })
                 Invoke-Click $State.Ui.delegationOkButton
                 $State.Done | Should -BeTrue
                 $Assigned = @(Get-PSGPORoleAssignment -Directory $Directory -SearchBase "OU=Users,OU=Lyon,OU=Sites,$Domain")
                 @($Assigned | ForEach-Object { "$($_.Role) $($_.State)" }) | Should -Be @('Helpdesk Granted', 'Readers Granted') -Because 'the task ReadUsers is the role Readers'
-                $Assigned[0].Principal | Should -Be 'CORP\GG-Paris-Helpdesk'
+                $Assigned[0].Principal | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
 
                 # Delete role, once confirmed: the entries stay.
                 Wait-ObjectList $Ui
@@ -1334,7 +1334,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Marks the containers that delegate with a shield, keeps only them with Delegated OUs, and shows what they delegate on their page Delegation' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             $Workstations = "OU=Workstations,OU=Paris,OU=Sites,$Domain"
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
@@ -1343,7 +1343,7 @@ InModuleScope -ModuleName HMAD {
                 $Node.HasDelegation | Should -BeTrue
                 $Node.DelegationBrush | Should -Be '#107C10'
                 $Node.ToolTip | Should -Be ($Paris + [System.Environment]::NewLine + [System.Environment]::NewLine + 'Delegated to:' + [System.Environment]::NewLine +
-                    'CORP\GG-Paris-Helpdesk: Reset user passwords and force password change at next logon; Unlock user accounts')
+                    'HARDENBOX\GG-Paris-Helpdesk: Reset user passwords and force password change at next logon; Unlock user accounts')
                 (Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName $Workstations).DelegationBrush | Should -Be '#CA5010' -Because 'partial'
                 (Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName "OU=Sites,$Domain").HasDelegation | Should -BeFalse
                 & $Ui.OpenContainer "OU=Paris,OU=Sites,$Domain"
@@ -1354,7 +1354,7 @@ InModuleScope -ModuleName HMAD {
                 # Delegated OUs: the containers that delegate and the path to them, the selection kept.
                 $All = @(& $Header $Ui.Console.Tree).Count
                 $Ui.delegatedToggleButton.IsChecked = $true
-                @(& $Header $Ui.Console.Tree) | Should -Be @('corp.contoso.com', 'Sites', 'Paris', 'Users', 'Workstations')
+                @(& $Header $Ui.Console.Tree) | Should -Be @('hardenbox.labo', 'Sites', 'Paris', 'Users', 'Workstations')
                 $Ui.Console.Container.DistinguishedName | Should -Be "OU=Paris,OU=Sites,$Domain"
                 $Ui.delegatedToggleButton.IsChecked = $false
                 @(& $Header $Ui.Console.Tree).Count | Should -Be $All
@@ -1370,7 +1370,7 @@ InModuleScope -ModuleName HMAD {
                 $Page.Loaded | Should -BeTrue -Because 'the page shown first'
                 @($Page.Grid.Columns.Header) | Should -Be @('Account', 'Granted', 'Kind', 'State')
                 $Row = @($Page.Grid.ItemsSource)[0]
-                "$($Row.Account) | $($Row.Granted) | $($Row.Kind) | $($Row.State)" | Should -Be 'CORP\GG-Paris-Helpdesk | Create, delete, and manage computer accounts | Task | Partial: 1 entry missing'
+                "$($Row.Account) | $($Row.Granted) | $($Row.Kind) | $($Row.State)" | Should -Be 'HARDENBOX\GG-Paris-Helpdesk | Create, delete, and manage computer accounts | Task | Partial: 1 entry missing'
                 $Page.Grid.SelectedItem = $Row
                 Update-PSGPOPropertiesDelegationMenu -State $State | Should -BeTrue
                 @($Page.RepairMenuItem, $Page.RevokeMenuItem, $Page.DelegateMenuItem | ForEach-Object IsVisible) | Should -Be @($true, $true, $true)
@@ -1381,7 +1381,7 @@ InModuleScope -ModuleName HMAD {
                 $null = Update-PSGPOPropertiesDelegationMenu -State $State
                 $Page.RepairMenuItem.IsVisible | Should -BeFalse -Because 'nothing is missing'
                 Invoke-Click $Page.RevokeMenuItem
-                $Page.ActionWindow.Tag.Ui.actionMessageTextBlock.Text | Should -Be 'Take back Create, delete, and manage computer accounts from CORP\GG-Paris-Helpdesk on corp.contoso.com/Sites/Paris/Workstations? Its entries are removed from the container.'
+                $Page.ActionWindow.Tag.Ui.actionMessageTextBlock.Text | Should -Be 'Take back Create, delete, and manage computer accounts from HARDENBOX\GG-Paris-Helpdesk on hardenbox.labo/Sites/Paris/Workstations? Its entries are removed from the container.'
                 Invoke-Click $Page.ActionWindow.Tag.Ui.actionOkButton
                 @($Page.Grid.ItemsSource).Count | Should -Be 0
                 $Page.None.IsVisible | Should -BeTrue
@@ -1421,9 +1421,9 @@ InModuleScope -ModuleName HMAD {
             try {
                 Start-PSGPOUsersWindow -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    (Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName $Paris).ToolTip | Should -BeLike "*D`u{E9}l`u{E9}gu`u{E9} `u{E0} :*CORP\GG-Paris-Helpdesk : *"
+                    (Find-PSGPOTreeNode -Root $Ui.Console.Tree -DistinguishedName $Paris).ToolTip | Should -BeLike "*D`u{E9}l`u{E9}gu`u{E9} `u{E0} :*HARDENBOX\GG-Paris-Helpdesk : *"
                     @($Ui.delegatedToggleButton.Content.Children)[1].Text | Should -Be "OU d`u{E9}l`u{E9}gu`u{E9}es"
-                    & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                    & $Ui.OpenContainer 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                     Wait-ObjectList $Ui
                     & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Workstations')[0] 'Delegation'
                     $Properties = @($Ui.Console.PropertyWindows)[-1]
@@ -1435,7 +1435,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Shows the permissions of an object on its Security page in the advanced view, and changes them from the menu of its list' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
                 & $Ui.OpenContainer "OU=Lyon,OU=Sites,$Domain"
@@ -1449,11 +1449,11 @@ InModuleScope -ModuleName HMAD {
                 (Get-PSGPOAvaloniaControl $State.Window 'propertyTabs').SelectedItem.Header | Should -Be 'Security'
                 $Security = $State.Security
                 $Security.Loaded | Should -BeTrue -Because 'read when its page is shown'
-                $Security.Owner.Text | Should -Be 'CORP\Domain Admins'
+                $Security.Owner.Text | Should -Be 'HARDENBOX\Domain Admins'
                 $Security.Inheritance.Text | Should -Be 'The permissions of its container apply to it'
                 $Rows = @($Security.Grid.ItemsSource)
                 $Rows.Count | Should -BeGreaterThan 0
-                @($Rows | Where-Object InheritedFrom -NE 'corp.contoso.com').Count | Should -Be 0 -Because 'they all come from the domain'
+                @($Rows | Where-Object InheritedFrom -NE 'hardenbox.labo').Count | Should -Be 0 -Because 'they all come from the domain'
                 @($Security.Grid.Columns.Header) | Should -Be @('Type', 'Principal', 'Access', 'Inherited from', 'Applies to')
                 Update-PSGPOPropertiesSecurityMenu -State $State | Should -BeTrue
                 $Security.AddMenuItem.IsVisible | Should -BeTrue
@@ -1482,7 +1482,7 @@ InModuleScope -ModuleName HMAD {
                 $Entry.Done | Should -BeTrue
                 $Added = @($Security.Grid.ItemsSource | Where-Object Access -EQ 'Reset Password')
                 $Added.Count | Should -Be 1
-                $Added[0].Principal | Should -Be 'CORP\GG-Paris-Helpdesk'
+                $Added[0].Principal | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
                 $Added[0].InheritedFrom | Should -Be 'None'
                 $Added[0].AppliesTo | Should -Be 'Descendant User objects'
 
@@ -1494,7 +1494,7 @@ InModuleScope -ModuleName HMAD {
                 $Security.RemoveMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Security.EditMenuItem
                 $Edit = $Security.EntryWindow.Tag
-                $Edit.Ui.entryPrincipalTextBox.Text | Should -Be 'CORP\GG-Paris-Helpdesk'
+                $Edit.Ui.entryPrincipalTextBox.Text | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
                 $Edit.Ui.entryKindComboBox.SelectedIndex | Should -Be 3
                 $Edit.Ui.entryObjectBox.Text | Should -Be 'Reset Password'
                 $Edit.Ui.entryAppliesComboBox.SelectedItem | Should -Be 'Descendant User objects'
@@ -1528,10 +1528,10 @@ InModuleScope -ModuleName HMAD {
 
                 # The owner, the inheritance.
                 Invoke-Click $Security.OwnerMenuItem
-                $Security.ActionWindow.Tag.Ui.actionNameTextBox.Text | Should -Be 'CORP\Domain Admins'
+                $Security.ActionWindow.Tag.Ui.actionNameTextBox.Text | Should -Be 'HARDENBOX\Domain Admins'
                 $Security.ActionWindow.Tag.Ui.actionNameTextBox.Text = 'GG-Paris-Helpdesk'
                 Invoke-Click $Security.ActionWindow.Tag.Ui.actionOkButton
-                $Security.Owner.Text | Should -Be 'CORP\GG-Paris-Helpdesk'
+                $Security.Owner.Text | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
                 Invoke-Click $Security.ConvertMenuItem
                 Invoke-Click $Security.ActionWindow.Tag.Ui.actionOkButton
                 $Security.Inheritance.Text | Should -Be 'Disabled: only the permissions set on it apply'
@@ -1560,7 +1560,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'PAR-WS-001')[0]
                 & $Ui.UpdateObjectMenu | Should -BeTrue
@@ -1621,7 +1621,7 @@ InModuleScope -ModuleName HMAD {
                 @($Encrypted.History.Columns.Header) | Should -Be @('Updated', 'Account', 'Password')
 
                 # A computer without LAPS, a user: no LAPS.
-                & $Ui.OpenContainer 'OU=Staging,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Staging,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 $Ui.objectGrid.SelectedItem = @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'NEW-WS-1234')[0]
                 $null = & $Ui.UpdateObjectMenu
@@ -1637,7 +1637,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.IsReadOnly = $true
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'PAR-WS-001')[0] 'LAPS'
                 $Laps = $Ui.Console.PropertyWindows[0].Tag.Laps
@@ -1652,7 +1652,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.FindObject('PAR-WS-001').LapsData.Password = ''
             Start-PSGPOUsersWindow -Directory $Directory -OnShown {
                 param($Ui)
-                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                & $Ui.OpenContainer 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                 Wait-ObjectList $Ui
                 & $Ui.ShowProperties @($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'PAR-WS-001')[0] 'LAPS'
                 $State = $Ui.Console.PropertyWindows[0].Tag
@@ -1664,7 +1664,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Says why a search cannot be made' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
             Mock Read-PSGPOContainerObject { }
             Mock Find-PSGPOLdapObject { throw 'Size limit exceeded' }
@@ -1688,10 +1688,10 @@ InModuleScope -ModuleName HMAD {
                     param($Ui)
                     $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.demoBanner.IsVisible | Should -BeTrue
-                    $Ui.subtitleTextBlock.Text | Should -Be ("D$([char]0xE9)monstration : le domaine d'exemple corp.contoso.com")
+                    $Ui.subtitleTextBlock.Text | Should -Be ("D$([char]0xE9)monstration : le domaine d'exemple hardenbox.labo")
                     @($Ui.objectGrid.Columns | ForEach-Object Header) | Should -Be @('Nom', 'Type', 'Description', 'Dossier')
                     @($Ui.searchTypeComboBox.Items | ForEach-Object Content) | Should -Be @('Tous les types', 'Utilisateurs', 'Groupes', 'Ordinateurs', 'Contacts')
-                    & $Ui.OpenContainer 'CN=Users,DC=corp,DC=contoso,DC=com'
+                    & $Ui.OpenContainer 'CN=Users,DC=hardenbox,DC=labo'
                     Wait-ObjectList $Ui
                     ($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Domain Admins').Type | Should -Be ("Groupe de s$([char]0xE9)curit$([char]0xE9) - Global")
                     ($Ui.objectGrid.ItemsSource | Where-Object Name -EQ 'Administrator').Type | Should -Be 'Utilisateur'
@@ -1707,13 +1707,13 @@ InModuleScope -ModuleName HMAD {
             try {
                 Show-UsersAndComputersAvalonia -Language 'fr-FR'
                 $script:Opened.Directory.IsDemonstration | Should -BeTrue
-                $script:Opened.Directory.DomainName | Should -Be 'corp.contoso.com'
+                $script:Opened.Directory.DomainName | Should -Be 'hardenbox.labo'
                 $script:Opened.Language | Should -Be 'fr-FR'
                 Mock Get-PSGPODirectory { throw 'LDAP connection failed' }
-                Show-UsersAndComputersAvalonia -Server 'dc1.corp.contoso.com' -Language 'en-US'
+                Show-UsersAndComputersAvalonia -Server 'dc1.hardenbox.labo' -Language 'en-US'
                 $script:Opened.Directory | Should -BeNullOrEmpty
                 $script:Opened.DirectoryError | Should -Be 'LDAP connection failed'
-                $script:Opened.DomainParameters.Server | Should -Be 'dc1.corp.contoso.com'
+                $script:Opened.DomainParameters.Server | Should -Be 'dc1.hardenbox.labo'
             } finally { $null = Set-PSGPOLanguage -Language 'en-US' }
         }
     }
@@ -1866,7 +1866,7 @@ InModuleScope -ModuleName HMAD {
             Start-PSGPOPasswordPolicyWindow -Directory $Directory -OnShown {
                 param($Ui)
                 $Ui.demoBanner.IsVisible | Should -BeTrue
-                $Ui.subtitleTextBlock.Text | Should -Be 'Demonstration: the sample domain corp.contoso.com'
+                $Ui.subtitleTextBlock.Text | Should -Be 'Demonstration: the sample domain hardenbox.labo'
                 $Ui.policiesList.SelectedItem = Get-PolicyRow $Ui 'PSO - IT Staff'
                 & $Ui.UpdateMenu | Should -BeTrue
                 $Ui.policyNewMenuItem.IsVisible | Should -BeFalse
@@ -1912,7 +1912,7 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Delegation and Roles window' -Skip:$AvaloniaMissing {
         BeforeAll {
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             $LyonUsers = "OU=Users,OU=Lyon,OU=Sites,$Domain"
         }
 
@@ -1940,8 +1940,8 @@ InModuleScope -ModuleName HMAD {
                 @($Ui.rolePermissionsList.ItemsSource).Access | Should -Be 'Read and write mail'
                 @($Ui.rolePermissionsList.ItemsSource).AppliesTo | Should -Be 'Descendant User objects'
                 $Ui.roleHoldersHeaderTextBlock.Text | Should -Be 'Held by (2)'
-                @($Ui.roleHoldersList.ItemsSource.Account | Select-Object -Unique) | Should -Be @('CORP\GG-Paris-Helpdesk')
-                @($Ui.roleHoldersList.ItemsSource.Container) | Should -Be @('corp.contoso.com/Sites/Lyon/Users', 'corp.contoso.com/Sites/Paris/Users')
+                @($Ui.roleHoldersList.ItemsSource.Account | Select-Object -Unique) | Should -Be @('HARDENBOX\GG-Paris-Helpdesk')
+                @($Ui.roleHoldersList.ItemsSource.Container) | Should -Be @('hardenbox.labo/Sites/Lyon/Users', 'hardenbox.labo/Sites/Paris/Users')
                 @($Ui.roleHoldersList.ItemsSource.State) | Should -Be @('Granted', 'Partial: 1 entry missing')
                 @($Ui.roleHoldersList.ItemsSource.Opacity) | Should -Be @(1, 1)
                 & $Ui.UpdateRoleMenu | Should -BeTrue
@@ -1977,7 +1977,7 @@ InModuleScope -ModuleName HMAD {
                 $Delegation.Container.Name | Should -Be 'Lyon'
                 $Delegation.Roles['Readers'].IsChecked | Should -BeTrue
                 $Delegation.Roles['Helpdesk'].IsChecked | Should -BeFalse
-                $Delegation.Principals.Add(@{ Name = 'CORP\GG-Paris-Helpdesk'; Sid = (Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'GG-Paris-Helpdesk') })
+                $Delegation.Principals.Add(@{ Name = 'HARDENBOX\GG-Paris-Helpdesk'; Sid = (Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'GG-Paris-Helpdesk') })
                 Invoke-Click $Delegation.Ui.delegationOkButton
                 $Delegation.Done | Should -BeTrue
                 $Ui.statusTextBlock.Text | Should -Be 'The control of Lyon is delegated.'
@@ -2050,14 +2050,14 @@ InModuleScope -ModuleName HMAD {
                 $Ui.assignmentsView.IsVisible | Should -BeTrue
                 $Rows = @($Ui.assignmentGrid.ItemsSource)
                 @($Rows | ForEach-Object { "$($_.Container) | $($_.Granted) | $($_.Kind) | $($_.State)" }) | Should -Be @(
-                    'corp.contoso.com/Sites/Lyon/Users | Helpdesk | Role | Partial: 1 entry missing'
-                    'corp.contoso.com/Sites/Lyon/Users | Reset user passwords and force password change at next logon | Task | Granted'
-                    'corp.contoso.com/Sites/Lyon/Users | Unlock user accounts | Task | Granted'
-                    'corp.contoso.com/Sites/Lyon/Users | Modify the membership of a group | Task | Granted'
-                    'corp.contoso.com/Sites/Paris/Users | Helpdesk | Role | Partial: 1 entry missing'
-                    'corp.contoso.com/Sites/Paris/Users | Reset user passwords and force password change at next logon | Task | Granted'
-                    'corp.contoso.com/Sites/Paris/Users | Unlock user accounts | Task | Granted'
-                    'corp.contoso.com/Sites/Paris/Workstations | Create, delete, and manage computer accounts | Task | Partial: 1 entry missing'
+                    'hardenbox.labo/Sites/Lyon/Users | Helpdesk | Role | Partial: 1 entry missing'
+                    'hardenbox.labo/Sites/Lyon/Users | Reset user passwords and force password change at next logon | Task | Granted'
+                    'hardenbox.labo/Sites/Lyon/Users | Unlock user accounts | Task | Granted'
+                    'hardenbox.labo/Sites/Lyon/Users | Modify the membership of a group | Task | Granted'
+                    'hardenbox.labo/Sites/Paris/Users | Helpdesk | Role | Partial: 1 entry missing'
+                    'hardenbox.labo/Sites/Paris/Users | Reset user passwords and force password change at next logon | Task | Granted'
+                    'hardenbox.labo/Sites/Paris/Users | Unlock user accounts | Task | Granted'
+                    'hardenbox.labo/Sites/Paris/Workstations | Create, delete, and manage computer accounts | Task | Partial: 1 entry missing'
                 ) -Because 'the containers in the order of the tree, the roles of each one first, then its tasks; a task of a role partial is said too'
                 $Ui.assignmentsHeaderTextBlock.Text | Should -Be '8 roles and tasks given on 3 containers - 3 partial: entries are missing'
                 $Ui.assignmentFilterTextBox.Text = 'Workstations'
@@ -2072,8 +2072,8 @@ InModuleScope -ModuleName HMAD {
                 $Ui.assignmentRepairMenuItem.IsVisible | Should -BeTrue
                 $Ui.assignmentRevokeMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Ui.assignmentRepairMenuItem
-                $Ui.statusTextBlock.Text | Should -Be 'Helpdesk is granted again to CORP\GG-Paris-Helpdesk on Users.'
-                @(@($Ui.assignmentGrid.ItemsSource) | Where-Object Container -EQ 'corp.contoso.com/Sites/Lyon/Users' | ForEach-Object { "$($_.Granted) $($_.State)" }) | Should -Be @(
+                $Ui.statusTextBlock.Text | Should -Be 'Helpdesk is granted again to HARDENBOX\GG-Paris-Helpdesk on Users.'
+                @(@($Ui.assignmentGrid.ItemsSource) | Where-Object Container -EQ 'hardenbox.labo/Sites/Lyon/Users' | ForEach-Object { "$($_.Granted) $($_.State)" }) | Should -Be @(
                     'Helpdesk Granted', 'Modify the membership of a group Granted')
 
                 # Take back, once confirmed.
@@ -2081,7 +2081,7 @@ InModuleScope -ModuleName HMAD {
                 $null = & $Ui.UpdateAssignmentMenu
                 $Ui.assignmentRepairMenuItem.IsVisible | Should -BeFalse -Because 'all its entries are there'
                 Invoke-Click $Ui.assignmentRevokeMenuItem
-                $Ui.Rbac.ActionWindow.Tag.Ui.actionMessageTextBlock.Text | Should -Be 'Take back Modify the membership of a group from CORP\GG-Paris-Helpdesk on corp.contoso.com/Sites/Lyon/Users? Its entries are removed from the container.'
+                $Ui.Rbac.ActionWindow.Tag.Ui.actionMessageTextBlock.Text | Should -Be 'Take back Modify the membership of a group from HARDENBOX\GG-Paris-Helpdesk on hardenbox.labo/Sites/Lyon/Users? Its entries are removed from the container.'
                 Invoke-Click $Ui.Rbac.ActionWindow.Tag.Ui.actionOkButton
                 @($Ui.assignmentGrid.ItemsSource | Where-Object Granted -EQ 'Modify the membership of a group').Count | Should -Be 0
                 @(Get-PSGPODelegation -Directory $Directory -Identity $LyonUsers).Task | Should -Not -Contain 'ModifyGroupMembership'
@@ -2131,42 +2131,42 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.dnsTreeView.ItemsSource)[0]
-                $Root.Header | Should -Be 'corp.contoso.com'
+                $Root.Header | Should -Be 'hardenbox.labo'
                 @($Root.Children.Header) | Should -Be @('Forward Lookup Zones', 'Reverse Lookup Zones')
-                @($Root.Children[0].Children.Header) | Should -Be @('_msdcs.corp.contoso.com', 'corp.contoso.com')
-                @($Ui.recordGrid.ItemsSource.Name) | Should -Be @('_msdcs.corp.contoso.com', 'corp.contoso.com', '0.10.in-addr.arpa') -Because 'the domain lists its zones'
+                @($Root.Children[0].Children.Header) | Should -Be @('_msdcs.hardenbox.labo', 'hardenbox.labo')
+                @($Ui.recordGrid.ItemsSource.Name) | Should -Be @('_msdcs.hardenbox.labo', 'hardenbox.labo', '0.10.in-addr.arpa') -Because 'the domain lists its zones'
                 @($Ui.recordGrid.ItemsSource.Type | Select-Object -Unique) | Should -Be @('Active Directory-Integrated Primary')
 
                 # A zone: its folders, then its records; the line of the zone.
-                $Zone = & $Ui.SelectZone -Name 'corp.contoso.com'
-                $Ui.nodeTitleTextBlock.Text | Should -Be 'corp.contoso.com'
+                $Zone = & $Ui.SelectZone -Name 'hardenbox.labo'
+                $Ui.nodeTitleTextBlock.Text | Should -Be 'hardenbox.labo'
                 $Ui.nodePathTextBlock.Text | Should -Be 'Active Directory-Integrated Primary - All DNS servers in this domain - Dynamic updates: Secure only - Aging: no-refresh 168 h, refresh 168 h'
                 @($Zone.Children.Header) | Should -Be @('_sites', '_tcp', '_udp')
                 $Rows = @($Ui.recordGrid.ItemsSource)
                 @($Rows | Where-Object Kind -EQ 'Folder' | ForEach-Object Name) | Should -Be @('_sites', '_tcp', '_udp')
                 $Soa = @($Rows | Where-Object Kind -EQ 'Record')[0]
-                "$($Soa.Name) | $($Soa.Type) | $($Soa.Data) | $($Soa.TimeStamp)" | Should -Be '(same as parent folder) | Start of Authority (SOA) | [214], dc01.corp.contoso.com., hostmaster.corp.contoso.com. | static'
+                "$($Soa.Name) | $($Soa.Type) | $($Soa.Data) | $($Soa.TimeStamp)" | Should -Be '(same as parent folder) | Start of Authority (SOA) | [214], dc01.hardenbox.labo., hostmaster.hardenbox.labo. | static'
                 @($Rows | Where-Object Name -EQ 'fs01').TimeStamp | Should -Be 'static'
                 @($Rows | Where-Object Name -EQ 'par-ws-001').TimeStamp | Should -Not -Be 'static' -Because 'a record its computer refreshes'
                 @($Rows | Where-Object Name -EQ 'dc01' | ForEach-Object Type) | Should -Be @('Host (A)', 'IPv6 Host (AAAA)')
-                @($Rows | Where-Object Name -EQ 'intranet').Data | Should -Be 'fs01.corp.contoso.com.'
+                @($Rows | Where-Object Name -EQ 'intranet').Data | Should -Be 'fs01.hardenbox.labo.'
 
                 # A folder opened from the list: its records by their first label.
                 & $Ui.OpenRow @($Rows | Where-Object Name -EQ '_tcp')[0]
                 $Ui.nodeTitleTextBlock.Text | Should -Be '_tcp'
-                $Ui.nodePathTextBlock.Text | Should -Be '_tcp.corp.contoso.com'
+                $Ui.nodePathTextBlock.Text | Should -Be '_tcp.hardenbox.labo'
                 @($Ui.recordGrid.ItemsSource | ForEach-Object { "$($_.Name) $($_.Data)" }) | Should -Be @(
-                    '_gc [0][100][3268] dc01.corp.contoso.com.', '_kerberos [0][100][88] dc01.corp.contoso.com.', '_kerberos [0][100][88] dc02.corp.contoso.com.'
-                    '_kpasswd [0][100][464] dc01.corp.contoso.com.', '_ldap [0][100][389] dc01.corp.contoso.com.', '_ldap [0][100][389] dc02.corp.contoso.com.')
+                    '_gc [0][100][3268] dc01.hardenbox.labo.', '_kerberos [0][100][88] dc01.hardenbox.labo.', '_kerberos [0][100][88] dc02.hardenbox.labo.'
+                    '_kpasswd [0][100][464] dc01.hardenbox.labo.', '_ldap [0][100][389] dc01.hardenbox.labo.', '_ldap [0][100][389] dc02.hardenbox.labo.')
 
                 # The zone of the forest, a folder below a folder; the reverse zone and its folders.
-                $null = & $Ui.SelectZone -Name '_msdcs.corp.contoso.com' -Folder '_tcp.dc'
-                $Ui.nodePathTextBlock.Text | Should -Be '_tcp.dc._msdcs.corp.contoso.com'
+                $null = & $Ui.SelectZone -Name '_msdcs.hardenbox.labo' -Folder '_tcp.dc'
+                $Ui.nodePathTextBlock.Text | Should -Be '_tcp.dc._msdcs.hardenbox.labo'
                 @($Ui.recordGrid.ItemsSource.Name) | Should -Be @('_kerberos', '_ldap', '_ldap')
                 $Reverse = & $Ui.SelectZone -Name '0.10.in-addr.arpa'
                 @($Reverse.Children.Header) | Should -Be @('0', '1')
                 $null = & $Ui.SelectZone -Name '0.10.in-addr.arpa' -Folder '1'
-                @($Ui.recordGrid.ItemsSource | ForEach-Object { "$($_.Name) $($_.Type) $($_.Data)" }) | Should -Be @('101 Pointer (PTR) par-ws-001.corp.contoso.com.', '102 Pointer (PTR) par-ws-002.corp.contoso.com.')
+                @($Ui.recordGrid.ItemsSource | ForEach-Object { "$($_.Name) $($_.Type) $($_.Data)" }) | Should -Be @('101 Pointer (PTR) par-ws-001.hardenbox.labo.', '102 Pointer (PTR) par-ws-002.hardenbox.labo.')
 
                 # Refresh: the folder shown stays.
                 & $Ui.Refresh
@@ -2177,9 +2177,9 @@ InModuleScope -ModuleName HMAD {
 
         It 'Changes the replication scope of a zone from its menu or its properties, and its type to a file and back' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            New-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com'
+            New-PSGPODnsZone -Directory $Directory -Name 'apps.hardenbox.labo'
             Mock Write-PSGPOAuditEntry { }
-            Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'apps.corp.contoso.com' -OnShown {
+            Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'apps.hardenbox.labo' -OnShown {
                 param($Ui)
                 $Shown = {
                     param($Prefix)
@@ -2190,7 +2190,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.treeScopeMenuItem
                 $Window = $Ui.Dns.EditorWindow
                 $Storage = $Window.Tag.Ui
-                @($Window.Title, $Storage.storageTitleTextBlock.Text, $Storage.storageCurrentTextBlock.Text) | Should -Be @('Change Zone Replication Scope', 'apps.corp.contoso.com', 'Active Directory-Integrated Primary - All DNS servers in this domain')
+                @($Window.Title, $Storage.storageTitleTextBlock.Text, $Storage.storageCurrentTextBlock.Text) | Should -Be @('Change Zone Replication Scope', 'apps.hardenbox.labo', 'Active Directory-Integrated Primary - All DNS servers in this domain')
                 @([bool]$Storage.storageDomainRadio.IsChecked, [bool]$Storage.storageFilePanel.IsVisible, [bool]$Storage.storageCriticalCheckBox.IsVisible) | Should -Be @($true, $false, $false)
                 # The partition it is in: said in the window, which stays open.
                 Invoke-Click $Storage.storageOkButton
@@ -2202,9 +2202,9 @@ InModuleScope -ModuleName HMAD {
                 $Window.IsVisible | Should -BeTrue -Because 'a change that runs is not left halfway'
                 Invoke-UiLoop -Until { -not $Window.IsVisible }
                 $Window.IsVisible | Should -BeFalse
-                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The zone apps.corp.contoso.com is changed: Active Directory-Integrated Primary - All DNS servers in this forest.*'
+                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The zone apps.hardenbox.labo is changed: Active Directory-Integrated Primary - All DNS servers in this forest.*'
                 $Ui.nodePathTextBlock.Text | Should -BeLike '*All DNS servers in this forest*'
-                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com').Partition | Should -Be 'Forest'
+                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.hardenbox.labo').Partition | Should -Be 'Forest'
 
                 # Its properties lead to both windows.
                 Invoke-Click $Ui.treePropertiesMenuItem
@@ -2213,7 +2213,7 @@ InModuleScope -ModuleName HMAD {
                 $Properties.IsVisible | Should -BeFalse
                 $Window = $Ui.Dns.EditorWindow
                 $Storage = $Window.Tag.Ui
-                @($Window.Title, $Storage.storageFileTextBox.Text, [bool]$Storage.storagePartitionPanel.IsVisible) | Should -Be @('Change Zone Type', 'apps.corp.contoso.com.dns', $false)
+                @($Window.Title, $Storage.storageFileTextBox.Text, [bool]$Storage.storagePartitionPanel.IsVisible) | Should -Be @('Change Zone Type', 'apps.hardenbox.labo.dns', $false)
                 $Storage.storageFileTextBox.Text = 'C:\apps.dns'
                 Invoke-Click $Storage.storageOkButton
                 $Storage.storageErrorTextBlock.Text | Should -BeLike '*is not a name of a file*'
@@ -2222,8 +2222,8 @@ InModuleScope -ModuleName HMAD {
                 Invoke-UiLoop -Until { -not $Window.IsVisible }
 
                 # A zone in a file: in the tree, its records not shown, only its type changed.
-                $Ui.nodeTitleTextBlock.Text | Should -Be 'apps.corp.contoso.com'
-                $Ui.nodePathTextBlock.Text | Should -BeLike 'Primary - File apps.dns of dc01.corp.contoso.com, not replicated*'
+                $Ui.nodeTitleTextBlock.Text | Should -Be 'apps.hardenbox.labo'
+                $Ui.nodePathTextBlock.Text | Should -BeLike 'Primary - File apps.dns of dc01.hardenbox.labo, not replicated*'
                 $Ui.rowEmptyTextBlock.IsVisible | Should -BeTrue
                 $Ui.rowEmptyTextBlock.Text | Should -BeLike 'This zone is not stored in Active Directory*'
                 & $Shown 'tree' | Should -Be @('ZoneType')
@@ -2234,11 +2234,11 @@ InModuleScope -ModuleName HMAD {
                 @([bool]$Storage.storagePartitionPanel.IsVisible, [bool]$Storage.storageFilePanel.IsVisible, [bool]$Storage.storageDomainRadio.IsChecked) | Should -Be @($true, $false, $true)
                 Invoke-Click $Storage.storageOkButton
                 Invoke-UiLoop -Until { -not $Window.IsVisible }
-                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.corp.contoso.com').Partition | Should -Be 'Domain'
+                (Get-PSGPODnsZone -Directory $Directory -Name 'apps.hardenbox.labo').Partition | Should -Be 'Domain'
                 & $Shown 'tree' | Should -Be @('NewHost', 'Delegate', 'Scope', 'ZoneType', 'Delete', 'Properties')
 
                 # A zone the domain needs: the box is to be checked.
-                $null = & $Ui.SelectZone -Name '_msdcs.corp.contoso.com'
+                $null = & $Ui.SelectZone -Name '_msdcs.hardenbox.labo'
                 Invoke-Click $Ui.treeScopeMenuItem
                 $Window = $Ui.Dns.EditorWindow
                 $Storage = $Window.Tag.Ui
@@ -2249,7 +2249,7 @@ InModuleScope -ModuleName HMAD {
                 $Storage.storageCriticalCheckBox.IsChecked = $true
                 Invoke-Click $Storage.storageOkButton
                 Invoke-UiLoop -Until { -not $Window.IsVisible }
-                (Get-PSGPODnsZone -Directory $Directory -Name '_msdcs.corp.contoso.com').Partition | Should -Be 'Domain'
+                (Get-PSGPODnsZone -Directory $Directory -Name '_msdcs.hardenbox.labo').Partition | Should -Be 'Domain'
             }
         }
 
@@ -2264,7 +2264,7 @@ InModuleScope -ModuleName HMAD {
                     @(foreach ($Name in 'NewZone', 'NewHost', 'NewAlias', 'NewMail', 'NewOther', 'Delete', 'Properties') { if ($Ui["$Prefix$($Name)MenuItem"].IsVisible) { $Name } })
                 }
                 & $Shown 'tree' | Should -Be @('NewZone') -Because 'the domain makes zones'
-                $null = & $Ui.SelectZone -Name 'corp.contoso.com'
+                $null = & $Ui.SelectZone -Name 'hardenbox.labo'
                 & $Shown 'tree' | Should -Be @('NewHost', 'NewAlias', 'NewMail', 'NewOther', 'Delete', 'Properties')
                 $Ui.recordGrid.SelectedItem = $null
                 & $Shown 'record' | Should -Be @('NewHost', 'NewAlias', 'NewMail', 'NewOther') -Because 'a click beside the records makes one'
@@ -2276,14 +2276,14 @@ InModuleScope -ModuleName HMAD {
                 $Record = $Window.Tag.Ui
                 @($Record.recordNameLabel.Text, $Record.recordDataLabel.Text, [bool]$Record.recordPtrCheckBox.IsVisible, [bool]$Record.recordPreferencePanel.IsVisible) | Should -Be @('Name (uses parent domain name if blank):', 'IP address:', $true, $false)
                 $Record.recordNameTextBox.Text = 'www'
-                $Record.recordFqdnTextBox.Text | Should -Be 'www.corp.contoso.com.'
+                $Record.recordFqdnTextBox.Text | Should -Be 'www.hardenbox.labo.'
                 $Record.recordDataTextBox.Text = '10.0.1.80'
                 $Record.recordPtrCheckBox.IsChecked = $true
                 Invoke-Click $Record.recordOkButton
                 $Window.IsVisible | Should -BeFalse
-                $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: www.corp.contoso.com A 10.0.1.80.'
+                $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: www.hardenbox.labo A 10.0.1.80.'
                 @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'www').Data | Should -Be '10.0.1.80'
-                (Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Name '80.1').Data | Should -Be 'www.corp.contoso.com.'
+                (Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Name '80.1').Data | Should -Be 'www.hardenbox.labo.'
 
                 # A refusal stays in the window: an alias would share the name of the host.
                 Invoke-Click $Ui.recordNewAliasMenuItem
@@ -2291,49 +2291,49 @@ InModuleScope -ModuleName HMAD {
                 $Record = $Window.Tag.Ui
                 $Record.recordDataLabel.Text | Should -Be 'Fully qualified domain name (FQDN) for target host:'
                 $Record.recordNameTextBox.Text = 'www'
-                $Record.recordDataTextBox.Text = 'fs01.corp.contoso.com'
+                $Record.recordDataTextBox.Text = 'fs01.hardenbox.labo'
                 Invoke-Click $Record.recordOkButton
                 $Window.IsVisible | Should -BeTrue
                 $Record.recordErrorTextBlock.Text | Should -BeLike 'Not saved: *may not share its name*'
                 $Window.Close()
 
                 # Other New Records: the type chosen; a service location in a folder.
-                $null = & $Ui.SelectZone -Name 'corp.contoso.com' -Folder '_tcp'
+                $null = & $Ui.SelectZone -Name 'hardenbox.labo' -Folder '_tcp'
                 Invoke-Click $Ui.recordNewOtherMenuItem
                 $Record = $Ui.Dns.EditorWindow.Tag.Ui
                 $Record.recordTypePanel.IsVisible | Should -BeTrue
                 $Record.recordTypeComboBox.SelectedIndex = 6
                 @([bool]$Record.recordServicePanel.IsVisible, $Record.recordNameLabel.Text) | Should -Be @($true, 'Service and protocol (_service._protocol):')
                 $Record.recordNameTextBox.Text = '_sip'
-                $Record.recordFqdnTextBox.Text | Should -Be '_sip._tcp.corp.contoso.com.' -Because 'made in the folder _tcp'
-                $Record.recordDataTextBox.Text = 'sip.corp.contoso.com'
+                $Record.recordFqdnTextBox.Text | Should -Be '_sip._tcp.hardenbox.labo.' -Because 'made in the folder _tcp'
+                $Record.recordDataTextBox.Text = 'sip.hardenbox.labo'
                 $Record.recordPortUpDown.Value = 5060
                 Invoke-Click $Record.recordOkButton
-                @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ '_sip').Data | Should -Be '[0][100][5060] sip.corp.contoso.com.'
+                @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ '_sip').Data | Should -Be '[0][100][5060] sip.hardenbox.labo.'
 
                 # Its properties: the host moved, its pointer with it; its name kept.
-                $null = & $Ui.SelectZone -Name 'corp.contoso.com'
+                $null = & $Ui.SelectZone -Name 'hardenbox.labo'
                 $Ui.recordGrid.SelectedItem = @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'www')[0]
                 & $Shown 'record' | Should -Be @('Delete', 'Properties')
                 Invoke-Click $Ui.recordPropertiesMenuItem
                 $Window = $Ui.Dns.EditorWindow
-                $Window.Title | Should -Be 'www.corp.contoso.com Properties'
+                $Window.Title | Should -Be 'www.hardenbox.labo Properties'
                 $Record = $Window.Tag.Ui
                 @($Record.recordNameTextBox.IsReadOnly, $Record.recordDataTextBox.Text, $Record.recordPtrCheckBox.Content) | Should -Be @($true, '10.0.1.80', 'Update associated pointer (PTR) record')
                 # Its Security page: the permissions of its node, inherited from the partition of the DNS.
                 $Record.recordSecurityTab.IsVisible | Should -BeTrue
                 $Record.recordTabs.SelectedItem = $Record.recordSecurityTab
                 $Security = $Window.Tag.Security
-                $Security.Owner.Text | Should -Be 'CORP\Domain Admins'
-                @($Security.Grid.ItemsSource | Where-Object Principal -EQ 'CORP\Domain Admins').InheritedFrom | Should -Be 'corp.contoso.com/DomainDnsZones'
+                $Security.Owner.Text | Should -Be 'HARDENBOX\Domain Admins'
+                @($Security.Grid.ItemsSource | Where-Object Principal -EQ 'HARDENBOX\Domain Admins').InheritedFrom | Should -Be 'hardenbox.labo/DomainDnsZones'
                 $Record.recordTabs.SelectedItem = $Record.recordGeneralTab
                 $Record.recordDataTextBox.Text = '10.0.1.81'
                 $Record.recordTtlUpDown.Value = 600
                 $Record.recordPtrCheckBox.IsChecked = $true
                 Invoke-Click $Record.recordOkButton
-                $Www = @(Get-PSGPODnsRecord -Directory $Directory -Zone 'corp.contoso.com' -Name 'www')
+                $Www = @(Get-PSGPODnsRecord -Directory $Directory -Zone 'hardenbox.labo' -Name 'www')
                 @($Www.Count, $Www[0].Data, $Www[0].TimeToLive) | Should -Be @(1, '10.0.1.81', 600)
-                @(Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Type PTR | Where-Object Target -EQ 'www.corp.contoso.com').Name | Should -Be '81.1'
+                @(Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Type PTR | Where-Object Target -EQ 'www.hardenbox.labo').Name | Should -Be '81.1'
 
                 # The SOA is not deleted; the properties of the SOA are those of the zone.
                 $Ui.recordGrid.SelectedItem = @($Ui.recordGrid.ItemsSource | Where-Object { $_.Kind -eq 'Record' -and $_.Item.Type -eq 'SOA' })[0]
@@ -2343,13 +2343,13 @@ InModuleScope -ModuleName HMAD {
                 $Ui.recordGrid.SelectedItem = @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'www')[0]
                 Invoke-Click $Ui.recordDeleteMenuItem
                 $Action = $Ui.Dns.ActionWindow.Tag.Ui
-                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the record www.corp.contoso.com Host (A) 10.0.1.81 from the server?'
+                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the record www.hardenbox.labo Host (A) 10.0.1.81 from the server?'
                 @($Action.actionOptionCheckBox.IsVisible, $Action.actionOptionCheckBox.IsChecked) | Should -Be @($true, $true)
                 Invoke-Click $Action.actionOkButton
-                $Ui.errorBannerTextBlock.Text | Should -Be 'Deleted: www.corp.contoso.com A 10.0.1.81.'
+                $Ui.errorBannerTextBlock.Text | Should -Be 'Deleted: www.hardenbox.labo A 10.0.1.81.'
                 @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'www') | Should -BeNullOrEmpty
-                @(Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Type PTR | Where-Object Target -EQ 'www.corp.contoso.com') | Should -BeNullOrEmpty
-                (Get-PSGPODnsRecord -Directory $Directory -Zone 'corp.contoso.com' -Type SOA).SerialNumber | Should -Be 218 -Because 'four changes of the zone'
+                @(Get-PSGPODnsRecord -Directory $Directory -Zone '0.10.in-addr.arpa' -Type PTR | Where-Object Target -EQ 'www.hardenbox.labo') | Should -BeNullOrEmpty
+                (Get-PSGPODnsRecord -Directory $Directory -Zone 'hardenbox.labo' -Type SOA).SerialNumber | Should -Be 218 -Because 'four changes of the zone'
             }
         }
 
@@ -2377,12 +2377,12 @@ InModuleScope -ModuleName HMAD {
                 $Window = $Ui.Dns.EditorWindow
                 $Zone = $Window.Tag.Ui
                 @($Window.Title, $Zone.zoneSerialTextBlock.Text, $Zone.zonePrimaryTextBox.Text, $Zone.zoneNameServersTextBlock.Text) | Should -Be @(
-                    '2.0.10.in-addr.arpa Properties', 'Serial number: 1', 'dc01.corp.contoso.com', 'Name servers: dc01.corp.contoso.com')
+                    '2.0.10.in-addr.arpa Properties', 'Serial number: 1', 'dc01.hardenbox.labo', 'Name servers: dc01.hardenbox.labo')
                 # Its Security page: the entries it inherits from the partition of the DNS.
                 $Zone.zoneTabs.SelectedItem = $Zone.zoneSecurityTab
                 $Security = $Window.Tag.Security
                 @($Security.Grid.ItemsSource).Count | Should -Be 5 -Because 'the entries of the partition of the DNS'
-                $Security.Owner.Text | Should -Be 'CORP\Domain Admins'
+                $Security.Owner.Text | Should -Be 'HARDENBOX\Domain Admins'
                 $Zone.zoneTabs.SelectedItem = $Zone.zoneGeneralTab
                 $Zone.zoneNoRefreshUpDown.IsEnabled | Should -BeFalse -Because 'the aging is off'
                 $Zone.zoneAgingCheckBox.IsChecked = $true
@@ -2397,10 +2397,10 @@ InModuleScope -ModuleName HMAD {
                 @($Soa.SerialNumber, $Soa.MinimumTimeToLive) | Should -Be @(2, 600)
 
                 # The zone of the domain is not deleted here.
-                $null = & $Ui.SelectZone -Name 'corp.contoso.com'
+                $null = & $Ui.SelectZone -Name 'hardenbox.labo'
                 Invoke-Click $Ui.treeDeleteMenuItem
                 $Ui.Dns.ActionWindow | Should -BeNullOrEmpty
-                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The zone corp.contoso.com is what the domain needs to work*'
+                $Ui.errorBannerTextBlock.Text | Should -BeLike 'The zone hardenbox.labo is what the domain needs to work*'
 
                 $null = & $Ui.SelectZone -Name '2.0.10.in-addr.arpa'
                 Invoke-Click $Ui.treeDeleteMenuItem
@@ -2421,14 +2421,14 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.treeDelegateMenuItem
                 @($Ui.Dns.ActionWindow.Tag.Tasks.Keys) | Should -Be @('ManageDnsZones')
                 $Ui.Dns.ActionWindow.Close()
-                $null = & $Ui.SelectZone -Name 'corp.contoso.com'
+                $null = & $Ui.SelectZone -Name 'hardenbox.labo'
                 $null = & $Ui.UpdateMenu -Prefix 'tree'
                 $Ui.treeDelegateMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Ui.treeDelegateMenuItem
                 $Window = $Ui.Dns.ActionWindow
-                $Window.Title | Should -Be 'Delegation of Control: corp.contoso.com'
+                $Window.Title | Should -Be 'Delegation of Control: hardenbox.labo'
                 $State = $Window.Tag
-                $State.Ui.delegationMessageTextBlock.Text | Should -Be 'Delegate the control of corp.contoso.com/DomainDnsZones/MicrosoftDNS/corp.contoso.com to the users or groups below, for the tasks of the DNS checked.'
+                $State.Ui.delegationMessageTextBlock.Text | Should -Be 'Delegate the control of hardenbox.labo/DomainDnsZones/MicrosoftDNS/hardenbox.labo to the users or groups below, for the tasks of the DNS checked.'
                 @($State.Tasks.Keys) | Should -Be @('ManageDnsRecords', 'ManageDnsZone') -Because 'a zone has the tasks of the DNS only'
                 @($State.Ui.delegationRoleBorder.IsVisible, $State.Ui.delegationLapsTextBlock.IsVisible) | Should -Be @($false, $false) -Because 'no role on a zone'
                 $State.Tasks['ManageDnsRecords'].IsChecked = $true
@@ -2440,24 +2440,24 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Select.Ui.selectOkButton
                 Invoke-Click $State.Ui.delegationOkButton
                 $Window.IsVisible | Should -BeFalse
-                $Ui.errorBannerTextBlock.Text | Should -Be 'The control of corp.contoso.com is delegated.'
+                $Ui.errorBannerTextBlock.Text | Should -Be 'The control of hardenbox.labo is delegated.'
             }
-            @(Get-PSGPODelegation -Directory $Directory -Identity 'DC=corp.contoso.com,CN=MicrosoftDNS,DC=DomainDnsZones,DC=corp,DC=contoso,DC=com' | ForEach-Object { "$($_.Principal) $($_.Task) $($_.State)" }) | Should -Be @('CORP\GG-Paris-Helpdesk ManageDnsRecords Granted')
+            @(Get-PSGPODelegation -Directory $Directory -Identity 'DC=hardenbox.labo,CN=MicrosoftDNS,DC=DomainDnsZones,DC=hardenbox,DC=labo' | ForEach-Object { "$($_.Principal) $($_.Task) $($_.State)" }) | Should -Be @('HARDENBOX\GG-Paris-Helpdesk ManageDnsRecords Granted')
             Start-PSGPODelegationConsole -Directory $Directory -OnShown {
                 param($Ui)
                 & $Ui.ShowView 'Assignments'
                 @($Ui.assignmentGrid.ItemsSource | Where-Object Container -Like '*MicrosoftDNS*' | ForEach-Object { "$($_.Container) | $($_.Account) | $($_.Kind) | $($_.State)" }) | Should -Be @(
-                    'corp.contoso.com/DomainDnsZones/MicrosoftDNS/corp.contoso.com | CORP\GG-Paris-Helpdesk | Task | Granted')
+                    'hardenbox.labo/DomainDnsZones/MicrosoftDNS/hardenbox.labo | HARDENBOX\GG-Paris-Helpdesk | Task | Granted')
             }
         }
 
         It 'Opens on a zone, speaks French, and says when the domain has no zone' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             try {
-                Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'corp.contoso.com' -Language 'fr-FR' -OnShown {
+                Start-PSGPODnsManagerWindow -Directory $Directory -Zone 'hardenbox.labo' -Language 'fr-FR' -OnShown {
                     param($Ui)
                     $Ui.Window.Title | Should -BeLike 'HMAD - *'
-                    $Ui.nodeTitleTextBlock.Text | Should -Be 'corp.contoso.com'
+                    $Ui.nodeTitleTextBlock.Text | Should -Be 'hardenbox.labo'
                     @(@($Ui.dnsTreeView.ItemsSource)[0].Children.Header) | Should -Be @('Zones de recherche directe', "Zones de recherche invers`u{E9}e")
                     @($Ui.recordGrid.ItemsSource | Where-Object Name -EQ 'fs01').Type | Should -Be "H`u{F4}te (A)"
                     @($Ui.recordGrid.Columns.Header) | Should -Be @('Nom', 'Type', "Donn`u{E9}es", 'Horodateur')
@@ -2489,10 +2489,10 @@ InModuleScope -ModuleName HMAD {
             Use-PSGPODomainConfiguration -Directory $Directory -Force
             Start-PSGPODhcpManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                @(@($Ui.dhcpTreeView.ItemsSource)[0].Children.Header) | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
+                @(@($Ui.dhcpTreeView.ItemsSource)[0].Children.Header) | Should -Be @('dhcp01.hardenbox.labo', 'http://kea01.hardenbox.labo:8000/')
                 $Ui.errorBannerTextBlock.Text | Should -BeLike 'The DHCP servers of OADUC are left out, its configuration cannot be used: *'
                 $Ui.errorBanner.IsVisible | Should -BeTrue
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.hardenbox.labo' }
                 $Ui.errorBanner.IsVisible | Should -BeFalse -Because 'said on the root of the tree only'
             }
         }
@@ -2503,16 +2503,16 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.dhcpTreeView.ItemsSource)[0]
-                $Root.Header | Should -Be 'DHCP - corp.contoso.com'
-                @($Root.Children.Header) | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
+                $Root.Header | Should -Be 'DHCP - hardenbox.labo'
+                @($Root.Children.Header) | Should -Be @('dhcp01.hardenbox.labo', 'http://kea01.hardenbox.labo:8000/')
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Name', 'Kind', 'Version', 'Source')
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column2) | $($_.Column3)" }) | Should -Be @(
-                    'dhcp01.corp.contoso.com | Windows Server 2025 (10.0) | in memory (Windows)', 'http://kea01.corp.contoso.com:8000/ | Kea 2.6.3 | in memory (Kea)')
+                    'dhcp01.hardenbox.labo | Windows Server 2025 (10.0) | in memory (Windows)', 'http://kea01.hardenbox.labo:8000/ | Kea 2.6.3 | in memory (Kea)')
                 $Ui.rowCountTextBlock.Text | Should -Be '2 item(s)'
 
                 # A server: its scopes, an inactive one greyed, its server options, policies, option
                 # definitions and classes.
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.hardenbox.labo' }
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Name', 'State', 'Address range', 'Description')
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2) | $($_.Column3) | $($_.Opacity)" }) | Should -Be @(
                     'Scope [10.0.1.0] Paris - Workstations | Active | 10.0.1.50 - 10.0.1.250 | Floors 1 to 3 | 1'
@@ -2523,16 +2523,16 @@ InModuleScope -ModuleName HMAD {
                     'User and Vendor Classes |  |  |  | 1')
 
                 # A scope: its folders, opened from the list.
-                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'Scope [10.0.1.0] Paris - Workstations'
-                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.corp.contoso.com - 10.0.1.0/24 - Lease duration: 8 day(s) - Active'
+                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.hardenbox.labo - 10.0.1.0/24 - Lease duration: 8 day(s) - Active'
                 @($Ui.dhcpGrid.ItemsSource.Name) | Should -Be @('Address Pool', 'Address Leases', 'Reservations', 'Scope Options', 'Policies')
                 & $Ui.OpenRow @($Ui.dhcpGrid.ItemsSource)[0]
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'Address Pool'
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Kind) $($_.Name) - $($_.Column1)" }) | Should -Be @('Range 10.0.1.50 - 10.0.1.250', 'Exclusion 10.0.1.200 - 10.0.1.219')
 
                 # Its leases: a reservation without a lease, an expired lease and a declined address greyed.
-                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Client IP Address', 'Name', 'Lease Expiration', 'Unique ID')
                 $Leases = @($Ui.dhcpGrid.ItemsSource)
                 @($Leases.Name) | Should -Be @('10.0.1.60', '10.0.1.61', '10.0.1.101', '10.0.1.102', '10.0.1.103', '10.0.1.104')
@@ -2542,17 +2542,17 @@ InModuleScope -ModuleName HMAD {
                 @($Leases | Where-Object Opacity -LT 1 | ForEach-Object Name) | Should -Be @('10.0.1.103', '10.0.1.104')
 
                 # Its reservations, a reservation and its options; the options of the scope and the server.
-                $null = & $Ui.SelectPath @{ Kind = 'Reservations'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Reservations'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2) | $($_.Column3)" }) | Should -Be @(
                     '10.0.1.60 | par-prn-001 | 00-15-5d-01-02-60 | Printer, 2nd floor', '10.0.1.61 | par-prn-002 | 00-15-5d-01-02-61 | Printer, 3rd floor')
                 & $Ui.OpenRow @($Ui.dhcpGrid.ItemsSource)[0]
                 $Ui.nodeTitleTextBlock.Text | Should -Be '[10.0.1.60] par-prn-001'
-                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2)" }) | Should -Be @('015 DNS Domain Name | Standard | print.corp.contoso.com')
-                $null = & $Ui.SelectPath @{ Kind = 'ScopeOptions'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2)" }) | Should -Be @('015 DNS Domain Name | Standard | print.hardenbox.labo')
+                $null = & $Ui.SelectPath @{ Kind = 'ScopeOptions'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Option Name', 'Vendor', 'Value', 'Class', 'Policy Name')
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2)" }) | Should -Be @('003 Router | Standard | 10.0.1.1')
-                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.corp.contoso.com' }
-                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column2)" }) | Should -Be @('006 DNS Servers | 10.0.0.10, 10.0.0.11', '015 DNS Domain Name | corp.contoso.com')
+                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.hardenbox.labo' }
+                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column2)" }) | Should -Be @('006 DNS Servers | 10.0.0.10, 10.0.0.11', '015 DNS Domain Name | hardenbox.labo')
 
                 # Refresh: the node shown stays.
                 & $Ui.Refresh
@@ -2568,7 +2568,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Shown = { param($Prefix) $null = & $Ui.UpdateMenu -Prefix $Prefix; @(foreach ($Name in $DhcpActions) { if ($Ui["$Prefix$($Name)MenuItem"].IsVisible) { $Name } }) }
                 & $Shown 'tree' | Should -Be @('Authorize') -Because 'the domain authorizes the DHCP servers of Windows'
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.hardenbox.labo' }
                 & $Shown 'tree' | Should -Be @('NewScope', 'Unauthorize')
                 $Ui.dhcpGrid.SelectedItem = $null
                 & $Shown 'row' | Should -Be @('NewScope', 'Unauthorize') -Because 'a click beside the scopes'
@@ -2591,7 +2591,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Scope.scopeOkButton
                 $Window.IsVisible | Should -BeFalse
                 $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: Scope [10.0.4.0] Paris - Printers.'
-                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.corp.contoso.com - 10.0.4.0/24 - Lease duration: 2 day(s) - Active'
+                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.hardenbox.labo - 10.0.4.0/24 - Lease duration: 2 day(s) - Active'
                 $Server = @($Ui.Dhcp.Servers)[0]
                 $Made = $Server.FindScope('10.0.4.0')
                 @($Made.StartRange, $Made.EndRange, "$($Made.Exclusions)", $Made.State) | Should -Be @('10.0.4.10', '10.0.4.99', '10.0.4.50 - 10.0.4.59', 'Active')
@@ -2614,7 +2614,7 @@ InModuleScope -ModuleName HMAD {
                 $Server.FindScope('10.0.4.0').State | Should -Be 'Active'
 
                 # Its address pool: New Exclusion Range, then one deleted.
-                $null = & $Ui.SelectPath @{ Kind = 'Pool'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.4.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Pool'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.4.0' }
                 $Ui.dhcpGrid.SelectedItem = $null
                 & $Shown 'row' | Should -Be @('NewExclusion')
                 Invoke-Click $Ui.rowNewExclusionMenuItem
@@ -2638,13 +2638,13 @@ InModuleScope -ModuleName HMAD {
                 "$($Server.FindScope('10.0.4.0').Exclusions)" | Should -Be '10.0.4.60 - 10.0.4.69'
 
                 # Delete the scope, from the tree: the server shown.
-                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.4.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.4.0' }
                 Invoke-Click $Ui.treeDeleteMenuItem
                 $Action = $Ui.Dhcp.ActionWindow.Tag.Ui
                 $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the scope Scope [10.0.4.0] Paris - Printers? Its reservations, leases and options are deleted with it, and its clients get no address from it anymore.'
                 Invoke-Click $Action.actionOkButton
                 $Ui.errorBannerTextBlock.Text | Should -Be 'Deleted: Scope [10.0.4.0] Paris - Printers.'
-                $Ui.nodeTitleTextBlock.Text | Should -Be 'dhcp01.corp.contoso.com'
+                $Ui.nodeTitleTextBlock.Text | Should -Be 'dhcp01.hardenbox.labo'
                 $Server.FindScope('10.0.4.0') | Should -BeNullOrEmpty
             }
         }
@@ -2657,7 +2657,7 @@ InModuleScope -ModuleName HMAD {
                 $Server = @($Ui.Dhcp.Servers)[0]
 
                 # Add to Reservation: the lease of a workstation.
-                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 & $Shown 'tree' | Should -BeNullOrEmpty -Because 'the leases are made by the clients'
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '10.0.1.101')[0]
                 & $Shown 'row' | Should -Be @('AddReservation', 'Delete')
@@ -2672,7 +2672,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: [10.0.1.101] par-ws-001.'
 
                 # A refusal stays in the window: an address reserved already.
-                $null = & $Ui.SelectPath @{ Kind = 'Reservations'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Reservations'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 @($Ui.dhcpGrid.ItemsSource.Name) | Should -Be @('10.0.1.60', '10.0.1.61', '10.0.1.101')
                 Invoke-Click $Ui.treeNewReservationMenuItem
                 $Reservation = $Ui.Dhcp.EditorWindow.Tag.Ui
@@ -2710,7 +2710,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: 003 Router.'
 
                 # The reservation opened: its option, deleted; then the reservation, from the tree.
-                $null = & $Ui.SelectPath @{ Kind = 'Reservation'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0'; Reservation = '10.0.1.101' }
+                $null = & $Ui.SelectPath @{ Kind = 'Reservation'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0'; Reservation = '10.0.1.101' }
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column2)" }) | Should -Be @('003 Router | Standard | 10.0.1.254')
                 & $Shown 'tree' | Should -Be @('Options', 'Delete', 'Properties')
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource)[0]
@@ -2729,21 +2729,21 @@ InModuleScope -ModuleName HMAD {
                 @($Ui.dhcpGrid.ItemsSource.Name) | Should -Be @('10.0.1.60', '10.0.1.61')
 
                 # A server option changed from its properties; a lease deleted.
-                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.hardenbox.labo' }
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '015 DNS Domain Name')[0]
                 Invoke-Click $Ui.rowPropertiesMenuItem
                 $Window = $Ui.Dhcp.EditorWindow
                 $Option = $Window.Tag.Ui
                 @($Window.Title, $Option.optionComboBox.IsEnabled, $Option.optionValueTextBox.Text, $Option.optionLevelTextBlock.Text) | Should -Be @(
-                    '015 DNS Domain Name Properties', $false, 'corp.contoso.com', 'Server options of dhcp01.corp.contoso.com')
-                $Option.optionValueTextBox.Text = 'paris.corp.contoso.com'
+                    '015 DNS Domain Name Properties', $false, 'hardenbox.labo', 'Server options of dhcp01.hardenbox.labo')
+                $Option.optionValueTextBox.Text = 'paris.hardenbox.labo'
                 Invoke-Click $Option.optionOkButton
-                @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '015 DNS Domain Name').Column2 | Should -Be 'paris.corp.contoso.com'
-                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '015 DNS Domain Name').Column2 | Should -Be 'paris.hardenbox.labo'
+                $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '10.0.1.103')[0]
                 Invoke-Click $Ui.rowDeleteMenuItem
                 $Action = $Ui.Dhcp.ActionWindow.Tag.Ui
-                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the lease of 10.0.1.103 par-ws-003.corp.contoso.com? Its address is free again.'
+                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the lease of 10.0.1.103 par-ws-003.hardenbox.labo? Its address is free again.'
                 Invoke-Click $Action.actionOkButton
                 @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '10.0.1.103') | Should -BeNullOrEmpty
                 @($Server.ReadLeases($Server.FindScope('10.0.1.0')) | Where-Object IPAddress -EQ '10.0.1.103') | Should -BeNullOrEmpty
@@ -2759,7 +2759,7 @@ InModuleScope -ModuleName HMAD {
                 $Scope = $Server.FindScope('10.0.1.0')
 
                 # The classes of the server of Windows: a user class added; a refusal stays in the window.
-                $null = & $Ui.SelectPath @{ Kind = 'Classes'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Classes'; Server = 'dhcp01.hardenbox.labo' }
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'User and Vendor Classes'
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Class Name', 'Type', 'Data', 'Description')
                 @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ 'Microsoft Windows 2000 Options' | ForEach-Object { "$($_.Column1) | $($_.Column2)" }) | Should -Be 'Vendor class | MSFT 5.0'
@@ -2787,7 +2787,7 @@ InModuleScope -ModuleName HMAD {
                 @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ 'IP Phones').Column3 | Should -Be 'The phones of the floors'
 
                 # The definitions of the options: a standard one kept, one of its own added.
-                $null = & $Ui.SelectPath @{ Kind = 'Definitions'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Definitions'; Server = 'dhcp01.hardenbox.labo' }
                 @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @('Option Name', 'Data Type', 'Vendor Class', 'Origin', 'Description')
                 @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '006 DNS Servers' | ForEach-Object { "$($_.Column1) | $($_.Column2) | $($_.Column3)" }) | Should -Be 'IP address, one or more | Standard | Standard'
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '006 DNS Servers')[0]
@@ -2808,13 +2808,13 @@ InModuleScope -ModuleName HMAD {
 
                 # Configure Options of the server: the option defined, a vendor option of Microsoft, an
                 # option of a user class.
-                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'ServerOptions'; Server = 'dhcp01.hardenbox.labo' }
                 Invoke-Click $Ui.treeOptionsMenuItem
                 $Option = $Ui.Dhcp.EditorWindow.Tag.Ui
                 @($Option.optionVendorPanel.IsVisible, $Option.optionUserPanel.IsVisible) | Should -Be @($true, $true)
                 @($Option.optionUserComboBox.ItemsSource) | Should -Contain 'IP Phones'
                 $Option.optionComboBox.SelectedIndex = @($Option.optionComboBox.ItemsSource).IndexOf('252 WPAD')
-                $Option.optionValueTextBox.Text = 'http://wpad.corp.contoso.com/wpad.dat'
+                $Option.optionValueTextBox.Text = 'http://wpad.hardenbox.labo/wpad.dat'
                 Invoke-Click $Option.optionOkButton
                 $Ui.errorBannerTextBlock.Text | Should -Be 'Saved: 252 WPAD.'
                 Invoke-Click $Ui.treeOptionsMenuItem
@@ -2834,11 +2834,11 @@ InModuleScope -ModuleName HMAD {
                     '001 Microsoft Disable Netbios Option | Microsoft Windows 2000 Options | 1 | '
                     '003 Router | Standard | 10.0.0.254 | IP Phones'
                     '006 DNS Servers | Standard | 10.0.0.10, 10.0.0.11 | '
-                    '015 DNS Domain Name | Standard | corp.contoso.com | '
-                    '252 WPAD | Standard | http://wpad.corp.contoso.com/wpad.dat | ')
+                    '015 DNS Domain Name | Standard | hardenbox.labo | '
+                    '252 WPAD | Standard | http://wpad.hardenbox.labo/wpad.dat | ')
 
                 # The policies of a scope: New Policy from its folder, its conditions, range and lease.
-                $null = & $Ui.SelectPath @{ Kind = 'Policies'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Policies'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'Policies'
                 $Ui.rowEmptyTextBlock.Text | Should -Be 'No policy here: New Policy... in the menu.'
                 & $Shown 'tree' | Should -Be @('NewPolicy')
@@ -2883,25 +2883,25 @@ InModuleScope -ModuleName HMAD {
                 # A policy opened: its options, in those of the scope too.
                 & $Ui.OpenRow @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ 'Phones')[0]
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'Phones'
-                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.corp.contoso.com - Scope [10.0.1.0] Paris - Workstations - User Class = IP Phones - Lease duration: 1 day(s)'
+                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.hardenbox.labo - Scope [10.0.1.0] Paris - Workstations - User Class = IP Phones - Lease duration: 1 day(s)'
                 & $Shown 'tree' | Should -Be @('Options', 'DisablePolicy', 'MoveUp', 'Delete', 'Properties')
                 Invoke-Click $Ui.treeOptionsMenuItem
                 $Option = $Ui.Dhcp.EditorWindow.Tag.Ui
                 @($Option.optionLevelTextBlock.Text, $Option.optionUserPanel.IsVisible) | Should -Be @('Policy Phones of Scope [10.0.1.0] Paris - Workstations', $false)
                 $Option.optionComboBox.SelectedIndex = @($Option.optionComboBox.ItemsSource).IndexOf('066 Boot Server Host Name')
-                $Option.optionValueTextBox.Text = 'tftp.corp.contoso.com'
+                $Option.optionValueTextBox.Text = 'tftp.hardenbox.labo'
                 Invoke-Click $Option.optionOkButton
-                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column2) | $($_.Column4)" }) | Should -Be @('066 Boot Server Host Name | tftp.corp.contoso.com | Phones')
+                @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column2) | $($_.Column4)" }) | Should -Be @('066 Boot Server Host Name | tftp.hardenbox.labo | Phones')
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource)[0]
                 Invoke-Click $Ui.rowPropertiesMenuItem
                 $Option = $Ui.Dhcp.EditorWindow.Tag.Ui
-                @($Ui.Dhcp.EditorWindow.Title, $Option.optionValueTextBox.Text) | Should -Be @('066 Boot Server Host Name Properties', 'tftp.corp.contoso.com')
+                @($Ui.Dhcp.EditorWindow.Title, $Option.optionValueTextBox.Text) | Should -Be @('066 Boot Server Host Name Properties', 'tftp.hardenbox.labo')
                 $Ui.Dhcp.EditorWindow.Close()
-                $null = & $Ui.SelectPath @{ Kind = 'ScopeOptions'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'ScopeOptions'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column4)" }) | Should -Be @('003 Router | ', '066 Boot Server Host Name | Phones')
 
                 # Its properties: renamed, its lease that of the scope again; its node shown again.
-                $null = & $Ui.SelectPath @{ Kind = 'Policy'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0'; Policy = 'Phones' }
+                $null = & $Ui.SelectPath @{ Kind = 'Policy'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0'; Policy = 'Phones' }
                 Invoke-Click $Ui.treePropertiesMenuItem
                 $Window = $Ui.Dhcp.EditorWindow
                 $Policy = $Window.Tag.Ui
@@ -2917,8 +2917,8 @@ InModuleScope -ModuleName HMAD {
                 @($Server.ReadOptions($Scope, '') | Where-Object PolicyName -EQ 'VoIP').OptionId | Should -Be @(66)
 
                 # A policy of the server: no range; its conditions, one of them holding.
-                $null = & $Ui.SelectPath @{ Kind = 'Policies'; Server = 'dhcp01.corp.contoso.com' }
-                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.corp.contoso.com'
+                $null = & $Ui.SelectPath @{ Kind = 'Policies'; Server = 'dhcp01.hardenbox.labo' }
+                $Ui.nodePathTextBlock.Text | Should -Be 'dhcp01.hardenbox.labo'
                 Invoke-Click $Ui.treeNewPolicyMenuItem
                 $Policy = $Ui.Dhcp.EditorWindow.Tag.Ui
                 $Policy.policyRangePanel.IsVisible | Should -BeFalse
@@ -2926,14 +2926,14 @@ InModuleScope -ModuleName HMAD {
                 $Policy.policyConditionComboBox.SelectedIndex = 1
                 $Policy.policyVendorClassTextBox.Text = 'Microsoft Windows 2000 Options'
                 $Policy.policyFqdnOperatorComboBox.SelectedIndex = 1
-                $Policy.policyFqdnTextBox.Text = '*.lab.corp.contoso.com'
+                $Policy.policyFqdnTextBox.Text = '*.lab.hardenbox.labo'
                 Invoke-Click $Policy.policyOkButton
                 @($Ui.dhcpGrid.ItemsSource | ForEach-Object { "$($_.Name) | $($_.Column1) | $($_.Column3)" }) | Should -Be @(
-                    'Microsoft | 1 | Vendor Class = Microsoft Windows 2000 Options OR Fully Qualified Domain Name <> *.lab.corp.contoso.com')
+                    'Microsoft | 1 | Vendor Class = Microsoft Windows 2000 Options OR Fully Qualified Domain Name <> *.lab.hardenbox.labo')
                 @($Server.ReadPolicies($null)).Name | Should -Be @('Microsoft')
 
                 # A policy deleted from its node, with its options: its folder shown.
-                $null = & $Ui.SelectPath @{ Kind = 'Policy'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0'; Policy = 'VoIP' }
+                $null = & $Ui.SelectPath @{ Kind = 'Policy'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0'; Policy = 'VoIP' }
                 Invoke-Click $Ui.treeDeleteMenuItem
                 $Action = $Ui.Dhcp.ActionWindow.Tag.Ui
                 $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to delete the policy VoIP? Its options are deleted with it.'
@@ -2944,7 +2944,7 @@ InModuleScope -ModuleName HMAD {
                 @($Server.ReadOptions($Scope, '')).OptionId | Should -Be @(3)
 
                 # The definition of its own deleted with its value.
-                $null = & $Ui.SelectPath @{ Kind = 'Definitions'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Definitions'; Server = 'dhcp01.hardenbox.labo' }
                 $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '252 WPAD')[0]
                 & $Shown 'row' | Should -Be @('NewDefinition', 'Delete', 'Properties')
                 Invoke-Click $Ui.rowDeleteMenuItem
@@ -2954,7 +2954,7 @@ InModuleScope -ModuleName HMAD {
                 @($Server.ReadOptions($null, '')).OptionId | Should -Not -Contain 252
 
                 # Kea: its policies and definitions, no classes.
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'http://kea01.corp.contoso.com:8000/' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'http://kea01.hardenbox.labo:8000/' }
                 @($Ui.dhcpGrid.ItemsSource.Name) | Should -Be @('Scope [10.0.3.0] Lyon - Workstations', 'Server Options', 'Policies', 'Option Definitions')
             }
         }
@@ -2968,29 +2968,29 @@ InModuleScope -ModuleName HMAD {
                 $Window = $Ui.Dhcp.EditorWindow
                 $Window.Title | Should -Be 'Authorize a DHCP Server'
                 $Field = $Window.Tag.Ui
-                $Field.fieldFirstTextBox.Text = 'dhcp02.corp.contoso.com'
+                $Field.fieldFirstTextBox.Text = 'dhcp02.hardenbox.labo'
                 $Field.fieldSecondTextBox.Text = '10.0.0.13'
                 Invoke-Click $Field.fieldOkButton
                 $Window.IsVisible | Should -BeFalse
-                $Ui.errorBannerTextBlock.Text | Should -Be 'Authorized: dhcp02.corp.contoso.com (10.0.0.13).'
-                @(Get-PSGPODhcpAuthorizedServer -Directory $Directory | ForEach-Object { "$_" }) | Should -Be @('dhcp01.corp.contoso.com (10.0.0.12)', 'dhcp02.corp.contoso.com (10.0.0.13)')
+                $Ui.errorBannerTextBlock.Text | Should -Be 'Authorized: dhcp02.hardenbox.labo (10.0.0.13).'
+                @(Get-PSGPODhcpAuthorizedServer -Directory $Directory | ForEach-Object { "$_" }) | Should -Be @('dhcp01.hardenbox.labo (10.0.0.12)', 'dhcp02.hardenbox.labo (10.0.0.13)')
 
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.hardenbox.labo' }
                 Invoke-Click $Ui.treeUnauthorizeMenuItem
                 $Action = $Ui.Dhcp.ActionWindow.Tag.Ui
-                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to take the authorization of dhcp01.corp.contoso.com (10.0.0.12) out of corp.contoso.com? A DHCP server of Windows not authorized gives no address anymore.'
+                $Action.actionMessageTextBlock.Text | Should -Be 'Do you want to take the authorization of dhcp01.hardenbox.labo (10.0.0.12) out of hardenbox.labo? A DHCP server of Windows not authorized gives no address anymore.'
                 Invoke-Click $Action.actionOkButton
-                $Ui.errorBannerTextBlock.Text | Should -Be 'Unauthorized: dhcp01.corp.contoso.com.'
-                @(Get-PSGPODhcpAuthorizedServer -Directory $Directory | ForEach-Object { "$_" }) | Should -Be @('dhcp02.corp.contoso.com (10.0.0.13)')
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.corp.contoso.com' }
+                $Ui.errorBannerTextBlock.Text | Should -Be 'Unauthorized: dhcp01.hardenbox.labo.'
+                @(Get-PSGPODhcpAuthorizedServer -Directory $Directory | ForEach-Object { "$_" }) | Should -Be @('dhcp02.hardenbox.labo (10.0.0.13)')
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'dhcp01.hardenbox.labo' }
                 Invoke-Click $Ui.treeUnauthorizeMenuItem
                 $Ui.Dhcp.ActionWindow | Should -BeNullOrEmpty
-                $Ui.errorBannerTextBlock.Text | Should -Be 'The DHCP server dhcp01.corp.contoso.com is not authorized in corp.contoso.com.'
+                $Ui.errorBannerTextBlock.Text | Should -Be 'The DHCP server dhcp01.hardenbox.labo is not authorized in hardenbox.labo.'
 
                 # Kea: no authorization in the domain, no inactive scope, no types of clients.
-                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'http://kea01.corp.contoso.com:8000/' }
+                $null = & $Ui.SelectPath @{ Kind = 'Server'; Server = 'http://kea01.hardenbox.labo:8000/' }
                 & $Shown 'tree' | Should -Be @('NewScope')
-                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'http://kea01.corp.contoso.com:8000/'; ScopeId = '10.0.3.0' }
+                $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'http://kea01.hardenbox.labo:8000/'; ScopeId = '10.0.3.0' }
                 & $Shown 'tree' | Should -Be @('NewReservation', 'Delete', 'Properties')
                 Invoke-Click $Ui.treePropertiesMenuItem
                 $Ui.Dhcp.EditorWindow.Tag.Ui.scopeActiveCheckBox.IsVisible | Should -BeFalse
@@ -3041,10 +3041,10 @@ InModuleScope -ModuleName HMAD {
             try {
                 Start-PSGPODhcpManagerWindow -Directory $Directory -Language 'fr-FR' -OnShown {
                     param($Ui)
-                    $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                    $null = & $Ui.SelectPath @{ Kind = 'Scope'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                     $Ui.nodeTitleTextBlock.Text | Should -Be "`u{C9}tendue [10.0.1.0] Paris - Workstations"
                     @($Ui.dhcpGrid.ItemsSource.Name) | Should -Be @("Pool d'adresses", 'Baux d''adresses', "R`u{E9}servations", "Options d'`u{E9}tendue", "Strat`u{E9}gies")
-                    $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.corp.contoso.com'; ScopeId = '10.0.1.0' }
+                    $null = & $Ui.SelectPath @{ Kind = 'Leases'; Server = 'dhcp01.hardenbox.labo'; ScopeId = '10.0.1.0' }
                     @($Ui.dhcpGrid.Columns | Where-Object IsVisible | ForEach-Object Header) | Should -Be @("Adresse IP du client", 'Nom', "Expiration du bail", 'ID unique')
                     @($Ui.rowAddReservationMenuItem.Header, $Ui.treeNewScopeMenuItem.Header, $Ui.treeNewPolicyMenuItem.Header, $Ui.treeMoveUpMenuItem.Header) | Should -Be @("Ajouter `u{E0} la r`u{E9}servation", "Nouvelle `u{E9}tendue...", "Nouvelle strat`u{E9}gie...", 'Monter')
                     $Ui.dhcpGrid.SelectedItem = @($Ui.dhcpGrid.ItemsSource | Where-Object Name -EQ '10.0.1.101')[0]
@@ -3069,7 +3069,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
                 $Root = @($Ui.siteTreeView.ItemsSource)[0]
-                $Root.Header | Should -Be 'corp.contoso.com'
+                $Root.Header | Should -Be 'hardenbox.labo'
                 @($Root.Children.Header) | Should -Be @('Sites')
                 @($Root.Children[0].Children.Header) | Should -Be @('Inter-Site Transports', 'Subnets', 'Default-First-Site-Name', 'Lyon', 'Paris')
                 $Ui.siteTreeView.SelectedItem.Header | Should -Be 'Sites' -Because 'the console opens on the sites'
@@ -3093,12 +3093,12 @@ InModuleScope -ModuleName HMAD {
                 @($Ui.siteGrid.ItemsSource | Where-Object Name -EQ '10.0.9.0/24' | ForEach-Object { "$($_.Column1) $($_.Opacity)" }) | Should -Be @('(no site) 0.6')
 
                 # A site, its servers, a domain controller and its connections.
-                $Site = & $Ui.SelectNode -Key 'Site|CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $Site = & $Ui.SelectNode -Key 'Site|CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 $Ui.nodePathTextBlock.Text | Should -Be 'Paris - datacenter - Location: FR/Paris/Datacenter - Subnets: 10.0.0.0/24, fd00:10::/64 - Site links: Datacenter-Lyon, DEFAULTIPSITELINK'
                 @($Ui.siteGrid.ItemsSource | ForEach-Object { "$($_.Name)|$($_.Column2)" }) | Should -Be @('Servers|', 'NTDS Site Settings|Inter-site topology generator: DC01 - Universal group membership caching: No')
                 & $Ui.OpenRow @($Ui.siteGrid.ItemsSource)[0]
                 @($Ui.siteGrid.ItemsSource | ForEach-Object { "$($_.Name)|$($_.Column1)|$($_.Column2)|$($_.Column3)" }) | Should -Be @(
-                    'DC01|Domain controller, global catalog|dc01.corp.contoso.com|IP', 'DC02|Domain controller, global catalog|dc02.corp.contoso.com|')
+                    'DC01|Domain controller, global catalog|dc01.hardenbox.labo|IP', 'DC02|Domain controller, global catalog|dc02.hardenbox.labo|')
                 & $Ui.OpenRow @($Ui.siteGrid.ItemsSource)[1]
                 $Ui.nodeTitleTextBlock.Text | Should -Be 'DC02'
                 & $Ui.OpenRow @($Ui.siteGrid.ItemsSource)[0]
@@ -3127,16 +3127,16 @@ InModuleScope -ModuleName HMAD {
                 $Ui.siteGrid.SelectedItem = @($Ui.siteGrid.ItemsSource | Where-Object Name -EQ 'Lyon')[0]
                 $null = & $Ui.UpdateMenu -Prefix 'row'
                 & $Shown 'row' | Should -Be @('NewSite', 'Rename', 'Delete', 'Properties')
-                $null = & $Ui.SelectNode -Key 'Transport|CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'Transport|CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 $null = & $Ui.UpdateMenu -Prefix 'tree'
                 & $Shown 'tree' | Should -Be @('NewSiteLink', 'NewSiteLinkBridge', 'Properties')
                 $Ui.siteGrid.SelectedItem = @($Ui.siteGrid.ItemsSource | Where-Object Name -EQ 'DEFAULTIPSITELINK')[0]
                 $null = & $Ui.UpdateMenu -Prefix 'row'
                 & $Shown 'row' | Should -Be @('NewSiteLink', 'NewSiteLinkBridge', 'Rename', 'Delete', 'Properties')
-                $null = & $Ui.SelectNode -Key 'Server|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'Server|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 $null = & $Ui.UpdateMenu -Prefix 'tree'
                 & $Shown 'tree' | Should -Be @('Move', 'Properties')
-                $null = & $Ui.SelectNode -Key 'NtdsSettings|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'NtdsSettings|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 $null = & $Ui.UpdateMenu -Prefix 'tree'
                 & $Shown 'tree' | Should -Be @('NewConnection', 'Properties')
                 $Directory.IsReadOnly = $true
@@ -3150,7 +3150,7 @@ InModuleScope -ModuleName HMAD {
             Mock Write-PSGPOAuditEntry { }
             Start-PSGPOSitesWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Settings = 'NtdsSettings|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $Settings = 'NtdsSettings|CN=DC02,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 $Header = {
                     param([string]$Prefix)
                     $null = & $Ui.UpdateMenu -Prefix $Prefix
@@ -3159,9 +3159,9 @@ InModuleScope -ModuleName HMAD {
                 & $Header 'tree' | Should -Be 'Replicate Now All the Domain Controllers' -Because 'the console opens on the sites'
                 $null = & $Ui.SelectNode -Key 'Subnets'
                 & $Header 'tree' | Should -BeNullOrEmpty
-                $null = & $Ui.SelectNode -Key 'Site|CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'Site|CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 & $Header 'tree' | Should -Be 'Replicate Now All the Domain Controllers of the Site'
-                $null = & $Ui.SelectNode -Key 'Site|CN=Lyon,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'Site|CN=Lyon,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 & $Header 'tree' | Should -BeNullOrEmpty -Because 'the site has no domain controller'
                 $null = & $Ui.SelectNode -Key $Settings
                 & $Header 'tree' | Should -Be 'Replicate Now from All Its Partners'
@@ -3176,7 +3176,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-UiLoop -Until { $Window.Tag.Results.Count -and -not $Window.Tag.Running }
                 $Rows = @($Replication.replicationGrid.ItemsSource)
                 @($Rows | ForEach-Object { "$($_.Source)>$($_.Destination) $($_.Status)" } | Select-Object -Unique) | Should -Be @('DC01>DC02 Replicated')
-                @($Rows.Partition)[0..2] | Should -Be @('CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com', 'CN=Configuration,DC=corp,DC=contoso,DC=com', 'DC=corp,DC=contoso,DC=com')
+                @($Rows.Partition)[0..2] | Should -Be @('CN=Schema,CN=Configuration,DC=hardenbox,DC=labo', 'CN=Configuration,DC=hardenbox,DC=labo', 'DC=hardenbox,DC=labo')
                 $Replication.replicationStatusTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done."
                 @([bool]$Replication.replicationProgressBar.IsVisible, [bool]$Replication.replicationStopButton.IsVisible) | Should -Be @($false, $false)
                 $Ui.errorBannerTextBlock.Text | Should -Be "$($Rows.Count) replication(s) done."
@@ -3219,7 +3219,7 @@ InModuleScope -ModuleName HMAD {
                 (Get-PSGPOReplicationSiteLink -Directory $Directory -Name DEFAULTIPSITELINK).Sites | Should -Contain 'Marseille'
 
                 # A site link: its cost and its schedule, by the editor of the schedule.
-                $null = & $Ui.SelectNode -Key 'Transport|CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $null = & $Ui.SelectNode -Key 'Transport|CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
                 & $Ui.OpenRow @($Ui.siteGrid.ItemsSource | Where-Object Name -EQ 'DEFAULTIPSITELINK')[0]
                 $Editor = $Ui.Sites.EditorWindow.Tag
                 $Editor.Window.Title | Should -Be 'DEFAULTIPSITELINK Properties'
@@ -3286,12 +3286,12 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             Start-PSGPODirectoryEditorWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
-                @($Ui.entryTreeView.ItemsSource.Header) | Should -Be @('Default naming context', 'Configuration', 'Schema', 'DC=DomainDnsZones,DC=corp,DC=contoso,DC=com', 'DC=ForestDnsZones,DC=corp,DC=contoso,DC=com')
+                @($Ui.entryTreeView.ItemsSource.Header) | Should -Be @('Default naming context', 'Configuration', 'Schema', 'DC=DomainDnsZones,DC=hardenbox,DC=labo', 'DC=ForestDnsZones,DC=hardenbox,DC=labo')
                 $Ui.entryTreeView.SelectedItem.Header | Should -Be 'Default naming context' -Because 'the editor opens on the domain'
-                $Ui.nodePathTextBlock.Text | Should -Be 'DC=corp,DC=contoso,DC=com'
-                @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=Users' | ForEach-Object { "$($_.Class)|$($_.DistinguishedName)" }) | Should -Be @('container|CN=Users,DC=corp,DC=contoso,DC=com')
+                $Ui.nodePathTextBlock.Text | Should -Be 'DC=hardenbox,DC=labo'
+                @($Ui.entryGrid.ItemsSource | Where-Object Name -EQ 'CN=Users' | ForEach-Object { "$($_.Class)|$($_.DistinguishedName)" }) | Should -Be @('container|CN=Users,DC=hardenbox,DC=labo')
                 $Ui.allowChangesToggle.IsChecked | Should -BeFalse -Because 'the editor opens read only'
 
                 # An entry of the configuration: its parents read and opened.
@@ -3326,7 +3326,7 @@ InModuleScope -ModuleName HMAD {
             Mock Write-PSGPOAuditEntry { }
             Start-PSGPODirectoryEditorWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
+                $Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'
                 $Ui.allowChangesToggle.IsChecked = $true
                 $Ui.Editor.AllowChanges | Should -BeTrue
                 $Ui.allowChangesText.Text | Should -Be 'Changes allowed'
@@ -3387,7 +3387,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             try {
                 $null = Set-PSGPOLanguage -Language 'fr-FR'
-                Start-PSGPODirectoryEditorWindow -Directory $Directory -Path 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com' -Language 'fr-FR' -OnShown {
+                Start-PSGPODirectoryEditorWindow -Directory $Directory -Path 'CN=Sites,CN=Configuration,DC=hardenbox,DC=labo' -Language 'fr-FR' -OnShown {
                     param($Ui)
                     $Ui.Window.Title | Should -BeLike 'HMAD - *'
                     $Ui.nodeTitleTextBlock.Text | Should -Be 'CN=Sites'
@@ -3407,7 +3407,7 @@ InModuleScope -ModuleName HMAD {
             Start-PSGPOConfigurationConsole -Directory $Directory -OnShown {
                 param($Ui)
                 $Ui.Window.Title | Should -BeLike 'HMAD - *'
-                $Ui.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*'
+                $Ui.pathTextBlock.Text | Should -BeLike 'Configuration of the domain hardenbox.labo, for every console of the domain: SYSVOL\hardenbox.labo\PSGPOTools\Configuration.psd1*'
                 $Ui.saveButton.IsEnabled | Should -BeTrue
                 $Rows = @($Ui.settingsList.ItemsSource)
                 @($Rows.Key) | Should -Not -Contain 'Delegation.Roles' -Because 'the console Delegation and Roles defines the roles'
@@ -3442,7 +3442,7 @@ InModuleScope -ModuleName HMAD {
                 Invoke-Click $Ui.removeButton
                 $Ui.State.Dirty | Should -BeTrue
                 Invoke-Click $Ui.saveButton
-                $Ui.statusTextBlock.Text | Should -BeLike 'Saved: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*'
+                $Ui.statusTextBlock.Text | Should -BeLike 'Saved: SYSVOL\hardenbox.labo\PSGPOTools\Configuration.psd1*'
                 $Ui.State.Dirty | Should -BeFalse
             }
             $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Directory.ReadConfigurationFile()

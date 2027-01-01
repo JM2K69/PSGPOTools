@@ -445,10 +445,10 @@ InModuleScope -ModuleName HMAD {
                 $Ui.managementButton.IsVisible | Should -BeFalse
                 $Ui.browseAdmxButton.IsVisible | Should -BeTrue
                 $Ui.directoryEmptyTextBlock.IsVisible | Should -BeFalse
-                $Ui.subtitleTextBlock.Text | Should -Be 'Group Policy Management - corp.contoso.com'
+                $Ui.subtitleTextBlock.Text | Should -Be 'Group Policy Management - hardenbox.labo'
 
                 $Domain = @($Ui.domainTreeView.ItemsSource)[0]
-                $Domain.Header | Should -Be 'corp.contoso.com'
+                $Domain.Header | Should -Be 'hardenbox.labo'
                 $Domain.Children[-4].Header | Should -Be 'Group Policy Objects'
                 $Domain.Children[-3].Header | Should -Be 'WMI Filters'
                 $Domain.Children[-2].Header | Should -Be 'Starter GPOs'
@@ -472,14 +472,14 @@ InModuleScope -ModuleName HMAD {
                     # From the XAML, and from the code.
                     $Ui.themeToggleText.Text | Should -BeIn @('Mode sombre', 'Mode clair') -Because 'it follows the theme of the system'
                     $Ui.historyTab.Header | Should -Be 'Historique'
-                    $Ui.subtitleTextBlock.Text | Should -Be 'Gestion de stratégie de groupe - corp.contoso.com'
+                    $Ui.subtitleTextBlock.Text | Should -Be 'Gestion de stratégie de groupe - hardenbox.labo'
                     $Domain = @($Ui.domainTreeView.ItemsSource)[0]
                     @($Domain.Children[-4..-1].Header) | Should -Be @('Objets de stratégie de groupe', 'Filtres WMI', 'Objets GPO Starter', 'GPO supprimés')
 
                     $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Paris', 'Workstations'
                     $Ui.linksHeaderTextBlock.Text | Should -Be 'Objets de stratégie de groupe liés (3)'
                     @($Ui.linksList.ItemsSource.Name)[0] | Should -Be 'C - Workstations - Security Baseline Windows 11' -Because 'the names of the GPOs are not translated'
-                    ($Ui.directoryPropertiesList.ItemsSource | Where-Object Key -EQ 'Nom unique').Value | Should -Be 'OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                    ($Ui.directoryPropertiesList.ItemsSource | Where-Object Key -EQ 'Nom unique').Value | Should -Be 'OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
                     ($Ui.directoryPropertiesList.ItemsSource | Where-Object Key -EQ 'Type').Value | Should -Be "Unité d'organisation"
 
                     $Ui.treeView.ItemsSource.Header | Should -Be @('Configuration ordinateur', 'Configuration utilisateur')
@@ -494,7 +494,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Paris', 'Workstations'
                 $Ui.directoryTitleTextBlock.Text | Should -Be 'Workstations'
-                $Ui.directoryBreadcrumbTextBlock.Text | Should -Be 'corp.contoso.com > Sites > Paris > Workstations'
+                $Ui.directoryBreadcrumbTextBlock.Text | Should -Be 'hardenbox.labo > Sites > Paris > Workstations'
                 $Ui.linksHeaderTextBlock.Text | Should -Be 'Linked Group Policy Objects (3)'
                 @($Ui.linksList.ItemsSource.Name) | Should -Be @(
                     'C - Workstations - Security Baseline Windows 11', 'C - Workstations - BitLocker', 'C - Workstations - Windows Update Ring Broad')
@@ -523,7 +523,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Lyon', 'Users'
                 Invoke-Click $Ui.createLinkedGpoMenuItem
                 $Ui.newGpoPanel.IsVisible | Should -BeTrue
-                $Ui.newGpoTitleTextBlock.Text | Should -Be 'New GPO in corp.contoso.com, linked to Users'
+                $Ui.newGpoTitleTextBlock.Text | Should -Be 'New GPO in hardenbox.labo, linked to Users'
                 $Ui.newGpoNameTextBox.Text | Should -Be 'New Group Policy Object'
 
                 $Ui.newGpoNameTextBox.Text = 'U - Lyon - Proxy'
@@ -563,9 +563,9 @@ InModuleScope -ModuleName HMAD {
                 $Ui.newGpoGroupsTextBlock.Text | Should -BeLike 'APPLY_U - Lyon - Proxy: only its members apply the GPO*DENY_U - Lyon - Proxy: its members never apply it*'
                 # The users container first, then the OUs of the domain.
                 $Containers = @($Ui.newGpoGroupsContainerComboBox.ItemsSource)
-                $Containers[0] | Should -Be 'CN=Users,DC=corp,DC=contoso,DC=com'
-                $Containers | Should -Contain 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
-                $Ui.newGpoGroupsContainerComboBox.SelectedItem = 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+                $Containers[0] | Should -Be 'CN=Users,DC=hardenbox,DC=labo'
+                $Containers | Should -Contain 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
+                $Ui.newGpoGroupsContainerComboBox.SelectedItem = 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
                 Invoke-Click $Ui.newGpoCreateButton
 
                 $Gpo = $Ui.Directory.FindGpo('U - Lyon - Proxy')
@@ -574,7 +574,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.directoryResultTextBlock.Text -split '\r?\n' | Should -Be @(
                     "GPO 'U - Lyon - Proxy' created."
                     'GPO status: Computer configuration settings disabled.'
-                    'Security filtering groups APPLY_U - Lyon - Proxy and DENY_U - Lyon - Proxy created in OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com.'
+                    'Security filtering groups APPLY_U - Lyon - Proxy and DENY_U - Lyon - Proxy created in OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo.'
                     'Linked to Users.')
                 $Ui.directoryResultTextBlock.IsVisible | Should -BeTrue
                 # Another selection: the result goes away.
@@ -801,7 +801,7 @@ InModuleScope -ModuleName HMAD {
                     $Settings = $Ui.Configuration.Ui
                     $Settings.Window.IsVisible | Should -BeTrue
                     $C = $Settings.Controls
-                    $C.pathTextBlock.Text | Should -BeLike 'Configuration of the domain corp.contoso.com, for every console of the domain: SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*(not created yet)*'
+                    $C.pathTextBlock.Text | Should -BeLike 'Configuration of the domain hardenbox.labo, for every console of the domain: SYSVOL\hardenbox.labo\PSGPOTools\Configuration.psd1*(not created yet)*'
                     $C.saveButton.IsEnabled | Should -BeTrue
                     $Rows = @($C.settingsList.ItemsSource)
                     $Rows.Count | Should -Be 39
@@ -889,7 +889,7 @@ InModuleScope -ModuleName HMAD {
                     Invoke-Click $Ui.createLinkedGpoMenuItem
                     $Ui.newGpoGroupsCheckBox.IsChecked | Should -BeTrue
                     $Ui.newGpoGroupsPanel.IsVisible | Should -BeTrue
-                    @($Ui.newGpoGroupsContainerComboBox.ItemsSource)[0] | Should -Be 'OU=Servers,DC=corp,DC=contoso,DC=com'
+                    @($Ui.newGpoGroupsContainerComboBox.ItemsSource)[0] | Should -Be 'OU=Servers,DC=hardenbox,DC=labo'
                     $Ui.newGpoGroupsContainerComboBox.SelectedIndex | Should -Be 0
                 }
                 $Saved = ConvertFrom-PSGPOConfigurationByte -Bytes $Directory.ReadConfigurationFile()
@@ -979,7 +979,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Shows a long value below the name of its setting, whole, where it does not hide it' {
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
-            $Accounts = @(1..12 | ForEach-Object { "CORP\Administrators-of-Tier-$_" })
+            $Accounts = @(1..12 | ForEach-Object { "HARDENBOX\Administrators-of-Tier-$_" })
             $Text = @('[Unicode]', 'Unicode=yes', '[Privilege Rights]', "SeDenyInteractiveLogonRight = $($Accounts -join ',')", 'SeBackupPrivilege = *S-1-5-32-551', '[Version]', 'signature="$CHICAGO$"', 'Revision=1') -join "`r`n"
             $Directory.WriteSecurityTemplate($Gpo, [byte[]](@(0xFF, 0xFE) + [System.Text.Encoding]::Unicode.GetBytes($Text)))
             Start-PSGPOManagerWindow -Directory $Directory -OnShown {
@@ -1311,7 +1311,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.deleteLinkTextBlock.Text | Should -BeLike "Delete the link of the GPO 'U - Lyon - Printers' to Users?*not deleted*"
                 Invoke-Click $Ui.deleteLinkCancelButton
                 $Ui.deleteLinkPanel.IsVisible | Should -BeFalse
-                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
                 $Users.Links.Count | Should -Be 4
 
                 Invoke-Click $Ui.deleteLinkMenuItem
@@ -1329,7 +1329,7 @@ InModuleScope -ModuleName HMAD {
         It 'Enforces, disables and moves a link, blocks the inheritance and sets the status of a GPO from the context menu' {
             Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Lyon', 'Users', 'U - Lyon - Printers'
                 $Ui.enforcedLinkMenuItem.IsVisible | Should -BeTrue
                 $Ui.enforcedLinkMenuItem.IsChecked | Should -BeFalse
@@ -1375,7 +1375,7 @@ InModuleScope -ModuleName HMAD {
         It 'Moves the links of an OU with the arrows, and lists the GPOs that apply there by precedence, as the tabs of GPMC' {
             Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                 param($Ui)
-                $Workstations = $Ui.Directory.FindSom('OU=Workstations,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+                $Workstations = $Ui.Directory.FindSom('OU=Workstations,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Lyon', 'Workstations'
                 $Ui.linkedGposTab.IsVisible | Should -BeTrue
                 $Ui.inheritanceTab.IsVisible | Should -BeTrue
@@ -1425,13 +1425,13 @@ InModuleScope -ModuleName HMAD {
                 $Ui.directoryTabs.Width = [double]::NaN
                 $Ui.directoryTabs.SelectedItem = $Ui.inheritanceTab
                 @($Ui.inheritanceList.ItemsSource | ForEach-Object { "$($_.Precedence) $($_.Name) | $($_.Location) | $($_.Enforced)" }) | Should -Be @(
-                    '1 C - All - LAPS | corp.contoso.com | Yes'
+                    '1 C - All - LAPS | hardenbox.labo | Yes'
                     '2 C - Workstations - Security Baseline Windows 11 | Workstations | Yes'
                     '3 C - Workstations - BitLocker | Workstations | No'
                     '4 C - Workstations - Windows Update Ring Broad | Workstations | No'
-                    '5 Default Domain Policy | corp.contoso.com | No'
-                    '6 C - All - Defender Antivirus | corp.contoso.com | No'
-                    '7 C - All - Windows Firewall | corp.contoso.com | No'
+                    '5 Default Domain Policy | hardenbox.labo | No'
+                    '6 C - All - Defender Antivirus | hardenbox.labo | No'
+                    '7 C - All - Windows Firewall | hardenbox.labo | No'
                 ) -Because 'the disabled link applies nowhere, and the link moved to the bottom comes after the other links of the OU'
                 $Ui.inheritanceBlockedBorder.IsVisible | Should -BeFalse
 
@@ -1570,7 +1570,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.renameTextBox.Text | Should -Be 'U - Lyon - Printers'
                 $Ui.renameTextBox.Text = 'Default Domain Policy'
                 Invoke-Click $Ui.renameConfirmButton
-                $Ui.renameErrorTextBlock.Text | Should -Be "A GPO named 'Default Domain Policy' already exists in corp.contoso.com."
+                $Ui.renameErrorTextBlock.Text | Should -Be "A GPO named 'Default Domain Policy' already exists in hardenbox.labo."
                 $Ui.renameTextBox.Text = 'U - Lyon - Color printers'
                 Invoke-Click $Ui.renameConfirmButton
                 $Ui.renamePanel.IsVisible | Should -BeFalse
@@ -1635,7 +1635,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.gpoSearchMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Ui.gpoSearchMenuItem
                 $Ui.gpoSearchPanel.IsVisible | Should -BeTrue
-                $Ui.gpoSearchTitleTextBlock.Text | Should -Be 'Search the GPOs of corp.contoso.com: every criterion given must match'
+                $Ui.gpoSearchTitleTextBlock.Text | Should -Be 'Search the GPOs of hardenbox.labo: every criterion given must match'
 
                 Invoke-Click $Ui.gpoSearchConfirmButton
                 $Ui.gpoSearchErrorTextBlock.Text | Should -Be 'Give at least one criterion.'
@@ -1683,7 +1683,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Starter GPOs'
                 Wait-ConsoleOperation $Ui
-                $Ui.directoryTitleTextBlock.Text | Should -Be 'Starter GPOs in corp.contoso.com'
+                $Ui.directoryTitleTextBlock.Text | Should -Be 'Starter GPOs in hardenbox.labo'
                 @($Ui.directoryPropertiesList.ItemsSource)[0].Key | Should -Be 'None'
                 $Ui.newStarterGpoMenuItem.IsVisible | Should -BeTrue
                 $Ui.newGpoFromStarterMenuItem.IsVisible | Should -BeFalse
@@ -1723,7 +1723,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.deleteStarterGpoTextBlock.Text | Should -BeLike "Delete the Starter GPO 'Printers - Baseline'?*"
                 Invoke-Click $Ui.deleteStarterGpoConfirmButton
                 Wait-ConsoleOperation $Ui
-                $Ui.directoryTitleTextBlock.Text | Should -Be 'Starter GPOs in corp.contoso.com'
+                $Ui.directoryTitleTextBlock.Text | Should -Be 'Starter GPOs in hardenbox.labo'
                 $Ui.directoryResultTextBlock.Text | Should -Be "Starter GPO 'Printers - Baseline' deleted."
                 @(Get-PSGPOStarterGpoData -Directory $Ui.Directory) | Should -BeNullOrEmpty
                 $Ui.Directory.ReadGpoFile($Gpo, 'User\Registry.pol') | Should -Not -BeNullOrEmpty
@@ -1772,13 +1772,13 @@ InModuleScope -ModuleName HMAD {
                 $Ui.gpoCopyMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Ui.gpoCopyMenuItem
                 $Ui.gpoCopyPanel.IsVisible | Should -BeTrue
-                $Ui.gpoCopyTitleTextBlock.Text | Should -Be "Copy the GPO 'U - Lyon - Printers' to a new GPO of corp.contoso.com: its settings, its status, its WMI filter and its comment, not its links"
+                $Ui.gpoCopyTitleTextBlock.Text | Should -Be "Copy the GPO 'U - Lyon - Printers' to a new GPO of hardenbox.labo: its settings, its status, its WMI filter and its comment, not its links"
                 $Ui.gpoCopyNameTextBox.Text | Should -Be 'Copy of U - Lyon - Printers'
 
                 # A name taken: said, nothing created.
                 $Ui.gpoCopyNameTextBox.Text = 'U - Paris - Printers'
                 Invoke-Click $Ui.gpoCopyConfirmButton
-                $Ui.gpoCopyErrorTextBlock.Text | Should -Be "A GPO named 'U - Paris - Printers' already exists in corp.contoso.com."
+                $Ui.gpoCopyErrorTextBlock.Text | Should -Be "A GPO named 'U - Paris - Printers' already exists in hardenbox.labo."
 
                 # Its permissions kept.
                 $Ui.gpoCopyNameTextBox.Text = 'U - Lyon - Printers (test)'
@@ -1889,8 +1889,8 @@ InModuleScope -ModuleName HMAD {
                     $Ui.importWmiFilterConfirmButton.IsEnabled | Should -BeFalse
                     $Ui.importWmiFilterPathTextBox.Text = $File
                     Invoke-Click $Ui.importWmiFilterReadButton
-                    $Ui.importWmiFilterInfoTextBlock.Text | Should -Be ("'Laptops', exported from corp.contoso.com", 'Computers with a battery', 'root\CIMv2: SELECT * FROM Win32_Battery' -join [Environment]::NewLine)
-                    $Ui.importWmiFilterErrorTextBlock.Text | Should -Be "A WMI filter named 'Laptops' exists in corp.contoso.com: give the imported one another name."
+                    $Ui.importWmiFilterInfoTextBlock.Text | Should -Be ("'Laptops', exported from hardenbox.labo", 'Computers with a battery', 'root\CIMv2: SELECT * FROM Win32_Battery' -join [Environment]::NewLine)
+                    $Ui.importWmiFilterErrorTextBlock.Text | Should -Be "A WMI filter named 'Laptops' exists in hardenbox.labo: give the imported one another name."
                     $Ui.importWmiFilterNameTextBox.Text | Should -Be 'Laptops'
                     Invoke-Click $Ui.importWmiFilterConfirmButton
                     $Ui.importWmiFilterErrorTextBlock.Text | Should -BeLike "*'Laptops' already exists*"
@@ -1983,7 +1983,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.wmiDelegationTab.IsVisible | Should -BeTrue
                 $Ui.delegationTab.IsVisible | Should -BeFalse -Because 'the one of the GPOs'
                 $Ui.directoryTabs.SelectedItem = $Ui.wmiDelegationTab
-                $Ui.wmiDelegationTitleTextBlock.Text | Should -Be 'Delegation of the WMI filters of corp.contoso.com'
+                $Ui.wmiDelegationTitleTextBlock.Text | Should -Be 'Delegation of the WMI filters of hardenbox.labo'
                 @($Ui.wmiDelegationList.ItemsSource | ForEach-Object { "$($_.Name)=$($_.PermissionText)" }) |
                     Should -Be @('Domain Admins=Full control', 'Enterprise Admins=Full control', 'Administrators=Creator owner', 'Group Policy Creator Owners=Creator owner')
                 @($Ui.wmiDelegationPermissionComboBox.ItemsSource.Content) | Should -Be @('Creator owner', 'Full control')
@@ -2108,11 +2108,11 @@ InModuleScope -ModuleName HMAD {
                 $Ui.linkGpoMenuItem.IsVisible | Should -BeFalse
 
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Sites', 'Lyon', 'Users'
-                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+                $Users = $Ui.Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
                 $Ui.linkGpoMenuItem.IsVisible | Should -BeTrue
                 Invoke-Click $Ui.linkGpoMenuItem
                 $Ui.linkGpoPanel.IsVisible | Should -BeTrue
-                $Ui.linkGpoTitleTextBlock.Text | Should -Be 'Link an existing GPO of corp.contoso.com to Users'
+                $Ui.linkGpoTitleTextBlock.Text | Should -Be 'Link an existing GPO of hardenbox.labo to Users'
                 $Offered = @($Ui.linkGpoList.ItemsSource)
                 $Offered.Count | Should -Be ($Ui.Directory.Gpos.Count - $Users.Links.Count)
                 @($Offered.DisplayName) | Should -Not -Contain 'U - Lyon - Printers' -Because 'it is already linked there'
@@ -2230,7 +2230,7 @@ InModuleScope -ModuleName HMAD {
             $TicketBefore = $env:PSGPOTOOLS_TEST_TICKET
             try {
                 $env:PSGPOTOOLS_TEST_TICKET = $null
-                $Directory.Account = 'CORP\tech1'
+                $Directory.Account = 'HARDENBOX\tech1'
                 $Directory.Workflow = & $Workflow $false
                 Start-PSGPOManagerWindow -Directory $Directory -OnShown {
                     param($Ui)
@@ -2248,12 +2248,12 @@ InModuleScope -ModuleName HMAD {
                     (Get-DomainNode $Ui 'Sites (1 waiting for approval)', 'Lyon (1 waiting for approval)', 'Users (1 waiting for approval)').Children.Header | Should -Contain 'T1 - Lyon - Proxy (waiting for approval)'
                     (Get-DomainNode $Ui 'Waiting for approval (1)').Children.Header | Should -Be @('T1 - Lyon - Proxy (waiting for approval)')
                     $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects', 'T1 - Lyon - Proxy (waiting for approval)'
-                    ($Ui.directoryPropertiesList.ItemsSource | Where-Object Key -EQ 'Approval').Value | Should -BeLike 'Waiting for approval: it applies to nobody*(created by CORP\tech1).'
+                    ($Ui.directoryPropertiesList.ItemsSource | Where-Object Key -EQ 'Approval').Value | Should -BeLike 'Waiting for approval: it applies to nobody*(created by HARDENBOX\tech1).'
                     $Ui.approveGpoMenuItem.IsVisible | Should -BeFalse -Because 'a creator does not approve'
 
                     # An approver approves it.
                     $Ui.Directory.Workflow = & $Workflow $true
-                    $Ui.Directory.Account = 'CORP\admin'
+                    $Ui.Directory.Account = 'HARDENBOX\admin'
                     $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects'
                     $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects', 'T1 - Lyon - Proxy (waiting for approval)'
                     $Ui.approveGpoMenuItem.IsVisible | Should -BeTrue
@@ -2271,7 +2271,7 @@ InModuleScope -ModuleName HMAD {
                     Invoke-Click $Ui.approveGpoMenuItem
                     $Ui.directoryTabs.SelectedIndex | Should -Be 0 -Because 'the form of Approve... is in the Details tab'
                     $Ui.approveGpoPanel.IsVisible | Should -BeTrue
-                    $Ui.approveGpoTextBlock.Text | Should -BeLike "Approve the GPO 'T1 - Lyon - Proxy', created by CORP\tech1? Its owner becomes Domain Admins*"
+                    $Ui.approveGpoTextBlock.Text | Should -BeLike "Approve the GPO 'T1 - Lyon - Proxy', created by HARDENBOX\tech1? Its owner becomes Domain Admins*"
                     $Ui.approveGpoAddOnBorder.IsVisible | Should -BeTrue
                     $Ui.approveGpoAddOnTextBlock.Text | Should -Be 'Request of T1 - Lyon - Proxy: CHG1'
                     $Ui.approveGpoRightsComboBox.SelectedItem.Tag | Should -Be 'EditSettings' -Because 'the configuration proposes it'
@@ -2280,7 +2280,7 @@ InModuleScope -ModuleName HMAD {
                     # Its groups do not exist yet: the approver may create them.
                     $Ui.approveGpoGroupsCheckBox.IsVisible | Should -BeTrue
                     $Ui.approveGpoGroupsCheckBox.IsChecked | Should -BeFalse -Because 'the configuration does not check it'
-                    $Ui.approveGpoGroupsTextBlock.Text | Should -BeLike 'APPLY_T1 - Lyon - Proxy applies it, DENY_T1 - Lyon - Proxy is denied it; created in CN=Users,DC=corp,DC=contoso,DC=com (Global).'
+                    $Ui.approveGpoGroupsTextBlock.Text | Should -BeLike 'APPLY_T1 - Lyon - Proxy applies it, DENY_T1 - Lyon - Proxy is denied it; created in CN=Users,DC=hardenbox,DC=labo (Global).'
                     $Ui.approveGpoGroupsCheckBox.IsChecked = $true
                     $Ui.approveGpoFilteringGrid.IsEnabled | Should -BeFalse -Because 'the new groups apply and deny it'
                     $Ui.approveGpoRightsComboBox.SelectedIndex = 0
@@ -2294,7 +2294,7 @@ InModuleScope -ModuleName HMAD {
                     $Gpo.ApprovalState | Should -Be 'Approved'
                     $Gpo.SecurityFiltering | Should -Be @('APPLY_T1 - Lyon - Proxy')
                     $Gpo.DeniedTo | Should -Be @('DENY_T1 - Lyon - Proxy')
-                    $Ui.directoryResultTextBlock.Text | Should -BeLike "GPO 'T1 - Lyon - Proxy' approved: owned by Domain Admins, applied by APPLY_T1 - Lyon - Proxy, denied to DENY_T1 - Lyon - Proxy, the creators read it.*Security filtering groups created: CN=APPLY_T1 - Lyon - Proxy,CN=Users,DC=corp,DC=contoso,DC=com; CN=DENY_T1 - Lyon - Proxy,CN=Users,DC=corp,DC=contoso,DC=com.*Backed up as its approved version."
+                    $Ui.directoryResultTextBlock.Text | Should -BeLike "GPO 'T1 - Lyon - Proxy' approved: owned by Domain Admins, applied by APPLY_T1 - Lyon - Proxy, denied to DENY_T1 - Lyon - Proxy, the creators read it.*Security filtering groups created: CN=APPLY_T1 - Lyon - Proxy,CN=Users,DC=hardenbox,DC=labo; CN=DENY_T1 - Lyon - Proxy,CN=Users,DC=hardenbox,DC=labo.*Backed up as its approved version."
                     (Get-DomainNode $Ui 'Group Policy Objects').Children.Header | Should -Contain 'T1 - Lyon - Proxy'
                     $Ui.approveGpoMenuItem.IsVisible | Should -BeFalse
                 }
@@ -2313,10 +2313,10 @@ InModuleScope -ModuleName HMAD {
             try {
                 $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
                 $Gpo.ApprovalState = 'Pending'
-                $Gpo.Owner = 'CORP\tech1'
+                $Gpo.Owner = 'HARDENBOX\tech1'
                 $Gpo.UserExtensionNames = '[{25537BA6-77A8-11D2-9B6C-0000F8080861}{88E729D6-BDC1-11D1-BD2A-00C04FB9603F}]'
                 $Directory.GpoFiles["$($Gpo.Id)\User\Documents & Settings\fdeploy1.ini"] = [byte[]](65, 66)
-                $Directory.Account = 'CORP\admin'
+                $Directory.Account = 'HARDENBOX\admin'
                 $Directory.Workflow = [pscustomobject]@{
                     Enabled = $true; Problem = $null; IsApprover = $true; IsCreator = $false
                     Approvers = @('Domain Admins'); ApproverSids = @('S-1-5-21-1-2-3-512'); Creators = @('GPO-Tier1-Admins'); CreatorSids = @('S-1-5-21-1-2-3-1123')
@@ -2414,7 +2414,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.newGpoNameTextBox.Text = 'c - servers - windows update'
                 Invoke-Click $Ui.newGpoCreateButton
                 $Ui.newGpoPanel.IsVisible | Should -BeTrue
-                $Ui.newGpoErrorTextBlock.Text | Should -BeLike "*already exists in corp.contoso.com*"
+                $Ui.newGpoErrorTextBlock.Text | Should -BeLike "*already exists in hardenbox.labo*"
                 $Ui.newGpoErrorTextBlock.IsVisible | Should -BeTrue
                 $Ui.Directory.Gpos.Count | Should -Be 29
 
@@ -2428,7 +2428,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.domainTreeView.SelectedItem = Get-DomainNode $Ui 'Group Policy Objects'
                 Invoke-Click $Ui.newGpoMenuItem
-                $Ui.newGpoTitleTextBlock.Text | Should -Be 'New GPO in corp.contoso.com'
+                $Ui.newGpoTitleTextBlock.Text | Should -Be 'New GPO in hardenbox.labo'
                 $Ui.newGpoNameTextBox.Text = 'TEST - Unlinked'
                 Invoke-Click $Ui.newGpoCreateButton
 
@@ -2451,7 +2451,7 @@ InModuleScope -ModuleName HMAD {
                 $Ui.searchPanel.IsVisible | Should -BeTrue
                 $Ui.managementButton.IsVisible | Should -BeTrue
                 $Ui.editingBanner.IsVisible | Should -BeTrue
-                $Ui.editingGpoTextBlock.Text | Should -Be "Editing the GPO 'C - Servers - Security Baseline' [corp.contoso.com]"
+                $Ui.editingGpoTextBlock.Text | Should -Be "Editing the GPO 'C - Servers - Security Baseline' [hardenbox.labo]"
                 $Ui.subtitleTextBlock.Text | Should -Be 'Editing the GPO C - Servers - Security Baseline'
                 $Ui.Editing.Gpo.DisplayName | Should -Be 'C - Servers - Security Baseline'
 
@@ -3412,7 +3412,7 @@ InModuleScope -ModuleName HMAD {
                 param($Ui)
                 $Ui.demoBanner.IsVisible | Should -BeTrue
                 $Ui.demoBannerTextBlock.Text | Should -Be 'Demonstration environment: no Active Directory or Samba AD domain discovered'
-                $Ui.subtitleTextBlock.Text | Should -Be 'Group Policy Management - corp.contoso.com (demonstration)'
+                $Ui.subtitleTextBlock.Text | Should -Be 'Group Policy Management - hardenbox.labo (demonstration)'
                 # The tree stays usable under the banner.
                 $Ui.domainTreeView.IsVisible | Should -BeTrue
                 $Ui.Window.UpdateLayout()
@@ -3693,8 +3693,8 @@ InModuleScope -ModuleName HMAD {
                 $Ui.analyzerGposModeComboBox.SelectedIndex = 1
                 $Ui.analyzerGposSomComboBox.IsVisible | Should -BeTrue
                 $Ui.analyzerGposList.IsVisible | Should -BeFalse
-                @($Ui.analyzerGposSomComboBox.ItemsSource)[0] | Should -Be 'corp.contoso.com'
-                $Ui.analyzerGposSomComboBox.SelectedIndex = [array]::IndexOf(@($Ui.analyzerGposSomComboBox.ItemsSource), 'corp.contoso.com > Sites > Lyon > Workstations > Laptops')
+                @($Ui.analyzerGposSomComboBox.ItemsSource)[0] | Should -Be 'hardenbox.labo'
+                $Ui.analyzerGposSomComboBox.SelectedIndex = [array]::IndexOf(@($Ui.analyzerGposSomComboBox.ItemsSource), 'hardenbox.labo > Sites > Lyon > Workstations > Laptops')
                 Invoke-Click $Ui.analyzerGposConfirmButton
                 $Set = @($Ui.analyzerSetsList.ItemsSource)[0]
                 $Set.Kind | Should -Be 'Container'
@@ -4257,13 +4257,13 @@ InModuleScope -ModuleName HMAD {
             $OaducEntry = {
                 param([datetime]$Time, [string]$Name)
                 [ordered]@{
-                    Format = 'OADUC.Audit/1'; Time = $Time.ToString('o'); Domain = 'corp.contoso.com'; Server = 'dc1'; Account = 'CORP\tech1'; Computer = 'ADMIN-PC'
+                    Format = 'OADUC.Audit/1'; Time = $Time.ToString('o'); Domain = 'hardenbox.labo'; Server = 'dc1'; Account = 'HARDENBOX\tech1'; Computer = 'ADMIN-PC'
                     Action = 'ResetPassword'; Target = "CN=$Name"; ObjectClass = 'user'; ObjectName = $Name; Details = @{}
                 } | ConvertTo-Json -Compress -Depth 5
             }
-            Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12.jsonl') -Encoding utf8 -Value (New-TestEntry -Time $Now.AddHours(-3) -Domain 'corp.contoso.com' -Account 'CORP\bob' -Action 'NewGpo' -Target 'CN=Policies' -GpoName 'C - Servers')
-            Set-Content -LiteralPath (Join-Path $Common 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-2) 'Alice')
-            Set-Content -LiteralPath (Join-Path $Own 'corp.contoso.com-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-1) 'Bruno')
+            Set-Content -LiteralPath (Join-Path $Common 'hardenbox.labo-2026-12.jsonl') -Encoding utf8 -Value (New-TestEntry -Time $Now.AddHours(-3) -Domain 'hardenbox.labo' -Account 'HARDENBOX\bob' -Action 'NewGpo' -Target 'CN=Policies' -GpoName 'C - Servers')
+            Set-Content -LiteralPath (Join-Path $Common 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-2) 'Alice')
+            Set-Content -LiteralPath (Join-Path $Own 'hardenbox.labo-2026-12-CORP_tech1-PC1-oaduc.jsonl') -Encoding utf8 -Value (& $OaducEntry $Now.AddHours(-1) 'Bruno')
             $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
             $Directory.OaducConfigurationBytes = [System.Text.Encoding]::UTF8.GetBytes("@{ Audit = @{ Path = '$Own' } }")
             Use-PSGPODomainConfiguration -Directory $Directory -Force

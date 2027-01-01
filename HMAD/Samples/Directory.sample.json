@@ -1,5 +1,5 @@
 {
-    "domain": "corp.contoso.com",
+    "domain": "hardenbox.labo",
     "gpos": [
         { "name": "Default Domain Policy", "id": "31B2F340-016D-11D2-945F-00C04FB984F9", "computerVersion": 6, "userVersion": 0 },
         { "name": "Default Domain Controllers Policy", "id": "6AC1786C-016F-11D2-945F-00C04FB984F9", "computerVersion": 4, "userVersion": 0 },

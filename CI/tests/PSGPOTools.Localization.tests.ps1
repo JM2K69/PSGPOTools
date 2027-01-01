@@ -50,7 +50,7 @@ InModuleScope -ModuleName HMAD {
                 $Attributes['objectClass'] = [object[]]@('top', $Class)
                 # A computer with LAPS: its page.
                 if ($Class -eq 'computer') { $Attributes['msLAPS-PasswordExpirationTime'] = [object[]]@('0') }
-                foreach ($Page in New-PSGPOPropertyPage -Attributes $Attributes -DomainName 'corp.contoso.com' -Protected $true) {
+                foreach ($Page in New-PSGPOPropertyPage -Attributes $Attributes -DomainName 'hardenbox.labo' -Protected $true) {
                     [void]$Keys.Add($Page.Name)
                     # The page Attributes shows the names of the attributes as they are.
                     if ($Page.Name -ne 'Attributes') { foreach ($Field in $Page.Fields) { [void]$Keys.Add($Field.Label) } }

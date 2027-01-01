@@ -562,7 +562,7 @@ function Protect-PSGPODpapiNgSecret {
         # DH: the FFC DH parameters of the root key (DHPM)
         [byte[]]$SecretAgreementParameters,
         [int]$PrivateKeyLength = 512,
-        [string]$DomainName = 'corp.contoso.com'
+        [string]$DomainName = 'hardenbox.labo'
     )
 
     $random = { param($Length) $bytes = [byte[]]::new($Length); [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes); , $bytes }

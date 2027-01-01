@@ -355,7 +355,7 @@ aux groupes choisis dans la fenêtre Sélectionner. Ceux qui sont déjà membres
   protection ou Expirer maintenant dans les propriétés, ni menu sur la page Sécurité (un mot de
   passe LAPS et les autorisations peuvent toujours être lus).
 - Quand l'ordinateur n'est dans aucun domaine et qu'aucun `-Server` n'est donné, la console affiche
-  **le domaine d'exemple de HMAD** (`corp.contoso.com`), en démonstration : un bandeau le dit. Ses
+  **le domaine d'exemple de HMAD** (`hardenbox.labo`), en démonstration : un bandeau le dit. Ses
   modifications sont gardées en mémoire, jamais écrites dans un domaine. `-Directory` affiche un
   domaine déjà lu, ou un domaine lu depuis un fichier
   ([`Import-PSGPODirectory`](../reference/commands/import-psgpodirectory.md)).

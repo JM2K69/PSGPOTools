@@ -167,7 +167,7 @@ second line</string>
             $Node = (New-PSGPODirectoryTree -Directory $Directory)[0].Children | Where-Object Tag -EQ 'StarterGpos'
             $Node.Header | Should -Be 'Starter GPOs'
             $Node.Children.Count | Should -Be 0 -Because 'they are read when the node is selected'
-            (Get-PSGPODirectoryDetail -Directory $Directory -Item 'StarterGpos').Properties[0].Value | Should -Be 'Reading the Starter GPOs of corp.contoso.com...'
+            (Get-PSGPODirectoryDetail -Directory $Directory -Item 'StarterGpos').Properties[0].Value | Should -Be 'Reading the Starter GPOs of hardenbox.labo...'
             (Get-PSGPODirectoryDetail -Directory $Directory -Item 'StarterGpos' -StarterGpo @()).Properties[0].Key | Should -Be 'None'
             (Get-PSGPODirectoryDetail -Directory $Directory -Item 'StarterGpos' -StarterGpo @() -StarterGpoProblem 'access denied').Properties[0].Value | Should -Be 'The Starter GPOs cannot be read: access denied'
 
@@ -178,7 +178,7 @@ second line</string>
             @($Node.Children.Header) | Should -Be @('Kiosks - Baseline')
             $Node.Children[0].Tag.Id | Should -Be $Starter.Id
             $All = Get-PSGPODirectoryDetail -Directory $Directory -Item 'StarterGpos' -StarterGpo $List
-            $All.Title | Should -Be 'Starter GPOs in corp.contoso.com'
+            $All.Title | Should -Be 'Starter GPOs in hardenbox.labo'
             $All.Properties[0].Key | Should -Be 'Kiosks - Baseline'
             $All.Properties[0].Value | Should -Be 'Custom'
             $Detail = Get-PSGPODirectoryDetail -Directory $Directory -Item $List[0]
@@ -187,7 +187,7 @@ second line</string>
             ($Detail.Properties | Where-Object Key -EQ 'Description').Value | Should -Be 'Kiosks'
             ($Detail.Properties | Where-Object Key -EQ 'Computer settings').Value | Should -Be '1 registry value(s)'
             ($Detail.Properties | Where-Object Key -EQ 'User settings').Value | Should -Be '0 registry value(s)'
-            ($Detail.Properties | Where-Object Key -EQ 'Folder').Value | Should -Be "\\corp.contoso.com\SYSVOL\corp.contoso.com\StarterGPOs\{$($Starter.Id.ToString().ToUpperInvariant())}"
+            ($Detail.Properties | Where-Object Key -EQ 'Folder').Value | Should -Be "\\hardenbox.labo\SYSVOL\hardenbox.labo\StarterGPOs\{$($Starter.Id.ToString().ToUpperInvariant())}"
         }
 
         It 'Lists a folder it cannot read with its problem, and takes the texts of a System Starter GPO in the language of the interface' {

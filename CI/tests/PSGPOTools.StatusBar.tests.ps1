@@ -60,7 +60,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Shows <Case>' -ForEach @(
             @{ Case = 'the demonstration directory'; Demo = $true; Error = $null; Expected = 'No domain controller: demonstration directory' }
-            @{ Case = 'an offline directory'; Demo = $false; Error = $null; Expected = 'No domain controller: corp.contoso.com offline' }
+            @{ Case = 'an offline directory'; Demo = $false; Error = $null; Expected = 'No domain controller: hardenbox.labo offline' }
             @{ Case = 'a domain that could not be read'; Demo = $null; Error = 'LDAP connection failed'; Expected = 'Domain controller not reached' }
             @{ Case = 'no directory'; Demo = $null; Error = $null; Expected = 'No directory read' }
         ) {

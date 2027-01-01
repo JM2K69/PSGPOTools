@@ -12,7 +12,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
-        $Users = 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+        $Users = 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
         function Get-Order { param($Som) @($Som.Links | Sort-Object Order | ForEach-Object { $_.GetDisplayName() }) }
     }
 
@@ -107,7 +107,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Links a GPO, enforced, by the name of an OU' {
             $Link = New-PSGPOLink -Directory $Directory -Name 'C - Servers - Remote Desktop' -Target 'File Servers' -Enforced
-            $Link.Target | Should -Be 'OU=File Servers,OU=Servers,DC=corp,DC=contoso,DC=com'
+            $Link.Target | Should -Be 'OU=File Servers,OU=Servers,DC=hardenbox,DC=labo'
             $Link.Order | Should -Be 2
             $Link.Enforced | Should -BeTrue
             $Link.Enabled | Should -BeTrue
@@ -131,7 +131,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Blocks the inheritance, and sets the status of a GPO' {
             Set-PSGPOInheritance -Directory $Directory -Target 'Servers' -Blocked $true -Confirm:$false
-            $Directory.FindSom('OU=Servers,DC=corp,DC=contoso,DC=com').BlockInheritance | Should -BeTrue
+            $Directory.FindSom('OU=Servers,DC=hardenbox,DC=labo').BlockInheritance | Should -BeTrue
             (Set-PSGPO -Directory $Directory -Name 'C - Servers - Windows Update' -Status ComputerOnly).GetStatus() | Should -Be 'User configuration settings disabled'
         }
 

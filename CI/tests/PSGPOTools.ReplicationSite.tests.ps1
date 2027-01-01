@@ -14,7 +14,7 @@ InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
         $Sample = Import-PSGPODirectory -Path $SamplePath
-        $Configuration = 'CN=Configuration,DC=corp,DC=contoso,DC=com'
+        $Configuration = 'CN=Configuration,DC=hardenbox,DC=labo'
         $Sites = "CN=Sites,$Configuration"
     }
 
@@ -73,7 +73,7 @@ InModuleScope -ModuleName HMAD {
             $Attributes['objectClass'] = [object[]]@('top', 'siteLink')
             $Attributes['name'] = [object[]]@('Datacenter-Lyon')
             $Attributes['cost'] = [object[]]@('200')
-            $Attributes['objectCategory'] = [object[]]@('CN=Site-Link,CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com')
+            $Attributes['objectCategory'] = [object[]]@('CN=Site-Link,CN=Schema,CN=Configuration,DC=hardenbox,DC=labo')
             $Attributes['schedule'] = [object[]]@(, [byte[]](1, 2, 255))
         }
 
@@ -134,7 +134,7 @@ InModuleScope -ModuleName HMAD {
             $Contexts = $Sample.GetNamingContexts()
             $Contexts.Configuration | Should -Be $Configuration
             $Contexts.Schema | Should -Be "CN=Schema,$Configuration"
-            $Contexts.All | Should -Contain 'DC=ForestDnsZones,DC=corp,DC=contoso,DC=com'
+            $Contexts.All | Should -Contain 'DC=ForestDnsZones,DC=hardenbox,DC=labo'
         }
 
         It 'Gives the sites of the sample, by name, their subnets, servers, site links and NTDS Site Settings' {
@@ -183,8 +183,8 @@ InModuleScope -ModuleName HMAD {
         It 'Gives the servers and their NTDS Settings, and the connections, by hand or of the KCC' {
             $Servers = @(Get-PSGPOReplicationServer -Directory $Sample)
             @($Servers.Name) | Should -Be @('DC01', 'DC02')
-            $Servers[0].Computer | Should -Be 'CN=DC01,OU=Domain Controllers,DC=corp,DC=contoso,DC=com'
-            $Servers[0].DnsHostName | Should -Be 'dc01.corp.contoso.com'
+            $Servers[0].Computer | Should -Be 'CN=DC01,OU=Domain Controllers,DC=hardenbox,DC=labo'
+            $Servers[0].DnsHostName | Should -Be 'dc01.hardenbox.labo'
             @($Servers[0].IsDomainController, $Servers[0].IsGlobalCatalog, $Servers[0].IsReadOnly) | Should -Be @($true, $true, $false)
             $Servers[0].BridgeheadTransports | Should -Be @('IP')
             $Servers[0].NtdsSettingsDistinguishedName | Should -Be "CN=NTDS Settings,CN=DC01,CN=Servers,CN=Default-First-Site-Name,$Sites"
@@ -310,7 +310,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Creates a site with its NTDS Site Settings and its Servers, in the site links given' {
             $Site = New-PSGPOReplicationSite -Directory $Directory -Name Marseille -SiteLink DEFAULTIPSITELINK -Description 'Marseille - office' -Location FR/Marseille
-            $Site.DistinguishedName | Should -Be 'CN=Marseille,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Site.DistinguishedName | Should -Be 'CN=Marseille,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             $Site.SiteSettingsDistinguishedName | Should -Be "CN=NTDS Site Settings,$($Site.DistinguishedName)"
             @($Site.SiteLinks) | Should -Be @('DEFAULTIPSITELINK')
             @($Directory.SearchEntries("CN=Servers,$($Site.DistinguishedName)", 'Base', '(objectClass=serversContainer)', @('name'), @())).Count | Should -Be 1
@@ -342,18 +342,18 @@ InModuleScope -ModuleName HMAD {
             @((Get-PSGPOReplicationSite -Directory $Directory).Name) | Should -Be @('Default-First-Site-Name', 'Paris')
             (Get-PSGPOReplicationSiteLink -Directory $Directory -Name Datacenter-Lyon).Sites | Should -Be @('Default-First-Site-Name')
             (Get-PSGPOReplicationSubnet -Directory $Directory -Name 10.0.3.0/24).Site | Should -BeNullOrEmpty
-            @($Directory.SearchEntries('CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com', 'Subtree', '(name=Lyon)', @('name'), @())).Count | Should -Be 0
+            @($Directory.SearchEntries('CN=Sites,CN=Configuration,DC=hardenbox,DC=labo', 'Subtree', '(name=Lyon)', @('name'), @())).Count | Should -Be 0
             { Remove-PSGPOReplicationSite -Directory $Directory -Identity Default-First-Site-Name -Confirm:$false -ErrorAction Stop } | Should -Throw '*has domain controllers (DC01, DC02): move them to another site first*'
             Remove-PSGPOReplicationSite -Directory $Directory -Identity Paris -Confirm:$false
             Move-PSGPOReplicationServer -Directory $Directory -Identity DC01 -Site Default-First-Site-Name -Confirm:$false -ErrorAction SilentlyContinue -ErrorVariable Moved
             "$Moved" | Should -BeLike '*is in the site Default-First-Site-Name already*'
-            $Only = [GPOToolsReplicationTopology]@{ Sites = [GPOToolsReplicationSite[]]@([GPOToolsReplicationSite]@{ Name = 'Only'; DistinguishedName = 'CN=Only,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com' }) }
+            $Only = [GPOToolsReplicationTopology]@{ Sites = [GPOToolsReplicationSite[]]@([GPOToolsReplicationSite]@{ Name = 'Only'; DistinguishedName = 'CN=Only,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo' }) }
             { Get-PSGPORemoveReplicationSitePlan -Topology $Only -Site $Only.Sites[0] } | Should -Throw '*is the last site of the forest*'
         }
 
         It 'Creates, changes and deletes a subnet; its name written as a network' {
             $Subnet = New-PSGPOReplicationSubnet -Directory $Directory -Name 10.0.4.0/24 -Site Paris -Location FR/Paris
-            $Subnet.DistinguishedName | Should -Be 'CN=10.0.4.0/24,CN=Subnets,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Subnet.DistinguishedName | Should -Be 'CN=10.0.4.0/24,CN=Subnets,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             (Get-PSGPOReplicationSite -Directory $Directory -Name Paris).Subnets | Should -Contain '10.0.4.0/24'
             { New-PSGPOReplicationSubnet -Directory $Directory -Name 10.0.4.1/24 -ErrorAction Stop } | Should -Throw '*not the address of its network*'
             { New-PSGPOReplicationSubnet -Directory $Directory -Name 10.0.4.0/24 -ErrorAction Stop } | Should -Throw '*The subnet 10.0.4.0/24 exists already*'
@@ -369,7 +369,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Creates a site link with its schedule; changes its sites, cost, interval, notification and schedule; deletes it out of its bridges' {
             $Link = New-PSGPOReplicationSiteLink -Directory $Directory -Name Paris-Lyon-Link -Site Paris, Lyon -Cost 200 -ReplicationInterval 45 -ChangeNotification -Schedule @{ hours = @(@{ days = 1..5; from = 7; to = 17; value = 0 }) }
-            $Link.DistinguishedName | Should -Be 'CN=Paris-Lyon-Link,CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Link.DistinguishedName | Should -Be 'CN=Paris-Lyon-Link,CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             @($Link.Cost, $Link.ReplicationInterval, $Link.ChangeNotification, $Link.Options) | Should -Be @(200, 45, $true, 1)
             "$($Link.Schedule)" | Should -Be '118 hours of 168'
             $Link.Schedule.GetHour(1, 7) | Should -Be 0
@@ -420,7 +420,7 @@ InModuleScope -ModuleName HMAD {
             $Server = Set-PSGPOReplicationServer -Directory $Directory -Identity DC01 -BridgeheadTransport @() -Confirm:$false -PassThru
             @($Server.BridgeheadTransports).Count | Should -Be 0
             $Server = Move-PSGPOReplicationServer -Directory $Directory -Identity DC02 -Site Lyon -Confirm:$false -PassThru
-            $Server.DistinguishedName | Should -Be 'CN=DC02,CN=Servers,CN=Lyon,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Server.DistinguishedName | Should -Be 'CN=DC02,CN=Servers,CN=Lyon,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             $Server.NtdsSettingsDistinguishedName | Should -Be "CN=NTDS Settings,$($Server.DistinguishedName)"
             (Get-PSGPOReplicationConnection -Directory $Directory -ReplicatingServer DC02).Site | Should -Be 'Lyon'
             (Get-PSGPOReplicationConnection -Directory $Directory -ReplicatingServer DC01).FromSite | Should -Be 'Lyon' -Because 'the fromServer of the other connections follows it'
@@ -438,7 +438,7 @@ InModuleScope -ModuleName HMAD {
             $Made = New-PSGPOReplicationConnection -Directory $Directory -ReplicatingServer DC01 -FromServer DC02 -Enabled $false
             @($Made.Name, $Made.Enabled, $Made.IsGenerated, "$($Made.Schedule)", $Made.Transport) | Should -Be @('DC02', $false, $false, 'Once per hour', '')
             $Made = Set-PSGPOReplicationConnection -Directory $Directory -Identity DC02 -ReplicatingServer DC01 -NewName 'From DC02' -PassThru
-            $Made.DistinguishedName | Should -Be 'CN=From DC02,CN=NTDS Settings,CN=DC01,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Made.DistinguishedName | Should -Be 'CN=From DC02,CN=NTDS Settings,CN=DC01,CN=Servers,CN=Default-First-Site-Name,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewReplicationConnection' -and $ObjectClass -eq 'nTDSConnection' -and $Details.FromServer -eq 'DC02' }
         }
 
@@ -452,7 +452,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Keeps the entries as they were when a change of a plan is refused, and writes no audit entry' {
-            $Sites = 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+            $Sites = 'CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
             $Before = @($Directory.SearchEntries($Sites, 'Subtree', '(objectClass=*)', @('name'), @())).Count
             $Changes = @(
                 New-PSGPOEntryChange -Kind Modify -DistinguishedName "CN=Lyon,$Sites" -Replace @{ description = 'Changed' }
@@ -467,13 +467,13 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Gives the properties and the security of an entry of the configuration partition in memory' {
-            $Item = $Directory.FindObject('CN=Lyon,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com')
+            $Item = $Directory.FindObject('CN=Lyon,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo')
             $Item.Name | Should -Be 'Lyon'
             $Item.ObjectClass | Should -Be 'site'
-            $Attributes = $Directory.LoadAttributes('CN=Datacenter-Lyon,CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com')
+            $Attributes = $Directory.LoadAttributes('CN=Datacenter-Lyon,CN=IP,CN=Inter-Site Transports,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo')
             $Attributes['cost'] | Should -Be @('200')
             $Attributes['schedule'][0] | Should -BeOfType [string] -Because 'the bytes are shown as their text'
-            $Descriptor = $Directory.ReadSecurityDescriptor('CN=Lyon,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com')
+            $Descriptor = $Directory.ReadSecurityDescriptor('CN=Lyon,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo')
             $Descriptor.Owner | Should -Not -BeNullOrEmpty
         }
     }
@@ -492,15 +492,15 @@ InModuleScope -ModuleName HMAD {
         It 'Replicates every domain controller from its partners, the schema and the configuration first; a line of the audit log by destination' {
             $Result = @(Sync-PSGPOReplication -Directory $Directory)
             @($Result | ForEach-Object { "$($_.Source)>$($_.Destination)" } | Select-Object -Unique) | Should -Be @('DC02>DC01', 'DC01>DC02')
-            @($Result | Where-Object Destination -EQ 'DC02' | ForEach-Object Partition)[0, 1, 2] | Should -Be @('CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com', 'CN=Configuration,DC=corp,DC=contoso,DC=com', 'DC=corp,DC=contoso,DC=com')
+            @($Result | Where-Object Destination -EQ 'DC02' | ForEach-Object Partition)[0, 1, 2] | Should -Be @('CN=Schema,CN=Configuration,DC=hardenbox,DC=labo', 'CN=Configuration,DC=hardenbox,DC=labo', 'DC=hardenbox,DC=labo')
             @($Result.Status | Select-Object -Unique) | Should -Be @('Success')
             @($script:Audit | ForEach-Object { "$($_.Action) $($_.Name) $($_.Details.Source) $($_.Details.Failed)" }) | Should -Be @('SyncReplication DC01 DC02 0', 'SyncReplication DC02 DC01 0')
         }
 
         It 'Replicates what is asked for: a destination by its DNS name or piped, a source, a naming context' {
-            $One = @(Sync-PSGPOReplication -Directory $Directory -DomainController 'dc02.corp.contoso.com' -Source DC01 -Partition 'DC=corp,DC=contoso,DC=com')
-            @($One | ForEach-Object { "$_" }) | Should -Be @('DC01 -> DC02 (DC=corp,DC=contoso,DC=com): Success')
-            $Piped = @(Get-PSGPOReplicationServer -Directory $Directory -Name DC01 | Sync-PSGPOReplication -Directory $Directory -Partition 'CN=Configuration,DC=corp,DC=contoso,DC=com')
+            $One = @(Sync-PSGPOReplication -Directory $Directory -DomainController 'dc02.hardenbox.labo' -Source DC01 -Partition 'DC=hardenbox,DC=labo')
+            @($One | ForEach-Object { "$_" }) | Should -Be @('DC01 -> DC02 (DC=hardenbox,DC=labo): Success')
+            $Piped = @(Get-PSGPOReplicationServer -Directory $Directory -Name DC01 | Sync-PSGPOReplication -Directory $Directory -Partition 'CN=Configuration,DC=hardenbox,DC=labo')
             @($Piped | ForEach-Object { "$($_.Source)>$($_.Destination)" }) | Should -Be @('DC02>DC01')
             $script:Audit.Clear()
             Sync-PSGPOReplication -Directory $Directory -WhatIf

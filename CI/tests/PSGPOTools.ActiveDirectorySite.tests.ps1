@@ -15,7 +15,7 @@ InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Sites = 'CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com'
+        $Sites = 'CN=Sites,CN=Configuration,DC=hardenbox,DC=labo'
         $Ip = "CN=IP,CN=Inter-Site Transports,$Sites"
         $Connection = '11111111-2222-3333-4444-555555555555'
         # The error a block throws
@@ -259,7 +259,7 @@ InModuleScope -ModuleName HMAD {
 
             It 'Goes on with the others when one domain controller of several does not answer' {
                 Mock Get-PSGPODirectory { if ("$Server" -like 'dc2*') { throw 'No answer.' }; $Ldap }
-                $Found = @(Get-ADReplicationPartnerMetadata -Target dc1.corp.contoso.com, dc2.corp.contoso.com -ErrorAction Continue -ErrorVariable Problem 2>$null)
+                $Found = @(Get-ADReplicationPartnerMetadata -Target dc1.hardenbox.labo, dc2.hardenbox.labo -ErrorAction Continue -ErrorVariable Problem 2>$null)
                 $Found.Count | Should -Be 1
                 @($Problem).Count | Should -BeGreaterOrEqual 1
             }
@@ -269,12 +269,12 @@ InModuleScope -ModuleName HMAD {
             BeforeEach {
                 $script:Asked = [System.Collections.Generic.List[string]]::new()
                 Mock Sync-PSGPOLdapObject { $script:Asked.Add("$($Source.Name)>$($Destination.Name) $DistinguishedName$(if ($SecretsOnly) { ' secrets' })") }
-                $User = 'CN=PC1,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+                $User = 'CN=PC1,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             }
 
             It 'Goes from the source to the destination, or from the partner of the destination' {
-                Sync-ADObject -Object $User -Source dc1.corp.contoso.com -Destination dc2.corp.contoso.com | Should -BeNullOrEmpty
-                Sync-ADObject $User -Server dc2.corp.contoso.com
+                Sync-ADObject -Object $User -Source dc1.hardenbox.labo -Destination dc2.hardenbox.labo | Should -BeNullOrEmpty
+                Sync-ADObject $User -Server dc2.hardenbox.labo
                 Get-ADObject -Identity $User | Sync-ADObject -Destination DC2 -Source DC1 -PasswordOnly
                 Sync-ADObject -Object (Get-ADObject -Identity $User).ObjectGUID -Source DC1 -Destination DC2
                 @($script:Asked) | Should -Be @("DC1>DC2 $User", "DC1>DC2 $User", "DC1>DC2 $User secrets", "DC1>DC2 $User")
@@ -283,7 +283,7 @@ InModuleScope -ModuleName HMAD {
 
             It 'Says what is wrong: <Case>' -ForEach @(
                 @{ Case = 'a source that is no domain controller'; Parameters = @{ Source = 'nowhere'; Destination = 'DC2' }; Message = "*'nowhere' is not a domain controller*" }
-                @{ Case = 'the same domain controller twice'; Parameters = @{ Source = 'DC1'; Destination = 'dc1.corp.contoso.com' }; Message = '*are the same domain controller*' }
+                @{ Case = 'the same domain controller twice'; Parameters = @{ Source = 'DC1'; Destination = 'dc1.hardenbox.labo' }; Message = '*are the same domain controller*' }
                 @{ Case = 'an object that does not exist'; Parameters = @{ Object = "$([guid]::Empty)"; Source = 'DC1'; Destination = 'DC2' }; Message = '*' }
             ) {
                 $Given = @{ Object = $User } + @{}

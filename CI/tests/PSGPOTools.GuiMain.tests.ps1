@@ -677,7 +677,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Shows a field in every tool, the value typed in one holds for all of them' {
             Add-TestField $TicketField
-            $Domain = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Domain = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             Start-PSGPOMainWindow -View 'Users' -OnShown {
                 param($Ui)
                 Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
@@ -764,7 +764,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Keeps the fields whole at the smallest size of the window, in <Language>' -ForEach @{ Language = 'en-US' }, @{ Language = 'fr-FR' } {
-            $script:TestPlatform.DomainName = 'corp.contoso.com'
+            $script:TestPlatform.DomainName = 'hardenbox.labo'
             try {
                 Add-TestField $TicketField, $OtherField, @{ Name = 'Wide'; Label = 'A label that is long enough'; Width = 400; Get = { 'x' }; Set = { param($Value) } }
                 Start-PSGPOMainWindow -View 'Audit' -Language $Language -OnShown {
@@ -799,7 +799,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Shows one field beside the domain at the smallest size of the window' {
-            $script:TestPlatform.DomainName = 'corp.contoso.com'
+            $script:TestPlatform.DomainName = 'hardenbox.labo'
             try {
                 Add-TestField $TicketField
                 Start-PSGPOMainWindow -View 'Audit' -OnShown {

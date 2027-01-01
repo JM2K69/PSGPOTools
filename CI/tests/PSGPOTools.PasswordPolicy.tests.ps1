@@ -186,7 +186,7 @@ InModuleScope -ModuleName HMAD {
         It 'Keeps the answer of the domain controller, and says when it differs' {
             $Account = $Store.ResolveAccount('amartin')
             $Other = $Store.FindPolicy('PSO - IT Staff')
-            $Store | Add-Member -MemberType ScriptMethod -Name GetServerResultant -Value { param($Account) 'CN=PSO - IT Staff,CN=Password Settings Container,CN=System,DC=corp,DC=contoso,DC=com' } -Force
+            $Store | Add-Member -MemberType ScriptMethod -Name GetServerResultant -Value { param($Account) 'CN=PSO - IT Staff,CN=Password Settings Container,CN=System,DC=hardenbox,DC=labo' } -Force
             $Result = Resolve-PSGPOPasswordPolicy -Store $Store -Account $Account
             $Result.Source | Should -Be 'DomainController'
             $Result.AppliedPolicy | Should -Be $Other.Name
@@ -195,7 +195,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Finds a user or a group by name, account name or distinguished name' {
-            $Store.ResolveAccount('CORP\amartin').Name | Should -Be 'Alice Martin'
+            $Store.ResolveAccount('HARDENBOX\amartin').Name | Should -Be 'Alice Martin'
             $Store.ResolveAccount('Alice Martin').SamAccountName | Should -Be 'amartin'
             $Store.ResolveAccount($Store.ResolveAccount('IT-Staff').DistinguishedName).Name | Should -Be 'IT Staff'
             { $Store.ResolveAccount('nobody') } | Should -Throw -ExpectedMessage "*No user or group named 'nobody'*"
@@ -208,9 +208,9 @@ InModuleScope -ModuleName HMAD {
             $Store = New-TestStore
             $Store.Policies.Count | Should -Be 7
             $Store.Policies[0].Name | Should -Be 'PSO - VPN Users' -Because 'by order of priority'
-            $Store.Policies[0].DistinguishedName | Should -Be 'CN=PSO - VPN Users,CN=Password Settings Container,CN=System,DC=corp,DC=contoso,DC=com'
+            $Store.Policies[0].DistinguishedName | Should -Be 'CN=PSO - VPN Users,CN=Password Settings Container,CN=System,DC=hardenbox,DC=labo'
             $Store.DomainPolicy.MaxPasswordAge | Should -Be ([TimeSpan]::FromDays(42))
-            $Store.ResolveAccount('amartin').PrimaryGroup | Should -Be 'CN=Domain Users,CN=Users,DC=corp,DC=contoso,DC=com' -Because 'its primary group by its SID'
+            $Store.ResolveAccount('amartin').PrimaryGroup | Should -Be 'CN=Domain Users,CN=Users,DC=hardenbox,DC=labo' -Because 'its primary group by its SID'
             $Store.ResolveAccount('VPN-Users').GroupScope | Should -Be 'DomainLocal'
             $Store.FindPolicy('PSO - Service Accounts').MaxPasswordAge | Should -Be ([TimeSpan]::Zero)
         }
@@ -223,7 +223,7 @@ InModuleScope -ModuleName HMAD {
             $Store.DomainPolicy.MinPasswordLength | Should -Be 10
             (Resolve-PSGPOPasswordPolicy -Store $Store -Account $Store.ResolveAccount('adm-t0-amartin')).AppliedPolicy | Should -Be 'PSO - Tier 0 Admins'
             (Resolve-PSGPOPasswordPolicy -Store $Store -Account $Store.ResolveAccount('amartin')).AppliedPolicy | Should -Be 'Default domain password policy'
-            $Bare = Get-PSGPOPasswordPolicyStore -Directory ([GPOToolsDirectory]::new('corp.contoso.com'))
+            $Bare = Get-PSGPOPasswordPolicyStore -Directory ([GPOToolsDirectory]::new('hardenbox.labo'))
             $Bare.Policies.Count | Should -Be 0
             $Bare.DomainPolicy.MinPasswordLength | Should -Be 7 -Because 'a new domain'
         }
@@ -250,10 +250,10 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads them from the domain controller: the policy of the domain object, the PSOs of the container, the rule of Samba AD' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
-            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=corp,DC=contoso,DC=com' } {
+            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=hardenbox,DC=labo' } {
                 [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ minPwdLength = [string[]]@('12'); pwdProperties = [string[]]@('1'); maxPwdAge = [string[]]@('-9223372036854775808') } }
             }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'CN=Password Settings Container,*' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ cn = [string[]]@('Password Settings Container') } } }
@@ -273,10 +273,10 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads no PSO from a domain without a Password Settings Container' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Active Directory')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Active Directory')
             $Ldap.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
-            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=corp,DC=contoso,DC=com' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ minPwdLength = [string[]]@('7') } } }
+            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=hardenbox,DC=labo' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ minPwdLength = [string[]]@('7') } } }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'CN=Password Settings Container,*' } { }
             Mock Invoke-PSGPOLdapBinarySearch { }
             $Store = Get-PSGPOPasswordPolicyStore -Directory $Ldap
@@ -286,13 +286,13 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Says in the technical log why the policies cannot be read' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Active Directory')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Active Directory')
             $Ldap.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch { throw 'The server is not operational.' }
             Mock Write-PSGPOLogEntry { }
             { Get-PSGPOPasswordPolicyStore -Directory $Ldap } | Should -Throw '*not operational*'
-            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -eq 'The password policies of corp.contoso.com cannot be read from dc1.corp.contoso.com.' }
+            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -eq 'The password policies of hardenbox.labo cannot be read from dc1.hardenbox.labo.' }
         }
     }
 
@@ -363,7 +363,7 @@ InModuleScope -ModuleName HMAD {
             $Policy.Name = 'PSO, new'
             $Policy.Precedence = 1
             $New = $Store.NewPolicy($Policy)
-            $New.DistinguishedName | Should -Be 'CN=PSO\, new,CN=Password Settings Container,CN=System,DC=corp,DC=contoso,DC=com'
+            $New.DistinguishedName | Should -Be 'CN=PSO\, new,CN=Password Settings Container,CN=System,DC=hardenbox,DC=labo'
             $New.Id | Should -Not -Be ([guid]::Empty)
             $Store.Policies[0].Name | Should -Be 'PSO, new' -Because 'the list is by order of priority'
             { $Store.NewPolicy($Policy) } | Should -Throw -ExpectedMessage '*already exists*'
@@ -435,7 +435,7 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Changes of the policies over LDAP' {
         BeforeEach {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
             $script:Requests = [System.Collections.Generic.List[object]]::new()
             $script:Refuse = @{}
@@ -448,7 +448,7 @@ InModuleScope -ModuleName HMAD {
             Mock Invoke-PSGPOAddOnBeforeChange { }
             $Store = [GPOToolsLdapPasswordPolicyStore]::new($Ldap)
             $Store.CanCreate = $true
-            $script:T1 = 'CN=T1-Admins,CN=Users,DC=corp,DC=contoso,DC=com'
+            $script:T1 = 'CN=T1-Admins,CN=Users,DC=hardenbox,DC=labo'
             # A PSO as the domain controller gives it: its values as the domain has them.
             $script:Read = New-BinaryEntry -DistinguishedName "CN=PSO - T1,$($Store.GetContainer())" -Text @{
                 name = 'PSO - T1'; 'msDS-PasswordSettingsPrecedence' = '20'; 'msDS-MinimumPasswordLength' = '16'; 'msDS-PasswordHistoryLength' = '24'
@@ -461,7 +461,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads whether the account may create PSOs, and the values of each one as the domain has them' {
-            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=corp,DC=contoso,DC=com' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ minPwdLength = [string[]]@('7') } } }
+            Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq 'DC=hardenbox,DC=labo' } { [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ minPwdLength = [string[]]@('7') } } }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'CN=Password Settings Container,*' } {
                 [pscustomobject]@{ DistinguishedName = $SearchBase; Attributes = @{ cn = [string[]]@('Password Settings Container'); allowedChildClassesEffective = [string[]]@('msDS-PasswordSettings') } }
             }
@@ -500,7 +500,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Changes only the values changed, from those the domain has: the subjects added and removed, the protection, a rename' {
-            $Bob = 'CN=bdurand,CN=Users,DC=corp,DC=contoso,DC=com'
+            $Bob = 'CN=bdurand,CN=Users,DC=hardenbox,DC=labo'
             $Changed = $Policy.Clone()
             $Changed.MinPasswordLength = 18
             $Changed.AppliesTo.Clear()
@@ -586,10 +586,10 @@ InModuleScope -ModuleName HMAD {
 
         It 'Reads the domain of -Server' {
             Mock Get-PSGPODirectory { Import-PSGPODirectory -Path $SamplePath }
-            (Get-PSGPODefaultPasswordPolicy -Server 'dc1.corp.contoso.com').MinPasswordLength | Should -Be 7
-            @(Get-PSGPOFineGrainedPasswordPolicy -Server 'dc1.corp.contoso.com').Count | Should -Be 7
-            (Get-PSGPOResultantPasswordPolicy -Server 'dc1.corp.contoso.com' -Identity 'svc-sql').AppliedPolicy | Should -Be 'PSO - Service Accounts'
-            Should -Invoke Get-PSGPODirectory -Times 3 -Exactly -ParameterFilter { $Server -eq 'dc1.corp.contoso.com' }
+            (Get-PSGPODefaultPasswordPolicy -Server 'dc1.hardenbox.labo').MinPasswordLength | Should -Be 7
+            @(Get-PSGPOFineGrainedPasswordPolicy -Server 'dc1.hardenbox.labo').Count | Should -Be 7
+            (Get-PSGPOResultantPasswordPolicy -Server 'dc1.hardenbox.labo' -Identity 'svc-sql').AppliedPolicy | Should -Be 'PSO - Service Accounts'
+            Should -Invoke Get-PSGPODirectory -Times 3 -Exactly -ParameterFilter { $Server -eq 'dc1.hardenbox.labo' }
         }
 
         It 'Creates a PSO with the settings of the Administrative Center, and applies it' {
@@ -623,7 +623,7 @@ InModuleScope -ModuleName HMAD {
             (Add-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - T2' -Subject 'jdupont' -Confirm:$false).AppliesTo.Count | Should -Be 2
             (Add-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - T2' -Subject 'jdupont' -Confirm:$false).AppliesTo.Count | Should -Be 2 -Because 'it applies to it already'
             (Remove-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - T2' -Subject 'T2-Admins' -Confirm:$false).AppliesTo.Count | Should -Be 1
-            (Remove-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - T2' -Subject 'CN=Gone,CN=Users,DC=corp,DC=contoso,DC=com' -Confirm:$false).AppliesTo.Count | Should -Be 1
+            (Remove-PSGPOFineGrainedPasswordPolicySubject -Directory $Directory -Name 'PSO - T2' -Subject 'CN=Gone,CN=Users,DC=hardenbox,DC=labo' -Confirm:$false).AppliesTo.Count | Should -Be 1
             Remove-PSGPOFineGrainedPasswordPolicy -Directory $Directory -Name 'PSO - T2' -Confirm:$false
             Get-PSGPOFineGrainedPasswordPolicy -Directory $Directory -Name 'PSO - T2' | Should -BeNullOrEmpty
             Remove-PSGPOFineGrainedPasswordPolicy -Directory $Directory -Name 'PSO - Tier 0 Admins' -Confirm:$false -ErrorVariable Problem -ErrorAction SilentlyContinue

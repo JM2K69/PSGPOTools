@@ -29,7 +29,7 @@ InModuleScope -ModuleName HMAD {
             (Get-PSGPOConfiguration).Domain | Should -BeNullOrEmpty
             $Domain = Set-DomainConfiguration $null
             $Read = Get-PSGPOConfiguration
-            $Read.Domain | Should -Be 'corp.contoso.com'
+            $Read.Domain | Should -Be 'hardenbox.labo'
             $Read.DomainFileExists | Should -BeFalse
             $Read.DefaultPath | Should -BeLike '*Resources*Configuration.psd1'
             $Groups = $Read.Configuration.NewGpo.SecurityFilteringGroups
@@ -44,7 +44,7 @@ InModuleScope -ModuleName HMAD {
             $Folders = foreach ($Name in 'read', 'changed') { (New-Item -ItemType Directory -Path (Join-Path $TestDrive "audit-$Name")).FullName }
             $Read, $Changed = foreach ($Folder in $Folders) { Set-DomainConfiguration "@{ Audit = @{ Path = '$Folder' } }" }
             Use-PSGPODomainConfiguration -Directory $Read
-            Write-PSGPOAuditEntry -Directory $Changed -Action 'SetObject' -Target 'CN=Alice,DC=corp,DC=contoso,DC=com'
+            Write-PSGPOAuditEntry -Directory $Changed -Action 'SetObject' -Target 'CN=Alice,DC=hardenbox,DC=labo'
             @(Get-ChildItem -LiteralPath $Folders[0]).Count | Should -Be 0
             @(Get-ChildItem -LiteralPath $Folders[1]).Count | Should -Be 1
         }
@@ -53,7 +53,7 @@ InModuleScope -ModuleName HMAD {
             $Domain = Set-DomainConfiguration "@{ NewGpo = @{ Status = 'ComputerOnly'; SecurityFilteringGroups = @{ Create = `$true; ApplyPrefix = 'GPO-A-'; Scope = 'DomainLocal' } } }"
             $Read = Get-PSGPOConfiguration
             $Read.DomainFileExists | Should -BeTrue
-            $Read.DomainPath | Should -BeLike 'SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*'
+            $Read.DomainPath | Should -BeLike 'SYSVOL\hardenbox.labo\PSGPOTools\Configuration.psd1*'
 
             $Read.Configuration.NewGpo.Status | Should -Be 'ComputerOnly'
             $Read.Configuration.NewGpo.DefaultName | Should -Be 'New Group Policy Object'
@@ -65,7 +65,7 @@ InModuleScope -ModuleName HMAD {
         It 'Leaves out a configuration that <Case>, and says why' -ForEach @(
             @{ Case = 'needs a newer console'; Content = "@{ Console = @{ MinimumVersion = '99.0' } }"; Message = '*this console is HMAD *, the domain needs 99.0 at least (Console.MinimumVersion)*' }
             @{ Case = 'has a wrong minimum version'; Content = "@{ Console = @{ MinimumVersion = 'latest' } }"; Message = "*Console.MinimumVersion must be a version of HMAD (0.1.14), not 'latest'*" }
-            @{ Case = 'puts a group in both roles'; Content = "@{ Workflow = @{ Enabled = `$true; Approvers = 'Domain Admins, CORP\GPO-Tier1-Admins'; Creators = 'GPO-Tier1-Admins' } }"; Message = '*GPO-Tier1-Admins is in Workflow.Approvers and Workflow.Creators: keep the roles apart*' }
+            @{ Case = 'puts a group in both roles'; Content = "@{ Workflow = @{ Enabled = `$true; Approvers = 'Domain Admins, HARDENBOX\GPO-Tier1-Admins'; Creators = 'GPO-Tier1-Admins' } }"; Message = '*GPO-Tier1-Admins is in Workflow.Approvers and Workflow.Creators: keep the roles apart*' }
             @{ Case = 'makes every account a creator'; Content = "@{ Workflow = @{ Enabled = `$true; Creators = 'Domain Users' } }"; Message = '*name groups of the domain, not Domain Users: a group of every account*' }
             @{ Case = 'has a table where a value is expected'; Content = "@{ NewGpo = @{ Status = @{ Value = 'Enabled' } } }"; Message = '*Status must be Enabled*' }
             @{ Case = 'has a wrong scope'; Content = "@{ NewGpo = @{ SecurityFilteringGroups = @{ Scope = 'Forest' } } }"; Message = "*Scope must be Global, DomainLocal or Universal, not 'Forest'*" }
@@ -75,7 +75,7 @@ InModuleScope -ModuleName HMAD {
             @{ Case = 'is not PowerShell data'; Content = "@{ NewGpo = "; Message = " it is not PowerShell data: The file 'Configuration.psd1' could not be parsed*" }
         ) {
             $Output = @(Set-DomainConfiguration $Content 3>&1)
-            "$($Output | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })" | Should -BeLike "The configuration of the domain SYSVOL\corp.contoso.com\PSGPOTools\Configuration.psd1*is not used:$Message"
+            "$($Output | Where-Object { $_ -is [System.Management.Automation.WarningRecord] })" | Should -BeLike "The configuration of the domain SYSVOL\hardenbox.labo\PSGPOTools\Configuration.psd1*is not used:$Message"
             (Get-PSGPOConfiguration).Problem | Should -Not -BeNullOrEmpty
             (Get-PSGPOConfigurationData).NewGpo.SecurityFilteringGroups.Scope | Should -Be 'Global' -Because 'the defaults apply'
         }
@@ -204,7 +204,7 @@ InModuleScope -ModuleName HMAD {
             $Domain.ReadConfigurationFile() | Should -BeNullOrEmpty -Because 'nothing is written when a value is wrong'
             Save-PSGPODomainConfiguration -Directory $Domain -Values @{ 'NewGpo.Status' = 'UserOnly'; 'Backup.TemplateLabel' = 'Model' }
             $Text = [System.Text.Encoding]::UTF8.GetString($Domain.ReadConfigurationFile())
-            $Text | Should -BeLike '# Configuration of HMAD for the domain corp.contoso.com, for every console of the domain*'
+            $Text | Should -BeLike '# Configuration of HMAD for the domain hardenbox.labo, for every console of the domain*'
             (Get-PSGPOConfigurationData).NewGpo.Status | Should -Be 'UserOnly'
             Get-PSGPOTemplateLabel | Should -Be 'Model'
             Save-PSGPODomainConfiguration -Directory $Domain -Values @{}
@@ -286,8 +286,8 @@ InModuleScope -ModuleName HMAD {
 
         It 'Makes the container of the groups a distinguished name of the domain' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            Resolve-PSGPOGroupContainer -Directory $Directory -Container '' | Should -Be 'CN=Users,DC=corp,DC=contoso,DC=com'
-            Resolve-PSGPOGroupContainer -Directory $Directory -Container 'OU=GPO,OU=Groups' | Should -Be 'OU=GPO,OU=Groups,DC=corp,DC=contoso,DC=com'
+            Resolve-PSGPOGroupContainer -Directory $Directory -Container '' | Should -Be 'CN=Users,DC=hardenbox,DC=labo'
+            Resolve-PSGPOGroupContainer -Directory $Directory -Container 'OU=GPO,OU=Groups' | Should -Be 'OU=GPO,OU=Groups,DC=hardenbox,DC=labo'
             Resolve-PSGPOGroupContainer -Directory $Directory -Container 'OU=GPO,DC=other,DC=com' | Should -Be 'OU=GPO,DC=other,DC=com'
         }
 
@@ -295,8 +295,8 @@ InModuleScope -ModuleName HMAD {
             $Directory = Set-DomainConfiguration "@{ NewGpo = @{ SecurityFilteringGroups = @{ Container = 'OU=Servers'; ApplyPrefix = 'GPO-A-'; DenyPrefix = 'GPO-D-' } } }"
             $Groups = $Directory.NewFilteringGroups($Directory.FindGpo('C - Servers - Security Baseline'), $null)
             @($Groups.DistinguishedName) | Should -Be @(
-                'CN=GPO-A-C - Servers - Security Baseline,OU=Servers,DC=corp,DC=contoso,DC=com'
-                'CN=GPO-D-C - Servers - Security Baseline,OU=Servers,DC=corp,DC=contoso,DC=com')
+                'CN=GPO-A-C - Servers - Security Baseline,OU=Servers,DC=hardenbox,DC=labo'
+                'CN=GPO-D-C - Servers - Security Baseline,OU=Servers,DC=hardenbox,DC=labo')
         }
 
         It 'Creates a security group of the scope of the configuration, with its description' {

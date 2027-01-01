@@ -13,7 +13,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Paris = "OU=Paris,OU=Sites,$Domain"
         # A connection that keeps what is sent to it in $script:Requests: the kind, the DN, the new
         # name and parent of a ModifyDN, the controls of a Delete.
@@ -43,10 +43,10 @@ InModuleScope -ModuleName HMAD {
             $Directory.FindObject("OU=Groups,$Paris") | Should -BeOfType ([GPOToolsContainer])
             $Directory.FindObject("CN=Paris - All,OU=Groups,$Paris") | Should -BeOfType ([GPOToolsGroup])
             $Directory.FindObject('GL-Paris-Share-RW').DistinguishedName | Should -Be "CN=GL-Paris-Share-RW,OU=Groups,$Paris"
-            $Directory.FindObject('CORP\amartin').Name | Should -Be 'Alice Martin'
+            $Directory.FindObject('HARDENBOX\amartin').Name | Should -Be 'Alice Martin'
             $Directory.FindObject('PAR-WS-001').SamAccountName | Should -Be 'PAR-WS-001$'
             $Directory.FindObject('Paul Lambert (supplier)') | Should -BeOfType ([GPOToolsContact])
-            { $Directory.FindObject('nothing') } | Should -Throw "*No object 'nothing' in corp.contoso.com*"
+            { $Directory.FindObject('nothing') } | Should -Throw "*No object 'nothing' in hardenbox.labo*"
             { $Directory.FindObject('') } | Should -Throw '*object is required*'
         }
 
@@ -124,7 +124,7 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Objects over LDAP' {
         BeforeEach {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
             $Sites = $Ldap.AddOrganizationalUnit($Ldap.GetRootContainer(), 'Sites')
             $null = $Ldap.AddOrganizationalUnit($Sites, 'Paris')

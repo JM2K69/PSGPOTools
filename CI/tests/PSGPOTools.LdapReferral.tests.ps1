@@ -37,7 +37,7 @@ InModuleScope -ModuleName HMAD {
                 param($Request, $Timeout)
                 if ($Request -is [System.DirectoryServices.Protocols.SearchRequest]) { return Invoke-TestLdapRequest -Server $script:Server -Request $Request }
                 $script:Sent.Add("$($Request.GetType().Name -replace 'Request$') $($Request.DistinguishedName)")
-                if ($script:ReferFrom -and $script:Sent.Count -ge $script:ReferFrom) { return New-TestLdapAnswer -Request $Request -Code 'Referral' -Referral "ldap://dc2.corp.contoso.com/$($Request.DistinguishedName)" }
+                if ($script:ReferFrom -and $script:Sent.Count -ge $script:ReferFrom) { return New-TestLdapAnswer -Request $Request -Code 'Referral' -Referral "ldap://dc2.hardenbox.labo/$($Request.DistinguishedName)" }
                 $null = Invoke-TestLdapRequest -Server $script:Server -Request $Request
                 New-TestLdapAnswer -Request $Request -Code 'Success'
             }
@@ -167,8 +167,8 @@ InModuleScope -ModuleName HMAD {
                 @{ Name = 'a password policy renamed'; Change = { $Edited.Name = 'Renamed'; $Policies.SavePolicy($Policy, $Edited) } }
                 @{ Name = 'a password policy deleted'; Change = { $Policies.SaveRemovedPolicy($Policy) } }
                 # The DNS
-                @{ Name = 'a new DNS zone'; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'new.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.corp.contoso.com' } }
-                @{ Name = 'the node of a new DNS zone'; From = 2; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'new.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.corp.contoso.com' } }
+                @{ Name = 'a new DNS zone'; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'new.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.hardenbox.labo' } }
+                @{ Name = 'the node of a new DNS zone'; From = 2; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'new.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.hardenbox.labo' } }
                 @{ Name = 'the settings of a DNS zone'; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone $Zone -Change Set -Setting @{ DynamicUpdate = 'Secure' } } }
                 @{ Name = 'a DNS zone deleted'; Change = { Set-PSGPOLdapDnsZone -Directory $Directory -Zone $Zone -Change Remove } }
                 @{ Name = 'the serial of a DNS zone'; Change = { Set-PSGPOLdapDnsRecord -Directory $Directory -Zone $Zone -New (New-PSGPODnsRecordObject -Zone $Zone -Name 'new' -Type A -Data '10.0.0.2') } }
@@ -189,7 +189,7 @@ InModuleScope -ModuleName HMAD {
                 @{ Name = 'a DHCP server authorized'; From = 2; Change = { Set-PSGPODhcpAuthorization -Directory $Directory -DnsName 'dhcp1.contoso.com' -IPAddress '10.0.0.5' } }
                 @{ Name = 'a DHCP server no longer authorized'; Change = { Set-PSGPODhcpAuthorization -Directory $Directory -DnsName 'old.contoso.com' -IPAddress '10.0.0.6' -Remove } }
                 @{ Name = 'an address of a DHCP server no longer authorized'; Change = { Set-PSGPODhcpAuthorization -Directory $Directory -DnsName 'two.contoso.com' -IPAddress '10.0.0.7' -Remove } }
-                @{ Name = 'an object replicated'; Said = '*rootDSE is not changed*dc2.corp.contoso.com*'; Change = {
+                @{ Name = 'an object replicated'; Said = '*rootDSE is not changed*dc2.hardenbox.labo*'; Change = {
                         $Directory.ServerType = 'Active Directory'
                         Sync-PSGPOLdapObject -Directory $Directory -Destination ([GPOToolsReplicationServer]@{ Name = 'DC1' }) -Source ([GPOToolsReplicationServer]@{ Name = 'DC2'; NtdsSettingsDistinguishedName = "CN=NTDS Settings,CN=DC2,CN=Servers,CN=Paris,CN=Sites,$Configuration" }) -DistinguishedName $Alice.DistinguishedName
                     }
@@ -214,7 +214,7 @@ InModuleScope -ModuleName HMAD {
                 @{ Name = 'a WMI filter changed'; Change = { $New = Copy-TestWmiFilter $Filter; $New.Name = 'Servers 2'; $Gpos.SaveEditedWmiFilter($Filter, $New) } }
                 @{ Name = 'a WMI filter deleted'; Change = { $Gpos.SaveRemovedWmiFilter($Filter) } }
             )
-            foreach ($Each in $Changes) { foreach ($Default in @{ From = 1; Audit = 1; Said = '*is not changed: this domain controller does not write it, and names another one (dc2.corp.contoso.com)*' }.GetEnumerator()) { if (-not $Each.ContainsKey($Default.Key)) { $Each[$Default.Key] = $Default.Value } } }
+            foreach ($Each in $Changes) { foreach ($Default in @{ From = 1; Audit = 1; Said = '*is not changed: this domain controller does not write it, and names another one (dc2.hardenbox.labo)*' }.GetEnumerator()) { if (-not $Each.ContainsKey($Default.Key)) { $Each[$Default.Key] = $Default.Value } } }
         }
 
         BeforeAll {
@@ -271,14 +271,14 @@ InModuleScope -ModuleName HMAD {
             $NewPolicy = $Policy.Clone(); $NewPolicy.Name = 'New'; $NewPolicy.DistinguishedName = $Policy.DistinguishedName -replace '^CN=Admins', 'CN=New'
 
             # A DNS zone with www, and a copy of it: www with another address, old which the zone no longer has
-            $Zone = Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'lab.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.corp.contoso.com'
+            $Zone = Set-PSGPOLdapDnsZone -Directory $Directory -Zone ([GPOToolsDnsZone]@{ Name = 'lab.contoso.com'; Partition = 'Domain'; Kind = 'Forward' }) -Change New -PrimaryServer 'dc1.hardenbox.labo'
             $null = Set-PSGPOLdapDnsRecord -Directory $Directory -Zone $Zone -New (New-PSGPODnsRecordObject -Zone $Zone -Name 'www' -Type A -Data '10.0.0.1')
             $CopyDn = "DC=copy,CN=MicrosoftDNS,DC=DomainDnsZones,$Domain"
             Add-TestLdapEntry $script:Server $CopyDn @{ objectClass = 'dnsZone' }
             foreach ($Label in 'www', 'old') { Add-TestLdapEntry $script:Server "DC=$Label,$CopyDn" @{ objectClass = 'dnsNode'; dnsRecord = (ConvertTo-PSGPODnsRecordValue -Record (New-PSGPODnsRecordObject -Zone $Zone -Name $Label -Type A -Data '10.0.0.9')) } }
             $Node = @(Invoke-PSGPOLdapBinarySearch -Connection $Connection -SearchBase "DC=www,$($Zone.DistinguishedName)" -Scope Base -Attribute '*', 'nTSecurityDescriptor' -SecurityMasks 'Owner,Group,Dacl')[0]
 
-            $Gpos = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Samba AD')
+            $Gpos = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Samba AD')
             $Gpo = $Gpos.AddExistingGpo([GPOToolsGpo]@{ DisplayName = 'Printers'; Id = $Id; DistinguishedName = $GpoDn; Version = 1 })
             $Som = $Gpos.AddOrganizationalUnit($Gpos.Domain, 'Sites')
             $Gpos.SetLinks($Som, "[LDAP://$GpoDn;0]")

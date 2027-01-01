@@ -14,7 +14,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $Pilot = "OU=Pilot,OU=Workstations,OU=Paris,OU=Sites,$Domain"
         $ParisUsers = "OU=Users,OU=Paris,OU=Sites,$Domain"
         function Get-Row { param($Rows, [string]$Name) @($Rows | Where-Object Name -EQ $Name)[0] }
@@ -137,7 +137,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Takes the domain as a container, and the objects of CN=Computers in the domain' {
-            (Get-PSGPOModeling -Directory $Directory -Computer 'corp.contoso.com').ComputerSom | Should -Be $Domain
+            (Get-PSGPOModeling -Directory $Directory -Computer 'hardenbox.labo').ComputerSom | Should -Be $Domain
             (Find-PSGPOModelingSom -Directory $Directory -DistinguishedName "CN=PC-01,CN=Computers,$Domain").DistinguishedName | Should -Be $Domain
             (Find-PSGPOModelingSom -Directory $Directory -DistinguishedName "CN=PC-02,$Pilot").DistinguishedName | Should -Be $Pilot
         }

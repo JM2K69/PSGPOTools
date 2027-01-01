@@ -33,7 +33,7 @@ InModuleScope -ModuleName HMAD {
         }
         $Kiosks = 'C - Kiosks - Assigned Access'
         $KiosksId = [guid]'8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E35'
-        $DomainDN = 'DC=corp,DC=contoso,DC=com'
+        $DomainDN = 'DC=hardenbox,DC=labo'
         $Servers = "OU=Servers,$DomainDN"
         $Baseline = 'C - Servers - Security Baseline'
         $Updates = 'C - Servers - Windows Update'
@@ -56,7 +56,7 @@ InModuleScope -ModuleName HMAD {
                 $Link.Enforced | Should -BeFalse
                 $Link.Target | Should -Be $Servers
                 $Link.Order | Should -Be 3
-                $Link.GpoDomainName | Should -Be 'corp.contoso.com'
+                $Link.GpoDomainName | Should -Be 'hardenbox.labo'
                 $Link.PSObject.TypeNames | Should -Contain 'Microsoft.GroupPolicy.GpoLink'
                 "$Link" | Should -Be $Kiosks
                 Get-LinkText $Servers | Should -Be @("1 $Baseline", "2 $Updates", "3 $Kiosks")
@@ -78,10 +78,10 @@ InModuleScope -ModuleName HMAD {
             }
 
             It 'Finds the target written as <Written>' -ForEach @(
-                @{ Written = 'ou=servers, dc=CORP, dc=contoso, dc=com' }
-                @{ Written = 'LDAP://OU=Servers,DC=corp,DC=contoso,DC=com' }
-                @{ Written = 'LDAP://dc1.corp.contoso.com/OU=Servers,DC=corp,DC=contoso,DC=com' }
-                @{ Written = ' OU = Servers,DC=corp,DC=contoso,DC=com ' }
+                @{ Written = 'ou=servers, dc=HARDENBOX, dc=labo' }
+                @{ Written = 'LDAP://OU=Servers,DC=hardenbox,DC=labo' }
+                @{ Written = 'LDAP://dc1.hardenbox.labo/OU=Servers,DC=hardenbox,DC=labo' }
+                @{ Written = ' OU = Servers,DC=hardenbox,DC=labo ' }
             ) {
                 (New-GPLink -Name $Kiosks -Target $Written).Target | Should -Be $Servers
             }
@@ -113,7 +113,7 @@ InModuleScope -ModuleName HMAD {
             }
 
             It 'Says why a target is not found: <Target>' -ForEach @(
-                @{ Target = 'OU=Nope,DC=corp,DC=contoso,DC=com'; Why = 'no such domain or organizational unit' }
+                @{ Target = 'OU=Nope,DC=hardenbox,DC=labo'; Why = 'no such domain or organizational unit' }
                 @{ Target = 'OU=Servers,DC=other,DC=com'; Why = 'another domain' }
                 @{ Target = 'Servers'; Why = 'distinguished name' }
             ) {
@@ -308,8 +308,8 @@ InModuleScope -ModuleName HMAD {
                 @{ Account = 'NT AUTHORITY\Authenticated Users'; Level = 'GpoApply' }
                 @{ Account = 'S-1-5-11'; Level = 'GpoApply' }
                 @{ Account = 'Domain Admins'; Level = 'GpoEditDeleteModifySecurity' }
-                @{ Account = 'corp\domain admins'; Level = 'GpoEditDeleteModifySecurity' }
-                @{ Account = 'corp.contoso.com\Domain Admins'; Level = 'GpoEditDeleteModifySecurity' }
+                @{ Account = 'hardenbox\domain admins'; Level = 'GpoEditDeleteModifySecurity' }
+                @{ Account = 'hardenbox.labo\Domain Admins'; Level = 'GpoEditDeleteModifySecurity' }
             ) {
                 $Permission = Get-GPO -Name $Kiosks | Get-GPPermission -TargetName $Account -TargetType Group
                 @($Permission).Count | Should -Be 1
@@ -339,7 +339,7 @@ InModuleScope -ModuleName HMAD {
                 @{ Level = 'GpoRead'; Text = 'GpoRead' }, @{ Level = 'GpoApply'; Text = 'GpoApply+' }, @{ Level = 'GpoEdit'; Text = 'GpoEdit' }
                 @{ Level = 'GpoEditDeleteModifySecurity'; Text = 'GpoEditDeleteModifySecurity' }
             ) {
-                $Gpo = Set-GPPermission -Name $Kiosks -TargetName 'CORP\GPO Editors' -TargetType Group -PermissionLevel $Level
+                $Gpo = Set-GPPermission -Name $Kiosks -TargetName 'HARDENBOX\GPO Editors' -TargetType Group -PermissionLevel $Level
                 $Gpo.DisplayName | Should -Be $Kiosks
                 Get-PermissionText 'GPO Editors' | Should -Be $Text
             }
@@ -449,7 +449,7 @@ InModuleScope -ModuleName HMAD {
                     '(sAMAccountName=GPO Editors)' = "$DomainSid-1105"
                     '(sAMAccountName=anna)' = "$DomainSid-1106"
                     '(sAMAccountName=srv1$)' = "$DomainSid-1107"
-                    '(userPrincipalName=anna.b@contoso.com)' = "$DomainSid-1106"
+                    '(userPrincipalName=anna.b@hardenbox.labo)' = "$DomainSid-1106"
                     '(sAMAccountName=Admins du domaine)' = "$DomainSid-512"
                 }
                 $TestTypes = @{ "$DomainSid-1105" = 'Group'; "$DomainSid-1106" = 'User'; "$DomainSid-1107" = 'Computer'; "$DomainSid-512" = 'Group' }
@@ -471,7 +471,7 @@ InModuleScope -ModuleName HMAD {
                 @{ Name = 'hardenbox.labo\GPO Editors'; Type = 'Group'; Rid = 1105 }
                 @{ Name = 'GPO Editors@hardenbox.labo'; Type = 'Group'; Rid = 1105 }
                 @{ Name = 'anna'; Type = 'User'; Rid = 1106 }
-                @{ Name = 'anna.b@contoso.com'; Type = 'User'; Rid = 1106 }
+                @{ Name = 'anna.b@hardenbox.labo'; Type = 'User'; Rid = 1106 }
                 @{ Name = 'srv1'; Type = 'Computer'; Rid = 1107 }
                 @{ Name = 'HARDENBOX\srv1$'; Type = 'Computer'; Rid = 1107 }
                 @{ Name = 'S-1-5-21-1-2-3-1106'; Type = 'User'; Rid = 1106 }

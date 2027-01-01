@@ -62,7 +62,7 @@ InModuleScope -ModuleName HMAD {
             $Backup = Backup-PSGPO -Directory $Directory -Path (Join-Path $TestDrive "own-$([guid]::NewGuid())") -Name $Gpo.DisplayName
             $Backup.Domain = 'fabrikam.com'
             $Version = $Gpo.Version
-            { Restore-PSGPO -Backup $Backup -Directory $Directory -Confirm:$false } | Should -Throw -ExpectedMessage '*of fabrikam.com, not of corp.contoso.com*not restored here*'
+            { Restore-PSGPO -Backup $Backup -Directory $Directory -Confirm:$false } | Should -Throw -ExpectedMessage '*of fabrikam.com, not of hardenbox.labo*not restored here*'
             $Gpo.Version | Should -Be $Version
         }
     }

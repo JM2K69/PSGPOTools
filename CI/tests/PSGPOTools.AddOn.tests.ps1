@@ -367,8 +367,8 @@ Register-PSGPOAddOn -Name 'HMAD.TestFollows' -Contract 1 -Edition 'Follows'
                 $Directory.RenameGpo($Gpo, 'Renamed by the test')
                 $Gpo.DisplayName | Should -Be 'Renamed by the test'
                 # The domain: each change asks the add-ons first.
-                $Domain = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
-                { $Domain.AssertWritable() } | Should -Throw '*Type the ticket of the change of corp.contoso.com first.*'
+                $Domain = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
+                { $Domain.AssertWritable() } | Should -Throw '*Type the ticket of the change of hardenbox.labo first.*'
                 $env:PSGPOTOOLS_TEST_TICKET = 'CHG0001'
                 { $Domain.AssertWritable() } | Should -Not -Throw
                 $Details = @{ From = $Name }

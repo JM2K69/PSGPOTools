@@ -645,12 +645,12 @@ public class PSGPOTestOmapiServer : IDisposable {
     Describe 'DHCP servers in memory (the sample)' {
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Windows = Get-PSGPODhcpServer -Directory $Directory | Where-Object Name -EQ 'dhcp01.corp.contoso.com'
+            $Windows = Get-PSGPODhcpServer -Directory $Directory | Where-Object Name -EQ 'dhcp01.hardenbox.labo'
             $Scope = $Windows | Get-PSGPODhcpScope 10.0.1.0
         }
 
         It 'Reads the servers, their scopes, reservations, leases and options' {
-            @(Get-PSGPODhcpServer -Directory $Directory).Name | Should -Be @('dhcp01.corp.contoso.com', 'http://kea01.corp.contoso.com:8000/')
+            @(Get-PSGPODhcpServer -Directory $Directory).Name | Should -Be @('dhcp01.hardenbox.labo', 'http://kea01.hardenbox.labo:8000/')
             $Windows.Version | Should -Be 'Windows Server 2025 (10.0)'
             $Scopes = @($Windows | Get-PSGPODhcpScope)
             $Scopes.ScopeId | Should -Be @('10.0.1.0', '10.0.2.0')
@@ -665,7 +665,7 @@ public class PSGPOTestOmapiServer : IDisposable {
             @($Scope | Get-PSGPODhcpLease -State Declined).IPAddress | Should -Be @('10.0.1.104')
             @($Windows | Get-PSGPODhcpOption).OptionId | Should -Be @(6, 15)
             ($Windows | Get-PSGPODhcpOption -OptionId 6).Value | Should -Be @('10.0.0.10', '10.0.0.11')
-            ($Scope | Get-PSGPODhcpReservation 10.0.1.60 | Get-PSGPODhcpOption).Value | Should -Be @('print.corp.contoso.com')
+            ($Scope | Get-PSGPODhcpReservation 10.0.1.60 | Get-PSGPODhcpOption).Value | Should -Be @('print.hardenbox.labo')
             { $Windows | Get-PSGPODhcpScope 10.0.9.0 -ErrorAction Stop } | Should -Throw '*no scope 10.0.9.0*'
         }
 
@@ -734,13 +734,13 @@ public class PSGPOTestOmapiServer : IDisposable {
         }
 
         It 'Reads, authorizes and unauthorizes the DHCP servers of the domain' {
-            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.corp.contoso.com')
-            $Added = Add-PSGPODhcpAuthorizedServer -Directory $Directory -DnsName dhcp02.corp.contoso.com -IPAddress 10.0.0.13 -PassThru
+            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.hardenbox.labo')
+            $Added = Add-PSGPODhcpAuthorizedServer -Directory $Directory -DnsName dhcp02.hardenbox.labo -IPAddress 10.0.0.13 -PassThru
             $Added.IPAddress | Should -Be '10.0.0.13'
-            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.corp.contoso.com', 'dhcp02.corp.contoso.com')
+            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.hardenbox.labo', 'dhcp02.hardenbox.labo')
             { Add-PSGPODhcpAuthorizedServer -Directory $Directory -DnsName dhcp03 -IPAddress nope -ErrorAction Stop } | Should -Throw
             Get-PSGPODhcpAuthorizedServer -Directory $Directory dhcp02* | Remove-PSGPODhcpAuthorizedServer -Directory $Directory -Confirm:$false
-            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.corp.contoso.com')
+            @(Get-PSGPODhcpAuthorizedServer -Directory $Directory).DnsName | Should -Be @('dhcp01.hardenbox.labo')
         }
 
         It 'Reads and writes the value dhcpServers of an authorization as Windows Server 2025 writes it' {
@@ -774,7 +774,7 @@ public class PSGPOTestOmapiServer : IDisposable {
             $Policy = $Scope | New-PSGPODhcpPolicy -Name Phones -VendorClass EQ, 'IP Phones' -Range 10.0.1.120-10.0.1.129 -PassThru
             $Policy.ProcessingOrder | Should -Be 1
             $Policy.ScopeId | Should -Be '10.0.1.0'
-            $Option = $Policy | Set-PSGPODhcpOption -OptionId 66 -Value tftp.corp.contoso.com -PassThru
+            $Option = $Policy | Set-PSGPODhcpOption -OptionId 66 -Value tftp.hardenbox.labo -PassThru
             $Option.PolicyName | Should -Be 'Phones'
             $Option.Level | Should -Be 'Scope'
             $Server = $Windows | New-PSGPODhcpPolicy -Name 'Hyper-V' -MacAddress EQ, 00-15-5D* -PassThru

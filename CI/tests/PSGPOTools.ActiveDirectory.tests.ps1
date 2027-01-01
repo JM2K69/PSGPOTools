@@ -38,7 +38,7 @@ InModuleScope -ModuleName HMAD {
     BeforeAll {
         . (Join-Path $PSScriptRoot 'Fixtures' 'LdapServer.ps1')
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         function ConvertTo-TestSecureString {
             param([string]$Text)
             $Secure = [securestring]::new()
@@ -175,7 +175,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Finds an object by its DN, its GUID, its SID, its account name, or the object itself' {
             $User = Get-ADUser -Identity amartin
-            foreach ($Identity in $User, $User.DistinguishedName, $User.ObjectGUID, "$($User.ObjectGUID)", $User.SID, $User.SID.Value, 'AMARTIN', 'CORP\amartin') { (Get-ADUser -Identity $Identity).DistinguishedName | Should -Be $User.DistinguishedName }
+            foreach ($Identity in $User, $User.DistinguishedName, $User.ObjectGUID, "$($User.ObjectGUID)", $User.SID, $User.SID.Value, 'AMARTIN', 'HARDENBOX\amartin') { (Get-ADUser -Identity $Identity).DistinguishedName | Should -Be $User.DistinguishedName }
             (Get-ADComputer -Identity DC01).SamAccountName | Should -Be 'DC01$'
             (Get-ADComputer -Identity 'DC01$').SamAccountName | Should -Be 'DC01$'
             'amartin', 'bdurand' | Get-ADUser | ForEach-Object SamAccountName | Should -Be @('amartin', 'bdurand')
@@ -188,13 +188,13 @@ InModuleScope -ModuleName HMAD {
 
         It 'Gives the properties asked, by their friendly or LDAP names, and all of them with *' {
             $User = Get-ADUser -Identity amartin -Properties EmailAddress, mail, MemberOf, LastLogonDate
-            $User.EmailAddress | Should -Be 'alice.martin@contoso.com'
-            $User.mail | Should -Be 'alice.martin@contoso.com'
+            $User.EmailAddress | Should -Be 'alice.martin@hardenbox.labo'
+            $User.mail | Should -Be 'alice.martin@hardenbox.labo'
             , $User.MemberOf | Should -BeOfType [array]
             $User.PSObject.Properties.Name | Should -Contain 'LastLogonDate' -Because 'a property without a value is there'
             $All = Get-ADUser -Identity amartin -Properties *
             foreach ($Name in 'PasswordNeverExpires', 'LockedOut', 'CannotChangePassword', 'Office', 'CanonicalName', 'userAccountControl') { $All.PSObject.Properties.Name | Should -Contain $Name }
-            $All.CanonicalName | Should -Be 'corp.contoso.com/Sites/Paris/Users/Alice Martin'
+            $All.CanonicalName | Should -Be 'hardenbox.labo/Sites/Paris/Users/Alice Martin'
         }
 
         It 'Searches by a filter, in a container, with a scope and a limit' {
@@ -282,20 +282,20 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Refuses <Name>' -ForEach @(
-            @{ Name = 'a search base that is not there'; Block = { Get-ADUser -Filter * -SearchBase 'OU=nowhere,DC=corp,DC=contoso,DC=com' }; Id = 'Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException' }
+            @{ Name = 'a search base that is not there'; Block = { Get-ADUser -Filter * -SearchBase 'OU=nowhere,DC=hardenbox,DC=labo' }; Id = 'Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException' }
             @{ Name = 'an empty search base'; Block = { Get-ADUser -Filter * -SearchBase '' }; Id = 'System.ArgumentException' }
             @{ Name = 'a filter that is not one'; Block = { Get-ADUser -Filter 'Name -is "x"' }; Id = 'Microsoft.ActiveDirectory.Management.ADFilterParsingException' }
-            @{ Name = 'the port of ADWS'; Block = { Get-ADUser -Filter * -Server 'dc1.corp.contoso.com:9389' }; Id = 'Microsoft.ActiveDirectory.Management.ADException' }
+            @{ Name = 'the port of ADWS'; Block = { Get-ADUser -Filter * -Server 'dc1.hardenbox.labo:9389' }; Id = 'Microsoft.ActiveDirectory.Management.ADException' }
             @{ Name = 'a basic connection without an account'; Block = { Get-ADUser -Filter * -AuthType Basic }; Id = 'Microsoft.ActiveDirectory.Management.ADException' }
             @{ Name = 'a temporary member'; Block = { Add-ADGroupMember -Identity Administrators -Members amartin -MemberTimeToLive ([timespan]::FromHours(1)) }; Id = 'Microsoft.ActiveDirectory.Management.ADInvalidOperationException' }
             @{ Name = 'the time left to the members'; Block = { Get-ADGroup -Identity Administrators -ShowMemberTimeToLive }; Id = 'Microsoft.ActiveDirectory.Management.ADInvalidOperationException' }
-            @{ Name = 'a move to another domain'; Block = { Move-ADObject -Identity 'CN=Users,DC=corp,DC=contoso,DC=com' -TargetPath 'DC=other' -TargetServer dc.other }; Id = 'Microsoft.ActiveDirectory.Management.ADInvalidOperationException' }
+            @{ Name = 'a move to another domain'; Block = { Move-ADObject -Identity 'CN=Users,DC=hardenbox,DC=labo' -TargetPath 'DC=other' -TargetServer dc.other }; Id = 'Microsoft.ActiveDirectory.Management.ADInvalidOperationException' }
             @{ Name = 'to delete a deleted object for good'; Block = { Remove-ADObject -Identity 'CN=x' -IncludeDeletedObjects -Confirm:$false }; Id = 'Microsoft.ActiveDirectory.Management.ADInvalidOperationException' }
             @{ Name = 'a password without what to do with it'; Block = { Set-ADAccountPassword -Identity amartin -NewPassword $Password }; Id = 'System.ArgumentException' }
             @{ Name = 'a password that is not given'; Block = { Set-ADAccountPassword -Identity amartin -Reset }; Id = 'System.ArgumentException' }
             @{ Name = 'an expiration without a time'; Block = { Set-ADAccountExpiration -Identity amartin }; Id = 'System.ArgumentException' }
             @{ Name = 'a password to change that never expires'; Block = { Set-ADUser -Identity amartin -ChangePasswordAtLogon $true -PasswordNeverExpires $true }; Id = 'System.ArgumentException' }
-            @{ Name = 'an -Instance that no command returned'; Block = { Set-ADUser -Instance ([pscustomobject]@{ DistinguishedName = 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' }) }; Id = 'System.ArgumentException' }
+            @{ Name = 'an -Instance that no command returned'; Block = { Set-ADUser -Instance ([pscustomobject]@{ DistinguishedName = 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' }) }; Id = 'System.ArgumentException' }
         ) {
             $Problem = Get-TestError $Block
             $Problem | Should -Not -BeNullOrEmpty
@@ -323,11 +323,11 @@ InModuleScope -ModuleName HMAD {
         It 'Is read once for a server and an account, and again for others' {
             1..3 | ForEach-Object { $null = Get-ADUser -Identity amartin }
             Should -Invoke Get-PSGPODirectory -Times 1 -Exactly
-            $null = Get-ADUser -Identity amartin -Server dc2.corp.contoso.com
-            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc2.corp.contoso.com' }
-            $null = Get-ADUser -Identity amartin -Credential ([pscredential]::new('CORP\one', (ConvertTo-TestSecureString 'a')))
-            $null = Get-ADUser -Identity amartin -Credential ([pscredential]::new('CORP\one', (ConvertTo-TestSecureString 'b')))
-            Should -Invoke Get-PSGPODirectory -Times 2 -Exactly -ParameterFilter { $Credential.UserName -eq 'CORP\one' } -Because 'another password is another account'
+            $null = Get-ADUser -Identity amartin -Server dc2.hardenbox.labo
+            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc2.hardenbox.labo' }
+            $null = Get-ADUser -Identity amartin -Credential ([pscredential]::new('HARDENBOX\one', (ConvertTo-TestSecureString 'a')))
+            $null = Get-ADUser -Identity amartin -Credential ([pscredential]::new('HARDENBOX\one', (ConvertTo-TestSecureString 'b')))
+            Should -Invoke Get-PSGPODirectory -Times 2 -Exactly -ParameterFilter { $Credential.UserName -eq 'HARDENBOX\one' } -Because 'another password is another account'
             Should -Invoke Get-PSGPODirectory -Times 4 -Exactly
         }
 
@@ -359,8 +359,8 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Takes a port and LDAPS from -Server, and a password over LDAPS only outside Windows' {
-            $null = Get-ADUser -Identity amartin -Server 'dc1.corp.contoso.com:636'
-            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.corp.contoso.com' -and $Port -eq 636 -and $UseSsl }
+            $null = Get-ADUser -Identity amartin -Server 'dc1.hardenbox.labo:636'
+            Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Server -eq 'dc1.hardenbox.labo' -and $Port -eq 636 -and $UseSsl }
             $null = Get-ADUser -Identity amartin -Credential ([pscredential]::new('one', (ConvertTo-TestSecureString 'a')))
             Should -Invoke Get-PSGPODirectory -Times 1 -Exactly -ParameterFilter { $Credential -and [bool]$UseSsl -eq (-not $IsWindows) }
         }
@@ -384,7 +384,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Makes a user with its attributes, its flags and its password' {
             $Made = New-ADUser -Name 'Zoe Martin' -SamAccountName zmartin -Path $Paris -AccountPassword $Password -Enabled $true -GivenName Zoe -Surname Martin -Department IT -Office P1 -Manager amartin -PasswordNeverExpires $true -CannotChangePassword $true `
-                -EmailAddress zoe@contoso.com -UserPrincipalName zmartin@corp.contoso.com -OtherAttributes @{ extensionAttribute1 = 'a'; otherTelephone = '1', '2' } -PassThru
+                -EmailAddress zoe@hardenbox.labo -UserPrincipalName zmartin@hardenbox.labo -OtherAttributes @{ extensionAttribute1 = 'a'; otherTelephone = '1', '2' } -PassThru
             $Made.DistinguishedName | Should -Be "CN=Zoe Martin,$Paris"
             $Made.Enabled | Should -BeTrue
             $User = Get-ADUser -Identity zmartin -Properties Department, Office, Manager, PasswordNeverExpires, CannotChangePassword, EmailAddress, extensionAttribute1, otherTelephone
@@ -393,7 +393,7 @@ InModuleScope -ModuleName HMAD {
             $User.Manager | Should -Be "CN=Alice Martin,$Paris"
             $User.PasswordNeverExpires | Should -BeTrue
             $User.CannotChangePassword | Should -BeTrue
-            $User.EmailAddress | Should -Be 'zoe@contoso.com'
+            $User.EmailAddress | Should -Be 'zoe@hardenbox.labo'
             $User.extensionAttribute1 | Should -Be 'a'
             $User.otherTelephone | Should -Be @('1', '2')
         }
@@ -720,7 +720,7 @@ InModuleScope -ModuleName HMAD {
                     if ($WhatIfPreference) { New-ADGroup -Name whatif -GroupScope Global -Path $Path -WhatIf:$false }
                 }
             }
-            & $Script { param($Path) Invoke-TestScript -Path $Path -WhatIf } $Paris | Should -Be @('Alice Martin', 'CORP')
+            & $Script { param($Path) Invoke-TestScript -Path $Path -WhatIf } $Paris | Should -Be @('Alice Martin', 'HARDENBOX')
             (Get-ADObject -Filter 'Name -eq "whatif"').ObjectClass | Should -Be 'group' -Because '-WhatIf:$false of a command wins'
         }
 
@@ -949,27 +949,27 @@ InModuleScope -ModuleName HMAD {
 
         It 'Gives the domain, its containers, its masters and its domain controllers' {
             $Found = Get-ADDomain
-            $Found.DNSRoot | Should -Be 'corp.contoso.com'
-            $Found.NetBIOSName | Should -Be 'CORP'
+            $Found.DNSRoot | Should -Be 'hardenbox.labo'
+            $Found.NetBIOSName | Should -Be 'HARDENBOX'
             $Found.DomainSID.Value | Should -Be 'S-1-5-21-1-2-3'
             $Found.DomainMode | Should -Be 'Windows2016Domain'
             $Found.UsersContainer | Should -Be "OU=New Users,$Domain"
-            $Found.PDCEmulator | Should -Be 'dc1.corp.contoso.com'
-            $Found.ReplicaDirectoryServers | Sort-Object | Should -Be @('dc1.corp.contoso.com', 'dc2.corp.contoso.com')
+            $Found.PDCEmulator | Should -Be 'dc1.hardenbox.labo'
+            $Found.ReplicaDirectoryServers | Sort-Object | Should -Be @('dc1.hardenbox.labo', 'dc2.hardenbox.labo')
             "$Found" | Should -Be $Domain
-            foreach ($Identity in 'corp.contoso.com', 'CORP', $Domain, 'S-1-5-21-1-2-3', $Found.ObjectGUID) { (Get-ADDomain -Identity $Identity).DNSRoot | Should -Be 'corp.contoso.com' }
-            (Get-ADDomain -Current LoggedOnUser).DNSRoot | Should -Be 'corp.contoso.com'
+            foreach ($Identity in 'hardenbox.labo', 'HARDENBOX', $Domain, 'S-1-5-21-1-2-3', $Found.ObjectGUID) { (Get-ADDomain -Identity $Identity).DNSRoot | Should -Be 'hardenbox.labo' }
+            (Get-ADDomain -Current LoggedOnUser).DNSRoot | Should -Be 'hardenbox.labo'
             Get-ADDomain -Identity OTHER -ErrorAction SilentlyContinue | Should -BeNullOrEmpty
         }
 
         It 'Gives the forest' {
             $Found = Get-ADForest
-            $Found.Name | Should -Be 'corp.contoso.com'
+            $Found.Name | Should -Be 'hardenbox.labo'
             $Found.ForestMode | Should -Be 'Windows2016Forest'
-            $Found.Domains | Should -Be 'corp.contoso.com'
-            $Found.GlobalCatalogs | Should -Be 'dc1.corp.contoso.com'
+            $Found.Domains | Should -Be 'hardenbox.labo'
+            $Found.GlobalCatalogs | Should -Be 'dc1.hardenbox.labo'
             $Found.Sites | Should -Be 'Paris'
-            $Found.UPNSuffixes | Should -Be 'contoso.com'
+            $Found.UPNSuffixes | Should -Be 'hardenbox.labo'
             $Found.ApplicationPartitions | Should -Be "DC=DomainDnsZones,$Domain"
         }
 
@@ -988,9 +988,9 @@ InModuleScope -ModuleName HMAD {
             (Get-ADDomainController -Filter *).Name | Sort-Object | Should -Be @('DC1', 'DC2')
             (Get-ADDomainController -Filter 'IsGlobalCatalog -eq $false').Name | Should -Be 'DC2'
             (Get-ADDomainController).Name | Should -Be 'DC1' -Because 'the one HMAD works with'
-            foreach ($Identity in 'DC2', 'dc2.corp.contoso.com', "CN=DC2,OU=Sites,$Domain") { (Get-ADDomainController -Identity $Identity).Name | Should -Be 'DC2' }
+            foreach ($Identity in 'DC2', 'dc2.hardenbox.labo', "CN=DC2,OU=Sites,$Domain") { (Get-ADDomainController -Identity $Identity).Name | Should -Be 'DC2' }
             $Found = Get-ADDomainController -Discover -Service PrimaryDC, GlobalCatalog
-            $Found.HostName | Should -Be 'dc1.corp.contoso.com'
+            $Found.HostName | Should -Be 'dc1.hardenbox.labo'
             $Found.Site | Should -Be 'Paris'
             $Found.IPv4Address | Should -Be '192.0.2.1'
             $Found.OperationMasterRoles | Should -Contain 'PDCEmulator'

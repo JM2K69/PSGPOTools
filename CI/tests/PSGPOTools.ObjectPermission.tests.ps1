@@ -14,7 +14,7 @@ BeforeDiscovery {
 InModuleScope -ModuleName HMAD {
     BeforeAll {
         $SamplePath = Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'UsersAndComputers.sample.json'
-        $Domain = 'DC=corp,DC=contoso,DC=com'
+        $Domain = 'DC=hardenbox,DC=labo'
         $ParisUsers = "OU=Users,OU=Paris,OU=Sites,$Domain"
         $DomainSid = 'S-1-5-21-1004336348-1177238915-682003330'
         $UserClass = [guid]'bf967aba-0de6-11d0-a285-00aa003049e2'
@@ -95,7 +95,7 @@ InModuleScope -ModuleName HMAD {
             Find-PSGPOSchemaGuid -Directory $Directory -Name 'USER' -Kind Class | Should -Be $UserClass
             Find-PSGPOSchemaGuid -Directory $Directory -Name 'reset password' -Kind ExtendedRight | Should -Be $ResetPassword
             Find-PSGPOSchemaGuid -Directory $Directory -Name "$Member" -Kind Class | Should -Be $Member
-            { Find-PSGPOSchemaGuid -Directory $Directory -Name 'Nothing' -Kind ExtendedRight, PropertySet } | Should -Throw "'Nothing' names no extended right nor property set of the forest of corp.contoso.com."
+            { Find-PSGPOSchemaGuid -Directory $Directory -Name 'Nothing' -Kind ExtendedRight, PropertySet } | Should -Throw "'Nothing' names no extended right nor property set of the forest of hardenbox.labo."
         }
 
         It 'Names the accounts as an ACL shows them: well-known, of the domain, of its objects; another SID as it is' {
@@ -104,11 +104,11 @@ InModuleScope -ModuleName HMAD {
             $Found['S-1-5-18'] | Should -Be 'NT AUTHORITY\SYSTEM'
             $Found['S-1-5-32-544'] | Should -Be 'BUILTIN\Administrators' -Because 'not the account of the builtin domain of the sample'
             $Found['S-1-1-0'] | Should -Be 'Everyone'
-            $Found["$DomainSid-512"] | Should -Be 'CORP\Domain Admins'
-            $Found["$DomainSid-1313"] | Should -Be 'CORP\GG-Paris-Helpdesk'
-            $Found["$DomainSid-526"] | Should -Be 'CORP\Key Admins' -Because 'an account every domain has, by its RID'
+            $Found["$DomainSid-512"] | Should -Be 'HARDENBOX\Domain Admins'
+            $Found["$DomainSid-1313"] | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
+            $Found["$DomainSid-526"] | Should -Be 'HARDENBOX\Key Admins' -Because 'an account every domain has, by its RID'
             $Found['S-1-5-21-1-2-3-500'] | Should -Be 'S-1-5-21-1-2-3-500' -Because 'another domain'
-            Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'CORP\GG-Paris-Helpdesk' | Should -Be "$DomainSid-1313"
+            Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'HARDENBOX\GG-Paris-Helpdesk' | Should -Be "$DomainSid-1313"
             Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'Admins du domaine' | Should -Be "$DomainSid-512"
             Resolve-PSGPOPrincipalSid -Directory $Directory -Principal '*S-1-5-11' | Should -Be 'S-1-5-11'
             { Resolve-PSGPOPrincipalSid -Directory $Directory -Principal 'Nobody' } | Should -Throw "*No object 'Nobody'*"
@@ -149,7 +149,7 @@ InModuleScope -ModuleName HMAD {
         It 'Gives the domain its own entries and its owner' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             $Security = Get-PSGPOObjectSecurity -Directory $Directory -Identity $Domain
-            $Security.Owner | Should -Be 'CORP\Domain Admins'
+            $Security.Owner | Should -Be 'HARDENBOX\Domain Admins'
             $Security.OwnerSid | Should -Be "$DomainSid-512"
             $Security.InheritanceEnabled | Should -BeTrue
             @($Security.Permissions | Where-Object IsInherited).Count | Should -Be 0
@@ -161,12 +161,12 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             $Alice = (Get-PSGPOObjectSecurity -Directory $Directory -Identity "CN=Alice Martin,$ParisUsers").Permissions
             $Reset = @($Alice | Where-Object Access -EQ 'Reset Password')[0]
-            $Reset.Principal | Should -Be 'CORP\GG-Paris-Helpdesk'
+            $Reset.Principal | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
             $Reset.IsInherited | Should -BeTrue
             $Reset.InheritedFrom | Should -Be $ParisUsers
             $Reset.Ace.Flags -band [GPOToolsAce]::InheritOnly | Should -Be 0 -Because 'it applies to a user'
-            @($Alice | Where-Object { $_.Principal -eq 'CORP\Enterprise Admins' })[0].InheritedFrom | Should -Be $Domain
-            @($Alice | Where-Object { $_.Principal -eq 'CORP\Domain Admins' }).Count | Should -Be 0 -Because 'the entry of the domain applies to it only'
+            @($Alice | Where-Object { $_.Principal -eq 'HARDENBOX\Enterprise Admins' })[0].InheritedFrom | Should -Be $Domain
+            @($Alice | Where-Object { $_.Principal -eq 'HARDENBOX\Domain Admins' }).Count | Should -Be 0 -Because 'the entry of the domain applies to it only'
             $Group = @($Alice | Where-Object { $_.Access -eq 'Read' -and $_.AppliesTo -eq 'Descendant Group objects' })[0]
             $Group.Ace.Flags -band [GPOToolsAce]::InheritOnly | Should -Be ([GPOToolsAce]::InheritOnly) -Because 'it passes through a user to the groups below'
             $Laptops = Get-PSGPOObjectPermission -Directory $Directory -Identity "OU=Laptops,OU=Workstations,OU=Paris,OU=Sites,$Domain" -Principal 'GG-Paris-Helpdesk'
@@ -181,7 +181,7 @@ InModuleScope -ModuleName HMAD {
             @($Tier0.Permissions | Where-Object IsInherited).Count | Should -Be 0
             $Admins = (Get-PSGPOObjectSecurity -Directory $Directory -Identity "OU=Admin Accounts,OU=Tier 0,$Domain").Permissions
             @($Admins.Principal) | Should -Not -Contain 'BUILTIN\Pre-Windows 2000 Compatible Access'
-            @($Admins | Where-Object Principal -EQ 'CORP\Domain Admins')[0].InheritedFrom | Should -Be "OU=Tier 0,$Domain"
+            @($Admins | Where-Object Principal -EQ 'HARDENBOX\Domain Admins')[0].InheritedFrom | Should -Be "OU=Tier 0,$Domain"
         }
 
         It 'Shows the protection from accidental deletion as Active Directory Users and Computers writes it' {
@@ -199,7 +199,7 @@ InModuleScope -ModuleName HMAD {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             @(Get-PSGPOObject -Directory $Directory -Container $ParisUsers -Type User | Get-PSGPOObjectSecurity -Directory $Directory).Count | Should -BeGreaterThan 1
             @(Get-PSGPOObjectPermission -Directory $Directory -Identity "CN=Alice Martin,$ParisUsers" -Explicit).Count | Should -Be 0
-            @(Get-PSGPOObjectPermission -Directory $Directory -Identity "CN=Alice Martin,$ParisUsers" -Principal 'CORP\GG-Paris-*').Count | Should -Be 3
+            @(Get-PSGPOObjectPermission -Directory $Directory -Identity "CN=Alice Martin,$ParisUsers" -Principal 'HARDENBOX\GG-Paris-*').Count | Should -Be 3
             @(Get-PSGPOObjectPermission -Directory $Directory -Identity "CN=Alice Martin,$ParisUsers" -Principal "$DomainSid-1313").Count | Should -Be 3
             Get-PSGPOObjectSecurity -Directory $Directory -Identity 'Nobody' -ErrorVariable Problem -ErrorAction SilentlyContinue
             "$Problem" | Should -BeLike "*No object 'Nobody'*"
@@ -208,15 +208,15 @@ InModuleScope -ModuleName HMAD {
 
     Describe 'Permissions over LDAP' {
         BeforeAll {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Active Directory')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Active Directory')
             $Ldap.ContainersRead = $true
-            $Ldap.NetBiosName = 'CORP'
+            $Ldap.NetBiosName = 'HARDENBOX'
         }
 
         It 'Reads the names of the schema and of the extended rights; those of Active Directory Users and Computers win' {
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -eq '' } {
-                [pscustomobject]@{ DistinguishedName = ''; Attributes = @{ schemaNamingContext = @('CN=Schema,CN=Configuration,DC=corp,DC=contoso,DC=com'); configurationNamingContext = @('CN=Configuration,DC=corp,DC=contoso,DC=com') } }
+                [pscustomobject]@{ DistinguishedName = ''; Attributes = @{ schemaNamingContext = @('CN=Schema,CN=Configuration,DC=hardenbox,DC=labo'); configurationNamingContext = @('CN=Configuration,DC=hardenbox,DC=labo') } }
             }
             Mock Invoke-PSGPOLdapSearch -ParameterFilter { $SearchBase -like 'CN=Schema,*' } {
                 [pscustomobject]@{ Attributes = @{ lDAPDisplayName = @('user'); schemaIDGUID = @(, ([guid]'bf967aba-0de6-11d0-a285-00aa003049e2').ToByteArray()); objectClass = @('top', 'classSchema') } }
@@ -246,8 +246,8 @@ InModuleScope -ModuleName HMAD {
             Mock Resolve-PSGPODomainSid { $result = @{}; foreach ($value in $Sid) { $result[$value] = if ($value -like '*-1104') { 'helpdesk' } else { $value } }; $result }
             $Found = $Ldap.ResolveAccountNames(@('S-1-5-18', "$DomainSid-1104", "$DomainSid-527", 'S-1-5-21-9-9-9-1000'))
             $Found['S-1-5-18'] | Should -Be 'NT AUTHORITY\SYSTEM'
-            $Found["$DomainSid-1104"] | Should -Be 'CORP\helpdesk'
-            $Found["$DomainSid-527"] | Should -Be 'CORP\Enterprise Key Admins' -Because 'a domain without it (Samba AD) still names it'
+            $Found["$DomainSid-1104"] | Should -Be 'HARDENBOX\helpdesk'
+            $Found["$DomainSid-527"] | Should -Be 'HARDENBOX\Enterprise Key Admins' -Because 'a domain without it (Samba AD) still names it'
             $Found['S-1-5-21-9-9-9-1000'] | Should -Be 'S-1-5-21-9-9-9-1000'
             Should -Invoke Resolve-PSGPODomainSid -Times 1 -Exactly -ParameterFilter { $Sid -notcontains 'S-1-5-18' }
         }
@@ -328,7 +328,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Gives an object another owner' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            (Set-PSGPOObjectOwner -Directory $Directory -Identity $Lyon -Owner 'CORP\GG-Paris-Helpdesk' -PassThru).Owner | Should -Be 'CORP\GG-Paris-Helpdesk'
+            (Set-PSGPOObjectOwner -Directory $Directory -Identity $Lyon -Owner 'HARDENBOX\GG-Paris-Helpdesk' -PassThru).Owner | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
             (Get-PSGPOObjectSecurity -Directory $Directory -Identity $Lyon).OwnerSid | Should -Be "$DomainSid-1313"
             Set-PSGPOObjectOwner -Directory $Directory -Identity $Lyon -Owner 'Nobody' -ErrorVariable Problem -ErrorAction SilentlyContinue
             "$Problem" | Should -BeLike "*No object 'Nobody'*"
@@ -344,7 +344,7 @@ InModuleScope -ModuleName HMAD {
             @($Kept.Permissions | Where-Object IsInherited).Count | Should -Be 0
             @($Kept.Permissions).Count | Should -Be $Inherited -Because 'they became its own'
             $Below = (Get-PSGPOObjectSecurity -Directory $Directory -Identity "OU=Laptops,$LyonWorkstations").Permissions
-            @($Below | Where-Object { $_.Principal -eq 'CORP\Enterprise Admins' })[0].InheritedFrom | Should -Be $LyonWorkstations -Because 'its descendants inherit them from it now'
+            @($Below | Where-Object { $_.Principal -eq 'HARDENBOX\Enterprise Admins' })[0].InheritedFrom | Should -Be $LyonWorkstations -Because 'its descendants inherit them from it now'
             Enable-PSGPOObjectInheritance -Directory $Directory -Identity $LyonWorkstations
             $Again = Get-PSGPOObjectSecurity -Directory $Directory -Identity $LyonWorkstations
             $Again.InheritanceEnabled | Should -BeTrue
@@ -364,7 +364,7 @@ InModuleScope -ModuleName HMAD {
             Disable-PSGPOObjectInheritance -Directory $Directory -Identity $Lyon -WhatIf
             $Security = Get-PSGPOObjectSecurity -Directory $Directory -Identity $Lyon
             @($Security.Permissions | Where-Object { -not $_.IsInherited }).Count | Should -Be 0
-            $Security.Owner | Should -Be 'CORP\Domain Admins'
+            $Security.Owner | Should -Be 'HARDENBOX\Domain Admins'
             $Security.InheritanceEnabled | Should -BeTrue
             $Directory.IsReadOnly = $true
             Add-PSGPOObjectPermission -Directory $Directory -Identity $Lyon -Principal 'SYSTEM' -Rights GenericAll -ErrorVariable Refused -ErrorAction SilentlyContinue
@@ -372,9 +372,9 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Writes the DACL of the domain controller without its inherited entries, then each change to the audit log' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Active Directory')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Active Directory')
             $Ldap.ContainersRead = $true
-            $Ldap.NetBiosName = 'CORP'
+            $Ldap.NetBiosName = 'HARDENBOX'
             $Ldap.SchemaGuids = Get-PSGPOBuiltInSchemaGuid
             $script:TestWritten = [System.Collections.Generic.List[object]]::new()
             $script:TestAudit = [System.Collections.Generic.List[object]]::new()
@@ -452,7 +452,7 @@ InModuleScope -ModuleName HMAD {
             $Found = @(Get-PSGPODelegation -Directory $Directory -Identity $ParisUsers)
             @($Found.Task) | Should -Be @('ResetUserPasswords', 'UnlockUsers')
             @($Found.State | Select-Object -Unique) | Should -Be @('Granted')
-            $Found[0].Principal | Should -Be 'CORP\GG-Paris-Helpdesk'
+            $Found[0].Principal | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
             $Partial = @(Get-PSGPODelegation -Directory $Directory -Identity "OU=Workstations,OU=Paris,OU=Sites,$Domain")
             $Partial.Task | Should -Be 'ManageComputers'
             $Partial.State | Should -Be 'Partial'
@@ -480,7 +480,7 @@ InModuleScope -ModuleName HMAD {
             Grant-PSGPODelegation -Directory $Directory -Identity $LyonWorkstations -Principal 'GG-Paris-Helpdesk' -Task ReadLapsPasswords, ExpireLapsPasswords
             Grant-PSGPODelegation -Directory $Directory -Identity $LyonWorkstations -Task LapsComputerSelf
             $Found = @(Get-PSGPODelegation -Directory $Directory -Identity $LyonWorkstations)
-            @($Found | ForEach-Object { "$($_.Principal) $($_.Task) $($_.State)" }) | Should -Be @('CORP\GG-Paris-Helpdesk ReadLapsPasswords Granted', 'CORP\GG-Paris-Helpdesk ExpireLapsPasswords Granted', 'NT AUTHORITY\SELF LapsComputerSelf Granted')
+            @($Found | ForEach-Object { "$($_.Principal) $($_.Task) $($_.State)" }) | Should -Be @('HARDENBOX\GG-Paris-Helpdesk ReadLapsPasswords Granted', 'HARDENBOX\GG-Paris-Helpdesk ExpireLapsPasswords Granted', 'NT AUTHORITY\SELF LapsComputerSelf Granted')
             $Read = @(Get-PSGPOObjectPermission -Directory $Directory -Identity $LyonWorkstations -Principal 'GG-Paris-Helpdesk' -Explicit)
             @($Read.Access) | Should -Contain 'Read msLAPS-Password, Control access to msLAPS-Password' -Because 'a confidential attribute is read with the control access to it'
             @($Read.ObjectType) | Should -Contain 'msLAPS-Password'
@@ -604,7 +604,7 @@ InModuleScope -ModuleName HMAD {
                 "Phone book Granted $LyonUsers"
                 "Helpdesk Granted OU=Users,OU=Paris,OU=Sites,$Domain"
             )
-            $All[0].Principal | Should -Be 'CORP\GG-Paris-Helpdesk'
+            $All[0].Principal | Should -Be 'HARDENBOX\GG-Paris-Helpdesk'
             @(Get-PSGPORoleAssignment -Directory $Directory -Role 'Phone*').Count | Should -Be 1
             @(Get-PSGPORoleAssignment -Directory $Directory -SearchBase "OU=Lyon,OU=Sites,$Domain").Count | Should -Be 2
             @(Get-PSGPORoleAssignment -Directory $Directory -Principal 'Nobody').Count | Should -Be 0
@@ -756,7 +756,7 @@ InModuleScope -ModuleName HMAD {
             $Markers = Get-PSGPODelegationMarker -Directory $Directory
             @($Markers.Keys | Sort-Object) | Should -Be @($ParisUsers, $ParisWorkstations) -Because 'the sample delegates on the users and the workstations of Paris'
             $Markers[$ParisUsers].State | Should -Be 'Granted'
-            $Markers[$ParisUsers].Text | Should -Be (@('Delegated to:', 'CORP\GG-Paris-Helpdesk: Reset user passwords and force password change at next logon; Unlock user accounts') -join [System.Environment]::NewLine)
+            $Markers[$ParisUsers].Text | Should -Be (@('Delegated to:', 'HARDENBOX\GG-Paris-Helpdesk: Reset user passwords and force password change at next logon; Unlock user accounts') -join [System.Environment]::NewLine)
             $Markers[$ParisWorkstations].State | Should -Be 'Partial'
             $Markers[$ParisWorkstations].Text | Should -BeLike '*Create, delete, and manage computer accounts (partial: 1 missing)'
             # A role: said as the role where its tasks are all granted.
@@ -765,8 +765,8 @@ InModuleScope -ModuleName HMAD {
             $Markers = Get-PSGPODelegationMarker -Directory $Directory
             @($Markers.Keys | Sort-Object) | Should -Be @($LyonUsers, $ParisUsers, $ParisWorkstations)
             @($Markers[$LyonUsers].Entries.Kind) | Should -Be @('Role')
-            $Markers[$ParisUsers].Text | Should -BeLike '*CORP\GG-Paris-Helpdesk: Helpdesk (role)'
-            $Markers[$LyonUsers].Text | Should -BeLike '*CORP\GG-Paris-Helpdesk: Helpdesk (role)'
+            $Markers[$ParisUsers].Text | Should -BeLike '*HARDENBOX\GG-Paris-Helpdesk: Helpdesk (role)'
+            $Markers[$LyonUsers].Text | Should -BeLike '*HARDENBOX\GG-Paris-Helpdesk: Helpdesk (role)'
             @((Get-PSGPODelegationMarker -Directory $Directory -Container @($Directory.FindContainer($ParisUsers))).Keys) | Should -Be @($ParisUsers) -Because 'only the containers given'
         }
 
@@ -800,8 +800,8 @@ InModuleScope -ModuleName HMAD {
             $Directory.AddPermission($Unit, @(ConvertTo-PSGPOAce -Directory $Directory -Permission ($Description + @{ principal = $Helpdesk })))
             $Marker = (Get-PSGPODelegationMarker -Directory $Directory)[$Lyon]
             $Marker.State | Should -Be 'Granted'
-            @($Marker.Entries | ForEach-Object { "$($_.Kind) $($_.Principal) $($_.Text)" }) | Should -Be @('Other CORP\GG-Paris-Helpdesk Other permissions')
-            $Marker.Text | Should -BeLike '*CORP\GG-Paris-Helpdesk: Other permissions'
+            @($Marker.Entries | ForEach-Object { "$($_.Kind) $($_.Principal) $($_.Text)" }) | Should -Be @('Other HARDENBOX\GG-Paris-Helpdesk Other permissions')
+            $Marker.Text | Should -BeLike '*HARDENBOX\GG-Paris-Helpdesk: Other permissions'
             (ConvertTo-PSGPOAccessRow -Directory $Directory -Entry $Marker.Entries[0]).Kind | Should -Be 'Permissions'
             # Taken back: its own entries out of the container.
             $null = $Directory.RemovePermission($Unit, @(Get-PSGPODelegationEntryAce -Directory $Directory -Entry $Marker.Entries[0]))
@@ -821,7 +821,7 @@ InModuleScope -ModuleName HMAD {
             (Get-PSGPODelegationPath -Marker $null -DomainDistinguishedName $Domain).Count | Should -Be 0
             $Show = { param($Node) $Node.Header; foreach ($child in $Node.Children) { & $Show $child } }
             $Tree = New-PSGPOContainerTree -Directory $Directory -Delegation $Markers -DelegatedOnly
-            @(& $Show $Tree) | Should -Be @('corp.contoso.com', 'Sites', 'Paris', 'Users', 'Workstations')
+            @(& $Show $Tree) | Should -Be @('hardenbox.labo', 'Sites', 'Paris', 'Users', 'Workstations')
             $Users = Find-PSGPOTreeNode -Root $Tree -DistinguishedName $ParisUsers
             $Users.HasDelegation | Should -BeTrue
             $Users.DelegationBrush | Should -Be '#107C10'
@@ -876,17 +876,17 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Keeps the SIDs of the account a domain is read with, one by one' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Active Directory')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Active Directory')
             $Ldap.ContainersRead = $true
             Mock Get-PSGPOAccountGroupSid { , [string[]]@("$script:TestDomainSid-1105", "$script:TestDomainSid-1313", 'S-1-5-32-545') }
             $script:TestDomainSid = $DomainSid
-            Set-PSGPODirectoryManager -Directory $Ldap -Connection ([pscustomobject]@{}) -DomainDistinguishedName $Domain -Account 'CORP\tiers1'
+            Set-PSGPODirectoryManager -Directory $Ldap -Connection ([pscustomobject]@{}) -DomainDistinguishedName $Domain -Account 'HARDENBOX\tiers1'
             @($Ldap.ManagerSids) | Should -Be @("$DomainSid-1105", "$DomainSid-1313", 'S-1-5-32-545') -Because 'not one text of them'
             $Ldap.AccountSid | Should -Be "$DomainSid-1105"
             Mock Get-PSGPOAccountGroupSid { throw 'no access' }
-            $Other = [GPOToolsLdapDirectory]::new('corp.contoso.com', $Domain, 'dc1.corp.contoso.com', 'Active Directory')
+            $Other = [GPOToolsLdapDirectory]::new('hardenbox.labo', $Domain, 'dc1.hardenbox.labo', 'Active Directory')
             $Other.ContainersRead = $true
-            Set-PSGPODirectoryManager -Directory $Other -Connection ([pscustomobject]@{}) -DomainDistinguishedName $Domain -Account 'CORP\tiers1'
+            Set-PSGPODirectoryManager -Directory $Other -Connection ([pscustomobject]@{}) -DomainDistinguishedName $Domain -Account 'HARDENBOX\tiers1'
             $Other.ManagerSids | Should -BeNullOrEmpty -Because 'nothing greyed when the groups cannot be read'
         }
 

@@ -40,7 +40,7 @@ InModuleScope -ModuleName HMAD {
             # The friendly names, and the LDAP names
             , @('User', 'Surname -eq "Martin"', '(sn=Martin)')
             , @('User', 'GivenName -eq "Zoe"', '(givenName=Zoe)')
-            , @('User', 'EmailAddress -like "*@contoso.com"', '(mail=*@contoso.com)')
+            , @('User', 'EmailAddress -like "*@hardenbox.labo"', '(mail=*@hardenbox.labo)')
             , @('User', 'Office -eq "P1"', '(physicalDeliveryOfficeName=P1)')
             , @('User', 'OfficePhone -eq "+33 1"', '(telephoneNumber=+33 1)')
             , @('User', 'MobilePhone -eq "06"', '(mobile=06)')
@@ -51,7 +51,7 @@ InModuleScope -ModuleName HMAD {
             , @('User', 'StreetAddress -eq "x"', '(streetAddress=x)')
             , @('OrganizationalUnit', 'StreetAddress -eq "x"', '(street=x)')
             , @('User', 'SamAccountName -eq "jdoe"', '(sAMAccountName=jdoe)')
-            , @('User', 'UserPrincipalName -eq "jdoe@contoso.com"', '(userPrincipalName=jdoe@contoso.com)')
+            , @('User', 'UserPrincipalName -eq "jdoe@hardenbox.labo"', '(userPrincipalName=jdoe@hardenbox.labo)')
             , @('User', 'extensionAttribute1 -eq "x"', '(extensionAttribute1=x)')
             , @('User', 'ServicePrincipalNames -like "HTTP/*"', '(servicePrincipalName=HTTP/*)')
             , @('Computer', 'OperatingSystem -like "*Server*"', '(operatingSystem=*Server*)')
@@ -232,21 +232,21 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Writes a SID and a GUID in bytes for a domain controller, as texts in memory' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             ConvertTo-PSGPOLdapFilter -Filter 'SID -eq "S-1-5-32-544"' -Type Group -SessionState $ExecutionContext.SessionState -Directory $Ldap | Should -BeExactly '(objectSid=\01\02\00\00\00\00\00\05\20\00\00\00\20\02\00\00)'
             ConvertTo-PSGPOLdapFilter -Filter 'ObjectGUID -eq "3f065624-8a28-262b-e0c4-1f5cf80c67cc"' -Type Group -SessionState $ExecutionContext.SessionState -Directory $Ldap | Should -BeExactly '(objectGUID=\24\56\06\3f\28\8a\2b\26\e0\c4\1f\5c\f8\0c\67\cc)'
             ConvertTo-TestFilter 'SID -eq "S-1-5-32-544"' | Should -BeExactly '(objectSid=S-1-5-32-544)'
         }
 
         It 'Finds the DN of the manager an account name gives' {
-            ConvertTo-TestFilter 'Manager -eq "amartin"' | Should -BeExactly '(manager=CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com)'
+            ConvertTo-TestFilter 'Manager -eq "amartin"' | Should -BeExactly '(manager=CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo)'
             { ConvertTo-TestFilter 'Manager -eq "nobody"' } | Should -Throw '*neither a distinguished name nor an account*'
         }
     }
 
     Describe 'Filters evaluated on objects' {
         BeforeAll {
-            $Controller = [pscustomobject]@{ Name = 'DC1'; HostName = 'dc1.corp.contoso.com'; Site = 'Paris'; IsReadOnly = $false; IsGlobalCatalog = $true; LdapPort = 389; IPv6Address = $null; OperationMasterRoles = @('PDCEmulator', 'RIDMaster') }
+            $Controller = [pscustomobject]@{ Name = 'DC1'; HostName = 'dc1.hardenbox.labo'; Site = 'Paris'; IsReadOnly = $false; IsGlobalCatalog = $true; LdapPort = 389; IPv6Address = $null; OperationMasterRoles = @('PDCEmulator', 'RIDMaster') }
             function Test-TestFilter {
                 param([string]$Filter)
                 $Tree = ConvertFrom-PSGPOActiveDirectoryFilter -Filter $Filter -SessionState $ExecutionContext.SessionState

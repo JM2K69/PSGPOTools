@@ -235,7 +235,7 @@ InModuleScope -ModuleName HMAD {
         }
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Directory.Account = 'CORP\bob'
+            $Directory.Account = 'HARDENBOX\bob'
             $Root = Join-Path $TestDrive "mof-$([guid]::NewGuid())"
         }
 

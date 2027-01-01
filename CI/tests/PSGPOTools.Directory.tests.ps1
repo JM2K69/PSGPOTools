@@ -38,13 +38,13 @@ InModuleScope -ModuleName HMAD {
 
         It 'Reads the domain and its well-known GPOs' {
             $Directory | Should -BeOfType ([GPOToolsDirectory])
-            $Directory.DomainName | Should -Be 'corp.contoso.com'
-            $Directory.Domain.DistinguishedName | Should -Be 'DC=corp,DC=contoso,DC=com'
+            $Directory.DomainName | Should -Be 'hardenbox.labo'
+            $Directory.Domain.DistinguishedName | Should -Be 'DC=hardenbox,DC=labo'
             $Directory.Domain.Kind | Should -Be ([GPOToolsSomKind]::Domain)
             $Directory.Gpos.Count | Should -Be 29
             $Default = $Directory.FindGpo('default domain policy')
             $Default.Id | Should -Be ([guid]'31B2F340-016D-11D2-945F-00C04FB984F9')
-            $Default.DistinguishedName | Should -Be 'CN={31B2F340-016D-11D2-945F-00C04FB984F9},CN=Policies,CN=System,DC=corp,DC=contoso,DC=com'
+            $Default.DistinguishedName | Should -Be 'CN={31B2F340-016D-11D2-945F-00C04FB984F9},CN=Policies,CN=System,DC=hardenbox,DC=labo'
         }
 
         It 'Keeps the GPOs sorted by name' {
@@ -64,14 +64,14 @@ InModuleScope -ModuleName HMAD {
 
         It 'Builds the OU hierarchy with the distinguished names' {
             @($Directory.Domain.Children.Name) | Should -Be @('Domain Controllers', 'Tier 0', 'Servers', 'Sites', 'Staging', 'Disabled Objects')
-            $Laptops = Find-Som $Directory 'OU=Laptops,OU=Workstations,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Laptops = Find-Som $Directory 'OU=Laptops,OU=Workstations,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             $Laptops.Kind | Should -Be ([GPOToolsSomKind]::OrganizationalUnit)
             $Laptops.Parent.Name | Should -Be 'Workstations'
             $Laptops.Parent.Parent.Name | Should -Be 'Paris'
         }
 
         It 'Reads the links by link order, with their options' {
-            $Workstations = Find-Som $Directory 'OU=Workstations,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Workstations = Find-Som $Directory 'OU=Workstations,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
             @($Workstations.Links.Order) | Should -Be @(1, 2, 3, 4)
             $Workstations.Links[0].Gpo.DisplayName | Should -Be 'C - Workstations - Security Baseline Windows 11'
             $Workstations.Links[0].Enforced | Should -BeTrue
@@ -81,8 +81,8 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads the blocked inheritance' {
-            (Find-Som $Directory 'OU=Tier 0,DC=corp,DC=contoso,DC=com').BlockInheritance | Should -BeTrue
-            (Find-Som $Directory 'OU=Servers,DC=corp,DC=contoso,DC=com').BlockInheritance | Should -BeFalse
+            (Find-Som $Directory 'OU=Tier 0,DC=hardenbox,DC=labo').BlockInheritance | Should -BeTrue
+            (Find-Som $Directory 'OU=Servers,DC=hardenbox,DC=labo').BlockInheritance | Should -BeFalse
         }
 
         It 'Finds every link of a GPO' {
@@ -112,7 +112,7 @@ InModuleScope -ModuleName HMAD {
     Describe 'GPO creation and links' {
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Paris = Find-Som $Directory 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Paris = Find-Som $Directory 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
         }
 
         It 'Creates a GPO with a new GUID and no setting' {
@@ -121,14 +121,14 @@ InModuleScope -ModuleName HMAD {
             $Gpo.Id | Should -Not -Be ([guid]::Empty)
             $Gpo.Version | Should -Be 0
             $Gpo.GetStatus() | Should -Be 'Enabled'
-            $Gpo.DistinguishedName | Should -BeLike 'CN={*},CN=Policies,CN=System,DC=corp,DC=contoso,DC=com'
+            $Gpo.DistinguishedName | Should -BeLike 'CN={*},CN=Policies,CN=System,DC=hardenbox,DC=labo'
             $Directory.FindGpo('C - Paris - Proxy') | Should -Be $Gpo
             $Directory.Gpos.Count | Should -Be 30
         }
 
         It 'Refuses an empty name or the name of an existing GPO, whatever the case' {
             { $Directory.NewGpo('   ') } | Should -Throw -ExpectedMessage '*name is required*'
-            { $Directory.NewGpo('default domain POLICY') } | Should -Throw -ExpectedMessage "*'default domain POLICY' already exists in corp.contoso.com*"
+            { $Directory.NewGpo('default domain POLICY') } | Should -Throw -ExpectedMessage "*'default domain POLICY' already exists in hardenbox.labo*"
             $Directory.Gpos.Count | Should -Be 29
         }
 
@@ -140,14 +140,14 @@ InModuleScope -ModuleName HMAD {
             $Link.Enabled | Should -BeTrue
             $Link.Enforced | Should -BeFalse
 
-            $Users = Find-Som $Directory 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'
+            $Users = Find-Som $Directory 'OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'
             $Directory.NewLink($Users, $Gpo).Order | Should -Be 5
             @($Directory.GetLinksOf($Gpo)).Count | Should -Be 2
         }
 
         It 'Refuses to link the same GPO twice to an OU' {
             $Gpo = $Directory.FindGpo('Default Domain Policy')
-            { $Directory.NewLink($Directory.Domain, $Gpo) } | Should -Throw -ExpectedMessage "*already linked to corp.contoso.com*"
+            { $Directory.NewLink($Directory.Domain, $Gpo) } | Should -Throw -ExpectedMessage "*already linked to hardenbox.labo*"
             $Directory.Domain.Links.Count | Should -Be 4
         }
 
@@ -180,7 +180,7 @@ class FailingDirectory : GPOToolsDirectory {
             $Roots = New-PSGPODirectoryTree -Directory $Directory
             $Roots.Count | Should -Be 2 -Because 'the sites of the forest are beside the domain'
             $Roots[1].Tag | Should -Be 'Sites'
-            $Roots[0].Header | Should -Be 'corp.contoso.com'
+            $Roots[0].Header | Should -Be 'hardenbox.labo'
             $Roots[0].IsExpanded | Should -BeTrue
             @($Roots[0].Children.Header) | Should -Be @(
                 'Default Domain Policy', 'C - All - LAPS (enforced)', 'C - All - Defender Antivirus', 'C - All - Windows Firewall',
@@ -204,14 +204,14 @@ class FailingDirectory : GPOToolsDirectory {
         }
 
         It 'Expands the nodes of the given keys' {
-            $Keys = [System.Collections.Generic.HashSet[string]]::new([string[]]@('SOM:OU=Sites,DC=corp,DC=contoso,DC=com', 'GPOS:DC=corp,DC=contoso,DC=com'))
+            $Keys = [System.Collections.Generic.HashSet[string]]::new([string[]]@('SOM:OU=Sites,DC=hardenbox,DC=labo', 'GPOS:DC=hardenbox,DC=labo'))
             $Roots = New-PSGPODirectoryTree -Directory $Directory -Expanded $Keys
             ($Roots[0].Children | Where-Object Header -EQ 'Sites').IsExpanded | Should -BeTrue
             ($Roots[0].Children | Where-Object Header -EQ 'Servers').IsExpanded | Should -BeFalse
             $Roots[0].Children[-3].IsExpanded | Should -BeTrue
-            Get-PSGPODirectoryNodeKey $Roots[0].Children[-3] | Should -Be 'GPOS:DC=corp,DC=contoso,DC=com'
-            Get-PSGPODirectoryNodeKey $Roots[0].Children[-2] | Should -Be 'WMI:DC=corp,DC=contoso,DC=com'
-            Get-PSGPODirectoryNodeKey $Roots[0].Children[-1] | Should -Be 'STARTERS:DC=corp,DC=contoso,DC=com'
+            Get-PSGPODirectoryNodeKey $Roots[0].Children[-3] | Should -Be 'GPOS:DC=hardenbox,DC=labo'
+            Get-PSGPODirectoryNodeKey $Roots[0].Children[-2] | Should -Be 'WMI:DC=hardenbox,DC=labo'
+            Get-PSGPODirectoryNodeKey $Roots[0].Children[-1] | Should -Be 'STARTERS:DC=hardenbox,DC=labo'
             Get-PSGPODirectoryNodeKey $Roots[0].Children[0] | Should -BeNullOrEmpty
         }
     }
@@ -222,10 +222,10 @@ class FailingDirectory : GPOToolsDirectory {
         }
 
         It 'Shows an OU with its links' {
-            $Detail = Get-PSGPODirectoryDetail -Directory $Directory -Item (Find-Som $Directory 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+            $Detail = Get-PSGPODirectoryDetail -Directory $Directory -Item (Find-Som $Directory 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
             $Detail.Title | Should -Be 'Users'
             ($Detail.Properties | Where-Object Key -EQ 'Type').Value | Should -Be 'Organizational unit'
-            ($Detail.Properties | Where-Object Key -EQ 'Distinguished name').Value | Should -Be 'OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com'
+            ($Detail.Properties | Where-Object Key -EQ 'Distinguished name').Value | Should -Be 'OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo'
             $Detail.LinksHeader | Should -Be 'Linked Group Policy Objects (4)'
             @($Detail.Links.Name) | Should -Be @('U - All - Desktop Restrictions', 'U - All - Office Settings', 'U - Lyon - Drive Mappings', 'U - Lyon - Printers')
             $Detail.Links[0].Status | Should -Be 'Computer configuration settings disabled'
@@ -233,20 +233,20 @@ class FailingDirectory : GPOToolsDirectory {
         }
 
         It 'Shows a GPO from its link, with all its links' {
-            $Link = (Find-Som $Directory 'OU=RDS,OU=Servers,DC=corp,DC=contoso,DC=com').Links[1]
+            $Link = (Find-Som $Directory 'OU=RDS,OU=Servers,DC=hardenbox,DC=labo').Links[1]
             $Detail = Get-PSGPODirectoryDetail -Directory $Directory -Item $Link
             $Detail.Gpo.DisplayName | Should -Be 'C - Servers - Remote Desktop'
             $Detail.Title | Should -Be 'C - Servers - Remote Desktop'
             ($Detail.Properties | Where-Object Key -EQ 'Unique ID').Value | Should -Be '{8F4C1B2E-3D5A-4C7B-9E61-0A2B3C4D5E21}'
             ($Detail.Properties | Where-Object Key -EQ 'Computer version').Value | Should -Be '4'
             $Detail.LinksHeader | Should -Be 'Links (2)'
-            @($Detail.Links.Location) | Should -Be @('OU=RDS,OU=Servers,DC=corp,DC=contoso,DC=com', 'OU=SQL Servers,OU=Servers,DC=corp,DC=contoso,DC=com')
+            @($Detail.Links.Location) | Should -Be @('OU=RDS,OU=Servers,DC=hardenbox,DC=labo', 'OU=SQL Servers,OU=Servers,DC=hardenbox,DC=labo')
             @($Detail.Links.Enforced) | Should -Be @('Enforced: No', 'Enforced: No')
         }
 
         It 'Lists the GPOs of the Group Policy Objects container' {
             $Detail = Get-PSGPODirectoryDetail -Directory $Directory -Item 'GroupPolicyObjects'
-            $Detail.Title | Should -Be 'Group Policy Objects in corp.contoso.com'
+            $Detail.Title | Should -Be 'Group Policy Objects in hardenbox.labo'
             $Detail.Properties.Count | Should -Be 29
             $Detail.LinksHeader | Should -BeNullOrEmpty
         }

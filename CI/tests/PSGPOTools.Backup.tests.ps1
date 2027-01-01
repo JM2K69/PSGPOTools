@@ -114,7 +114,7 @@ InModuleScope -ModuleName HMAD {
             Split-Path -Leaf $Backup.Path | Should -Be ($Gpo.Modified.ToUniversalTime().ToString('yyyy-MM-dd_HH-mm-ss'))
             $Backup.Version | Should -Be $Gpo.Version
             $Backup.Status | Should -Be 'User configuration settings disabled'
-            @($Backup.Links.Container) | Should -Be @('OU=Servers,DC=corp,DC=contoso,DC=com')
+            @($Backup.Links.Container) | Should -Be @('OU=Servers,DC=hardenbox,DC=labo')
             @($Backup.Files.Path) | Should -Be @('Machine\Microsoft\Windows NT\SecEdit\GptTmpl.inf', 'Machine\Registry.pol')
 
             # The files as they are, and their hash in the manifest.
@@ -230,7 +230,7 @@ InModuleScope -ModuleName HMAD {
 
             $Other = [GPOToolsDirectory]::new('fabrikam.com')
             $Fresh = Backup-PSGPO -Directory $Directory -Path (Join-Path $TestDrive "other-$([guid]::NewGuid())") -Name $Gpo.DisplayName
-            { Restore-PSGPO -Backup $Fresh -Directory $Other -Confirm:$false } | Should -Throw -ExpectedMessage '*of corp.contoso.com, not of fabrikam.com*template*'
+            { Restore-PSGPO -Backup $Fresh -Directory $Other -Confirm:$false } | Should -Throw -ExpectedMessage '*of hardenbox.labo, not of fabrikam.com*template*'
             $Other.Gpos.Count | Should -Be 0
         }
 
@@ -292,7 +292,7 @@ InModuleScope -ModuleName HMAD {
         BeforeEach {
             $Root = Join-Path $TestDrive "notes-$([guid]::NewGuid())"
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Directory.Account = 'CORP\alice'
+            $Directory.Account = 'HARDENBOX\alice'
             $Gpo = $Directory.FindGpo('C - Servers - Security Baseline')
             Set-TestSetting $Directory $Gpo 'Enabled' 14
         }
@@ -301,8 +301,8 @@ InModuleScope -ModuleName HMAD {
             $Backup = Backup-PSGPO -Directory $Directory -Path $Root -Name $Gpo.DisplayName -Comment ' CHG-1024: biometrics ' -Label 'Reviewed', ' reviewed ', 'Q4'
             $Backup.Comment | Should -Be 'CHG-1024: biometrics'
             $Backup.Labels | Should -Be @('Reviewed', 'Q4') -Because 'a label is kept once, case ignored'
-            $Backup.BackedUpBy | Should -Be 'CORP\alice'
-            $Backup.NotesUpdatedBy | Should -Be 'CORP\alice'
+            $Backup.BackedUpBy | Should -Be 'HARDENBOX\alice'
+            $Backup.NotesUpdatedBy | Should -Be 'HARDENBOX\alice'
             $Manifest = Get-Content -LiteralPath (Join-Path $Backup.Path 'manifest.json') -Raw
             Test-Path -LiteralPath (Join-Path $Backup.Path 'notes.json') | Should -BeTrue
 
@@ -358,7 +358,7 @@ InModuleScope -ModuleName HMAD {
             Set-TestSetting $Directory $Gpo 'Disabled' 14
             $Changed = Get-PSGPODrift -Directory $Directory -Path $Root -Name $Gpo.DisplayName
             $Changed.State | Should -Be 'Drifted'
-            $Changed.ApprovedBy | Should -Be 'CORP\alice'
+            $Changed.ApprovedBy | Should -Be 'HARDENBOX\alice'
             @($Changed.Changes).Count | Should -Be 1
             $Changed.Changes[0].Change | Should -Be 'Changed'
             $Changed.Changes[0].Before | Should -Be 'Enabled'
@@ -445,9 +445,9 @@ InModuleScope -ModuleName HMAD {
         BeforeEach {
             $Root = Join-Path $TestDrive "bin-$([guid]::NewGuid())"
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Directory.Account = 'CORP\bob'
+            $Directory.Account = 'HARDENBOX\bob'
             $Gpo = $Directory.FindGpo('U - Lyon - Printers')
-            $Users = $Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=corp,DC=contoso,DC=com')
+            $Users = $Directory.FindSom('OU=Users,OU=Lyon,OU=Sites,DC=hardenbox,DC=labo')
             Set-TestSetting $Directory $Gpo 'Enabled' 10
         }
 
@@ -474,12 +474,12 @@ InModuleScope -ModuleName HMAD {
             $Directory.FindGpo('U - Lyon - Printers') | Should -Not -BeNullOrEmpty -Because '-WhatIf deletes nothing'
 
             $Removed = Remove-PSGPO -Name 'U - Lyon - Printers' -Directory $Directory -BackupPath $Root -Confirm:$false
-            $Removed.Links | Should -Be @($Users.DistinguishedName, 'CN=Lyon-Site,CN=Sites,CN=Configuration,DC=corp,DC=contoso,DC=com') -Because 'its link to a site goes with it'
+            $Removed.Links | Should -Be @($Users.DistinguishedName, 'CN=Lyon-Site,CN=Sites,CN=Configuration,DC=hardenbox,DC=labo') -Because 'its link to a site goes with it'
             $Directory.FindGpo('U - Lyon - Printers') | Should -BeNullOrEmpty
             $Deleted = @(Get-PSGPOBackup -Path $Root -Deleted -Directory $Directory)
             $Deleted.Count | Should -Be 1
             $Deleted[0].Id | Should -Be $Gpo.Id
-            $Deleted[0].Comment | Should -BeLike 'GPO deleted on * by CORP\bob. It was linked to the sites Lyon-Site: *'
+            $Deleted[0].Comment | Should -BeLike 'GPO deleted on * by HARDENBOX\bob. It was linked to the sites Lyon-Site: *'
             $Deleted[0].Path | Should -Be $Removed.Backup
 
             $Restored = $Deleted[0] | Restore-PSGPO -Directory $Directory -RestoreLink -Confirm:$false
@@ -504,7 +504,7 @@ InModuleScope -ModuleName HMAD {
             $Directory.RenameGpo($Gpo, 'U - Lyon - Old printers')
             $Other = Backup-PSGPO -Directory $Directory -Path $Root -Name 'C - Servers - Windows Update'
             # Its backups are its history while it is in the domain.
-            { Remove-PSGPODeletedGpoBackup -Directory $Directory -Path $Root -Id $Gpo.Id } | Should -Throw -ExpectedMessage '*is in corp.contoso.com*'
+            { Remove-PSGPODeletedGpoBackup -Directory $Directory -Path $Root -Id $Gpo.Id } | Should -Throw -ExpectedMessage '*is in hardenbox.labo*'
             $null = Remove-PSGPO -Name $Gpo.DisplayName -Directory $Directory -BackupPath $Root -Confirm:$false
             @(Get-PSGPOBackup -Path $Root -Id $Gpo.Id).Count | Should -Be 2 -Because 'its name changed'
             $Deleted = @(Get-PSGPOBackup -Path $Root -Deleted -Directory $Directory)
@@ -524,11 +524,11 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Does not link again a deleted GPO whose security filtering was not Authenticated Users' {
-            $Gpo.SecurityFiltering = @('CORP\APPLY_U - Lyon - Printers')
+            $Gpo.SecurityFiltering = @('HARDENBOX\APPLY_U - Lyon - Printers')
             $null = Remove-PSGPO -Name $Gpo.DisplayName -Directory $Directory -BackupPath $Root -Confirm:$false
             $Restored = Get-PSGPOBackup -Path $Root -Deleted -Directory $Directory | Restore-PSGPO -Directory $Directory -RestoreLink -Confirm:$false
             $Restored.Linked | Should -BeNullOrEmpty
-            $Restored.Problems -join ' ' | Should -BeLike '*security filtering is not restored (applied by CORP\APPLY_U - Lyon - Printers)*not linked again*'
+            $Restored.Problems -join ' ' | Should -BeLike '*security filtering is not restored (applied by HARDENBOX\APPLY_U - Lyon - Printers)*not linked again*'
             $Directory.GetLinksOf($Directory.FindGpo($Gpo.DisplayName)).Count | Should -Be 0
         }
 

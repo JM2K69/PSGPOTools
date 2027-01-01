@@ -82,7 +82,7 @@ InModuleScope -ModuleName HMAD {
             Get-PSGPOSysvolAclRule -Directory (& $Ldap 'Samba AD' '4.17.0') | Should -Be 'AllowedAndObject'
             Get-PSGPOSysvolAclRule -Directory (& $Ldap 'Samba AD' '4.16.11') | Should -Be 'Allowed'
             Get-PSGPOSysvolAclRule -Directory (& $Ldap 'Samba AD' '') | Should -Be 'AllowedAndObject' -Because 'an unknown version: the rule of most domains'
-            Get-PSGPOSysvolAclRule -Directory ([GPOToolsDirectory]::new('corp.contoso.com')) | Should -Be 'AllowedAndDenied'
+            Get-PSGPOSysvolAclRule -Directory ([GPOToolsDirectory]::new('hardenbox.labo')) | Should -Be 'AllowedAndDenied'
         }
 
         It 'Leaves the deny entries and the Pre-Windows 2000 group out of the SYSVOL ACL' {

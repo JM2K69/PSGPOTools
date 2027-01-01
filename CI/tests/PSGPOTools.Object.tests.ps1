@@ -31,14 +31,14 @@ InModuleScope -ModuleName HMAD {
         It 'Reads a user: its account, its state and its times' {
             $Logon = [datetime]::new(2026, 11, 2, 8, 30, 0, [System.DateTimeKind]::Utc)
             $Guid = [guid]'7b3e1c2a-0f6d-4a4e-9c1d-2f8e5a6b7c8d'
-            $Entry = New-TestEntry 'CN=Alice Martin,OU=Users,DC=corp,DC=contoso,DC=com' @{
+            $Entry = New-TestEntry 'CN=Alice Martin,OU=Users,DC=hardenbox,DC=labo' @{
                 name = 'Alice Martin'; objectClass = @('top', 'person', 'organizationalPerson', 'user'); description = 'Accounting'
                 objectGUID = $Guid.ToByteArray(); objectSid = [GPOToolsSecurityDescriptor]::ConvertSidToBytes('S-1-5-21-1-2-3-1301')
-                whenCreated = '20260105101500.0Z'; sAMAccountName = 'amartin'; userPrincipalName = 'amartin@corp.contoso.com'
-                displayName = 'Alice Martin'; givenName = 'Alice'; sn = 'Martin'; mail = 'alice.martin@contoso.com'
+                whenCreated = '20260105101500.0Z'; sAMAccountName = 'amartin'; userPrincipalName = 'amartin@hardenbox.labo'
+                displayName = 'Alice Martin'; givenName = 'Alice'; sn = 'Martin'; mail = 'alice.martin@hardenbox.labo'
                 userAccountControl = "$(0x200 -bor 0x2 -bor 0x10000)"; lockoutTime = (& $FileTime $Logon); lastLogonTimestamp = (& $FileTime $Logon)
                 pwdLastSet = '0'; accountExpires = '9223372036854775807'; primaryGroupID = '513'
-                memberOf = @('CN=GL-Paris-Share-RW,OU=Groups,DC=corp,DC=contoso,DC=com', 'CN=Paris - All,OU=Groups,DC=corp,DC=contoso,DC=com')
+                memberOf = @('CN=GL-Paris-Share-RW,OU=Groups,DC=hardenbox,DC=labo', 'CN=Paris - All,OU=Groups,DC=hardenbox,DC=labo')
             }
             $User = ConvertTo-PSGPODirectoryObject -Entry $Entry
             $User | Should -BeOfType ([GPOToolsUser])
@@ -56,23 +56,23 @@ InModuleScope -ModuleName HMAD {
             $User.AccountExpires | Should -BeNullOrEmpty -Because 'never'
             $User.PrimaryGroupId | Should -Be 513
             $User.MemberOf.Count | Should -Be 2
-            $User.GetParentDistinguishedName() | Should -Be 'OU=Users,DC=corp,DC=contoso,DC=com'
+            $User.GetParentDistinguishedName() | Should -Be 'OU=Users,DC=hardenbox,DC=labo'
         }
 
         It 'Reads a computer: a domain controller, a read-only one, a managed service account' {
-            $Dc = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=DC01,OU=Domain Controllers,DC=corp,DC=contoso,DC=com' @{
+            $Dc = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=DC01,OU=Domain Controllers,DC=hardenbox,DC=labo' @{
                     name = 'DC01'; objectClass = @('top', 'person', 'organizationalPerson', 'user', 'computer'); sAMAccountName = 'DC01$'
-                    dNSHostName = 'dc01.corp.contoso.com'; operatingSystem = 'Windows Server 2025 Datacenter'; operatingSystemVersion = '10.0 (26100)'
+                    dNSHostName = 'dc01.hardenbox.labo'; operatingSystem = 'Windows Server 2025 Datacenter'; operatingSystemVersion = '10.0 (26100)'
                     userAccountControl = '532480'; primaryGroupID = '516' })
             $Dc | Should -BeOfType ([GPOToolsComputer])
             $Dc.IsDomainController | Should -BeTrue
             $Dc.IsReadOnlyDomainController | Should -BeFalse
             $Dc.IsDisabled | Should -BeFalse
-            $Dc.DnsHostName | Should -Be 'dc01.corp.contoso.com'
-            $Rodc = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=RODC01,OU=Domain Controllers,DC=corp,DC=contoso,DC=com' @{
+            $Dc.DnsHostName | Should -Be 'dc01.hardenbox.labo'
+            $Rodc = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=RODC01,OU=Domain Controllers,DC=hardenbox,DC=labo' @{
                     name = 'RODC01'; objectClass = @('top', 'person', 'organizationalPerson', 'user', 'computer'); userAccountControl = "$(0x1000 -bor 0x4000000)" })
             $Rodc.IsReadOnlyDomainController | Should -BeTrue
-            $Gmsa = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=gmsa-sql,CN=Managed Service Accounts,DC=corp,DC=contoso,DC=com' @{
+            $Gmsa = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=gmsa-sql,CN=Managed Service Accounts,DC=hardenbox,DC=labo' @{
                     name = 'gmsa-sql'; objectClass = @('top', 'person', 'organizationalPerson', 'user', 'computer', 'msDS-GroupManagedServiceAccount'); userAccountControl = '4096' })
             $Gmsa | Should -BeOfType ([GPOToolsComputer])
             $Gmsa.ObjectClass | Should -Be 'msDS-GroupManagedServiceAccount'
@@ -85,7 +85,7 @@ InModuleScope -ModuleName HMAD {
             @{ Case = 'builtin'; Value = '-2147483643'; Scope = 'DomainLocal'; Security = $true; Builtin = $true }
             @{ Case = 'written unsigned'; Value = '2147483650'; Scope = 'Global'; Security = $true; Builtin = $false }
         ) {
-            $Group = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=G,OU=Groups,DC=corp,DC=contoso,DC=com' @{ name = 'G'; objectClass = @('top', 'group'); groupType = $Value })
+            $Group = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=G,OU=Groups,DC=hardenbox,DC=labo' @{ name = 'G'; objectClass = @('top', 'group'); groupType = $Value })
             $Group | Should -BeOfType ([GPOToolsGroup])
             "$($Group.Scope)" | Should -Be $Scope
             $Group.IsSecurity | Should -Be $Security
@@ -93,11 +93,11 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Reads a contact, another object, and the name of an object from its DN when it has none' {
-            $Contact = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=Paul Lambert,OU=Users,DC=corp,DC=contoso,DC=com' @{
+            $Contact = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=Paul Lambert,OU=Users,DC=hardenbox,DC=labo' @{
                     name = 'Paul Lambert'; objectClass = @('top', 'person', 'organizationalPerson', 'contact'); mail = 'paul.lambert@supplier.example' })
             $Contact | Should -BeOfType ([GPOToolsContact])
             $Contact.Mail | Should -Be 'paul.lambert@supplier.example'
-            $Printer = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=PRN01-Hall,OU=Paris,DC=corp,DC=contoso,DC=com' @{ objectClass = @('top', 'leaf', 'connectionPoint', 'printQueue'); showInAdvancedViewOnly = 'TRUE' })
+            $Printer = ConvertTo-PSGPODirectoryObject -Entry (New-TestEntry 'CN=PRN01-Hall,OU=Paris,DC=hardenbox,DC=labo' @{ objectClass = @('top', 'leaf', 'connectionPoint', 'printQueue'); showInAdvancedViewOnly = 'TRUE' })
             $Printer.GetType().Name | Should -Be 'GPOToolsObject'
             $Printer.ObjectClass | Should -Be 'printQueue'
             $Printer.Name | Should -Be 'PRN01-Hall'
@@ -117,88 +117,88 @@ InModuleScope -ModuleName HMAD {
     Describe 'Objects of a container' {
         It 'Gives the objects of the sample, by name, not the containers the tree shows' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Objects = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com')
+            $Objects = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo')
             @($Objects.Name) | Should -Be @('Alice Martin', 'Bob Durand', 'Claire Petit', 'Paul Lambert (supplier)')
             ($Objects | Where-Object Name -EQ 'Claire Petit').IsDisabled | Should -BeTrue
             ($Objects | Where-Object Name -EQ 'Bob Durand').LockoutTime | Should -Not -BeNullOrEmpty
-            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Sites,DC=corp,DC=contoso,DC=com') | Should -BeNullOrEmpty -Because 'Paris and Lyon are containers of the tree'
-            $Users = @(Get-PSGPOObject -Directory $Directory -Container 'CN=Users,DC=corp,DC=contoso,DC=com')
+            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Sites,DC=hardenbox,DC=labo') | Should -BeNullOrEmpty -Because 'Paris and Lyon are containers of the tree'
+            $Users = @(Get-PSGPOObject -Directory $Directory -Container 'CN=Users,DC=hardenbox,DC=labo')
             ($Users | Where-Object Name -EQ 'Domain Admins').ObjectSid | Should -Be 'S-1-5-21-1004336348-1177238915-682003330-512' -Because 'the SID of the domain and the rid'
             ($Users | Where-Object Name -EQ 'Domain Admins').Scope | Should -Be ([GPOToolsGroupScope]::Global)
-            (Import-PSGPODirectory -Path $SamplePath).GetObjects('CN=Users,DC=corp,DC=contoso,DC=com', $false)[0].ObjectGuid | Should -Be ($Users[0].ObjectGuid) -Because 'the GUID of an object of the sample is the same at each import'
+            (Import-PSGPODirectory -Path $SamplePath).GetObjects('CN=Users,DC=hardenbox,DC=labo', $false)[0].ObjectGuid | Should -Be ($Users[0].ObjectGuid) -Because 'the GUID of an object of the sample is the same at each import'
         }
 
         It 'Gives only the types asked, the objects of the containers piped, and those of the advanced view with -Advanced' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            @(Get-PSGPOObject -Directory $Directory -Container 'CN=Users,DC=corp,DC=contoso,DC=com' -Type Group).Name | Should -Be @('Domain Admins', 'Domain Computers', 'Domain Users', 'Enterprise Admins')
+            @(Get-PSGPOObject -Directory $Directory -Container 'CN=Users,DC=hardenbox,DC=labo' -Type Group).Name | Should -Be @('Domain Admins', 'Domain Computers', 'Domain Users', 'Enterprise Admins')
             $All = @($Directory.GetContainers() | Get-PSGPOObject -Directory $Directory)
             $All.Count | Should -Be 24
             @($All | Where-Object { $_ -is [GPOToolsComputer] -and $_.IsDomainController }).Name | Should -Be @('DC01', 'DC02')
             @($Directory.GetContainers() | Get-PSGPOObject -Directory $Directory -Type Contact, Other).Name | Should -Be @('Paul Lambert (supplier)')
 
-            $Hidden = [GPOToolsObject]@{ Name = 'Hidden Printer'; DistinguishedName = 'CN=Hidden Printer,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com'; ObjectClass = 'printQueue'; IsAdvanced = $true }
+            $Hidden = [GPOToolsObject]@{ Name = 'Hidden Printer'; DistinguishedName = 'CN=Hidden Printer,OU=Paris,OU=Sites,DC=hardenbox,DC=labo'; ObjectClass = 'printQueue'; IsAdvanced = $true }
             $null = $Directory.AddObject($Hidden)
-            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com') | Should -BeNullOrEmpty
-            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -Advanced).Name | Should -Be @('Hidden Printer')
+            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo') | Should -BeNullOrEmpty
+            @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,OU=Sites,DC=hardenbox,DC=labo' -Advanced).Name | Should -Be @('Hidden Printer')
             { $Directory.GetObjects('', $false) } | Should -Throw '*container is required*'
         }
 
         It 'Reads the objects of a container over LDAP: one level, paged, not the containers of the tree, GUID and SID as bytes' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch {
                 (New-TestEntry "CN=Zoe,$SearchBase" @{ name = 'Zoe'; objectClass = @('top', 'person', 'organizationalPerson', 'user') })
                 (New-TestEntry "CN=Admins,$SearchBase" @{ name = 'Admins'; objectClass = @('top', 'group'); groupType = '-2147483646' })
             }
-            $Objects = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=corp,DC=contoso,DC=com')
+            $Objects = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=hardenbox,DC=labo')
             @($Objects.Name) | Should -Be @('Admins', 'Zoe') -Because 'by name'
             Should -Invoke Invoke-PSGPOLdapSearch -Times 1 -Exactly -ParameterFilter {
-                $SearchBase -eq 'OU=Paris,DC=corp,DC=contoso,DC=com' -and $Scope -eq 'OneLevel' -and $Filter -like '*(!(objectClass=organizationalUnit))*(!(showInAdvancedViewOnly=TRUE))*' -and
+                $SearchBase -eq 'OU=Paris,DC=hardenbox,DC=labo' -and $Scope -eq 'OneLevel' -and $Filter -like '*(!(objectClass=organizationalUnit))*(!(showInAdvancedViewOnly=TRUE))*' -and
                 $BinaryAttribute -contains 'objectGUID' -and $BinaryAttribute -contains 'objectSid' -and $Attribute -contains 'userAccountControl'
             }
-            $null = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=corp,DC=contoso,DC=com' -Advanced)
+            $null = @(Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=hardenbox,DC=labo' -Advanced)
             Should -Invoke Invoke-PSGPOLdapSearch -Times 1 -Exactly -ParameterFilter { $Filter -notlike '*showInAdvancedViewOnly*' }
         }
 
         It 'Says in the technical log why the objects of a container cannot be read' {
-            $Directory = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Directory = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Directory.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch { throw 'The server is not operational.' }
             Mock Write-PSGPOLogEntry { }
-            { Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=corp,DC=contoso,DC=com' } | Should -Throw '*not operational*'
-            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -like 'The objects of OU=Paris,DC=corp,DC=contoso,DC=com cannot be read from dc1.corp.contoso.com.' }
+            { Get-PSGPOObject -Directory $Directory -Container 'OU=Paris,DC=hardenbox,DC=labo' } | Should -Throw '*not operational*'
+            Should -Invoke Write-PSGPOLogEntry -Times 1 -Exactly -ParameterFilter { $Level -eq 'Error' -and $Message -like 'The objects of OU=Paris,DC=hardenbox,DC=labo cannot be read from dc1.hardenbox.labo.' }
         }
 
         It 'Builds the tree of the console without a window: the domain open, the containers by name, those of the advanced view on demand' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
             $Root = New-PSGPOContainerTree -Directory $Directory
-            $Root.Header | Should -Be 'corp.contoso.com'
+            $Root.Header | Should -Be 'hardenbox.labo'
             $Root.IsExpanded | Should -BeTrue
             $Root.IconData | Should -Be (Get-PSGPOIconData -Name 'globe')
             @($Root.Children.Header) | Should -Not -Contain 'System'
             ($Root.Children | Where-Object Header -EQ 'Builtin').Icon | Should -Be 'library'
             ($Root.Children | Where-Object Header -EQ 'Sites').Icon | Should -Be 'organization'
             ($Root.Children | Where-Object Header -EQ 'Users').Icon | Should -Be 'folder'
-            (Find-PSGPOTreeNode -Root $Root -DistinguishedName 'ou=users,ou=paris,ou=sites,dc=corp,dc=contoso,dc=com').Parent.Header | Should -Be 'Paris' -Because 'a DN is found whatever its case'
-            Find-PSGPOTreeNode -Root $Root -DistinguishedName 'CN=System,DC=corp,DC=contoso,DC=com' | Should -BeNullOrEmpty
+            (Find-PSGPOTreeNode -Root $Root -DistinguishedName 'ou=users,ou=paris,ou=sites,dc=hardenbox,dc=labo').Parent.Header | Should -Be 'Paris' -Because 'a DN is found whatever its case'
+            Find-PSGPOTreeNode -Root $Root -DistinguishedName 'CN=System,DC=hardenbox,DC=labo' | Should -BeNullOrEmpty
             @((New-PSGPOContainerTree -Directory $Directory -Advanced).Children.Header) | Should -Contain 'System'
         }
 
         It 'Gives the rows of the list without a window: the containers first, the type of each as Active Directory Users and Computers names it' {
             $Directory = Import-PSGPODirectory -Path $SamplePath
-            $Paris = $Directory.FindContainer('OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com')
-            $Groups = $Directory.GetObjects('OU=Groups,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com', $false)
+            $Paris = $Directory.FindContainer('OU=Paris,OU=Sites,DC=hardenbox,DC=labo')
+            $Groups = $Directory.GetObjects('OU=Groups,OU=Paris,OU=Sites,DC=hardenbox,DC=labo', $false)
             $Rows = @(New-PSGPOObjectRow -Container @($Paris.Children) -Object $Groups)
             @($Rows.Name) | Should -Be @('Groups', 'Users', 'Workstations', 'GG-Paris-Helpdesk', 'GL-Paris-Share-RW', 'Paris - All')
             @($Rows.IsContainer) | Should -Be @($true, $true, $true, $false, $false, $false)
             @($Rows.Type) | Should -Be @('Organizational unit', 'Organizational unit', 'Organizational unit', 'Security Group - Global', 'Security Group - Domain Local', 'Distribution Group - Universal')
             $Rows[3].Item | Should -BeOfType ([GPOToolsGroup])
-            $System = $Directory.FindContainer('CN=System,DC=corp,DC=contoso,DC=com')
+            $System = $Directory.FindContainer('CN=System,DC=hardenbox,DC=labo')
             @(New-PSGPOObjectRow -Container @($System)) | Should -BeNullOrEmpty -Because 'kept for the advanced view'
             @(New-PSGPOObjectRow -Container @($System) -Advanced).Type | Should -Be @('Container')
-            Get-PSGPOObjectTypeText -Item $Directory.FindContainer('CN=Builtin,DC=corp,DC=contoso,DC=com') | Should -Be 'Builtin domain'
+            Get-PSGPOObjectTypeText -Item $Directory.FindContainer('CN=Builtin,DC=hardenbox,DC=labo') | Should -Be 'Builtin domain'
         }
 
         It 'Shows an object as its name, class and description' {
@@ -225,8 +225,8 @@ InModuleScope -ModuleName HMAD {
         It 'Finds only the types asked, in the container given and below it, every object of the types without a text' {
             @(Find-PSGPOObject -Directory $Directory -Name 'domain' -Type Group).Name | Should -Be @('Domain Admins', 'Domain Computers', 'Domain Users')
             @(Find-PSGPOObject -Directory $Directory -Name 'domain' -Type User) | Should -BeNullOrEmpty
-            @(Find-PSGPOObject -Directory $Directory -SearchBase 'OU=Sites,DC=corp,DC=contoso,DC=com' -Name 'martin').Name | Should -Be @('Alice Martin') -Because 'Tier 0 is not below Sites'
-            @(Find-PSGPOObject -Directory $Directory -SearchBase 'OU=Sites,DC=corp,DC=contoso,DC=com' -Type Computer).Name | Should -Be @('PAR-WS-001', 'PAR-WS-002')
+            @(Find-PSGPOObject -Directory $Directory -SearchBase 'OU=Sites,DC=hardenbox,DC=labo' -Name 'martin').Name | Should -Be @('Alice Martin') -Because 'Tier 0 is not below Sites'
+            @(Find-PSGPOObject -Directory $Directory -SearchBase 'OU=Sites,DC=hardenbox,DC=labo' -Type Computer).Name | Should -Be @('PAR-WS-001', 'PAR-WS-002')
             @(Find-PSGPOObject -Directory $Directory -Type Contact).Name | Should -Be @('Paul Lambert (supplier)')
             @(Find-PSGPOObject -Directory $Directory -First 0).Count | Should -Be 24
         }
@@ -240,7 +240,7 @@ InModuleScope -ModuleName HMAD {
 
         It 'Finds the objects of the advanced view with -Advanced only' {
             $Hidden = Import-PSGPODirectory -Path $SamplePath
-            $null = $Hidden.AddObject([GPOToolsUser]@{ Name = 'svc-hidden'; SamAccountName = 'svc-hidden'; ObjectClass = 'user'; DistinguishedName = 'CN=svc-hidden,CN=Users,DC=corp,DC=contoso,DC=com'; IsAdvanced = $true })
+            $null = $Hidden.AddObject([GPOToolsUser]@{ Name = 'svc-hidden'; SamAccountName = 'svc-hidden'; ObjectClass = 'user'; DistinguishedName = 'CN=svc-hidden,CN=Users,DC=hardenbox,DC=labo'; IsAdvanced = $true })
             @(Find-PSGPOObject -Directory $Hidden -Name 'svc') | Should -BeNullOrEmpty
             @(Find-PSGPOObject -Directory $Hidden -Name 'svc' -Advanced).Name | Should -Be @('svc-hidden')
         }
@@ -252,23 +252,23 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Searches the subtree of the container on the domain controller, the first objects only' {
-            $Ldap = [GPOToolsLdapDirectory]::new('corp.contoso.com', 'DC=corp,DC=contoso,DC=com', 'dc1.corp.contoso.com', 'Samba AD')
+            $Ldap = [GPOToolsLdapDirectory]::new('hardenbox.labo', 'DC=hardenbox,DC=labo', 'dc1.hardenbox.labo', 'Samba AD')
             $Ldap.ContainersRead = $true
             Mock New-PSGPODirectoryConnection { [pscustomobject]@{} | Add-Member -MemberType ScriptMethod -Name Dispose -Value { } -PassThru }
             Mock Invoke-PSGPOLdapSearch {
-                (New-TestEntry 'CN=Zoe Martin,OU=Users,OU=Paris,DC=corp,DC=contoso,DC=com' @{ name = 'Zoe Martin'; objectClass = @('top', 'person', 'organizationalPerson', 'user') })
-                (New-TestEntry 'CN=Alice Martin,OU=Users,OU=Lyon,DC=corp,DC=contoso,DC=com' @{ name = 'Alice Martin'; objectClass = @('top', 'person', 'organizationalPerson', 'user') })
+                (New-TestEntry 'CN=Zoe Martin,OU=Users,OU=Paris,DC=hardenbox,DC=labo' @{ name = 'Zoe Martin'; objectClass = @('top', 'person', 'organizationalPerson', 'user') })
+                (New-TestEntry 'CN=Alice Martin,OU=Users,OU=Lyon,DC=hardenbox,DC=labo' @{ name = 'Alice Martin'; objectClass = @('top', 'person', 'organizationalPerson', 'user') })
             }
-            @(Find-PSGPOObject -Directory $Ldap -Name 'martin' -SearchBase 'OU=Sites,DC=corp,DC=contoso,DC=com' -Type User -First 50).Name | Should -Be @('Alice Martin', 'Zoe Martin') -Because 'by name'
+            @(Find-PSGPOObject -Directory $Ldap -Name 'martin' -SearchBase 'OU=Sites,DC=hardenbox,DC=labo' -Type User -First 50).Name | Should -Be @('Alice Martin', 'Zoe Martin') -Because 'by name'
             Should -Invoke Invoke-PSGPOLdapSearch -Times 1 -Exactly -ParameterFilter {
-                $SearchBase -eq 'OU=Sites,DC=corp,DC=contoso,DC=com' -and $Scope -eq 'Subtree' -and $Filter -like '*(anr=martin)*' -and $Filter -like '*(objectClass=user)*' -and $First -eq 50 -and $BinaryAttribute -contains 'objectSid'
+                $SearchBase -eq 'OU=Sites,DC=hardenbox,DC=labo' -and $Scope -eq 'Subtree' -and $Filter -like '*(anr=martin)*' -and $Filter -like '*(objectClass=user)*' -and $First -eq 50 -and $BinaryAttribute -contains 'objectSid'
             }
         }
 
         It 'Names the folder of an object from its DN' {
-            Get-PSGPOObjectFolder -DistinguishedName 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=corp,DC=contoso,DC=com' -DomainName 'corp.contoso.com' | Should -Be 'corp.contoso.com/Sites/Paris/Users'
-            Get-PSGPOObjectFolder -DistinguishedName 'CN=Domain\, Admins,DC=corp,DC=contoso,DC=com' -DomainName 'corp.contoso.com' | Should -Be 'corp.contoso.com'
-            Get-PSGPOObjectFolder -DistinguishedName 'CN=x,OU=A\,B,DC=corp,DC=contoso,DC=com' -DomainName 'corp.contoso.com' | Should -Be 'corp.contoso.com/A,B'
+            Get-PSGPOObjectFolder -DistinguishedName 'CN=Alice Martin,OU=Users,OU=Paris,OU=Sites,DC=hardenbox,DC=labo' -DomainName 'hardenbox.labo' | Should -Be 'hardenbox.labo/Sites/Paris/Users'
+            Get-PSGPOObjectFolder -DistinguishedName 'CN=Domain\, Admins,DC=hardenbox,DC=labo' -DomainName 'hardenbox.labo' | Should -Be 'hardenbox.labo'
+            Get-PSGPOObjectFolder -DistinguishedName 'CN=x,OU=A\,B,DC=hardenbox,DC=labo' -DomainName 'hardenbox.labo' | Should -Be 'hardenbox.labo/A,B'
         }
     }
 }

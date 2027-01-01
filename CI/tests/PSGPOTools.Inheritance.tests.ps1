@@ -13,7 +13,7 @@ InModuleScope -ModuleName HMAD {
     Describe 'Get-PSGPOInheritance' {
         BeforeEach {
             $Directory = Import-PSGPODirectory -Path (Join-Path $PSScriptRoot '..' '..' 'HMAD' 'Samples' 'Directory.sample.json')
-            $Domain = 'DC=corp,DC=contoso,DC=com'
+            $Domain = 'DC=hardenbox,DC=labo'
             $Workstations = "OU=Workstations,OU=Lyon,OU=Sites,$Domain"
         }
 
@@ -57,7 +57,7 @@ InModuleScope -ModuleName HMAD {
         }
 
         It 'Finds the domain by its name and several targets from the pipeline, and refuses one the domain does not have' {
-            $Results = @(@('corp.contoso.com', $Workstations) | Get-PSGPOInheritance -Directory $Directory)
+            $Results = @(@('hardenbox.labo', $Workstations) | Get-PSGPOInheritance -Directory $Directory)
             $Results.Count | Should -Be 2
             $Results[0].ContainerType | Should -Be 'Domain'
             @($Results[0].GpoLinks).Count | Should -Be 4
