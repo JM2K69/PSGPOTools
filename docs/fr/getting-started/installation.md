@@ -54,7 +54,7 @@ dépôt (la branche `master`) :
     ```
 
     - La clé doit avoir cette empreinte, que montre `gpg --show-keys /usr/share/keyrings/hmad-archive-keyring.gpg` :
-      `APT-KEY-FINGERPRINT`.
+      `6C0C454D1B4F8E194525C44F3141B5651C5EE81D`.
     - Le paquet installe ce que HMAD demande sous Linux ([plus bas](#linux)) et contient le runtime
       Avalonia : rien n'est téléchargé à la première fenêtre.
     - `hmad` prend les paramètres de `Start-HMAD` (`hmad -Server dc.example.com -View Users`). Chaque

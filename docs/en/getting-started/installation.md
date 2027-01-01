@@ -53,7 +53,7 @@ Install it from the PowerShell Gallery, with `apt` on Debian and Ubuntu, or buil
     ```
 
     - The key must have this fingerprint, which `gpg --show-keys /usr/share/keyrings/hmad-archive-keyring.gpg`
-      shows: `APT-KEY-FINGERPRINT`.
+      shows: `6C0C454D1B4F8E194525C44F3141B5651C5EE81D`.
     - The package installs what HMAD needs on Linux ([below](#linux)) and has the Avalonia runtime:
       nothing is downloaded at the first window.
     - `hmad` takes the parameters of `Start-HMAD` (`hmad -Server dc.example.com -View Users`). Every
