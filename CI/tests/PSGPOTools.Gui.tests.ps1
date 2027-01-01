@@ -4273,7 +4273,7 @@ InModuleScope -ModuleName HMAD {
                     param($Ui)
                     $Module = $Ui.auditGrid.Columns[9]
                     $Module.IsVisible | Should -BeTrue
-                    @($Ui.auditGrid.ItemsSource | ForEach-Object { "$($_.Object) $($_.Module)" }) | Should -Be @('Bruno OADUC', 'Alice OADUC', 'C - Servers HGPM')
+                    @($Ui.auditGrid.ItemsSource | ForEach-Object { "$($_.Object) $($_.Module)" }) | Should -Be @('Bruno OADUC', 'Alice OADUC', 'C - Servers HMAD')
                     @($Ui.auditGrid.ItemsSource)[0].Action | Should -Be (Get-PSGPOAuditActionText -Action 'ResetPassword')
                     $Ui.auditStatusTextBlock.Text | Should -Be "1 change(s) of OADUC, read in $Own."
                     Invoke-UiLoop -TimeoutMilliseconds 300

@@ -16,6 +16,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 * The sample domain the tools show when the computer is in no domain is `hardenbox.labo` (NetBIOS `HARDENBOX`), no longer `corp.contoso.com`.
 
+* The column Module of the audit log window says `HMAD` for the changes of HMAD, those written by HGPM too: the files of the audit log keep their format, and `Get-PSGPOAuditLog` and the export to CSV their value `HGPM`.
+
 * The technical log is written in `hmad-<yyyy-MM-dd>.log`: the files `hgpm-<yyyy-MM-dd>.log` of HGPM are deleted after `Log.RetentionDays`, as before.
 
 ### Added

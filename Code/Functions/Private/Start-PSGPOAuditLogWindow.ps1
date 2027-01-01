@@ -197,7 +197,8 @@ function Start-PSGPOAuditLogWindow {
                 $row.Domain = $entry.Domain
                 $row.Tier = Get-PSGPOAuditTierText -Tier "$($entry.Tier)"
                 $row.Check = Get-PSGPOAuditCheckText -Check "$($entry.Check)"
-                $row.Module = $entry.Module
+                # HGPM is the name of HMAD in the format of its audit files: the grid shows the name of today.
+                $row.Module = if ($entry.Module -eq 'HGPM') { 'HMAD' } else { $entry.Module }
                 $row.Entry = $entry
                 $row.SearchText = (@($entry.Account, $entry.Computer, $entry.Server, $entry.Action, $row.Action, $entry.Target, $entry.GpoName, "$($entry.GpoId)", $entry.ObjectName, $entry.ObjectClass, $row.ObjectClass, (Format-PSGPOAuditDetail -Details $entry.Details)) -join ' ').ToLowerInvariant()
                 if ($entry.Module -eq 'OADUC') { $row.SearchText += ' oaduc' }
