@@ -137,6 +137,17 @@ Describe 'Version of a release' {
         # The check after the one of the version: the section of the changelog.
         { & (Join-Path $Copy 'CI' '04_Publish.ps1') -Tag "v1.0.0-$Prerelease" 6>$null } | Should -Throw $(if ($Taken) { '*has no section*' } else { '*one digit at most*' })
     }
+
+    It 'Is the version the documentation installs' {
+        $Data = Import-PowerShellDataFile -LiteralPath (Join-Path $Root 'HMAD' 'HMAD.psd1')
+        $Version = "$($Data.ModuleVersion)$(if ($Data.PrivateData.PSData.Prerelease) { "-$($Data.PrivateData.PSData.Prerelease)" })"
+        foreach ($Page in Get-ChildItem -Path (Join-Path $Root 'docs' '*' 'getting-started' '*.md')) {
+            # The files of a release and its tag, not those written <version>; -win-x64 is a platform.
+            foreach ($Name in [regex]::Matches((Get-Content -LiteralPath $Page.FullName -Raw), '(?:HMAD-|hmad_|--branch v|refs/tags/v)(\d+\.\d+\.\d+(?:-(?!(?:win|linux|osx)-)[a-z]+\d?)?)')) {
+                $Name.Groups[1].Value | Should -BeExactly $Version -Because "$($Page.FullName) has $($Name.Value)"
+            }
+        }
+    }
 }
 
 Describe 'Debian package of a release' -Skip:$NoDebian {

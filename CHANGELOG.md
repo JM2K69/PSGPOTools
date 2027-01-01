@@ -2,7 +2,7 @@
 
 HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sections below keep the name of their time.
 
-## Unreleased
+## 1.0.0
 
 ### Changed
 
