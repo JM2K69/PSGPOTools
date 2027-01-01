@@ -71,6 +71,8 @@ Windows refuses new DNS names. It is optional, and HMAD writes nothing by itself
 takes it to run in another PowerShell window, **Later** closes the banner until the next start, and
 **Do not recommend again** closes it for good for this domain.
 
+![The banner that recommends the repair of the DNS partitions](../assets/screenshots/169-window-dns-banner.png)
+
 ## The command of a tool
 
 Each tool also has its command, which opens this same window on it, the other tools beside it. The

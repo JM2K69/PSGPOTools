@@ -74,6 +74,8 @@ Windows refuse les nouveaux noms DNS. Elle est facultative, et HMAD n'écrit rie
 la commande** la prend pour la lancer dans une autre fenêtre PowerShell, **Plus tard** ferme le bandeau
 jusqu'au prochain démarrage, et **Ne plus recommander** le ferme pour de bon pour ce domaine.
 
+![Le bandeau qui recommande la réparation des partitions DNS](../assets/screenshots/169-window-dns-banner.fr.png)
+
 ## La commande d'un outil
 
 Chaque outil a aussi sa commande, qui ouvre cette même fenêtre sur lui, les autres outils à côté. La
