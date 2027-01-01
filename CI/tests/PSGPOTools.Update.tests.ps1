@@ -192,6 +192,20 @@ InModuleScope -ModuleName HMAD {
             Test-PSGPOAptSource -Path $Apt | Should -Be $Version
             Test-PSGPOAptSource -Path $Apt -Prerelease | Should -Be $Preview
         }
+
+        It 'Takes a file it cannot read for a source of HMAD by its name only: <File>' -Skip:($IsWindows -or [Environment]::UserName -eq 'root') -ForEach @(
+            @{ File = 'hmad.list'; Expected = $true }
+            @{ File = 'hmad.sources'; Expected = $true }
+            @{ File = 'samba.list'; Expected = $false }
+        ) {
+            $Apt = Join-Path $TestDrive "apt-$([guid]::NewGuid().ToString('N'))"
+            $null = New-Item -ItemType Directory -Path (Join-Path $Apt 'sources.list.d')
+            $Source = Join-Path $Apt 'sources.list.d' $File
+            Set-Content -LiteralPath $Source -Value 'deb https://example.com/apt stable main'
+            [System.IO.File]::SetUnixFileMode($Source, 'None')
+            { [System.IO.File]::ReadAllLines($Source) } | Should -Throw -Because 'the file is not readable'
+            Test-PSGPOAptSource -Path $Apt | Should -Be $Expected
+        }
     }
 
     Describe 'At the import of the module' {

@@ -56,8 +56,10 @@ function Test-PSGPOAptSource {
         try {
             $lines = @([System.IO.File]::ReadAllLines($file) | Where-Object { $_ -notmatch '^\s*#' })
         } catch {
-            Write-Verbose "$file cannot be read, apt is taken to have a source of HMAD: $($_.Exception.Message)"
-            return $true
+            # The file the documentation makes is taken for a source of HMAD; another one is not its.
+            Write-Verbose "$file cannot be read: $($_.Exception.Message)"
+            if ([System.IO.Path]::GetFileNameWithoutExtension($file) -eq 'hmad') { return $true }
+            continue
         }
         # A source is a paragraph in a .sources file, a line in the others.
         foreach ($source in $(if ($file.EndsWith('.sources')) { ($lines -join "`n") -split '\n\s*\n' } else { $lines })) {

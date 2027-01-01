@@ -524,8 +524,6 @@ function Show-PSGPOMainWindow {
     } finally {
         $script:PSGPOHost = $null
         Stop-PSGPODnsPartitionCheck
-        # The modules of the pages are not of this session: nothing of them is left.
-        foreach ($entry in $main.Pages.Values) { if ($entry.Module) { Remove-Module -ModuleInfo $entry.Module -Force -ErrorAction Ignore } }
     }
     $main.Next
 }

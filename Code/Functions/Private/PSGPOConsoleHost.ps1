@@ -47,7 +47,9 @@ function Open-PSGPOConsole {
             if (`$MyInvocation.ExpectingInput) { `$input | $($alias.Name) @other @given } else { $($alias.Name) @other @given }
 "@))
     }
-    $page.Module = New-Module -Name "HMAD.Page.$($page.Name)" -ScriptBlock { }
+    # Not New-Module: a module it makes here is a nested module of HMAD until the end of the session,
+    # which would keep each window closed in memory, with its pages.
+    $page.Module = [psmoduleinfo]::new($true)
     foreach ($key in @($functions.Keys)) {
         # The code of a console: its variables are those of the module of the page.
         if ($key -match '^(Start|Initialize)-PSGPO\w*(Window|Console|View)$' -and $key -ne 'Start-PSGPOMainWindow') { $functions[$key] = $page.Module.NewBoundScriptBlock($functions[$key]) }

@@ -142,6 +142,8 @@ jobs:
       - name: Changelog and version
         run: |
           version=$(sed -n "s/^ModuleVersion *= *'\(.*\)'.*/\1/p" HMAD/HMAD.psd1)
+          preview=$(sed -n "s/^ *Prerelease *= *'\(.*\)'.*/\1/p" HMAD/HMAD.psd1)
+          version="${version}${preview:+-$preview}"
           commit=$(git rev-parse --short HEAD)
           commit_url="https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
           day=$(date -u +%Y-%m-%d)

@@ -5,10 +5,21 @@
 
     PowerShell runs these scripts in the scope of the caller, not in the module: they call the methods
     of the object only, never a private function.
+
+    They are made again from their text, out of the module: PowerShell keeps the types of a runspace
+    in its caches once it is closed, and a block of the module would keep with them all the copy of
+    HMAD that a worker imports (New-PSGPOWindowWorker), some 15 MB for each console closed.
 #>
 
-# In a scope of its own: no variable left in the module.
+# In a scope of its own: no variable nor function left in the module.
 & {
+    function Add-ScriptProperty {
+        param([string]$TypeName, [hashtable]$Property)
+        $blocks = @{}
+        foreach ($name in 'Value', 'SecondValue') { if ($Property[$name]) { $blocks[$name] = [scriptblock]::Create("$($Property[$name])") } }
+        Update-TypeData -Force -TypeName $TypeName -MemberType ScriptProperty -MemberName $Property.MemberName @blocks
+    }
+
     Update-TypeData -Force -TypeName PSGPOGpo -DefaultDisplayPropertySet 'DisplayName', 'DomainName', 'Owner', 'Id', 'GpoStatus', 'Description',
         'CreationTime', 'ModificationTime', 'UserVersion', 'ComputerVersion', 'WmiFilter' -DefaultKeyPropertySet Id -DefaultDisplayProperty DisplayName
 
@@ -39,7 +50,7 @@
             @{ MemberName = 'UserVersion'; Value = { "$($this.User)" } }
             @{ MemberName = 'ComputerVersion'; Value = { "$($this.Computer)" } }
         )) {
-        Update-TypeData -Force -TypeName PSGPOGpo -MemberType ScriptProperty @property
+        Add-ScriptProperty -TypeName PSGPOGpo -Property $property
     }
 
     foreach ($property in @(
@@ -47,7 +58,7 @@
             @{ MemberName = 'SysvolVersion'; Value = { $this.GetSysvolVersion() } }
             @{ MemberName = 'Enabled'; Value = { $this.GetEnabled() }; SecondValue = { $this.SetEnabled([System.Management.Automation.LanguagePrimitives]::IsTrue($args[0])) } }
         )) {
-        Update-TypeData -Force -TypeName PSGPOGpoConfiguration -MemberType ScriptProperty @property
+        Add-ScriptProperty -TypeName PSGPOGpoConfiguration -Property $property
     }
 
     foreach ($property in @(
@@ -55,7 +66,7 @@
             @{ MemberName = 'CreationTime'; Value = { $this.GetFolder().Created } }
             @{ MemberName = 'ModificationTime'; Value = { $this.GetFolder().Modified } }
         )) {
-        Update-TypeData -Force -TypeName PSGPOStarterGpo -MemberType ScriptProperty @property
+        Add-ScriptProperty -TypeName PSGPOStarterGpo -Property $property
     }
     Update-TypeData -Force -TypeName PSGPOStarterGpo -DefaultDisplayPropertySet 'DisplayName', 'Id', 'Owner', 'CreationTime', 'ModificationTime', 'UserVersion', 'ComputerVersion',
         'StarterGpoVersion', 'StarterGpoType', 'Author', 'Description'
@@ -65,15 +76,16 @@
             @{ MemberName = 'Enabled'; Value = { $this.GetEnabled() }; SecondValue = { $this.SetEnabled([System.Management.Automation.LanguagePrimitives]::IsTrue($args[0])) } }
             @{ MemberName = 'Enforced'; Value = { $this.GetEnforced() }; SecondValue = { $this.SetEnforced([System.Management.Automation.LanguagePrimitives]::IsTrue($args[0])) } }
         )) {
-        Update-TypeData -Force -TypeName PSGPOGpoLink -MemberType ScriptProperty @property
+        Add-ScriptProperty -TypeName PSGPOGpoLink -Property $property
     }
     Update-TypeData -Force -TypeName PSGPOGpoLink -DefaultDisplayPropertySet 'GpoId', 'DisplayName', 'Enabled', 'Enforced', 'Target', 'Order'
-    Update-TypeData -Force -TypeName PSGPOSom -MemberType ScriptProperty -MemberName GpoInheritanceBlocked -Value { $this.GetBlocked() } `
-        -SecondValue { $this.SetBlocked([System.Management.Automation.LanguagePrimitives]::IsTrue($args[0])) }
+    Add-ScriptProperty -TypeName PSGPOSom -Property @{
+        MemberName = 'GpoInheritanceBlocked'; Value = { $this.GetBlocked() }; SecondValue = { $this.SetBlocked([System.Management.Automation.LanguagePrimitives]::IsTrue($args[0])) }
+    }
     Update-TypeData -Force -TypeName PSGPOSom -DefaultDisplayPropertySet 'Name', 'ContainerType', 'Path', 'GpoInheritanceBlocked', 'GpoLinks', 'InheritedGpoLinks'
 
     # What Get-GPPermission shows: the type of the trustee, in no property of its own
-    Update-TypeData -Force -TypeName PSGPOGpoPermission -MemberType ScriptProperty -MemberName TrusteeType -Value { $this.Trustee.SidType }
+    Add-ScriptProperty -TypeName PSGPOGpoPermission -Property @{ MemberName = 'TrusteeType'; Value = { $this.Trustee.SidType } }
     Update-TypeData -Force -TypeName PSGPOGpoPermission -DefaultDisplayPropertySet 'Trustee', 'TrusteeType', 'Permission', 'Inherited'
 
     # Not the Uid of the item, which Remove-GPPrefRegistryValue uses

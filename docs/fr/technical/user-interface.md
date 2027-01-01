@@ -52,6 +52,20 @@ mais la plupart des bureaux Linux n'ont pas de police pour les dessiner.
     La classe `accent` du thème Fluent ne colore pas un bouton ici : les fenêtres partagent le
     style `Button.active` (`Get-PSGPOWindowResourceXaml`, avec les pinceaux des deux thèmes).
 
+!!! note "Une boucle dans une autre"
+    Une fenêtre ouverte depuis une autre fait tourner sa boucle dans celle de la première. Avalonia 11
+    peut y oublier l'échéance de ses minuteurs, et attendrait que la souris bouge : chaque boucle
+    commence par `Restore-PSGPOWindowTimer`, qui remet le minuteur du système, comme les boucles des
+    tests.
+
+!!! note "Une fenêtre fermée quitte la mémoire"
+    Rien de la session ne retient une fenêtre fermée, ses pages et leurs workers : la liste des
+    fenêtres qui suivent le thème n'a que celles qui sont ouvertes ; le module d'une page est créé par
+    `[psmoduleinfo]::new($true)`, car un module de `New-Module` resterait un module imbriqué de HMAD
+    jusqu'à la fin de la session ; les propriétés de script des types (`PSGPOGpoType.ps1`) sont des
+    blocs créés hors du module, car PowerShell garde les types d'un runspace fermé. Il reste le code
+    qu'Avalonia compile à chaque lecture d'un XAML.
+
 ## Le code d'une fenêtre
 
 Chaque contrôle nommé d'une fenêtre (`Name='...'` dans son XAML) est dans une variable de son nom

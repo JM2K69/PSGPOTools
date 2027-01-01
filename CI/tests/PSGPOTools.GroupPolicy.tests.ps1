@@ -227,6 +227,19 @@ InModuleScope -ModuleName HMAD {
         }
 
         Describe 'The GPO objects' {
+            It 'Has script properties out of the module, which would stay in memory with them once a runspace is closed' {
+                # Not Get-TypeData: it gives copies of the blocks, which are never of a module. The last ones of
+                # each property: those of an HMAD this session had before stay in the list.
+                $Blocks = @{}
+                foreach ($Type in [runspace]::DefaultRunspace.InitialSessionState.Types | ForEach-Object TypeData | Where-Object TypeName -Like 'PSGPO*') {
+                    foreach ($Member in $Type.Members.Values | Where-Object { $_ -is [System.Management.Automation.Runspaces.ScriptPropertyData] }) {
+                        $Blocks["$($Type.TypeName).$($Member.Name)"] = @($Member.GetScriptBlock, $Member.SetScriptBlock | Where-Object { $_ })
+                    }
+                }
+                $Blocks.Count | Should -BeGreaterThan 20
+                @($Blocks.Keys | Where-Object { @($Blocks[$_] | Where-Object { $_.Module }).Count }) | Should -BeNullOrEmpty
+            }
+
             It 'Sets GpoStatus to <Text>, given as <Value>' -ForEach @(
                 @{ Value = 'UserSettingsDisabled'; Text = 'UserSettingsDisabled'; Flags = 1 }
                 @{ Value = 'computersettingsdisabled'; Text = 'ComputerSettingsDisabled'; Flags = 2 }

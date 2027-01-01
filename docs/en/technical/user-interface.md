@@ -49,6 +49,20 @@ desktops have no font to draw them.
     The class `accent` of the Fluent theme does not color a button here: the windows share the
     style `Button.active` (`Get-PSGPOWindowResourceXaml`, with the brushes of both themes).
 
+!!! note "A loop inside another one"
+    A window opened from another one runs its loop inside the loop of the first one. Avalonia 11 may
+    forget there when its timers are due, and would wait for the mouse to move: each loop starts with
+    `Restore-PSGPOWindowTimer`, which sets the timer of the system again, and so do the loops of the
+    tests.
+
+!!! note "A window closed leaves the memory"
+    Nothing of the session keeps a window closed, its pages and their workers: the list of the
+    windows that follow the theme has those open only; the module of a page is made with
+    `[psmoduleinfo]::new($true)`, as one of `New-Module` would be a nested module of HMAD until the
+    end of the session; the script properties of the types (`PSGPOGpoType.ps1`) are blocks made out
+    of the module, as PowerShell keeps the types of a runspace once it is closed. What stays is the
+    code Avalonia compiles each time it reads a XAML.
+
 ## The code of a window
 
 Each named control of a window (`Name='...'` in its XAML) is in a variable of its name

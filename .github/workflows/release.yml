@@ -49,6 +49,20 @@ jobs:
           name: module
           path: HMAD
 
+      - name: Check that the tag is on the default branch
+        # The Documentation workflow makes the site and the APT repository from that branch: from
+        # another one, the version would be released without them.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$BRANCH...$GITHUB_REF_NAME" --jq .status)
+          case "$status" in
+            behind | identical) echo "$GITHUB_REF_NAME is on $BRANCH." ;;
+            *) echo "::error::$GITHUB_REF_NAME is not on $BRANCH ($status): merge it first, then tag the commit of $BRANCH."; exit 1 ;;
+          esac
+
       - name: Check the version and the API key
         shell: pwsh
         env:

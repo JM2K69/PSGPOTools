@@ -502,6 +502,76 @@ InModuleScope -ModuleName HMAD {
             }
         }
 
+        It 'Runs the timers of a window opened by a block that waited for the input' {
+            Initialize-PSGPOAvaloniaRuntime
+            $Dispatcher = [Avalonia.Threading.Dispatcher]::UIThread
+            $Flags = [System.Reflection.BindingFlags]'Instance, NonPublic'
+            $Seen = @{ Opened = $false; Ticks = 0 }
+            $Window = [Avalonia.Controls.Window]::new()
+            # Due before any timer the window starts: nothing in the loop changes the timer due first. Not
+            # $Timer: its block would find the one of Invoke-UiLoop.
+            $Ticking = [Avalonia.Threading.DispatcherTimer]::new()
+            $Ticking.Interval = [TimeSpan]::FromMilliseconds(100)
+            $Ticking.Add_Tick({ $Seen.Ticks++; if ($Seen.Ticks -eq 3) { $Ticking.Stop(); $Window.Close() } })
+            # Another thread wakes the loop after 5 s: with its timers lost, it would never end.
+            $Rescue = [Avalonia.Threading.DispatcherTimer]::new()
+            $Rescue.Interval = [TimeSpan]::FromMilliseconds(1)
+            $Late = [System.Threading.CancellationTokenSource]::new()
+            $null = $Late.Token.Register([System.Action][System.Delegate]::CreateDelegate([System.Action], $Rescue, 'Start'))
+            try {
+                $Window.Show()
+                Invoke-UiLoop -TimeoutMilliseconds 500
+                # Above the input: run at once, whatever waits (on Windows, the message of Post itself).
+                $Dispatcher.Post([System.Action] { $Seen.Opened = $true; if ($Window.IsVisible) { Invoke-PSGPOWindowLoop -Window $Window } }, [Avalonia.Threading.DispatcherPriority]::Normal)
+                $Ticking.Start()
+                $Late.CancelAfter(5000)
+                $Clock = [System.Diagnostics.Stopwatch]::StartNew()
+                # What Avalonia does for the blocks that waited for the input.
+                $Dispatcher.GetType().GetField('_dueTimeForBackgroundProcessing', $Flags).SetValue($Dispatcher, [long]0)
+                $Dispatcher.GetType().GetMethod('OnOSTimer', $Flags).Invoke($Dispatcher, $null)
+                $Seen.Opened | Should -BeTrue
+                $Seen.Ticks | Should -Be 3
+                $Clock.ElapsedMilliseconds | Should -BeLessThan 4000 -Because 'the timers wake the loop up, not the mouse'
+            } finally {
+                $Ticking.Stop()
+                $Late.Dispose()
+                $Rescue.Stop()
+                if ($Window.IsVisible) { $Window.Close() }
+            }
+        }
+
+        It 'Leaves nothing in memory of a window that is closed: neither its tool nor the worker of it' {
+            $script:TestClosed = [System.Collections.Generic.List[hashtable]]::new()
+            foreach ($Number in 1..3) {
+                Start-PSGPOMainWindow -View 'GpoManager' -OnShown {
+                    param($Ui)
+                    Invoke-UiLoop -Until { $Ui.State.Page.State -ne 'Opening' }
+                    $Ui.State.Page.State | Should -Be 'Open'
+                    $Worker = (Get-PageVariable $Ui.State.Page 'consoleOperation').Worker
+                    # HMAD imported in the worker: it is that copy of the module which could stay. The
+                    # import calls the window now and then, as in the timer of an operation.
+                    Invoke-UiLoop -Until { Start-Sleep -Milliseconds 0; $Worker.Handle.IsCompleted } -TimeoutMilliseconds 120000
+                    $Worker.Handle.IsCompleted | Should -BeTrue
+                    $script:TestClosed.Add(@{
+                            Window = [System.WeakReference]::new($Ui.Window)
+                            Page   = [System.WeakReference]::new($Ui.State.Page.Module)
+                            Worker = [System.WeakReference]::new($Worker.Runspace)
+                        })
+                }
+            }
+            $script:PSGPOThemeWindows.Count | Should -Be 0 -Because 'the theme is for the windows open'
+            (Get-Module HMAD).NestedModules | Should -BeNullOrEmpty -Because 'the module of a page goes with its window'
+
+            # The first one: PowerShell itself can hold the last one until its next command.
+            $First = $script:TestClosed[0]
+            for ($Attempt = 0; $Attempt -lt 20 -and @($First.Values | Where-Object IsAlive).Count; $Attempt++) {
+                [GC]::Collect()
+                [GC]::WaitForPendingFinalizers()
+                Start-Sleep -Milliseconds 50
+            }
+            foreach ($Name in 'Window', 'Page', 'Worker') { $First[$Name].IsAlive | Should -BeFalse -Because "$Name of a window closed" }
+        }
+
         It 'Is the only window of HMAD: each console opens in it, on its page' {
             Mock Start-PSGPOMainWindow { }
             foreach ($Tab in (Get-PSGPOTool).Pages) {

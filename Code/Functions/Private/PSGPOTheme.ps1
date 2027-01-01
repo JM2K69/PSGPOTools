@@ -34,10 +34,12 @@ function Register-PSGPOThemeWindow {
     )
 
     if (-not $script:PSGPOThemeWindows) { $script:PSGPOThemeWindows = [System.Collections.Generic.List[hashtable]]::new() }
-    $entry = @{ Window = $Window; Text = $ToggleText; Icon = $ToggleIcon; Closed = $false }
-    $script:PSGPOThemeWindows.Add($entry)
-    # Only the entry: a closure does not see the functions of the module.
-    $Window.add_Closed({ $entry.Closed = $true }.GetNewClosure())
+    $entry = @{ Window = $Window; Text = $ToggleText; Icon = $ToggleIcon }
+    $windows = $script:PSGPOThemeWindows
+    $windows.Add($entry)
+    # The windows open only: one left in the list would stay in memory, with all it shows. Variables
+    # of this function only: a closure does not see those of the module, nor its functions.
+    $Window.add_Closed({ [void]$windows.Remove($entry) }.GetNewClosure())
     Update-PSGPOThemeWindow -Entry $entry -Dark (Get-PSGPOThemeIsDark)
     # The theme another process chooses: its settings looked at while a window is open.
     if (-not $script:PSGPOThemeTimer) {
@@ -77,10 +79,7 @@ function Set-PSGPOThemeWindow {
     param([Parameter(Mandatory)] [bool]$Dark)
 
     $script:PSGPOThemeDark = $Dark
-    foreach ($entry in @($script:PSGPOThemeWindows)) {
-        if ($entry.Closed) { [void]$script:PSGPOThemeWindows.Remove($entry); continue }
-        Update-PSGPOThemeWindow -Entry $entry -Dark $Dark
-    }
+    foreach ($entry in @($script:PSGPOThemeWindows)) { Update-PSGPOThemeWindow -Entry $entry -Dark $Dark }
 }
 
 # When the settings of the user were written last (0 without them).
@@ -100,7 +99,7 @@ function Update-PSGPOThemeFromSetting {
     param()
 
     try {
-        if (-not @($script:PSGPOThemeWindows | Where-Object { -not $_.Closed }).Count) {
+        if (-not $script:PSGPOThemeWindows.Count) {
             $script:PSGPOThemeTimer.Stop()
             return
         }
