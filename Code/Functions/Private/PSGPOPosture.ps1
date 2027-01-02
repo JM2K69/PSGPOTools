@@ -346,6 +346,7 @@ function Get-PSGPOPostureData {
             @{ Check = 'PoliciesFolder'; Path = "$($Directory.DomainName)\Policies"; Why = 'the folders of the GPOs, which the computers apply' }
             @{ Check = 'CentralStore'; Path = "$($Directory.DomainName)\Policies\PolicyDefinitions"; Why = 'the central store, the ADMX files every console reads' }
             @{ Check = 'ConfigurationFolder'; Path = "$($Directory.DomainName)\PSGPOTools"; Why = 'the configuration of HMAD: its workflow, its roles' }
+            @{ Check = 'FormsFolder'; Path = "$($Directory.DomainName)\PSGPOTools"; Why = 'the forms of HMAD, whose commands run in the session of each administrator who opens one' }
         )
         foreach ($folder in $folders) {
             $target = "\\$($Directory.Server)\SYSVOL\$($folder.Path)"

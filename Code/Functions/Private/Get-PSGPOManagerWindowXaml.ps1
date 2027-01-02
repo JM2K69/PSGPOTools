@@ -1869,6 +1869,8 @@ $iconResources
                     <SolidColorBrush x:Key='BorderBrush'>#E1E1E1</SolidColorBrush>
                     <SolidColorBrush x:Key='TextBrush'>#1F1F1F</SolidColorBrush>
                     <SolidColorBrush x:Key='SecondaryTextBrush'>#605E5C</SolidColorBrush>
+                    <SolidColorBrush x:Key='ReadOnlyBrush'>#FFF4CE</SolidColorBrush>
+                    <SolidColorBrush x:Key='ReadOnlyBorderBrush'>#E0B400</SolidColorBrush>
                     <SolidColorBrush x:Key='TreeViewHoverBrush'>#F3F2F1</SolidColorBrush>
                     <SolidColorBrush x:Key='IconFolderBrush'>#FDB900</SolidColorBrush>
                     <SolidColorBrush x:Key='IconFileBrush'>#0078D4</SolidColorBrush>
@@ -1886,6 +1888,8 @@ $iconResources
                     <SolidColorBrush x:Key='BorderBrush'>#3F3F46</SolidColorBrush>
                     <SolidColorBrush x:Key='TextBrush'>#FFFFFF</SolidColorBrush>
                     <SolidColorBrush x:Key='SecondaryTextBrush'>#CCCCCC</SolidColorBrush>
+                    <SolidColorBrush x:Key='ReadOnlyBrush'>#433519</SolidColorBrush>
+                    <SolidColorBrush x:Key='ReadOnlyBorderBrush'>#8A6D00</SolidColorBrush>
                     <SolidColorBrush x:Key='TreeViewHoverBrush'>#2D2D30</SolidColorBrush>
                     <SolidColorBrush x:Key='IconFolderBrush'>#FFD700</SolidColorBrush>
                     <SolidColorBrush x:Key='IconFileBrush'>#64B5F6</SolidColorBrush>

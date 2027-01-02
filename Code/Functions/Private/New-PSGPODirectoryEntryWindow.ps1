@@ -80,6 +80,8 @@ function New-PSGPODirectoryEntryWindow {
     $ui.newEntryOkButton.Add_Click({ param($control) Invoke-PSGPODirectoryEntryWindowOk -State $control.Tag })
     $ui.newEntryCancelButton.Add_Click({ param($control) $control.Tag.Window.Close() })
     if ($classes.Count) { $ui.newEntryClassComboBox.SelectedItem = $(if ($classes -contains 'container') { 'container' } else { $classes[0] }) }
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'NewDirectoryEntry' -Directory $Directory -Ui $ui -Window $window -Container $Parent -ErrorBlock $ui.newEntryErrorTextBlock
     $window
 }
 
@@ -128,6 +130,8 @@ function Invoke-PSGPODirectoryEntryWindowOk {
     param([Parameter(Mandatory)] [hashtable]$State)
 
     Show-PSGPODirectoryEntryWindowError -State $State -Text ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { Show-PSGPODirectoryEntryWindowError -State $State -Text $problem; return }
     $attributes = @{}
     foreach ($name in $State.Boxes.Keys) { $attributes[$name] = "$($State.Boxes[$name].Text)" }
     try {

@@ -336,7 +336,7 @@ function Start-PSGPODirectoryEditorWindow {
         param([string]$DistinguishedName)
         Show-EditorStatus -Text ''
         $name = [GPOToolsDirectory]::GetRdnValue($DistinguishedName)
-        $action = New-PSGPOObjectActionWindow -Kind Rename -Icon 'rename' -Title (Get-PSGPOText 'Rename') -Name $name -Message (Get-PSGPOText 'The new name of {0}:' $name) -Context @{ DistinguishedName = $DistinguishedName } -OnAccept {
+        $action = New-PSGPOObjectActionWindow -Kind Rename -Icon 'rename' -Title (Get-PSGPOText 'Rename') -Name $name -Message (Get-PSGPOText 'The new name of {0}:' $name) -Directory $editor.Directory -FormName 'RenameObject' -DistinguishedName $DistinguishedName -Context @{ DistinguishedName = $DistinguishedName } -OnAccept {
             param($Answer, $Context)
             $new = Rename-PSGPODirectoryEditorEntry -Directory $editor.Directory -DistinguishedName $Context.DistinguishedName -NewName $Answer
             Update-EditorAfterChange -DistinguishedName (Get-EditorShownAfter -Old $Context.DistinguishedName -New $new) -Text (Get-PSGPOText 'Renamed: {0}.' $Answer)

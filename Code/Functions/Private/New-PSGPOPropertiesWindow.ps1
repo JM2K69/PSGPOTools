@@ -84,6 +84,9 @@ function New-PSGPOPropertiesWindow {
         [switch]$ReadOnly
     )
 
+    # The attributes the domain adds to the pages (Forms.json); the controls of the fields, for its form.
+    Add-PSGPOFormPropertyField -Sheet $Sheet -Directory $Directory
+    $formControls = @{}
     $xaml = Get-PSGPOPropertiesWindowXaml
     $properties = [Avalonia.Markup.Xaml.AvaloniaRuntimeXamlLoader]::Parse((ConvertTo-PSGPOLocalizedXaml -Xaml $xaml))
     Set-PSGPOWindowIcon -Window $properties
@@ -142,6 +145,8 @@ function New-PSGPOPropertiesWindow {
                 $grid.RowDefinitions.Add([Avalonia.Controls.RowDefinition]::new([Avalonia.Controls.GridLength]::Auto))
                 # The page of every attribute shows their names as they are.
                 $label = if ($page.Name -eq 'Attributes') { $field.Label } else { Get-PSGPOText $field.Label }
+                $formField = if ($page.Name -ne 'Attributes') { ConvertTo-PSGPOFormPropertyField -Field $field -Page $page.Name }
+                $editCount = $state.Edits.Count
                 if ($field.IsFlag) {
                     $box = [Avalonia.Controls.CheckBox]::new()
                     $box.Content = $label
@@ -161,6 +166,7 @@ function New-PSGPOPropertiesWindow {
                     [Avalonia.Controls.Grid]::SetColumnSpan($box, 2)
                     [Avalonia.Controls.Grid]::SetRow($box, $row)
                     $grid.Children.Add($box)
+                    if ($formField) { $formControls[$formField.Name] = Get-PSGPOFormPropertyControl -Field $field -Control $box -Edit $(if ($state.Edits.Count -gt $editCount) { $state.Edits[$editCount] }) }
                 } else {
                     $name = [Avalonia.Controls.TextBlock]::new()
                     $name.Text = Get-PSGPOText '{0}:' $label
@@ -175,6 +181,8 @@ function New-PSGPOPropertiesWindow {
                     if (Test-PSGPOPropertiesAttributeEditable -State $state -Attribute $field.Attribute) {
                         Add-PSGPOPropertiesFieldEditor -State $state -Grid $grid -Row $row -Page $page.Name -Field $field
                         $name.VerticalAlignment = [Avalonia.Layout.VerticalAlignment]::Center
+                        $edit = $state.Edits[$editCount]
+                        if ($formField) { $formControls[$formField.Name] = Get-PSGPOFormPropertyControl -Field $field -Control $(if ($edit.Control) { $edit.Control } else { $edit.Holder }) -Label $name -Edit $edit }
                     } else {
                         $value = [Avalonia.Controls.SelectableTextBlock]::new()
                         $value.Text = $(if ($field.Prefix) { "$($field.Prefix)$($field.Value)" } else { $field.Value })
@@ -184,6 +192,7 @@ function New-PSGPOPropertiesWindow {
                         [Avalonia.Controls.Grid]::SetColumn($value, 1)
                         $grid.Children.Add($value)
                         $lapsValues[$field.Label] = $value
+                        if ($formField) { $formControls[$formField.Name] = Get-PSGPOFormPropertyControl -Field $field -Control $value -Label $name }
                     }
                 }
                 $row++
@@ -278,6 +287,16 @@ function New-PSGPOPropertiesWindow {
     $ui.propertyTabs.add_SelectionChanged({ param($tabs) Update-PSGPOPropertiesSecurityShown -State $tabs.Tag; Update-PSGPOPropertiesDelegationShown -State $tabs.Tag })
     Update-PSGPOPropertiesSecurityShown -State $state
     Update-PSGPOPropertiesDelegationShown -State $state
+    # The pages as the domain wants them (Forms.json): their fields, their labels, their lists.
+    $formName = Get-PSGPOFormPropertyName -Sheet $Sheet
+    if ($Directory -and $formName) {
+        $state.Form = Initialize-PSGPOForm -Name $formName -Directory $Directory -Controls $formControls -Action Edit -Window $properties -DistinguishedName $Sheet.DistinguishedName -ErrorBlock $ui.propertiesErrorTextBlock
+        if ($state.Form) {
+            $state.Form.Tabs = $ui.propertyTabs
+            $state.Form.OnVisible = { param($Form) Update-PSGPOFormPropertyPage -Form $Form -Tabs $Form.Tabs }
+            Update-PSGPOFormPropertyPage -Form $state.Form -Tabs $ui.propertyTabs
+        }
+    }
     $properties
 }
 

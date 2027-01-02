@@ -26,7 +26,7 @@ $script:PSGPOAuditEventId = @{
     SetGpoPermission = 1030; SetGpoSecurityFiltering = 1031; NewFilteringGroups = 1032
     SetWmiFilter = 1040; NewWmiFilter = 1041; EditWmiFilter = 1042; RemoveWmiFilter = 1043; SetWmiFilterPermission = 1044
     NewPasswordPolicy = 1050; SetPasswordPolicy = 1051; RemovePasswordPolicy = 1052
-    SaveConfiguration = 1060; InstallAdmx = 1061; InitializeAuditShare = 1062; InitializeBackupShare = 1063; PurgeAuditLog = 1064
+    SaveConfiguration = 1060; InstallAdmx = 1061; InitializeAuditShare = 1062; InitializeBackupShare = 1063; PurgeAuditLog = 1064; SaveForms = 1065
     # The users and computers, from 1100.
     EnableAccount = 1101; DisableAccount = 1102; UnlockAccount = 1103; ResetPassword = 1104; ChangePassword = 1105
     NewUser = 1111; NewGroup = 1112; NewComputer = 1113; NewContact = 1114; NewOrganizationalUnit = 1115

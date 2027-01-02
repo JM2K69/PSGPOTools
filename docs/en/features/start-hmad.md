@@ -73,6 +73,13 @@ takes it to run in another PowerShell window, **Later** closes the banner until 
 
 ![The banner that recommends the repair of the DNS partitions](../assets/screenshots/169-window-dns-banner.png)
 
+## The forms
+
+The fields of the forms can be those of the domain: other labels, required, read only or hidden fields,
+attributes added, lists and values calculated by a PowerShell command. One file of SYSVOL says it for every
+HMAD: see [Forms of the domain](forms.md). `-FormPath` tries a file of this computer first, and
+`-FormCommand` says whether the commands of the forms run.
+
 ## The command of a tool
 
 Each tool also has its command, which opens this same window on it, the other tools beside it. The

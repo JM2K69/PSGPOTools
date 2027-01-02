@@ -169,7 +169,8 @@ function Initialize-PSGPOUsersChangeView {
             [Parameter(Mandatory)] [scriptblock]$OnAccept
         )
         $console.ActionItem = $Item
-        $action = New-PSGPOObjectActionWindow -Kind $Kind -Message $Message -Title $Title -Icon $Icon -Name $Name -Directory $console.Directory -Advanced:$console.Advanced -OnAccept $OnAccept
+        $action = New-PSGPOObjectActionWindow -Kind $Kind -Message $Message -Title $Title -Icon $Icon -Name $Name -Directory $console.Directory -Advanced:$console.Advanced -OnAccept $OnAccept `
+            -FormName $(if ($Kind -eq 'Rename') { 'RenameObject' }) -DistinguishedName "$($Item.DistinguishedName)"
         $console.ActionWindow = $action
         $action.add_Closed({ param($closed) if ([object]::ReferenceEquals($console.ActionWindow, $closed)) { $console.ActionWindow = $null } })
         $action.Show($window)

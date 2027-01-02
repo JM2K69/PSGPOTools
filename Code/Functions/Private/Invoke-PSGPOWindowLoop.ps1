@@ -57,6 +57,8 @@ function Invoke-PSGPOWindowLoop {
         throw
     } finally {
         $null = $script:PSGPOWindowLoops.Remove($loop)
+        # No window left: nothing is calculated for the forms any more (PSGPOFormRule.ps1).
+        if (-not $script:PSGPOWindowLoops.Count -and -not $script:PSGPOWindowLoops.Count) { Remove-PSGPOFormWorker }
     }
 }
 

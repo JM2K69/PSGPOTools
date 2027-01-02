@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/JM2K69/HMAD/master/HMAD/Resources/Forms.schema.json",
+  "title": "Forms.json",
+  "description": "What a domain changes in the forms of HMAD. Get-PSGPOForm gives the names of the forms and of their fields.",
+  "type": "object",
+  "required": [ "version", "forms" ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "forms": {
+      "description": "The forms to change, by name (Get-PSGPOForm).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [ "fields" ],
+        "additionalProperties": false,
+        "properties": {
+          "fields": { "type": "array", "items": { "$ref": "#/definitions/field" } }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "text": {
+      "description": "A text, or a text by language: { \"en\": \"...\", \"fr\": \"...\" }.",
+      "anyOf": [
+        { "type": "string", "pattern": "\\S" },
+        { "type": "object", "minProperties": 1, "propertyNames": { "pattern": "^[A-Za-z]{2}(-[A-Za-z]{2})?$" }, "additionalProperties": { "type": "string", "pattern": "\\S" } }
+      ]
+    },
+    "commandText": {
+      "description": "PowerShell, as a text or as an array of lines. $Request has what the form holds: $Request.<name of a field>.",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      ]
+    },
+    "timeout": { "description": "Seconds after which the command is stopped; 30 by default.", "type": "integer", "minimum": 1, "maximum": 300 },
+    "dependsOn": { "description": "The fields whose change runs the command again, with those it reads as $Request.<name>; for a command that takes $Request whole, those only.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "command": {
+      "type": "object",
+      "required": [ "command" ],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "$ref": "#/definitions/commandText" },
+        "timeout": { "$ref": "#/definitions/timeout" },
+        "dependsOn": { "$ref": "#/definitions/dependsOn" }
+      }
+    },
+    "flag": {
+      "anyOf": [ { "type": "boolean" }, { "$ref": "#/definitions/command" } ]
+    },
+    "listValue": {
+      "anyOf": [
+        { "type": [ "string", "number" ], "pattern": "\\S" },
+        {
+          "type": "object",
+          "required": [ "value" ],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": [ "string", "number" ], "pattern": "\\S" },
+            "label": { "$ref": "#/definitions/text" }
+          }
+        }
+      ]
+    },
+    "listValues": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/definitions/listValue" } },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "oneOf": [ { "required": [ "attribute" ] }, { "required": [ "field" ] } ],
+      "properties": {
+        "attribute": { "description": "The LDAP name of an attribute: one the form has, or another one to add.", "type": "string", "minLength": 1 },
+        "field": { "description": "The name of a field of the form (Get-PSGPOForm).", "type": "string", "minLength": 1 },
+        "label": { "$ref": "#/definitions/text" },
+        "visible": { "description": "Whether the field is shown: true, false, or a command that says it.", "$ref": "#/definitions/flag" },
+        "readOnly": { "description": "Whether the field is read only, shown on a colour: true, false, or a command that says it.", "$ref": "#/definitions/flag" },
+        "required": { "description": "OK is refused while the field is empty.", "type": "boolean" },
+        "default": { "description": "The value of the field when the form opens, or a command that calculates it.", "anyOf": [ { "type": [ "string", "number", "boolean" ], "pattern": "\\S" }, { "$ref": "#/definitions/command" } ] },
+        "list": {
+          "description": "A drop-down list: its values, or a command that gives them.",
+          "anyOf": [
+            { "$ref": "#/definitions/listValues" },
+            { "type": "object", "required": [ "values" ], "additionalProperties": false, "properties": { "values": { "$ref": "#/definitions/listValues" } } },
+            { "$ref": "#/definitions/command" }
+          ]
+        },
+        "recalculate": { "description": "true: a change of this field runs again every command of the other fields; false: none. By default, those that read it.", "type": "boolean" },
+        "page": { "description": "The page of the properties of an object where an attribute added is shown; General by default.", "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

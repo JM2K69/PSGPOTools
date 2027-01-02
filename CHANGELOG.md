@@ -6,6 +6,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 ### Changed
 
+* The logon name of a new user that has an `@` is taken as its whole user principal name, with another suffix than the domain.
+
 * **HGPM is HMAD, Harden Box for Samba AD - Management Tools**: the module, its folder and its manifest, `Start-HMAD` (`Start-HGPM` is its alias), the windows, the documentation (https://jm2k69.github.io/HMAD/) and the repository (JM2K69/HMAD). The commands keep their names (the PSGPO prefix, those of Microsoft), and the data theirs: the configuration and the workflow in `SYSVOL\<domain>\PSGPOTools`, the folders of the user (`PSGPOTools`), the variables `PSGPOTOOLS_*`, the formats of the audit log and of the backups. A domain in service needs nothing.
 
 * The add-ons are modules named `HMAD.<name>`, tagged `HMADAddOn`, that require `HMAD`: an add-on of HGPM (`HGPM.<name>`) requires HGPM, and is not loaded. The markers of the HTML reports (`<!-- hgpm:head -->`...) are the same.
@@ -22,6 +24,14 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 ### Added
 
+* **The forms of HMAD can be those of the domain**: one JSON file, `SYSVOL\<domain>\PSGPOTools\Forms.json`, changes the fields of 79 forms ([Forms of the domain](https://jm2k69.github.io/HMAD/en/features/forms/)). A field gets another label, is required, is chosen in a drop-down list, has a default. An attribute the form does not have is added to it, for a user, a group, a computer, a contact and an organizational unit, in the new object and in its properties.
+
+* A list, a default, and whether a field is shown (`visible`) or read only (`readOnly`, on a colour) can be calculated by a PowerShell command, which has what the form holds in `$Request`. The commands that read a field run again when it changes; `recalculate` has a field run them all, or none. The commands run beside the window, are stopped after their `timeout`, and never get a password.
+
+* `Get-PSGPOForm`, `Test-PSGPOForm`, `Export-PSGPOForm`, `Import-PSGPOForm` and `Remove-PSGPOForm`, and a JSON schema for the editors. `Start-HMAD -FormPath` tries a file before the domain has it. A change of the forms of the domain is in the audit log (`SaveForms`, event 1065).
+
+* The commands of `Forms.json` run with the account of the administrator who opens the form: whoever writes `SYSVOL\<domain>\PSGPOTools` runs code in Tier 0. Only those of the domain of the computer, or of the account of the session, run, read from a domain controller named in it, unless `Start-HMAD -FormCommand Always`; `Never` runs none. `Test-PSGPOSecurityPosture` checks the folder (`FormsFolder`).
+
 * **HMAD installs with `apt` on Debian and Ubuntu**: each release has a Debian package `hmad`, for amd64 and arm64 (the module of the release with its Avalonia runtime, the command `hmad` that opens the window, an entry in the menu of the applications, the manual page `man hmad`), and the documentation has its signed APT repository beside it (https://jm2k69.github.io/HMAD/apt, the suites `stable` and `preview`). Every user of the computer has the module in PowerShell. The CI installs it with `apt` in Debian 12 and 13 and Ubuntu 24.04 and 26.04, and opens its window.
 
 * `Test-PSGPOUpdate`, the import of the module and the status bar give the command of what installed HMAD: `sudo apt update && sudo apt install hmad` for the APT repository, `Update-Module` for a module installed by `Install-Module`, `-Scope AllUsers` for a module of all the users, which `Update-PSResource` does not update without it.
@@ -31,6 +41,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 * Without that setting, a zone or a record created over LDAP on a domain controller of Windows gets the default permissions of its class, as Windows would give them, instead of being refused; moving or converting a zone there is refused first, with the command that sets it.
 
 ### Fixed
+
+* Import a WMI filter: when another file is typed after one was read, the filter of the first one is no longer the one imported.
 
 * A console opened on a domain read from a file (`-Directory`) on a computer in a domain no longer checks the DNS partitions of the domain of the computer: it wrote a warning in the technical log each time (a parameter `Directory` not found).
 

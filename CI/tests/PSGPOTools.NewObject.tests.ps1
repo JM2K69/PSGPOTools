@@ -36,7 +36,9 @@ InModuleScope -ModuleName HMAD {
                             $Values[$Modification.Name] = if ($Modification.Name -eq 'unicodePwd') { [System.Text.Encoding]::Unicode.GetString([byte[]]$Modification[0]) } else { "$($Modification[0])" }
                         }
                     }
-                    $script:Requests.Add([pscustomobject]@{ Kind = $Kind; DistinguishedName = $Request.DistinguishedName; Class = $(if ($Kind -eq 'Add') { $Request.Attributes | Where-Object Name -EQ 'objectClass' | ForEach-Object { "$($_[0])" } }); Values = $Values })
+                    $All = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::OrdinalIgnoreCase)
+                    if ($Kind -eq 'Add') { foreach ($Attribute in $Request.Attributes) { $All.Add($Attribute.Name, [string[]]@($Attribute | ForEach-Object { "$_" })) } }
+                    $script:Requests.Add([pscustomobject]@{ All = $All; Kind = $Kind; DistinguishedName = $Request.DistinguishedName; Class = $(if ($Kind -eq 'Add') { $Request.Attributes | Where-Object Name -EQ 'objectClass' | ForEach-Object { "$($_[0])" } }); Values = $Values })
                     if ($script:Refuse.ContainsKey($Kind)) {
                         $Problem = [System.Exception]::new('Refused')
                         $Problem | Add-Member -NotePropertyName Response -NotePropertyValue ([pscustomobject]@{ ResultCode = $script:Refuse[$Kind]; ErrorMessage = "0000052D: $($script:Refuse[$Kind])" })
@@ -188,6 +190,43 @@ InModuleScope -ModuleName HMAD {
             Should -Invoke Set-PSGPODomainDeletionProtection -Times 1 -Exactly -ParameterFilter { $DistinguishedName -eq 'OU=Lyon,DC=hardenbox,DC=labo' -and $Protected }
             Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewOrganizationalUnit' -and $Details.ProtectedFromAccidentalDeletion }
             $Ldap.GetRootContainer().Children.Name | Should -Contain 'Lyon'
+        }
+
+        It 'Writes the other attributes of a form in the request that makes the object, and in the audit log' {
+            Mock Get-PSGPOActiveDirectorySchema {
+                foreach ($Each in $Name) { @{ Name = $(if ($Each -eq 'EMPLOYEEID') { 'employeeID' } else { $Each }); IsSingleValued = $Each -ne 'otherTelephone'; Syntax = $(if ($Each -eq 'msTSAllowLogon') { '2.5.5.8' } else { '2.5.5.12' }); SystemOnly = $false } }
+            }
+            $User = [GPOToolsUser]@{ Name = 'Zoe Martin'; ObjectClass = 'user'; SamAccountName = 'zmartin' }
+            $null = $Ldap.NewObject($Paris, $User, (ConvertTo-TestSecureString 'Kp7#Wq2@xyzQ'), $false, @{ EMPLOYEEID = '4711'; otherTelephone = @('+33 1', '+33 2'); msTSAllowLogon = 'true'; mail = 'zoe@contoso.com'; title = ' ' })
+            @($script:Requests.Kind) | Should -Be @('Add', 'Modify') -Because 'no change apart'
+            $Values = $script:Requests[0].All
+            $Values['employeeID'] | Should -Be @('4711')
+            $Values['otherTelephone'] | Should -Be @('+33 1', '+33 2')
+            $Values['msTSAllowLogon'] | Should -BeExactly @('TRUE')
+            $Values['mail'] | Should -Be @('zoe@contoso.com') -Because 'a property of the user, written once'
+            $Values.Contains('title') | Should -BeFalse -Because 'it is empty'
+            Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewUser' -and $Details.employeeID -eq '4711' -and $Details.otherTelephone -eq '+33 1; +33 2' }
+
+            Mock Set-PSGPODomainDeletionProtection { }
+            $null = $Ldap.NewOrganizationalUnit('DC=hardenbox,DC=labo', 'Lyon', 'No', $true, @{ l = 'Lyon'; description = 'The site of Lyon' })
+            $script:Requests[2].All['l'] | Should -Be @('Lyon')
+            $script:Requests[2].All['description'] | Should -Be @('The site of Lyon')
+            Should -Invoke Write-PSGPOAuditEntry -Times 1 -Exactly -ParameterFilter { $Action -eq 'NewOrganizationalUnit' -and $Details.l -eq 'Lyon' }
+        }
+
+        It 'Makes nothing with <Case>' -ForEach @(
+            @{ Case = 'an attribute the forest does not have'; Attributes = @{ noSuchAttribute = 'x' }; Message = "*has no attribute 'noSuchAttribute'*" }
+            @{ Case = 'several values where there is one'; Attributes = @{ employeeID = @('1', '2') }; Message = '*employeeID*' }
+            @{ Case = 'several descriptions, which would be cut to one'; Attributes = @{ description = @('1', '2') }; Message = '*description takes one value*' }
+            @{ Case = 'an attribute of the domain controllers'; Attributes = @{ whenCreated = 'x' }; Message = '*whenCreated*' }
+            @{ Case = 'an attribute HMAD composes'; Attributes = @{ userAccountControl = '512' }; Message = '*userAccountControl*' }
+            @{ Case = 'a password'; Attributes = @{ unicodePwd = 'x' }; Message = '*unicodePwd*' }
+            @{ Case = 'the constrained delegation'; Attributes = @{ 'msDS-AllowedToActOnBehalfOfOtherIdentity' = 'x' }; Message = '*msDS-AllowedToActOnBehalfOfOtherIdentity*' }
+        ) {
+            Mock Get-PSGPOActiveDirectorySchema { foreach ($Each in $Name) { if ($Each -ne 'noSuchAttribute') { @{ Name = $Each; IsSingleValued = $Each -ne 'description'; Syntax = '2.5.5.12'; SystemOnly = $Each -eq 'whenCreated' } } } }
+            { $Ldap.NewObject($Paris, [GPOToolsUser]@{ Name = 'Zoe Martin'; ObjectClass = 'user'; SamAccountName = 'zmartin' }, $null, $false, $Attributes) } | Should -Throw $Message
+            { $Ldap.NewOrganizationalUnit('DC=hardenbox,DC=labo', 'Lyon', '', $true, $Attributes) } | Should -Throw $Message
+            $script:Requests.Count | Should -Be 0
         }
 
         It 'Asks the add-ons before making anything' {

@@ -87,6 +87,8 @@ Avant que les techniciens l'utilisent, comme dans le [lab](lab.md#3-la-console-e
 ## Durcir le déploiement
 
 - Seul le Tier 0 écrit `SYSVOL\<domaine>\PSGPOTools` : la configuration décide des rôles.
+- Seul le Tier 0 écrit `SYSVOL\<domaine>\PSGPOTools` : les commandes des [formulaires](../features/forms.md#security)
+  s'exécutent dans la session de chaque administrateur.
 - Gardez `Workflow.Creators` et `Workflow.Approvers` séparés ; jamais un groupe de tous les comptes.
 - Ne donnez aucun autre usage aux approbateurs, à Domain Admins et aux purgeurs : ils sont du Tier 0.
 - Planifiez avec un gMSA ou un compte dédié et son keytab (mode 600), jamais avec le mot de passe
@@ -104,6 +106,7 @@ Avant que les techniciens l'utilisent, comme dans le [lab](lab.md#3-la-console-e
 |---|---|
 | Le circuit d'approbation | **Paramètres** : `Workflow.Enabled` = `False` ; puis retirez les droits ajoutés par `Initialize-PSGPOWorkflow -Apply` : le droit de créer des objets `groupPolicyContainer` sur `CN=Policies,CN=System` et le droit de créer des dossiers dans `SYSVOL\<domaine>\Policies`, pour chaque groupe de créateurs (`dsacls` sous Windows, `samba-tool dsacl` et `smbcacls` sous Samba). Tant qu'ils sont là, une console sans la configuration ne crée aucune GPO ([échec en sécurité](../technical/hardening.md#configuration-fails-closed)) |
 | La configuration du domaine | supprimez `SYSVOL\<domaine>\PSGPOTools`, une fois la délégation retirée |
+| Les formulaires du domaine | `Remove-PSGPOForm`, ou supprimez `SYSVOL\<domaine>\PSGPOTools` |
 | Le journal d'audit et les sauvegardes | gardez les partages aussi longtemps que l'entreprise garde ses preuves, puis supprimez-les |
 | Le journal du système | `Remove-EventLog -Source HMAD`, sur chaque poste Windows |
 | Le module | `Uninstall-PSResource HMAD` ; les données de chaque compte : `%LOCALAPPDATA%\PSGPOTools`, `~/.local/share/PSGPOTools` |

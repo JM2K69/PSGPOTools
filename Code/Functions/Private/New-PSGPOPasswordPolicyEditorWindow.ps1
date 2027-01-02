@@ -223,7 +223,7 @@ function New-PSGPOPasswordPolicyEditorWindow {
     # A value is entered only for a setting enforced, as in the Administrative Center.
     foreach ($box in $ui.editorEnforceLengthCheckBox, $ui.editorEnforceHistoryCheckBox, $ui.editorEnforceMinAgeCheckBox, $ui.editorEnforceMaxAgeCheckBox,
         $ui.editorEnforceLockoutCheckBox, $ui.editorLockForDurationRadio, $ui.editorLockUntilUnlockRadio) {
-        $box.add_IsCheckedChanged({ param($control) Update-PSGPOPasswordPolicyEditorEnabled -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
+        $box.add_IsCheckedChanged({ param($control) Update-PSGPOPasswordPolicyEditorEnabled -State (Get-PSGPOWindowState -Control $control) })
     }
     $ui.editorSubjectSearchButton.Add_Click({ param($control) Invoke-PSGPOPasswordPolicyEditorSearch -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.editorSubjectSearchTextBox.add_KeyDown({
@@ -234,6 +234,8 @@ function New-PSGPOPasswordPolicyEditorWindow {
     $ui.editorSubjectRemoveButton.Add_Click({ param($control) Remove-PSGPOPasswordPolicyEditorSubject -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.editorOkButton.Add_Click({ param($control) Invoke-PSGPOPasswordPolicyEditorOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.editorCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'PasswordSettings' -Directory $Store.Directory -Ui $ui -Action $(if ($Policy) { 'Edit' } else { 'New' }) -Window $editor -ErrorBlock $ui.editorErrorTextBlock
     $editor
 }
 
@@ -331,6 +333,8 @@ function Invoke-PSGPOPasswordPolicyEditorOk {
     param([Parameter(Mandatory)] [hashtable]$State)
 
     $ui = $State.Ui
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.editorErrorTextBlock.Text = $problem; return }
     $changed = Get-PSGPOPasswordPolicyEditorPolicy -State $State
     $problems = @(Test-PSGPOPasswordPolicy -Policy $changed -Localized)
     if ($problems.Count) { $ui.editorErrorTextBlock.Text = $problems -join ' '; return }

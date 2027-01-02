@@ -267,6 +267,8 @@ function Start-PSGPOPasswordPolicyWindow {
             }
         }
         Read-PsoStore -Refresh
+        # The forms of the domain too (Forms.json): a domain read again is another directory already.
+        if ($pso.Directory) { $null = $script:PSGPOFormStateTable.Remove($pso.Directory) }
         Update-PsoHeader
         Update-PsoList -Select $(if ($pso.Store -and $selected) { $pso.Store.Policies | Where-Object DistinguishedName -EQ $selected | Select-Object -First 1 })
         if ($pso.Account -and $pso.Store) {

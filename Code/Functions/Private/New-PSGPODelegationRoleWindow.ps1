@@ -130,6 +130,8 @@ function New-PSGPODelegationRoleWindow {
     foreach ($control in 'roleOkButton', 'roleCancelButton') { $ui[$control].Tag = $state }
     $ui.roleOkButton.Add_Click({ param($control) Invoke-PSGPODelegationRoleOk -State $control.Tag })
     $ui.roleCancelButton.Add_Click({ param($control) $control.Tag.Window.Close() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DelegationRole' -Directory $Directory -Ui $ui -Action $(if ($Role) { 'Edit' } else { 'New' }) -Window $window -ErrorBlock $ui.roleErrorTextBlock
     $window
 }
 
@@ -212,6 +214,8 @@ function Invoke-PSGPODelegationRoleOk {
 
     $ui = $State.Ui
     $ui.roleErrorTextBlock.IsVisible = $false
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.roleErrorTextBlock.Text = $problem; $ui.roleErrorTextBlock.IsVisible = $true; return }
     $name = "$($ui.roleNameTextBox.Text)".Trim()
     $tasks = [string[]]@($State.Tasks.Keys | Where-Object { $State.Tasks[$_].IsChecked })
     # The roles as the domain has them now: another console may have changed them.

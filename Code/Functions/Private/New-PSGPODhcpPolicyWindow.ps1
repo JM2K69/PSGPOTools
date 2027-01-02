@@ -166,7 +166,7 @@ function New-PSGPODhcpPolicyWindow {
     $ui.policyLeasePanel.IsEnabled = [bool]$ui.policyLeaseCheckBox.IsChecked
     $ui.policyLeaseCheckBox.add_IsCheckedChanged({
             param($control)
-            $shown = [Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag
+            $shown = Get-PSGPOWindowState -Control $control
             $shown.Ui.policyLeasePanel.IsEnabled = [bool]$shown.Ui.policyLeaseCheckBox.IsChecked
         })
 
@@ -186,6 +186,8 @@ function New-PSGPODhcpPolicyWindow {
     $ui.policyOkButton.Add_Click({ param($control) Invoke-PSGPODhcpPolicyWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.policyCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
     $window.add_Opened({ param($opened) $null = $opened.Tag.Ui.policyNameTextBox.Focus() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DhcpPolicy' -Directory $DhcpServer.Directory -Ui $ui -Action $(if ($Policy) { 'Edit' } else { 'New' }) -Window $window -ErrorBlock $ui.policyErrorTextBlock
     $window
 }
 
@@ -196,6 +198,8 @@ function Invoke-PSGPODhcpPolicyWindowOk {
 
     $ui = $State.Ui
     $ui.policyErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.policyErrorTextBlock.Text = $problem; return }
     $policy = $State.Policy
     $name = "$($ui.policyNameTextBox.Text)".Trim()
     $enabled = [bool]$ui.policyEnabledCheckBox.IsChecked

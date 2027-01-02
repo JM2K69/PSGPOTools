@@ -106,6 +106,8 @@ function New-PSGPODhcpClassWindow {
     $ui.classOkButton.Add_Click({ param($control) Invoke-PSGPODhcpClassWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.classCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
     $window.add_Opened({ param($opened) $null = $opened.Tag.Ui.classNameTextBox.Focus() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DhcpClass' -Directory $DhcpServer.Directory -Ui $ui -Action $(if ($Class) { 'Edit' } else { 'New' }) -Window $window -ErrorBlock $ui.classErrorTextBlock
     $window
 }
 
@@ -116,6 +118,8 @@ function Invoke-PSGPODhcpClassWindowOk {
 
     $ui = $State.Ui
     $ui.classErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.classErrorTextBlock.Text = $problem; return }
     $name = "$($ui.classNameTextBox.Text)".Trim()
     $data = "$($ui.classDataTextBox.Text)".Trim()
     $common = @{ Description = "$($ui.classDescriptionTextBox.Text)".Trim(); PassThru = $true; ErrorAction = 'Stop'; Confirm = $false }

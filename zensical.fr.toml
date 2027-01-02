@@ -26,6 +26,7 @@ nav = [
   ] },
   { "Fonctionnalités" = [
     "features/start-hmad.md",
+    "features/forms.md",
     # A section for each tool of the window of HMAD (Start-HMAD), in the order of its navigation bar.
     { "Gestion de stratégie de groupe" = [
       "features/console.md",
@@ -109,6 +110,7 @@ nav = [
       "reference/commands/disable-psgpoobjectinheritance.md",
       "reference/commands/enable-psgpoaccount.md",
       "reference/commands/enable-psgpoobjectinheritance.md",
+      "reference/commands/export-psgpoform.md",
       "reference/commands/export-psgpopolicyrulecomparison.md",
       "reference/commands/export-psgpopolicyruleset.md",
       "reference/commands/export-psgpowmifilter.md",
@@ -138,6 +140,7 @@ nav = [
       "reference/commands/get-psgpodnszone.md",
       "reference/commands/get-psgpodrift.md",
       "reference/commands/get-psgpofinegrainedpasswordpolicy.md",
+      "reference/commands/get-psgpoform.md",
       "reference/commands/get-psgpogpmcbackup.md",
       "reference/commands/get-psgpoinheritance.md",
       "reference/commands/get-psgpointerfacelanguage.md",
@@ -174,6 +177,7 @@ nav = [
       "reference/commands/import-psgpo.md",
       "reference/commands/import-psgpoauditlog.md",
       "reference/commands/import-psgpodirectory.md",
+      "reference/commands/import-psgpoform.md",
       "reference/commands/import-psgpopolicyruleset.md",
       "reference/commands/import-psgpowmifilter.md",
       "reference/commands/initialize-psgpoadmx.md",
@@ -226,6 +230,7 @@ nav = [
       "reference/commands/remove-psgpodnszone.md",
       "reference/commands/remove-psgpofinegrainedpasswordpolicy.md",
       "reference/commands/remove-psgpofinegrainedpasswordpolicysubject.md",
+      "reference/commands/remove-psgpoform.md",
       "reference/commands/remove-psgpogroupmember.md",
       "reference/commands/remove-psgpolink.md",
       "reference/commands/remove-psgpoobject.md",
@@ -283,6 +288,7 @@ nav = [
       "reference/commands/show-wmifiltercreatoravalonia.md",
       "reference/commands/start-hmad.md",
       "reference/commands/sync-psgporeplication.md",
+      "reference/commands/test-psgpoform.md",
       "reference/commands/test-psgpohealth.md",
       "reference/commands/test-psgposecurityposture.md",
       "reference/commands/test-psgpoupdate.md",

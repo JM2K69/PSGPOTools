@@ -235,14 +235,17 @@ function New-PSGPODnsZoneWindow {
             })
     }
     foreach ($box in $ui.zoneForwardRadio, $ui.zoneReverseRadio, $ui.zoneAgingCheckBox) {
-        $box.add_IsCheckedChanged({ param($control) Update-PSGPODnsZoneWindowState -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
+        $box.add_IsCheckedChanged({ param($control) Update-PSGPODnsZoneWindowState -State (Get-PSGPOWindowState -Control $control) })
     }
     $ui.zoneNetworkTextBox.add_PropertyChanged({
             param($control, $e)
-            if ($e.Property -eq [Avalonia.Controls.TextBox]::TextProperty) { Update-PSGPODnsZoneWindowState -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) }
+            if ($e.Property -eq [Avalonia.Controls.TextBox]::TextProperty) { Update-PSGPODnsZoneWindowState -State (Get-PSGPOWindowState -Control $control) }
         })
     $ui.zoneOkButton.Add_Click({ param($control) Invoke-PSGPODnsZoneWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.zoneCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DnsZone' -Directory $Directory -Ui $ui -Action $(if ($Zone) { 'Edit' } else { 'New' }) -Window $window -DistinguishedName $(if ($Zone) { $Zone.DistinguishedName }) -ErrorBlock $ui.zoneErrorTextBlock `
+        -Keep @(if ($Reverse) { 'direction' })
     $window
 }
 
@@ -300,6 +303,8 @@ function Invoke-PSGPODnsZoneWindowOk {
 
     $ui = $State.Ui
     $ui.zoneErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.zoneErrorTextBlock.Text = $problem; return }
     $directory = $State.Directory
     try {
         if (-not $State.Zone) {

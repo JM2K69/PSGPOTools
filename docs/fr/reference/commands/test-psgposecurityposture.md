@@ -26,10 +26,11 @@ domain, to the domain controllers OU or to a site: it controls the domain contro
 - High, LinkByAll and Tier0Link: a group of every account can link GPOs (gPLink,
 gPOptions) somewhere; an account outside of the Tier 0 can link them to the domain, to
 the domain controllers OU or to a site (the domain controllers of the site apply them).
-- High, PoliciesFolder, CentralStore and ConfigurationFolder: an account outside of the
-Tier 0 owns or can change the Policies folder of SYSVOL, the central store
-(Policies\PolicyDefinitions, the ADMX files every console reads) or the configuration of
-HMAD (SYSVOL\<domain>\PSGPOTools). The creators of the workflow create folders in
+- High, PoliciesFolder, CentralStore, ConfigurationFolder and FormsFolder: an account outside
+of the Tier 0 owns or can change the Policies folder of SYSVOL, the central store
+(Policies\PolicyDefinitions, the ADMX files every console reads), the configuration of
+HMAD (SYSVOL\<domain>\PSGPOTools) or its forms (SYSVOL\<domain>\PSGPOTools, whose commands run in
+the session of each administrator). The creators of the workflow create folders in
 Policies, this folder only: expected. Medium: there is no central store while the
 creators create folders in Policies (one of them could create it), or a folder cannot
 be read.

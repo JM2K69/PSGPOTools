@@ -18,7 +18,7 @@ function Read-PSGPODirectoryFromDomain {
 
 # Reads the domain of a directory again (Read-PSGPODirectoryFromDomain), or takes the directory
 # read already (-Read), and puts it in place in the directory object: what holds it keeps it. The
-# configuration of the domain is read again too.
+# configuration and the forms of the domain are read again too.
 function Update-PSGPODirectoryFromDomain {
     [CmdletBinding()]
     param(
@@ -30,6 +30,8 @@ function Update-PSGPODirectoryFromDomain {
     if (-not $Read) { $Read = Read-PSGPODirectoryFromDomain -Directory $Directory -Server $Server }
     $Directory.ReplaceWith($Read)
     Use-PSGPODomainConfiguration -Directory $Directory -Force
+    # Its forms too: the object is the same one, and they are kept by object.
+    $null = $script:PSGPOFormStateTable.Remove($Directory)
 }
 
 # The object of $Directory that stands for $Item of the directory before it was read again: the

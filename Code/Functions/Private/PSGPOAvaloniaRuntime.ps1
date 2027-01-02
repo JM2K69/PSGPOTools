@@ -154,3 +154,15 @@ function Get-PSGPOAvaloniaNamedControl {
     }
     $controls
 }
+
+# The state of the window a control is in: the Tag of the window. What follows a change of a control
+# reads it here: Forms.json gives the fields their values before the window is shown, when Avalonia
+# has no top level for them yet.
+function Get-PSGPOWindowState {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)] $Control)
+
+    $each = $Control
+    while ($each -and $each -isnot [Avalonia.Controls.TopLevel]) { $each = $each.Parent }
+    if ($each) { $each.Tag }
+}

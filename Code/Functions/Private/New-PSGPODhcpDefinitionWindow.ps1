@@ -104,6 +104,8 @@ function New-PSGPODhcpDefinitionWindow {
     $ui.definitionTitleTextBlock.Text = $window.Title
     $ui.definitionServerTextBlock.Text = "$(Get-PSGPODhcpServerKindText -DhcpServer $DhcpServer) $($DhcpServer.Name)"
     $ui.definitionVendorComboBox.ItemsSource = @(foreach ($each in $vendors) { if ($each) { $each } else { Get-PSGPOText 'DHCP Standard Options' } })
+    # Their names for Forms.json, the same in every language.
+    $ui.definitionVendorComboBox.Tag = [string[]]@(foreach ($each in $vendors) { if ($each) { $each } else { 'DHCP Standard Options' } })
     $ui.definitionVendorPanel.IsVisible = $vendors.Count -gt 1
     $ui.definitionTypeComboBox.ItemsSource = $script:PSGPODhcpDefinitionType
     $ui.definitionDefaultPanel.IsVisible = $behavior -eq 'Windows'
@@ -127,7 +129,7 @@ function New-PSGPODhcpDefinitionWindow {
         $ui.definitionTypeComboBox.SelectedIndex = [array]::IndexOf($script:PSGPODhcpDefinitionType, 'String')
     }
     Update-PSGPODhcpDefinitionWindowType -State $state
-    $ui.definitionTypeComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpDefinitionWindowType -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
+    $ui.definitionTypeComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpDefinitionWindowType -State (Get-PSGPOWindowState -Control $control) })
     if ($DhcpServer.IsReadOnly -or $DhcpServer.ReadOnlyParts -contains 'OptionDefinitions') {
         $ui.definitionOkButton.IsEnabled = $false
         $ui.definitionErrorTextBlock.Text = Get-PSGPOText 'The option definitions of {0} are read here, not changed ({1}).' $DhcpServer.Name $DhcpServer.Source
@@ -135,6 +137,8 @@ function New-PSGPODhcpDefinitionWindow {
     $ui.definitionOkButton.Add_Click({ param($control) Invoke-PSGPODhcpDefinitionWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.definitionCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
     $window.add_Opened({ param($opened) $null = $opened.Tag.Ui.definitionNameTextBox.Focus() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DhcpDefinition' -Directory $DhcpServer.Directory -Ui $ui -Action $(if ($Definition) { 'Edit' } else { 'New' }) -Window $window -ErrorBlock $ui.definitionErrorTextBlock
     $window
 }
 
@@ -155,6 +159,8 @@ function Invoke-PSGPODhcpDefinitionWindowOk {
 
     $ui = $State.Ui
     $ui.definitionErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.definitionErrorTextBlock.Text = $problem; return }
     $name = "$($ui.definitionNameTextBox.Text)".Trim()
     $common = @{ Name = $name; Description = "$($ui.definitionDescriptionTextBox.Text)".Trim(); PassThru = $true; ErrorAction = 'Stop'; Confirm = $false }
     if ($State.Behavior -eq 'Windows') { $common.DefaultValue = [string[]]@("$($ui.definitionDefaultTextBox.Text)" -split '[\r\n]+' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }

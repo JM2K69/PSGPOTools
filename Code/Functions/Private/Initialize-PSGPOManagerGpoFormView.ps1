@@ -15,6 +15,7 @@ function Initialize-PSGPOManagerGpoFormView {
     function Open-NewGpoForm {
         param([GPOToolsSom]$Som, $StarterGpo)
         $newGpo.Som = $Som
+        Reset-PSGPOForm -Form $newGpo.Form
         $newGpoTitleTextBlock.Text = if ($Som) { Get-PSGPOText 'New GPO in {0}, linked to {1}' $Directory.DomainName $Som.Name } else { Get-PSGPOText 'New GPO in {0}' $Directory.DomainName }
         # What the configuration proposes (Get-PSGPOConfiguration): name, status, groups.
         $configuration = (Get-PSGPOConfigurationData).NewGpo
@@ -34,10 +35,14 @@ function Initialize-PSGPOManagerGpoFormView {
         $newGpoTemplateComboBox.ItemsSource = @(Get-PSGPOText 'Empty GPO') + @(foreach ($template in $newGpo.Templates) {
                 (Get-PSGPOText '{0}, backup of {1}' $template.DisplayName (Format-HistoryDate $template.BackedUp)) + $(if ($template.Domain -and $template.Domain -ne $Directory.DomainName) { " ($($template.Domain))" })
             }) + @(foreach ($starter in $newGpo.Starters) { Get-PSGPOText 'Starter GPO: {0}' $starter.DisplayName })
+        # Their names for Forms.json, the same in every language.
+        $newGpoTemplateComboBox.Tag = [string[]]@('Empty GPO'; $newGpo.Templates | ForEach-Object { $_.DisplayName }; $newGpo.Starters | ForEach-Object { "Starter GPO: $($_.DisplayName)" })
         $newGpoTemplateComboBox.SelectedIndex = 0
+        # What no default of Forms.json takes the place of.
+        $keep = [System.Collections.Generic.List[string]]::new()
         if ($StarterGpo) {
             $index = @($newGpo.Starters.Id).IndexOf($StarterGpo.Id)
-            if ($index -ge 0) { $newGpoTemplateComboBox.SelectedIndex = 1 + $newGpo.Templates.Count + $index }
+            if ($index -ge 0) { $newGpoTemplateComboBox.SelectedIndex = 1 + $newGpo.Templates.Count + $index; $keep.Add('template') }
         }
         $newGpoStatusComboBox.SelectedIndex = [array]::IndexOf(@('Enabled', 'ComputerOnly', 'UserOnly'), $configuration.Status)
         # A GPO of a creator waits for its approval: its security filtering is set then.
@@ -45,6 +50,7 @@ function Initialize-PSGPOManagerGpoFormView {
         $newGpoGroupsCheckBox.IsVisible = -not $creator
         $newGpoGroupsCheckBox.IsChecked = [bool]$newGpo.Groups.Create -and -not $creator
         $newGpoGroupsPanel.IsVisible = [bool]$newGpoGroupsCheckBox.IsChecked
+        if ($creator) { $keep.Add('createGroups') }
         if ($creator) { $newGpoTitleTextBlock.Text += Get-PSGPOText ': it waits for the approval of an approver, and applies to nobody until then' }
         # The groups go to the container of the configuration, else the users container, or to an OU.
         $configured = Resolve-PSGPOGroupContainer -Directory $Directory -Container $newGpo.Groups.Container
@@ -62,6 +68,7 @@ function Initialize-PSGPOManagerGpoFormView {
         $newGpoGroupsContainerComboBox.SelectedIndex = 0
         Update-NewGpoGroupText
         Show-DirectoryForm $newGpoPanel
+        $newGpo.Form = Initialize-PSGPOForm -Name 'NewGpo' -Directory $Directory -Ui $ui -Container $(if ($Som) { $Som.DistinguishedName }) -ErrorBlock $newGpoErrorTextBlock -Keep $keep
         [void]$newGpoNameTextBox.Focus()
         $newGpoNameTextBox.SelectAll()
     }
@@ -82,6 +89,8 @@ function Initialize-PSGPOManagerGpoFormView {
     # It is not linked when its security filtering failed: it would apply to every computer and
     # user. What failed after the creation is said under the details of the GPO.
     function Submit-NewGpo {
+        $problem = Get-PSGPOFormProblem -Form $newGpo.Form
+        if ($problem) { $newGpoErrorTextBlock.Text = $problem; return }
         $index = $newGpoTemplateComboBox.SelectedIndex
         $template = if ($index -gt 0 -and $index -le $newGpo.Templates.Count) { $newGpo.Templates[$index - 1] }
         $starter = if ($index -gt $newGpo.Templates.Count) { $newGpo.Starters[$index - 1 - $newGpo.Templates.Count] }
@@ -123,7 +132,8 @@ function Initialize-PSGPOManagerGpoFormView {
             }
         }
         $filtered = $true
-        if ($newGpoGroupsCheckBox.IsChecked) {
+        # A creator has no such box: the approval sets the groups.
+        if ($newGpoGroupsCheckBox.IsVisible -and $newGpoGroupsCheckBox.IsChecked) {
             try {
                 $container = "$($newGpoGroupsContainerComboBox.SelectedItem)"
                 $groups = $Directory.NewFilteringGroups($gpo, $container)
@@ -204,6 +214,7 @@ function Initialize-PSGPOManagerGpoFormView {
         $gpo = Get-SelectedGpo
         if (-not $gpo -or $gpo.ApprovalState -ne 'Pending') { return }
         $approveGpo.Gpo = $gpo
+        Reset-PSGPOForm -Form $approveGpo.Form
         # What the approver approves: where it is linked, and whether someone made it apply already.
         $links = @($Directory.GetLinksOf($gpo))
         $approveGpoTextBlock.Text = $(if ($gpo.Owner) { Get-PSGPOText "Approve the GPO '{0}', created by {1}? " $gpo.DisplayName $gpo.Owner } else { Get-PSGPOText "Approve the GPO '{0}'? " $gpo.DisplayName }) +
@@ -243,6 +254,8 @@ function Initialize-PSGPOManagerGpoFormView {
         Hide-DirectoryForm
         $directoryResultTextBlock.Text = ''
         Show-DirectoryForm $approveGpoPanel
+        $approveGpo.Form = Initialize-PSGPOForm -Name 'ApproveGpo' -Directory $Directory -Ui $ui -Action Action -DistinguishedName $gpo.DistinguishedName -ErrorBlock $approveGpoErrorTextBlock `
+            -Keep @(if ($existing.Apply -or $existing.Problem) { 'applyTo' }; if ($existing.Deny -or $existing.Problem) { 'denyTo' })
     }
 
     # The groups to create replace who applies it and who is denied it.
@@ -255,6 +268,8 @@ function Initialize-PSGPOManagerGpoFormView {
     function Submit-ApproveGpo {
         $gpo = $approveGpo.Gpo
         if (-not $gpo) { return }
+        $problem = Get-PSGPOFormProblem -Form $approveGpo.Form
+        if ($problem) { $approveGpoErrorTextBlock.Text = $problem; return }
         $rights = "$($approveGpoRightsComboBox.SelectedItem.Tag)"
         $create = [bool]($approveGpoGroupsCheckBox.IsVisible -and $approveGpoGroupsCheckBox.IsChecked)
         if (-not $approveGpo.Stamp) { $approveGpoErrorTextBlock.Text = Get-PSGPOText 'The GPO could not be read when the form opened: open the form again.'; return }
@@ -292,11 +307,13 @@ function Initialize-PSGPOManagerGpoFormView {
     # Import Settings... of a GPO, as GPMC: the settings of a backup of GPMC or of HMAD, of this
     # domain or another, with a migration table; the GPO backed up first in the folder of the History tab.
     # Accepted: the import whose accounts of another domain were shown, imported as they are if asked again.
-    $importGpo = @{ Gpo = $null; Sources = @(); Accepted = $null }
+    # Folder: the one whose backups are shown.
+    $importGpo = @{ Gpo = $null; Sources = @(); Folder = $null; Accepted = $null }
     function Open-ImportGpoForm {
         $gpo = Get-SelectedGpo
         if (-not $gpo) { return }
         $importGpo.Gpo = $gpo
+        Reset-PSGPOForm -Form $importGpo.Form
         $importGpo.Accepted = $null
         $importGpoTitleTextBlock.Text = Get-PSGPOText "Import settings into the GPO '{0}'" $gpo.DisplayName
         if (-not "$($importGpoPathTextBox.Text)".Trim()) { $importGpoPathTextBox.Text = Get-HistoryRoot }
@@ -306,30 +323,37 @@ function Initialize-PSGPOManagerGpoFormView {
         $directoryResultTextBlock.Text = ''
         Show-DirectoryForm $importGpoPanel
         Read-ImportSource
+        $importGpo.Form = Initialize-PSGPOForm -Name 'ImportGpo' -Directory $Directory -Ui $ui -Action Action -DistinguishedName $gpo.DistinguishedName -ErrorBlock $importGpoErrorTextBlock
     }
 
     # The backups of the folder typed, to choose the one to import.
     function Read-ImportSource {
         $importGpo.Sources = @()
+        $importGpo.Folder = "$($importGpoPathTextBox.Text)".Trim()
         $importGpo.Accepted = $null
         $importGpoErrorTextBlock.Text = ''
-        try {
-            $importGpo.Sources = @(Get-PSGPOImportSource -Path "$($importGpoPathTextBox.Text)".Trim() 3>$null)
-        } catch {
-            $importGpoErrorTextBlock.Text = $_.Exception.GetBaseException().Message
+        # No folder yet: nothing to read, and nothing to say.
+        if ($importGpo.Folder) {
+            try {
+                $importGpo.Sources = @(Get-PSGPOImportSource -Path $importGpo.Folder 3>$null)
+            } catch {
+                $importGpoErrorTextBlock.Text = $_.Exception.GetBaseException().Message
+            }
         }
         $importGpoSourceComboBox.ItemsSource = @(foreach ($source in $importGpo.Sources) {
                 Get-PSGPOText '{0} - {1} backup of {2} ({3})' $source.DisplayName $source.Kind (Format-HistoryDate $source.BackedUp) $source.Domain
             })
         $importGpoSourceComboBox.SelectedIndex = if ($importGpo.Sources.Count) { 0 } else { -1 }
         $importGpoConfirmButton.IsEnabled = $importGpo.Sources.Count -gt 0
-        if (-not $importGpo.Sources.Count -and -not $importGpoErrorTextBlock.Text) { $importGpoErrorTextBlock.Text = Get-PSGPOText 'No backup of GPMC or of HMAD in this folder.' }
+        if ($importGpo.Folder -and -not $importGpo.Sources.Count -and -not $importGpoErrorTextBlock.Text) { $importGpoErrorTextBlock.Text = Get-PSGPOText 'No backup of GPMC or of HMAD in this folder.' }
     }
 
     function Submit-ImportGpo {
         $gpo = $importGpo.Gpo
         $source = if ($importGpoSourceComboBox.SelectedIndex -ge 0) { $importGpo.Sources[$importGpoSourceComboBox.SelectedIndex] }
         if (-not $gpo -or -not $source) { return }
+        $problem = Get-PSGPOFormProblem -Form $importGpo.Form
+        if ($problem) { $importGpoErrorTextBlock.Text = $problem; return }
         $table = "$($importGpoTableTextBox.Text)".Trim()
         try {
             $import = @{ Directory = $Directory; Source = $source; Gpo = $gpo; Exclusive = [bool]$importGpoExclusiveCheckBox.IsChecked; BackupPath = (Get-HistoryRoot) }
@@ -507,6 +531,7 @@ function Initialize-PSGPOManagerGpoFormView {
         $target = if ($item -is [GPOToolsWmiFilter]) { $item } else { Get-SelectedGpo }
         if (-not $target) { return }
         $rename.Target = $target
+        Reset-PSGPOForm -Form $rename.Form
         $rename.Select = $item
         $renameTitleTextBlock.Text = if ($target -is [GPOToolsWmiFilter]) { Get-PSGPOText "Rename the WMI filter '{0}'" $target.Name } else { Get-PSGPOText "Rename the GPO '{0}'" $target.DisplayName }
         $renameTextBox.Text = "$target"
@@ -514,6 +539,7 @@ function Initialize-PSGPOManagerGpoFormView {
         Hide-DirectoryForm
         $directoryResultTextBlock.Text = ''
         Show-DirectoryForm $renamePanel
+        $rename.Form = Initialize-PSGPOForm -Name 'RenameGpo' -Directory $Directory -Ui $ui -Action Edit -DistinguishedName "$($target.DistinguishedName)" -ErrorBlock $renameErrorTextBlock
         $renameTextBox.Focus()
         $renameTextBox.SelectAll()
     }
@@ -521,6 +547,8 @@ function Initialize-PSGPOManagerGpoFormView {
     function Submit-Rename {
         $target = $rename.Target
         if (-not $target) { return }
+        $problem = Get-PSGPOFormProblem -Form $rename.Form
+        if ($problem) { $renameErrorTextBlock.Text = $problem; return }
         $old = "$target"
         $name = "$($renameTextBox.Text)".Trim()
         try {

@@ -127,6 +127,9 @@ function Initialize-PSGPOManagerPreferenceView {
         $preferencesFormErrorTextBlock.Text = ''
         $preferencesDeletePanel.IsVisible = $false
         $preferencesFormBorder.IsVisible = $true
+        # The form as the domain wants it (Forms.json): its controls are new each time.
+        $preferences.Changes = Initialize-PSGPOForm -Name "Preference$($Type.Element)" -Directory $Directory -Ui ([hashtable]$preferences.Form.Controls) -Action $(if ($Item) { 'Edit' } else { 'New' }) `
+            -DistinguishedName "$($editing.Gpo.DistinguishedName)" -ErrorBlock $preferencesFormErrorTextBlock
     }
 
     $preferencesList.add_SelectionChanged({ Update-PreferenceToolbar })
@@ -147,6 +150,8 @@ function Initialize-PSGPOManagerPreferenceView {
     $preferencesSaveButton.Add_Click({
         $type = $preferences.Type
         $item = $preferences.Item
+        $problem = Get-PSGPOFormProblem -Form $preferences.Changes
+        if ($problem) { $preferencesFormErrorTextBlock.Text = $problem; return }
         try {
             $values = & $preferences.Form.GetValues
             $common = & $preferences.Form.GetCommon

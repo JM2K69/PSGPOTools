@@ -787,6 +787,22 @@ class GPOToolsAdDirectory {
         $this.SaveConfigurationFile($Bytes)
     }
 
+    # The forms of HMAD as the domain changes them (Forms.json, PSGPOForm.ps1): where they are, and
+    # their bytes ($null: none).
+    [string] GetFormPath() {
+        return "SYSVOL\$($this.DomainName)\PSGPOTools\Forms.json ($($this.Source))"
+    }
+
+    [byte[]] ReadFormFile() {
+        return $this.LoadFormFile()
+    }
+
+    # Writes the forms of the domain; empty bytes remove them.
+    [void] WriteFormFile([byte[]]$Bytes) {
+        $this.AssertWritable()
+        $this.SaveFormFile($Bytes)
+    }
+
     # The configuration OADUC left in the domain (its roles, its DHCP servers): where it is, and its
     # bytes ($null: none). Read only: HMAD never writes it.
     [string] GetOaducConfigurationPath() {
@@ -842,30 +858,47 @@ class GPOToolsAdDirectory {
     # name and its attributes); a user gets $Password (to change at its next logon: $MustChange)
     # and is enabled when it has one and $Object.IsDisabled is not set. The object made.
     [GPOToolsObject] NewObject([string]$Container, [GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange) {
+        return $this.NewObject($Container, $Object, $Password, $MustChange, $null)
+    }
+
+    # The same with other attributes of the object (by name, each with its values), written with it in
+    # one change: a form can have any attribute (PSGPOForm.ps1).
+    [GPOToolsObject] NewObject([string]$Container, [GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange, [System.Collections.IDictionary]$Attributes) {
         if ([string]::IsNullOrWhiteSpace($Container)) { throw 'The container is required.' }
+        $Other = Resolve-PSGPONewAttribute -Directory $this -Object $Object -Attributes $Attributes
         $Problems = @(Test-PSGPONewObject -Object $Object)
         if ($Problems.Count) { throw ($Problems -join ' ') }
         $this.AssertWritable()
         $Object.DistinguishedName = 'CN={0},{1}' -f [GPOToolsAdDirectory]::EscapeRdnValue($Object.Name.Trim()), $Container
-        return $this.SaveNewObject($Object, $Password, $MustChange)
+        return $this.SaveNewObject($Object, $Password, $MustChange, $Other)
     }
 
     # Makes an organizational unit below a container of the tree, protected from accidental
     # deletion when asked (as dsa.msc does by default); added to the tree.
     [GPOToolsContainer] NewOrganizationalUnit([string]$Parent, [string]$Name, [string]$Description, [bool]$Protected) {
+        return $this.NewOrganizationalUnit($Parent, $Name, $Description, $Protected, $null)
+    }
+
+    # The same with other attributes of the organizational unit, as NewObject.
+    [GPOToolsContainer] NewOrganizationalUnit([string]$Parent, [string]$Name, [string]$Description, [bool]$Protected, [System.Collections.IDictionary]$Attributes) {
         $ParentContainer = $this.FindContainer($Parent)
         if (-not $ParentContainer) { throw "The container $Parent is not in the tree of $($this.DomainName)." }
         if ([string]::IsNullOrWhiteSpace($Name)) { throw 'The name is required.' }
         if ($Name.Trim().Length -gt 64) { throw "The name '$Name' has more than 64 characters." }
+        $Other = Resolve-PSGPONewAttribute -Directory $this -Attributes $Attributes
+        # The description is a property of the organizational unit: with the others, it replaces it.
+        if ($Other.Contains('description')) { $Description = "$(@($Other['description'])[0])"; $Other.Remove('description') }
         $this.AssertWritable()
         $DistinguishedName = 'OU={0},{1}' -f [GPOToolsAdDirectory]::EscapeRdnValue($Name.Trim()), $ParentContainer.DistinguishedName
         foreach ($Child in $ParentContainer.Children) {
             if ([string]::Equals($Child.DistinguishedName, $DistinguishedName, [System.StringComparison]::OrdinalIgnoreCase)) { throw "An object named '$Name' already exists in $($ParentContainer.DistinguishedName)." }
         }
-        $this.SaveNewOrganizationalUnit($DistinguishedName, $Name.Trim(), $Description, $Protected)
+        $this.SaveNewOrganizationalUnit($DistinguishedName, $Name.Trim(), $Description, $Protected, $Other)
         $Unit = $this.AddContainer($ParentContainer, $Name.Trim(), $DistinguishedName, [GPOToolsContainerKind]::OrganizationalUnit)
         $Unit.Description = $Description
         $Unit.IsProtected = $Protected
+        # In memory, the attributes are those the directory has; over LDAP, they are read there.
+        if ($Other.Count) { Set-PSGPOMemoryNewAttribute -Item $Unit -Attributes $Other }
         $ParentContainer.Children.Sort([System.Comparison[GPOToolsContainer]] { param($a, $b) [string]::Compare($a.Name, $b.Name, $true) })
         $this.UpdateOrganizationalUnit('', $Unit)
         return $Unit
@@ -996,6 +1029,11 @@ class GPOToolsAdDirectory {
     hidden [byte[]]$OaducConfigurationBytes
     hidden [byte[]] LoadOaducConfigurationFile() { return $this.OaducConfigurationBytes }
 
+    # The forms of the domain kept in memory.
+    hidden [byte[]]$FormBytes
+    hidden [byte[]] LoadFormFile() { return $this.FormBytes }
+    hidden [void] SaveFormFile([byte[]]$Bytes) { $this.FormBytes = if ($Bytes -and $Bytes.Length) { $Bytes } else { $null } }
+
     # The attributes of an object in memory, from its properties (a sample, the tests): those a
     # domain controller would give for them; its members from the memberOf of the other objects.
     hidden [System.Collections.Generic.Dictionary[string, object[]]] LoadAttributes([string]$DistinguishedName) {
@@ -1103,10 +1141,10 @@ class GPOToolsAdDirectory {
     hidden [void] SavePassword([GPOToolsObject]$Account, [securestring]$Password, [bool]$MustChange, [bool]$Unlock) {
         Assert-PSGPOMemoryPassword -Directory $this -Account $Account -Password $Password
     }
-    hidden [GPOToolsObject] SaveNewObject([GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange) {
-        return Add-PSGPOMemoryObject -Directory $this -Object $Object -Password $Password -MustChange $MustChange
+    hidden [GPOToolsObject] SaveNewObject([GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange, [System.Collections.IDictionary]$Attributes) {
+        return Add-PSGPOMemoryObject -Directory $this -Object $Object -Password $Password -MustChange $MustChange -Attributes $Attributes
     }
-    hidden [void] SaveNewOrganizationalUnit([string]$DistinguishedName, [string]$Name, [string]$Description, [bool]$Protected) {}
+    hidden [void] SaveNewOrganizationalUnit([string]$DistinguishedName, [string]$Name, [string]$Description, [bool]$Protected, [System.Collections.IDictionary]$Attributes) {}
     # The objects in memory by DN, account name, user principal name or name.
     hidden [GPOToolsObject[]] LoadObjectsByIdentity([string]$Identity) {
         $Found = [System.Collections.Generic.List[GPOToolsObject]]::new()

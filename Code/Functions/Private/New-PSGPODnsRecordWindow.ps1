@@ -126,7 +126,7 @@ function New-PSGPODnsRecordWindow {
     $ui.recordTypeComboBox.SelectedIndex = [Math]::Max(0, $script:PSGPODnsWritableType.IndexOf($state.Type))
     $ui.recordTypeComboBox.add_SelectionChanged({
             param($control)
-            $current = [Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag
+            $current = Get-PSGPOWindowState -Control $control
             if ($control.SelectedIndex -ge 0) { $current.Type = $script:PSGPODnsWritableType[$control.SelectedIndex]; Update-PSGPODnsRecordWindowType -State $current }
         })
 
@@ -169,7 +169,7 @@ function New-PSGPODnsRecordWindow {
     }
     $ui.recordNameTextBox.add_PropertyChanged({
             param($control, $e)
-            if ($e.Property -eq [Avalonia.Controls.TextBox]::TextProperty) { Update-PSGPODnsRecordWindowFqdn -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) }
+            if ($e.Property -eq [Avalonia.Controls.TextBox]::TextProperty) { Update-PSGPODnsRecordWindowFqdn -State (Get-PSGPOWindowState -Control $control) }
         })
     $ui.recordOkButton.Add_Click({ param($control) Invoke-PSGPODnsRecordWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.recordCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
@@ -178,6 +178,9 @@ function New-PSGPODnsRecordWindow {
             $box = if ($opened.Tag.Record) { $opened.Tag.Ui.recordDataTextBox } else { $opened.Tag.Ui.recordNameTextBox }
             $null = $box.Focus()
         })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DnsRecord' -Directory $Directory -Ui $ui -Action $(if ($Record) { 'Edit' } else { 'New' }) -Window $window -Container $Zone.Name -DistinguishedName $(if ($Record) { $Record.NodeDistinguishedName }) -ErrorBlock $ui.recordErrorTextBlock `
+        -Keep @(if ($Type) { 'type' })
     $window
 }
 
@@ -248,6 +251,8 @@ function Invoke-PSGPODnsRecordWindowOk {
 
     $ui = $State.Ui
     $ui.recordErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.recordErrorTextBlock.Text = $problem; return }
     $type = $State.Type
     $text = "$($ui.recordDataTextBox.Text)"
     $data = if ($type -eq 'TXT') { [string[]]@($text -split '\r?\n' | Where-Object { $_ }) } else { [string[]]@($text.Trim()) }

@@ -36,8 +36,9 @@ function Add-PSGPOPropertiesFieldEditor {
         [Parameter(Mandatory)] [GPOToolsPropertyField]$Field
     )
 
-    $edit = @{ Page = $Page; Label = $Field.Label; Attribute = $Field.Attribute; Kind = $Field.Kind; Original = $Field.Value; Raw = $Field.Raw; Pending = $Field.Raw; Control = $null; Name = $null }
+    $edit = @{ Page = $Page; Label = $Field.Label; Attribute = $Field.Attribute; Kind = $Field.Kind; Original = $Field.Value; Raw = $Field.Raw; Pending = $Field.Raw; Control = $null; Name = $null; Holder = $null; State = $State; Changed = $null }
     $holder = [Avalonia.Controls.Grid]::new()
+    $edit.Holder = $holder
     $holder.ColumnDefinitions = [Avalonia.Controls.ColumnDefinitions]::new('Auto,*,Auto,Auto')
     $holder.Margin = [Avalonia.Thickness]::new(0, 2, 0, 2)
     if ($Field.Kind -eq 'Reference') {
@@ -48,13 +49,15 @@ function Add-PSGPOPropertiesFieldEditor {
         [Avalonia.Controls.Grid]::SetColumn($name, 1)
         $holder.Children.Add($name)
         $edit.Name = $name
+        # An object given by a list of the form (Forms.json).
+        $edit.Changed = { param($Changed) Update-PSGPOPropertiesDirty -State $Changed.State }
         foreach ($action in 'Change', 'Clear') {
             $button = [Avalonia.Controls.Button]::new()
             $button.Content = Get-PSGPOText $(if ($action -eq 'Change') { 'Change...' } else { 'Clear' })
             $button.Margin = [Avalonia.Thickness]::new(8, 0, 0, 0)
             $button.Tag = @{ State = $State; Edit = $edit }
             if ($action -eq 'Change') { $button.Add_Click({ param($control) Show-PSGPOPropertiesReference -State $control.Tag.State -Edit $control.Tag.Edit }) }
-            else { $button.Add_Click({ param($control) $control.Tag.Edit.Pending = ''; $control.Tag.Edit.Name.Text = ''; Update-PSGPOPropertiesDirty -State $control.Tag.State }) }
+            else { $button.Add_Click({ param($control) Set-PSGPOFormReference -Edit $control.Tag.Edit -Value '' -Text ''; Update-PSGPOPropertiesDirty -State $control.Tag.State }) }
             [Avalonia.Controls.Grid]::SetColumn($button, $(if ($action -eq 'Change') { 2 } else { 3 }))
             $holder.Children.Add($button)
         }
@@ -68,6 +71,12 @@ function Add-PSGPOPropertiesFieldEditor {
         }
         $box = [Avalonia.Controls.TextBox]::new()
         $box.Text = $Field.Value
+        if ($Field.Kind -eq 'Values') {
+            $box.AcceptsReturn = $true
+            $box.MinHeight = 56
+            $box.MaxHeight = 120
+            $box.Watermark = Get-PSGPOText 'One value a line'
+        }
         if ($Field.Kind -eq 'Expires') { $box.Watermark = Get-PSGPOText 'Never, or a date: 2026-12-31' }
         $box.Tag = $State
         $box.add_PropertyChanged({
@@ -112,7 +121,12 @@ function Get-PSGPOPropertiesChange {
         switch ($edit.Kind) {
             'Text' {
                 $typed = "$($edit.Control.Text)".Trim()
-                if ($typed -ne "$($edit.Original)".Trim()) { $replace[$edit.Attribute] = [string[]]@($typed | Where-Object { $_ }) }
+                # A change of case only is a change too.
+                if ($typed -cne "$($edit.Original)".Trim()) { $replace[$edit.Attribute] = [string[]]@($typed | Where-Object { $_ }) }
+            }
+            'Values' {
+                $typed = [string[]]@("$($edit.Control.Text)" -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+                if (($typed -join "`n") -cne ((@("$($edit.Original)" -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ })) -join "`n")) { $replace[$edit.Attribute] = $typed }
             }
             'Expires' {
                 $typed = "$($edit.Control.Text)".Trim()
@@ -159,6 +173,9 @@ function Invoke-PSGPOPropertiesApply {
     try {
         $replace = Get-PSGPOPropertiesChange -State $State
         if (-not $replace.Count) { return $true }
+        # What the form of the domain requires (Forms.json).
+        $problem = Get-PSGPOFormProblem -Form $State.Form
+        if ($problem) { Set-PSGPOPropertiesError -State $State -Text $problem; return $false }
         $directory = $State.Directory
         $directory.SetAttributes($directory.FindObject($State.DistinguishedName), $replace, @{}, @{})
     } catch {
@@ -177,17 +194,19 @@ function Update-PSGPOPropertiesValue {
     param([Parameter(Mandatory)] [hashtable]$State)
 
     $sheet = New-PSGPOPropertySheet -Directory $State.Directory -DistinguishedName $State.DistinguishedName
+    Add-PSGPOFormPropertyField -Sheet $sheet -Directory $State.Directory
     $State.Sheet = $sheet
     foreach ($edit in $State.Edits) {
         $page = $sheet.GetPage($edit.Page)
-        $field = if ($page) { @($page.Fields | Where-Object Label -EQ $edit.Label)[0] }
+        $field = if ($page) { @($page.Fields | Where-Object { $_.Label -eq $edit.Label -and $_.Attribute -eq $edit.Attribute })[0] }
         if (-not $field) { continue }
         switch ($edit.Kind) {
-            { $_ -in 'Text', 'Expires' } { $edit.Original = $field.Value; $edit.Control.Text = $field.Value; if ($edit.Kind -eq 'Expires') { $edit.Raw = $field.Raw } }
+            { $_ -in 'Text', 'Values', 'Expires' } { $edit.Original = $field.Value; $edit.Control.Text = $field.Value; if ($edit.Kind -eq 'Expires') { $edit.Raw = $field.Raw } }
             'Reference' { $edit.Raw = $field.Raw; $edit.Pending = $field.Raw; $edit.Name.Text = $field.Value }
             default { $edit.Original = [bool]$field.Checked; $edit.Control.IsChecked = [bool]$field.Checked }
         }
     }
+    Update-PSGPOFormStart -Form $State.Form
     if ($State.AttributePanel) { Update-PSGPOPropertiesAttributeList -State $State }
     Update-PSGPOPropertiesDirty -State $State
 }
@@ -199,14 +218,17 @@ function Show-PSGPOPropertiesReference {
     param([Parameter(Mandatory)] [hashtable]$State, [Parameter(Mandatory)] [hashtable]$Edit)
 
     Set-PSGPOPropertiesError -State $State -Text ''
-    $types = if ($Edit.Attribute -eq 'managedBy') { 'User', 'Group', 'Contact' } else { 'User', 'Contact' }
-    $select = New-PSGPOSelectObjectWindow -Directory $State.Directory -Type $types -Title (Get-PSGPOText 'Select User or Contact') `
-        -Message (Get-PSGPOText '{0} of {1}:' (Get-PSGPOText $Edit.Label) $State.Name) -Context @{ State = $State; Edit = $Edit } -OnAccept {
+    # An attribute the domain adds to the form can name any object; its label is the one of the form.
+    $field = if ($State.Form) { $State.Form.Fields[$Edit.Attribute] }
+    $added = $field -and $field.IsAdded
+    $types = if ($added) { 'User', 'Group', 'Contact', 'Computer' } elseif ($Edit.Attribute -eq 'managedBy') { 'User', 'Group', 'Contact' } else { 'User', 'Contact' }
+    $label = if ($field) { Get-PSGPOFormFieldName -Field $field } else { Get-PSGPOText $Edit.Label }
+    $select = New-PSGPOSelectObjectWindow -Directory $State.Directory -Type $types -Title (Get-PSGPOText $(if ($added) { 'Select Users, Contacts, Computers, or Groups' } else { 'Select User or Contact' })) `
+        -Message (Get-PSGPOText '{0} of {1}:' $label $State.Name) -Context @{ State = $State; Edit = $Edit } -OnAccept {
             param($Chosen, $Context)
             $first = @($Chosen)[0]
             if (-not $first) { return }
-            $Context.Edit.Pending = $first.DistinguishedName
-            $Context.Edit.Name.Text = $first.Name
+            Set-PSGPOFormReference -Edit $Context.Edit -Value $first.DistinguishedName -Text $first.Name
             Update-PSGPOPropertiesDirty -State $Context.State
         }
     $State.SelectWindow = $select

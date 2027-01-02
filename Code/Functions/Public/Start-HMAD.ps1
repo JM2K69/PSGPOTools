@@ -28,6 +28,11 @@ function Start-HMAD {
         account that may write it. It is optional: HMAD writes nothing by itself, and the banner can
         be closed for now (Later) or for good (Do not recommend again).
 
+        The forms are those of the domain when it changes them (Forms.json in
+        SYSVOL\<domain>\PSGPOTools, Import-PSGPOForm): the fields, their labels, those required, read only or
+        hidden, the lists of values. Forms.json can have commands of PowerShell, which run with the
+        account of this session.
+
         HMAD (Harden Box for Samba AD - Management Tools) was named HGPM up to 0.5.2: Start-HGPM is an
         alias of this command.
 
@@ -47,6 +52,13 @@ function Start-HMAD {
     .PARAMETER Language
         Language of the interface: en-US or fr-FR; by default the one chosen last in the window, else
         the one of the session, English when the module has no translation for it.
+    .PARAMETER FormPath
+        A Forms.json of this computer, used instead of the one of the domain: to try it before
+        Import-PSGPOForm. It is read again when it changes: close a form and open it again.
+    .PARAMETER FormCommand
+        Whether the commands of Forms.json run: Auto (by default: only those of the domain of this
+        computer or of the account of the session, and those of -FormPath), Always (those of the domain of -Server too, which you
+        trust) or Never (the forms are used without what their commands give).
     .EXAMPLE
         Start-HMAD
 
@@ -59,8 +71,14 @@ function Start-HMAD {
         Start-HMAD -Language fr-FR
 
         The window in French, kept for the next time when it is chosen in its header.
+    .EXAMPLE
+        Start-HMAD -View Users -FormPath ./Forms.json
+
+        Tries the forms of a file before the domain has them.
     .LINK
         https://jm2k69.github.io/HMAD/en/reference/commands/start-hmad/
+    .LINK
+        Get-PSGPOForm
     .LINK
         Show-GPOManagerAvalonia
     .LINK
@@ -100,7 +118,11 @@ function Start-HMAD {
 
         [switch]$UseSsl,
 
-        [string]$Language
+        [string]$Language,
+
+        [string]$FormPath,
+
+        [ValidateSet('Auto', 'Always', 'Never')] [string]$FormCommand = 'Auto'
     )
 
     if (-not $Language -and $View -match '^[a-z]{2}(-[a-z]{2})?$') { $Language, $View = $View, '' }
@@ -115,5 +137,17 @@ function Start-HMAD {
     }
     $parameters = @{}
     foreach ($name in 'Server', 'Credential', 'UseSsl') { if ($PSBoundParameters.ContainsKey($name)) { $parameters[$name] = $PSBoundParameters[$name] } }
-    Start-PSGPOMainWindow -View $View -DomainParameters $parameters -Language $Language
+    if ($FormPath) {
+        $file = Get-Item -LiteralPath $FormPath -ErrorAction SilentlyContinue
+        if ($file -isnot [System.IO.FileInfo]) {
+            $PSCmdlet.ThrowTerminatingError([System.Management.Automation.ErrorRecord]::new([System.IO.FileNotFoundException]::new("There is no file '$FormPath'."), 'FormsNotFound', 'ObjectNotFound', $FormPath))
+        }
+        $script:PSGPOFormPath = $file.FullName
+    }
+    $script:PSGPOFormCommandMode = $FormCommand
+    Clear-PSGPOFormState
+    try { Start-PSGPOMainWindow -View $View -DomainParameters $parameters -Language $Language } finally {
+        $script:PSGPOFormPath = ''
+        $script:PSGPOFormCommandMode = 'Auto'
+    }
 }

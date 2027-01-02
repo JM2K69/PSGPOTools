@@ -39,7 +39,7 @@ $script:PSGPOAuditActionText = [ordered]@{
     SetWmiFilter = 'WMI filter of a GPO changed'; NewWmiFilter = 'WMI filter created'; EditWmiFilter = 'WMI filter changed'
     RemoveWmiFilter = 'WMI filter deleted'; SetWmiFilterPermission = 'Permissions of a WMI filter changed'
     NewPasswordPolicy = 'Password policy created'; SetPasswordPolicy = 'Password policy changed'; RemovePasswordPolicy = 'Password policy deleted'
-    SaveConfiguration = 'Configuration saved'; InstallAdmx = 'ADMX files installed'; InitializeAuditShare = 'Share of the audit log prepared'; InitializeBackupShare = 'Share of the backups prepared'; PurgeAuditLog = 'Old months of the audit log archived'
+    SaveConfiguration = 'Configuration saved'; SaveForms = 'Forms of the domain saved'; InstallAdmx = 'ADMX files installed'; InitializeAuditShare = 'Share of the audit log prepared'; InitializeBackupShare = 'Share of the backups prepared'; PurgeAuditLog = 'Old months of the audit log archived'
     EnableAccount = 'Account enabled'; DisableAccount = 'Account disabled'; UnlockAccount = 'Account unlocked'; ResetPassword = 'Password reset'; ChangePassword = 'Password changed'
     NewUser = 'User created'; NewGroup = 'Group created'; NewComputer = 'Computer created'; NewContact = 'Contact created'; NewOrganizationalUnit = 'Organizational unit created'
     RenameObject = 'Object renamed'; MoveObject = 'Object moved'; RemoveObject = 'Object deleted'; SetDeletionProtection = 'Protection from accidental deletion changed'; SetAttributes = 'Attributes changed'

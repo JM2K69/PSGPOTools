@@ -551,7 +551,7 @@ function Start-PSGPODhcpManagerWindow {
         param([GPOToolsDhcpScope]$Scope)
         $prefix = $Scope.ScopeId -replace '\.0$', '.'
         Show-DhcpEditor -Create {
-            New-PSGPODhcpFieldWindow -Title (Get-PSGPOText 'Add Exclusion') -Icon 'delete' -Context $Scope `
+            New-PSGPODhcpFieldWindow -Title (Get-PSGPOText 'Add Exclusion') -Icon 'delete' -Context $Scope -FormName 'DhcpExclusion' -Directory $dhcp.Directory `
                 -Message (Get-PSGPOText 'The addresses of {0} the server does not give: from the start address to the end address (the same address for one).' (Get-PSGPODhcpScopeHeader -Scope $Scope)) `
                 -Field @(@{ Label = (Get-PSGPOText 'Start IP address:'); Text = $prefix }, @{ Label = (Get-PSGPOText 'End IP address:'); Text = $prefix }) `
                 -OnAccept {
@@ -587,7 +587,7 @@ function Start-PSGPODhcpManagerWindow {
     # Authorize a DHCP Server: its DNS name and its address, in the domain.
     function Open-DhcpAuthorizeWindow {
         Show-DhcpEditor -Create {
-            New-PSGPODhcpFieldWindow -Title (Get-PSGPOText 'Authorize a DHCP Server') -Icon 'shield' -Context $dhcp.Directory `
+            New-PSGPODhcpFieldWindow -Title (Get-PSGPOText 'Authorize a DHCP Server') -Icon 'shield' -Context $dhcp.Directory -FormName 'DhcpServer' -Directory $dhcp.Directory `
                 -Message (Get-PSGPOText 'The DHCP servers of Windows give addresses in {0} once authorized in its Active Directory (CN=NetServices of the configuration of the forest).' $dhcp.Directory.DomainName) `
                 -Field @(@{ Label = (Get-PSGPOText 'DNS name of the server:'); Watermark = 'dhcp1.contoso.com' }, @{ Label = (Get-PSGPOText 'IP address:'); Watermark = '10.0.0.20' }) `
                 -OnAccept {

@@ -135,7 +135,10 @@ function New-PSGPODhcpOptionWindow {
     elseif ($Scope) { "$($DhcpServer.Name) - $(Get-PSGPODhcpScopeHeader -Scope $Scope)" }
     else { Get-PSGPOText 'Server options of {0}' $DhcpServer.Name }
     $ui.optionVendorComboBox.ItemsSource = @(foreach ($each in $vendors) { if ($each) { $each } else { Get-PSGPOText 'DHCP Standard Options' } })
+    # Their names for Forms.json, the same in every language.
+    $ui.optionVendorComboBox.Tag = [string[]]@(foreach ($each in $vendors) { if ($each) { $each } else { 'DHCP Standard Options' } })
     $ui.optionUserComboBox.ItemsSource = @(foreach ($each in $users) { if ($each) { $each } else { Get-PSGPOText 'Default User Class' } })
+    $ui.optionUserComboBox.Tag = [string[]]@(foreach ($each in $users) { if ($each) { $each } else { 'Default User Class' } })
     $ui.optionVendorPanel.IsVisible = $vendors.Count -gt 1
     $ui.optionUserPanel.IsVisible = $users.Count -gt 1
     $ui.optionClassPanel.IsVisible = $vendors.Count -gt 1 -or $users.Count -gt 1
@@ -145,9 +148,9 @@ function New-PSGPODhcpOptionWindow {
     $window.Title = if ($Option) { Get-PSGPOText '{0} Properties' ('{0:000} {1}' -f $Option.OptionId, (Get-PSGPOText $Option.Name)) } else { Get-PSGPOText 'Configure Options' }
     $ui.optionTitleTextBlock.Text = $window.Title
     Update-PSGPODhcpOptionWindowList -State $state
-    $ui.optionVendorComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowList -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
-    $ui.optionUserComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowChoice -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
-    $ui.optionComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowChoice -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
+    $ui.optionVendorComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowList -State (Get-PSGPOWindowState -Control $control) })
+    $ui.optionUserComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowChoice -State (Get-PSGPOWindowState -Control $control) })
+    $ui.optionComboBox.add_SelectionChanged({ param($control) Update-PSGPODhcpOptionWindowChoice -State (Get-PSGPOWindowState -Control $control) })
     if ($DhcpServer.IsReadOnly -or $DhcpServer.ReadOnlyParts -contains 'Options') {
         $ui.optionOkButton.IsEnabled = $false
         $ui.optionErrorTextBlock.Text = Get-PSGPOText 'The options of {0} are read here, not changed ({1}).' $DhcpServer.Name $DhcpServer.Source
@@ -155,6 +158,8 @@ function New-PSGPODhcpOptionWindow {
     $ui.optionOkButton.Add_Click({ param($control) Invoke-PSGPODhcpOptionWindowOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
     $ui.optionCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
     $window.add_Opened({ param($opened) $null = $opened.Tag.Ui.optionValueTextBox.Focus() })
+    # The form as the domain wants it (Forms.json).
+    $state.Form = Initialize-PSGPOForm -Name 'DhcpOption' -Directory $DhcpServer.Directory -Ui $ui -Action $(if ($Option) { 'Edit' } else { 'New' }) -Window $window -ErrorBlock $ui.optionErrorTextBlock
     $window
 }
 
@@ -171,6 +176,7 @@ function Update-PSGPODhcpOptionWindowList {
     $State.Shown = @($State.Definitions | Where-Object { "$($_.VendorClass)" -eq $vendor })
     $State.Filling = $true
     try {
+        $ui.optionComboBox.Tag = [string[]]@(foreach ($each in $State.Shown) { '{0:000} {1}' -f $each.OptionId, $each.Name })
         $ui.optionComboBox.ItemsSource = @(foreach ($each in $State.Shown) { '{0:000} {1}' -f $each.OptionId, (Get-PSGPOText $each.Name) })
         $ids = @($State.Shown | ForEach-Object { $_.OptionId })
         $index = if ($State.Option) { [Math]::Max(0, [array]::IndexOf($ids, $State.Option.OptionId)) }
@@ -180,6 +186,7 @@ function Update-PSGPODhcpOptionWindowList {
         }
         $ui.optionComboBox.SelectedIndex = if ($State.Shown.Count) { $index } else { -1 }
     } finally { $State.Filling = $false }
+    Reset-PSGPOFormChoice -Form $State.Form -Name 'option'
     Update-PSGPODhcpOptionWindowChoice -State $State
 }
 
@@ -211,6 +218,8 @@ function Invoke-PSGPODhcpOptionWindowOk {
 
     $ui = $State.Ui
     $ui.optionErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.optionErrorTextBlock.Text = $problem; return }
     if (-not $State.Shown.Count -or $ui.optionComboBox.SelectedIndex -lt 0) { $ui.optionErrorTextBlock.Text = Get-PSGPOText 'Choose an option.'; return }
     $definition = $State.Shown[$ui.optionComboBox.SelectedIndex]
     $user = $State.Users[[Math]::Max(0, $ui.optionUserComboBox.SelectedIndex)]

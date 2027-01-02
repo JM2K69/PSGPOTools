@@ -400,7 +400,7 @@ function Start-PSGPOSitesWindow {
     function Show-SiteRename {
         param([string]$Kind, [object]$Item)
         Show-SiteStatus -Text ''
-        $action = New-PSGPOObjectActionWindow -Kind Rename -Icon 'rename' -Title (Get-PSGPOText 'Rename') -Name $Item.Name -Message (Get-PSGPOText 'The new name of {0}:' $Item.Name) -Context @{ Kind = $Kind; Item = $Item } -OnAccept {
+        $action = New-PSGPOObjectActionWindow -Kind Rename -Icon 'rename' -Title (Get-PSGPOText 'Rename') -Name $Item.Name -Message (Get-PSGPOText 'The new name of {0}:' $Item.Name) -Directory $sites.Directory -FormName 'RenameObject' -DistinguishedName $Item.DistinguishedName -Context @{ Kind = $Kind; Item = $Item } -OnAccept {
             param($Answer, $Context)
             $topology = $sites.Directory.ReadReplicationTopology()
             $found = Resolve-PSGPOReplicationItem -Topology $topology -Kind $Context.Kind -Identity $Context.Item.DistinguishedName

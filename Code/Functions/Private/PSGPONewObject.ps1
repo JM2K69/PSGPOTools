@@ -6,7 +6,8 @@
 
     Over LDAP, one AddRequest; a user is added disabled, then gets its password (refused as a whole
     by the policy of the domain: the user is deleted again, nothing is left), then its
-    userAccountControl (enabled when it has a password and is not asked disabled). An organizational
+    userAccountControl (enabled when it has a password and is not asked disabled). Any other attribute
+    given with the object is in the same request: refused with it, never written apart. An organizational
     unit is protected from accidental deletion as dsa.msc does by default. Each object made goes to
     the audit log.
 #>
@@ -39,6 +40,81 @@ function Test-PSGPONewObject {
     if ($Object -is [GPOToolsUser] -and $Object.UserPrincipalName -and $Object.UserPrincipalName -notmatch '^[^@\s]+@[^@\s]+$') {
         "The user logon name '$($Object.UserPrincipalName)' is not name@suffix."
     }
+}
+
+# The attributes that HMAD makes from what it asks: never given as they are with a new object.
+$script:PSGPOComposedAttribute = @(
+    'userAccountControl', 'groupType', 'pwdLastSet', 'lockoutTime', 'accountExpires', 'sIDHistory', 'primaryGroupID', 'adminCount', 'member',
+    'msDS-AllowedToDelegateTo', 'msDS-AllowedToActOnBehalfOfOtherIdentity', 'msDS-KeyCredentialLink', 'altSecurityIdentities'
+)
+
+# Why an attribute cannot be given with a new object, or added to a form; nothing when it can: one
+# that is not changed as it is (Test-PSGPOAttributeChangeable), or that HMAD makes itself.
+function Test-PSGPONewAttributeName {
+    [CmdletBinding()]
+    [OutputType([string])]
+    param([Parameter(Mandatory)] [string]$Name)
+
+    $why = Test-PSGPOAttributeChangeable -Name $Name
+    if ($why) { return $why }
+    if ($Name -in $script:PSGPOComposedAttribute) { return "$Name is not given as it is: HMAD writes it from what its commands and its windows ask." }
+}
+
+# The other attributes given with a new object, checked with the schema: their values as texts, by
+# their name in the schema. Those that are properties of the object are set on it. Empty values are
+# left out.
+function Resolve-PSGPONewAttribute {
+    [CmdletBinding()]
+    [OutputType([System.Collections.Specialized.OrderedDictionary])]
+    param(
+        [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
+        [AllowNull()] [GPOToolsObject]$Object,
+        [AllowNull()] [System.Collections.IDictionary]$Attributes
+    )
+
+    $result = [System.Collections.Specialized.OrderedDictionary]::new([System.StringComparer]::OrdinalIgnoreCase)
+    if (-not $Attributes -or -not $Attributes.Count) { return $result }
+    $given = [ordered]@{}
+    foreach ($name in $Attributes.Keys) {
+        $values = [string[]]@($Attributes[$name] | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+        if (-not $values.Count) { continue }
+        $why = Test-PSGPONewAttributeName -Name $name
+        if ($why) { throw $why }
+        $given["$name"] = $values
+    }
+    if (-not $given.Count) { return $result }
+    $schema = [hashtable]::new([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($each in @(Get-PSGPOActiveDirectorySchema -Directory $Directory -Name ([string[]]@($given.Keys)))) { $schema[$each.Name] = $each }
+    $properties = @{ description = 'Description'; displayName = 'DisplayName'; givenName = 'GivenName'; sn = 'Surname'; mail = 'Mail'; sAMAccountName = 'SamAccountName'; userPrincipalName = 'UserPrincipalName' }
+    foreach ($name in $given.Keys) {
+        $known = $schema[$name]
+        if (-not $known) { throw "The schema of the forest of $($Directory.DomainName) has no attribute '$name'." }
+        if ($known.SystemOnly) { throw "$($known.Name) is written by the domain controllers only." }
+        if (Test-PSGPOBinaryAttributeSyntax -Schema $known) { throw "$($known.Name) holds bytes: it is not given as a text." }
+        $values = $given[$name]
+        $why = Test-PSGPOAttributeValue -Schema $known -Value $values
+        if ($why) { throw $why }
+        # A boolean is TRUE or FALSE for a domain controller, not true.
+        if ($known.Syntax -eq '2.5.5.8') { $values = [string[]]@($values | ForEach-Object { $_.ToUpperInvariant() }) }
+        $property = $properties[$known.Name]
+        # Said, not cut to the first one.
+        if ($property -and $values.Count -gt 1) { throw "$($known.Name) takes one value." }
+        if ($Object -and $property -and $Object.PSObject.Properties[$property]) { $Object.$property = $values[0]; continue }
+        $result[$known.Name] = $values
+    }
+    $result
+}
+
+# The attributes of an object made in memory that are not its properties, as a domain controller
+# would keep them.
+function Set-PSGPOMemoryNewAttribute {
+    [CmdletBinding()]
+    [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Private: the commands that call it support -WhatIf.')]
+    param([Parameter(Mandatory)] [object]$Item, [AllowNull()] [System.Collections.IDictionary]$Attributes)
+
+    if (-not $Attributes -or -not $Attributes.Count) { return }
+    if ($null -eq $Item.MemoryAttributes) { $Item.MemoryAttributes = @{} }
+    foreach ($name in $Attributes.Keys) { $Item.MemoryAttributes[$name] = [string[]]@($Attributes[$name]) }
 }
 
 # The attributes an object is added with, by its class (its password and its userAccountControl
@@ -99,7 +175,9 @@ function New-PSGPOLdapObject {
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsObject]$Object,
         [AllowNull()] [securestring]$Password,
-        [bool]$MustChange
+        [bool]$MustChange,
+        # Its other attributes, checked (Resolve-PSGPONewAttribute)
+        [AllowNull()] [System.Collections.IDictionary]$Attributes
     )
 
     $dn = $Object.DistinguishedName
@@ -111,6 +189,7 @@ function New-PSGPOLdapObject {
     try {
         $request = [System.DirectoryServices.Protocols.AddRequest]::new($dn, $class)
         foreach ($name in $values.Keys) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($name, [string]$values[$name])) }
+        if ($Attributes) { foreach ($name in $Attributes.Keys) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($name, [string[]]@($Attributes[$name]))) } }
         # A user is added disabled: it has no password yet.
         if ($isUser) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('userAccountControl', "$(0x200 -bor 0x2)")) }
         try {
@@ -152,6 +231,7 @@ function New-PSGPOLdapObject {
     $made = if ($read) { ConvertTo-PSGPODirectoryObject -Entry $read } else { $Object }
     $details = [ordered]@{}
     foreach ($name in $values.Keys) { $details[$name] = $values[$name] }
+    if ($Attributes) { foreach ($name in $Attributes.Keys) { $details[$name] = @($Attributes[$name]) -join '; ' } }
     if ($isUser) { $details.Enabled = -not ($Object.IsDisabled -or -not $hasPassword); $details.MustChangePassword = [bool]($hasPassword -and $MustChange); $details.PasswordNeverExpires = $Object.PasswordNeverExpires }
     Write-PSGPOAuditEntry -Directory $Directory -Action (Get-PSGPONewObjectAction -Object $Object) -Target $dn -ObjectClass $class -ObjectName $Object.Name -Details $details
     $made
@@ -179,13 +259,16 @@ function New-PSGPOLdapOrganizationalUnit {
         [Parameter(Mandatory)] [string]$DistinguishedName,
         [Parameter(Mandatory)] [string]$Name,
         [string]$Description,
-        [bool]$Protected
+        [bool]$Protected,
+        # Its other attributes, checked (Resolve-PSGPONewAttribute)
+        [AllowNull()] [System.Collections.IDictionary]$Attributes
     )
 
     $connection = New-PSGPODirectoryConnection -Directory $Directory
     try {
         $request = [System.DirectoryServices.Protocols.AddRequest]::new($DistinguishedName, 'organizationalUnit')
         if ($Description) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new('description', $Description)) }
+        if ($Attributes) { foreach ($name in $Attributes.Keys) { [void]$request.Attributes.Add([System.DirectoryServices.Protocols.DirectoryAttribute]::new($name, [string[]]@($Attributes[$name]))) } }
         try {
             Send-PSGPOLdapChange -Connection $connection -Request $request
         } catch {
@@ -210,8 +293,9 @@ function New-PSGPOLdapOrganizationalUnit {
     } finally {
         $connection.Dispose()
     }
-    Write-PSGPOAuditEntry -Directory $Directory -Action 'NewOrganizationalUnit' -Target $DistinguishedName -ObjectClass 'organizationalUnit' -ObjectName $Name `
-        -Details ([ordered]@{ Description = $Description; ProtectedFromAccidentalDeletion = $Protected })
+    $details = [ordered]@{ Description = $Description; ProtectedFromAccidentalDeletion = $Protected }
+    if ($Attributes) { foreach ($name in $Attributes.Keys) { $details[$name] = @($Attributes[$name]) -join '; ' } }
+    Write-PSGPOAuditEntry -Directory $Directory -Action 'NewOrganizationalUnit' -Target $DistinguishedName -ObjectClass 'organizationalUnit' -ObjectName $Name -Details $details
 }
 
 # Adds an object to a directory in memory, as a domain controller would: no other object of its DN
@@ -224,7 +308,8 @@ function Add-PSGPOMemoryObject {
         [Parameter(Mandatory)] [GPOToolsDirectory]$Directory,
         [Parameter(Mandatory)] [GPOToolsObject]$Object,
         [AllowNull()] [securestring]$Password,
-        [bool]$MustChange
+        [bool]$MustChange,
+        [AllowNull()] [System.Collections.IDictionary]$Attributes
     )
 
     $parent = [GPOToolsDirectory]::GetParentDistinguishedName($Object.DistinguishedName)
@@ -262,6 +347,7 @@ function Add-PSGPOMemoryObject {
         $Object.UserAccountControl = 0x1000 -bor 0x20
         $Object.PrimaryGroupId = 515
     }
+    Set-PSGPOMemoryNewAttribute -Item $Object -Attributes $Attributes
     $null = $Directory.AddObject($Object)
     # The policies know the accounts of the directory: read again when asked.
     $Directory.PasswordPolicyStore = $null

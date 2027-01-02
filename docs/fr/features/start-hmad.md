@@ -76,6 +76,13 @@ jusqu'au prochain démarrage, et **Ne plus recommander** le ferme pour de bon po
 
 ![Le bandeau qui recommande la réparation des partitions DNS](../assets/screenshots/169-window-dns-banner.fr.png)
 
+## Les formulaires
+
+Les champs des formulaires peuvent être ceux du domaine : d'autres libellés, des champs obligatoires, en lecture seule ou
+masqués, des attributs ajoutés, des listes et des valeurs calculées par une commande PowerShell. Un fichier de SYSVOL
+le dit à chaque HMAD : voir [Formulaires du domaine](forms.md). `-FormPath` essaie d'abord un fichier de cet
+ordinateur, et `-FormCommand` dit si les commandes des formulaires s'exécutent.
+
 ## La commande d'un outil
 
 Chaque outil a aussi sa commande, qui ouvre cette même fenêtre sur lui, les autres outils à côté. La

@@ -109,6 +109,8 @@ function New-PSGPOResetPasswordWindow {
         })
     $ui.resetCancelButton.Add_Click({ param($control) [Avalonia.Controls.TopLevel]::GetTopLevel($control).Close() })
     $ui.resetOkButton.Add_Click({ param($control) Invoke-PSGPOResetPasswordOk -State ([Avalonia.Controls.TopLevel]::GetTopLevel($control).Tag) })
+    # The form as the domain wants it (Forms.json).
+    $reset.Tag.Form = Initialize-PSGPOForm -Name 'ResetPassword' -Directory $Directory -Ui $ui -Action Action -Window $reset -DistinguishedName $Account.DistinguishedName -ErrorBlock $ui.resetErrorTextBlock
     $reset
 }
 
@@ -153,6 +155,8 @@ function Invoke-PSGPOResetPasswordOk {
 
     $ui = $State.Ui
     $ui.resetErrorTextBlock.IsVisible = $false
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.resetErrorTextBlock.Text = $problem; $ui.resetErrorTextBlock.IsVisible = $true; return }
     $text = "$($ui.resetPasswordTextBox.Text)"
     $problem = if (-not $text) { Get-PSGPOText 'Type the new password, or generate one.' }
     elseif ($text -cne "$($ui.resetConfirmTextBox.Text)") { Get-PSGPOText 'The passwords do not match.' }

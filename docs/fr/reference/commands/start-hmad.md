@@ -7,7 +7,7 @@ _L'aide de la commande, telle que `Get-Help Start-HMAD -Full` la donne (en angla
 ## Syntaxe
 
 ```powershell
-Start-HMAD [[-View] <string>] [[-Server] <string>] [[-Credential] <pscredential>] [[-Language] <string>] [-UseSsl] [<CommonParameters>]
+Start-HMAD [[-View] <string>] [[-Server] <string>] [[-Credential] <pscredential>] [[-Language] <string>] [[-FormPath] <string>] [[-FormCommand] <string>] [-UseSsl] [<CommonParameters>]
 ```
 
 ## Description
@@ -21,6 +21,8 @@ When the domain has no central store, the Group Policy tool offers to create it 
 The window opens on the Group Policy tool, or on the one of -View. The command of a tool opens this same window on it, with its own parameters (Show-GPOManagerAvalonia, Show-UsersAndComputersAvalonia, Show-DnsManagerAvalonia...): HMAD has one window. About gives the version of HMAD installed and the folder it runs from, and links to its documentation, its source code and https://hardenad.net/: HMAD is a product of the Hardenad community.
 
 When the DNS partitions of the domain have no domain of reference for their permissions, which Samba leaves out when it makes a domain, a banner recommends Repair-PSGPODnsPartition to an account that may write it. It is optional: HMAD writes nothing by itself, and the banner can be closed for now (Later) or for good (Do not recommend again).
+
+The forms are those of the domain when it changes them (Forms.json in SYSVOL\<domain>\PSGPOTools, Import-PSGPOForm): the fields, their labels, those required, read only or hidden, the lists of values. Forms.json can have commands of PowerShell, which run with the account of this session.
 
 HMAD (Harden Box for Samba AD - Management Tools) was named HGPM up to 0.5.2: Start-HGPM is an alias of this command.
 
@@ -68,6 +70,22 @@ Language of the interface: en-US or fr-FR; by default the one chosen last in the
 |---|---|---|---|---|
 | `String` | Non | 4 | Aucune | Non |
 
+### -FormPath
+
+A Forms.json of this computer, used instead of the one of the domain: to try it before Import-PSGPOForm. It is read again when it changes: close a form and open it again.
+
+| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+|---|---|---|---|---|
+| `String` | Non | 5 | Aucune | Non |
+
+### -FormCommand
+
+Whether the commands of Forms.json run: Auto (by default: only those of the domain of this computer or of the account of the session, and those of -FormPath), Always (those of the domain of -Server too, which you trust) or Never (the forms are used without what their commands give).
+
+| Type | Obligatoire | Position | Valeur par défaut | Accepte le pipeline |
+|---|---|---|---|---|
+| `String` | Non | 6 | `Auto` | Non |
+
 ## Exemples
 
 ### Exemple 1
@@ -94,8 +112,17 @@ Start-HMAD -Language fr-FR
 
 The window in French, kept for the next time when it is chosen in its header.
 
+### Exemple 4
+
+```powershell
+Start-HMAD -View Users -FormPath ./Forms.json
+```
+
+Tries the forms of a file before the domain has them.
+
 ## Voir aussi
 
+- [Get-PSGPOForm](get-psgpoform.md)
 - [Show-GPOManagerAvalonia](show-gpomanageravalonia.md)
 - [Show-WmiFilterCreatorAvalonia](show-wmifiltercreatoravalonia.md)
 - [Show-PolicyAnalyzerAvalonia](show-policyanalyzeravalonia.md)

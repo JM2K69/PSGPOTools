@@ -212,6 +212,14 @@ function Initialize-PSGPOManagerDomainTreeView {
         param($control, $e)
         if ($e.Key -eq [Avalonia.Input.Key]::Enter) { Read-ImportSource }
     })
+    # A folder Forms.json gives (a default, a list, a command), not typed: its backups are read at once, so that
+    # those of another folder are not the ones imported.
+    $importGpoPathTextBox.add_PropertyChanged({
+        param($control, $e)
+        if ($e.Property -ne [Avalonia.Controls.TextBox]::TextProperty -or -not $importGpoPanel.IsVisible) { return }
+        if ($control.IsKeyboardFocusWithin -and -not ($importGpo.Form -and $importGpo.Form.Applying)) { return }
+        if ("$($control.Text)".Trim() -cne $importGpo.Folder) { Read-ImportSource }
+    })
     $importGpoConfirmButton.Add_Click({ Submit-ImportGpo })
     $importGpoCancelButton.Add_Click({ $importGpoPanel.IsVisible = $false })
     $approveGpoMenuItem.Add_Click({ Open-ApproveGpoForm })

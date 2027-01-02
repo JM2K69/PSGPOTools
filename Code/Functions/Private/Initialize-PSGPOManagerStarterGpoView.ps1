@@ -61,6 +61,7 @@ function Initialize-PSGPOManagerStarterGpoView {
 
     function Open-StarterGpoForm {
         if (-not $Directory) { return }
+        Reset-PSGPOForm -Form $starterGpos.Form
         Hide-DirectoryForm
         $directoryResultTextBlock.Text = ''
         $starterGpoTitleTextBlock.Text = Get-PSGPOText 'New Starter GPO in {0}: the Administrative Templates new GPOs start from' $Directory.DomainName
@@ -68,13 +69,18 @@ function Initialize-PSGPOManagerStarterGpoView {
         $starterGpoDescriptionTextBox.Text = ''
         $starterGpos.Gpos = @($Directory.Gpos)
         $starterGpoSourceComboBox.ItemsSource = @(Get-PSGPOText 'None: an empty Starter GPO') + @(foreach ($gpo in $starterGpos.Gpos) { Get-PSGPOText 'The Administrative Templates of {0}' $gpo.DisplayName })
+        # Their names for Forms.json, the same in every language.
+        $starterGpoSourceComboBox.Tag = [string[]]@('None'; $starterGpos.Gpos | ForEach-Object { $_.DisplayName })
         $starterGpoSourceComboBox.SelectedIndex = 0
         $starterGpoErrorTextBlock.Text = ''
         Show-DirectoryForm $starterGpoPanel
+        $starterGpos.Form = Initialize-PSGPOForm -Name 'NewStarterGpo' -Directory $Directory -Ui $ui -ErrorBlock $starterGpoErrorTextBlock
         $null = $starterGpoNameTextBox.Focus()
     }
 
     function Submit-StarterGpo {
+        $problem = Get-PSGPOFormProblem -Form $starterGpos.Form
+        if ($problem) { $starterGpoErrorTextBlock.Text = $problem; return }
         $name = "$($starterGpoNameTextBox.Text)".Trim()
         if (-not $name) { $starterGpoErrorTextBlock.Text = Get-PSGPOText 'The name of the Starter GPO is required.'; return }
         if (@($starterGpos.List | Where-Object { [string]::Equals($_.DisplayName, $name, [System.StringComparison]::OrdinalIgnoreCase) }).Count) {

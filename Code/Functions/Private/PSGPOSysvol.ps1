@@ -80,19 +80,25 @@ function Read-PSGPOSysvolItem {
     param(
         [Parameter(Mandatory)] [GPOToolsLdapDirectory]$Directory,
         [Parameter(Mandatory)] [string]$Share,
-        [Parameter(Mandatory)] [string]$Path
+        [Parameter(Mandatory)] [string]$Path,
+        # On Linux, how long smbclient may take.
+        [int]$TimeoutSeconds = 120
     )
 
     if ($IsWindows) {
         Use-PSGPOSysvolCredential -Directory $Directory -Share $Share
         $file = "\\$($Directory.Server)\$Share\$Path"
-        if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return $null }
-        return , [System.IO.File]::ReadAllBytes($file)
+        # Not Test-Path: it says that a file is not there when the share does not answer, or refuses.
+        try { return , [System.IO.File]::ReadAllBytes($file) } catch {
+            $base = $_.Exception.GetBaseException()
+            if ($base -is [System.IO.FileNotFoundException] -or $base -is [System.IO.DirectoryNotFoundException]) { return $null }
+            throw
+        }
     }
     Assert-PSGPOKerberosOnly -Directory $Directory
     $local = [System.IO.Path]::GetTempFileName()
     try {
-        $result = Invoke-PSGPOSmbClient -Server $Directory.Server -Share $Share -AllowMissing -Command ('get "{0}" "{1}"' -f $Path, $local)
+        $result = Invoke-PSGPOSmbClient -Server $Directory.Server -Share $Share -AllowMissing -TimeoutSeconds $TimeoutSeconds -Command ('get "{0}" "{1}"' -f $Path, $local)
         if ($null -eq $result) { return $null }
         return , [System.IO.File]::ReadAllBytes($local)
     } finally {

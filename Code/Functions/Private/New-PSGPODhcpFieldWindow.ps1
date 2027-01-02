@@ -51,7 +51,10 @@ function New-PSGPODhcpFieldWindow {
         [string]$Icon = 'info',
         [Parameter(Mandatory)] [ValidateCount(1, 2)] [hashtable[]]$Field,
         [Parameter(Mandatory)] [scriptblock]$OnAccept,
-        [object]$Context
+        [object]$Context,
+        # The form of Forms.json it is (DhcpExclusion...), and the directory that has it
+        [string]$FormName,
+        [AllowNull()] [GPOToolsDirectory]$Directory
     )
 
     $xaml = Get-PSGPODhcpFieldWindowXaml
@@ -84,6 +87,8 @@ function New-PSGPODhcpFieldWindow {
             $null = $box.Focus()
             $box.SelectAll()
         })
+    # The form as the domain wants it (Forms.json).
+    if ($FormName) { $state.Form = Initialize-PSGPOForm -Name $FormName -Directory $Directory -Ui $ui -Window $window -ErrorBlock $ui.fieldErrorTextBlock }
     $window
 }
 
@@ -94,6 +99,8 @@ function Invoke-PSGPODhcpFieldWindowOk {
 
     $ui = $State.Ui
     $ui.fieldErrorTextBlock.Text = ''
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { $ui.fieldErrorTextBlock.Text = $problem; return }
     $boxes = @($ui.fieldFirstTextBox, $ui.fieldSecondTextBox)
     $values = for ($index = 0; $index -lt $State.Field.Count; $index++) {
         $text = "$($boxes[$index].Text)"

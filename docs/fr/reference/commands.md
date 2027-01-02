@@ -134,12 +134,22 @@ Get-PSGPOPolicy -Scope Machine | Where-Object DisplayName -Like '*biom*' | Selec
 
 | Commande | Fait |
 |---|---|
-| [`Start-HMAD`](commands/start-hmad.md) `[-View] [-Server] [-Credential] [-UseSsl] [-Language]` | ouvre [la fenêtre HMAD](../features/start-hmad.md) : tous les outils du module, sur le même domaine |
+| [`Start-HMAD`](commands/start-hmad.md) `[-View] [-Server] [-Credential] [-UseSsl] [-Language] [-FormPath] [-FormCommand]` | ouvre [la fenêtre HMAD](../features/start-hmad.md) : tous les outils du module, sur le même domaine |
 | [`Test-PSGPOUpdate`](commands/test-psgpoupdate.md) `[-Prerelease] [-Quiet] [-Repository]` | dit si une version plus récente de HMAD, ou de ses add-ons, est sur la PowerShell Gallery, et la commande qui l'installe |
 | [`Register-PSGPOAddOn`](commands/register-psgpoaddon.md) `-Name -Contract [-Version] [-Edition] [-WindowLogo] [-ReportHtml]` | pour un add-on ([add-ons](../technical/add-ons.md)) : l'enregistre quand il est importé, avec ses points d'accroche |
 | [`Get-PSGPOAddOnConfiguration`](commands/get-psgpoaddonconfiguration.md) `-Name [-Directory]` | pour un add-on : une copie de ses réglages pour le domaine (`AddOns.<nom>`) |
 | [`Save-PSGPOAddOnConfiguration`](commands/save-psgpoaddonconfiguration.md) `-Directory -Name -Settings` | pour un add-on : écrit ses réglages pour le domaine, les autres tels quels (un administrateur du domaine) |
 | [`Get-PSGPOInterfaceLanguage`](commands/get-psgpointerfacelanguage.md) `[-ListAvailable]` | la langue de l'interface des consoles, pour les textes d'un add-on |
+
+## Les formulaires du domaine
+
+| Commande | Fait |
+|---|---|
+| [`Get-PSGPOForm`](commands/get-psgpoform.md) `[-Name] [-Directory\|-Path]` | les formulaires que [Forms.json](../features/forms.md) peut modifier, et leurs champs |
+| [`Export-PSGPOForm`](commands/export-psgpoform.md) `-Path -Name\|-Directory [-Force]` | écrit un Forms.json de départ, ou celui du domaine |
+| [`Test-PSGPOForm`](commands/test-psgpoform.md) `-Path [-Directory]` | vérifie un Forms.json, ses attributs avec le schéma de la forêt aussi |
+| [`Import-PSGPOForm`](commands/import-psgpoform.md) `-Path -Directory` | donne les formulaires d'un fichier au domaine |
+| [`Remove-PSGPOForm`](commands/remove-psgpoform.md) `-Directory` | supprime les formulaires du domaine : ils sont de nouveau ceux de HMAD |
 
 ## Utilisateurs et ordinateurs
 

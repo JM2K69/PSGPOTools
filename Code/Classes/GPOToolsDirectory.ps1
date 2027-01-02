@@ -1439,6 +1439,25 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
         Write-PSGPOAuditEntry -Directory $this -Action 'SaveConfiguration' -Target $this.GetConfigurationPath() -Details @{ Removed = -not ($Bytes -and $Bytes.Length) }
     }
 
+    # The forms of the domain, beside its configuration.
+    [string] GetFormPath() {
+        return "\\$($this.Server)\SYSVOL\$($this.DomainName)\PSGPOTools\Forms.json"
+    }
+
+    hidden [byte[]] LoadFormFile() {
+        # A form waits for it the first time: not the two minutes a policy may take.
+        return Read-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Path "$($this.DomainName)\PSGPOTools\Forms.json" -TimeoutSeconds 15
+    }
+
+    hidden [void] SaveFormFile([byte[]]$Bytes) {
+        if ($Bytes -and $Bytes.Length) {
+            Write-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Base $this.DomainName -Path 'PSGPOTools\Forms.json' -Bytes $Bytes
+        } else {
+            Remove-PSGPOSysvolItem -Directory $this -Share 'SYSVOL' -Path "$($this.DomainName)\PSGPOTools\Forms.json"
+        }
+        Write-PSGPOAuditEntry -Directory $this -Action 'SaveForms' -Target $this.GetFormPath() -Details @{ Removed = -not ($Bytes -and $Bytes.Length) }
+    }
+
     hidden [object[]] SaveFilteringGroups([GPOToolsGpo]$Gpo, [string]$Container) {
         $Created = New-PSGPODomainFilteringGroup -Directory $this -Gpo $Gpo -Container $Container
         Write-PSGPOAuditEntry -Directory $this -Action 'NewFilteringGroups' -Target $Container -Gpo $Gpo -Details @{ Groups = @($Created | ForEach-Object { $_.DistinguishedName }) }
@@ -1522,11 +1541,11 @@ class GPOToolsLdapDirectory : GPOToolsDirectory {
     hidden [void] SavePassword([GPOToolsObject]$Account, [securestring]$Password, [bool]$MustChange, [bool]$Unlock) {
         Write-PSGPOLdapAccountPassword -Directory $this -Account $Account -Password $Password -MustChange $MustChange -Unlock $Unlock
     }
-    hidden [GPOToolsObject] SaveNewObject([GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange) {
-        return New-PSGPOLdapObject -Directory $this -Object $Object -Password $Password -MustChange $MustChange
+    hidden [GPOToolsObject] SaveNewObject([GPOToolsObject]$Object, [securestring]$Password, [bool]$MustChange, [System.Collections.IDictionary]$Attributes) {
+        return New-PSGPOLdapObject -Directory $this -Object $Object -Password $Password -MustChange $MustChange -Attributes $Attributes
     }
-    hidden [void] SaveNewOrganizationalUnit([string]$DistinguishedName, [string]$Name, [string]$Description, [bool]$Protected) {
-        New-PSGPOLdapOrganizationalUnit -Directory $this -DistinguishedName $DistinguishedName -Name $Name -Description $Description -Protected $Protected
+    hidden [void] SaveNewOrganizationalUnit([string]$DistinguishedName, [string]$Name, [string]$Description, [bool]$Protected, [System.Collections.IDictionary]$Attributes) {
+        New-PSGPOLdapOrganizationalUnit -Directory $this -DistinguishedName $DistinguishedName -Name $Name -Description $Description -Protected $Protected -Attributes $Attributes
     }
     hidden [GPOToolsObject[]] LoadObjectsByIdentity([string]$Identity) {
         return [GPOToolsObject[]]@(Find-PSGPOLdapObjectByIdentity -Directory $this -Identity $Identity)

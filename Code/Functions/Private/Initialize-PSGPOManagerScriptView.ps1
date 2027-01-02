@@ -123,6 +123,7 @@ function Initialize-PSGPOManagerScriptView {
     function Open-ScriptForm {
         param($Item)
         $scripts.Editing = $Item
+        Reset-PSGPOForm -Form $scripts.Form
         $scriptsFormTitleTextBlock.Text = if ($Item) { Get-PSGPOText 'Script: {0}' $Item.CmdLine } else { Get-PSGPOText 'New script' }
         $scriptsTypeComboBox.SelectedIndex = if ($Item -and $Item.Type -eq 'Script') { 0 } else { 1 }
         $scriptsNameTextBox.Text = if ($Item) { $Item.CmdLine } else { '' }
@@ -131,6 +132,7 @@ function Initialize-PSGPOManagerScriptView {
         $scriptsFormErrorTextBlock.Text = ''
         $scriptsDeletePanel.IsVisible = $false
         $scriptsFormBorder.IsVisible = $true
+        $scripts.Form = Initialize-PSGPOForm -Name 'GpoScript' -Directory $Directory -Ui $ui -Action $(if ($Item) { 'Edit' } else { 'New' }) -DistinguishedName "$($editing.Gpo.DistinguishedName)" -ErrorBlock $scriptsFormErrorTextBlock
     }
 
     # A change of the scripts: on copies of scripts.ini and psscripts.ini, the files that changed
@@ -203,6 +205,8 @@ function Initialize-PSGPOManagerScriptView {
         if ($problem) { Show-ScriptList -Status (Get-PSGPOText 'Not saved: {0}' $problem) -Problem }
     })
     $scriptsSaveButton.Add_Click({
+        $problem = Get-PSGPOFormProblem -Form $scripts.Form
+        if ($problem) { $scriptsFormErrorTextBlock.Text = $problem; return }
         $name = "$($scriptsNameTextBox.Text)".Trim()
         $parameters = "$($scriptsParametersTextBox.Text)".Trim()
         $copyPath = "$($scriptsCopyPathTextBox.Text)".Trim()

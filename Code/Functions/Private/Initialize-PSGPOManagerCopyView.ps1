@@ -18,6 +18,7 @@ function Initialize-PSGPOManagerCopyView {
         $gpo = Get-SelectedGpo
         if (-not $gpo) { return }
         $gpoCopy.Source = $gpo
+        Reset-PSGPOForm -Form $gpoCopy.Form
         Hide-DirectoryForm
         $directoryResultTextBlock.Text = ''
         $gpoCopyTitleTextBlock.Text = Get-PSGPOText "Copy the GPO '{0}' to a new GPO of {1}: its settings, its status, its WMI filter and its comment, not its links" $gpo.DisplayName $Directory.DomainName
@@ -29,6 +30,7 @@ function Initialize-PSGPOManagerCopyView {
         $gpoCopyPermissionTextBlock.Text = if ($creator) { Get-PSGPOText 'It waits for the approval of {0}, which gives its permissions: it applies to nobody until then.' ($Directory.Workflow.Approvers -join ', ') } else { '' }
         $gpoCopyErrorTextBlock.Text = ''
         Show-DirectoryForm $gpoCopyPanel
+        $gpoCopy.Form = Initialize-PSGPOForm -Name 'CopyGpo' -Directory $Directory -Ui $ui -DistinguishedName $gpo.DistinguishedName -ErrorBlock $gpoCopyErrorTextBlock -Keep @(if ($creator) { 'permissions' })
         $null = $gpoCopyNameTextBox.Focus()
         $gpoCopyNameTextBox.SelectAll()
     }
@@ -37,10 +39,12 @@ function Initialize-PSGPOManagerCopyView {
         $source = $gpoCopy.Source
         $name = "$($gpoCopyNameTextBox.Text)".Trim()
         if (-not $source) { return }
+        $problem = Get-PSGPOFormProblem -Form $gpoCopy.Form
+        if ($problem) { $gpoCopyErrorTextBlock.Text = $problem; return }
         if (-not $name) { $gpoCopyErrorTextBlock.Text = Get-PSGPOText 'The GPO name is required.'; return }
         if ($Directory.FindGpo($name)) { $gpoCopyErrorTextBlock.Text = Get-PSGPOText "A GPO named '{0}' already exists in {1}." $name $Directory.DomainName; return }
         $gpoCopyErrorTextBlock.Text = ''
-        $copyAcl = $gpoCopyPermissionComboBox.SelectedIndex -eq 1
+        $copyAcl = -not $Directory.IsWorkflowCreator() -and $gpoCopyPermissionComboBox.SelectedIndex -eq 1
         $null = Start-ConsoleOperation -NoCancel -Text (Get-PSGPOText "Copying the GPO '{0}'..." $source.DisplayName) -ScriptBlock {
             param($Directory, $Source, $Name, $CopyAcl)
             $new = $Directory.NewGpo($Name)

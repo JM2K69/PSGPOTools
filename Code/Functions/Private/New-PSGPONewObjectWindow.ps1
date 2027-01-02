@@ -54,7 +54,7 @@ $(Get-PSGPOWindowResourceXaml)
                 <TextBox Grid.Column='0' Name='newLogonTextBox'/>
                 <TextBlock Grid.Column='1' Name='newSuffixTextBlock' VerticalAlignment='Center' Margin='8,0,0,0' Foreground='{DynamicResource SecondaryTextBrush}'/>
             </Grid>
-            <TextBlock Text='User logon name (pre-Windows 2000):'/>
+            <TextBlock Name='newSamLabel' Text='User logon name (pre-Windows 2000):'/>
             <Grid ColumnDefinitions='Auto,*'>
                 <TextBlock Grid.Column='0' Name='newSamPrefixTextBlock' VerticalAlignment='Center' Margin='0,0,8,0' Foreground='{DynamicResource SecondaryTextBrush}'/>
                 <TextBox Grid.Column='1' Name='newSamTextBox' MaxLength='20'/>
@@ -69,7 +69,7 @@ $(Get-PSGPOWindowResourceXaml)
                     <TextBox Name='newConfirmTextBox' PasswordChar='&#x2022;'/>
                 </StackPanel>
             </Grid>
-            <StackPanel Orientation='Horizontal' Spacing='12'>
+            <StackPanel Name='newPasswordButtonPanel' Orientation='Horizontal' Spacing='12'>
                 <Button Name='newGenerateButton' Content='Generate'/>
                 <Button Name='newCopyButton' Content='Copy' IsEnabled='False'/>
                 <CheckBox Name='newShowCheckBox' Content='Show the password' VerticalAlignment='Center'/>
@@ -132,6 +132,11 @@ $(Get-PSGPOWindowResourceXaml)
             <TextBox Name='newUnitNameTextBox'/>
             <CheckBox Name='newUnitProtectCheckBox' Content='Protect container from accidental deletion' IsChecked='True'/>
         </StackPanel>
+
+        <!-- The attributes the domain adds to the form (Forms.json) -->
+        <ScrollViewer MaxHeight='320' IsVisible='False'>
+            <StackPanel Name='newFormPanel' Spacing='6' IsVisible='False'/>
+        </ScrollViewer>
 
         <TextBlock Name='newErrorTextBlock' TextWrapping='Wrap' Foreground='#C42B1C' IsVisible='False'/>
         <StackPanel Orientation='Horizontal' HorizontalAlignment='Right' Spacing='8' Margin='0,8,0,0'>
@@ -201,6 +206,10 @@ function New-PSGPONewObjectWindow {
     $ui.newCancelButton.Add_Click({ param($control) $control.Tag.Window.Close() })
     $ui.newOkButton.Add_Click({ param($control) Invoke-PSGPONewObjectOk -State $control.Tag })
     $window.add_Opened({ param($opened) $null = $opened.Tag.First.Focus() })
+    # The form as the domain wants it (Forms.json): its fields, their labels, their lists.
+    $state.Form = Initialize-PSGPOForm -Name "New$Kind" -Directory $Directory -Ui $ui -Window $window -Container $Container -Panel $ui.newFormPanel -ErrorBlock $ui.newErrorTextBlock
+    # A name the form takes back from what was typed is filled from the others again.
+    if ($state.Form) { $state.Form.OnFill = { param($Field) $of = $Field.Form.Window.Tag; $of.Auto[$Field.Spec.Control] = "$($Field.Control.Text)"; Update-PSGPONewObjectName -State $of } }
     $window
 }
 
@@ -221,7 +230,7 @@ function Update-PSGPONewObjectName {
         $ui[$Box].Text = $Value
     }
     & $set 'newFullNameTextBox' ("$($ui.newFirstNameTextBox.Text) $($ui.newLastNameTextBox.Text)".Trim())
-    $logon = "$($ui.newLogonTextBox.Text)".Trim()
+    $logon = ("$($ui.newLogonTextBox.Text)".Trim() -split '@')[0]
     & $set 'newSamTextBox' $(if ($logon.Length -gt 20) { $logon.Substring(0, 20) } else { $logon })
     & $set 'newGroupSamTextBox' $(if ("$($ui.newGroupNameTextBox.Text)".Length -gt 20) { "$($ui.newGroupNameTextBox.Text)".Substring(0, 20) } else { "$($ui.newGroupNameTextBox.Text)" })
     $computer = ("$($ui.newComputerNameTextBox.Text)" -replace '\s', '').ToUpperInvariant()
@@ -271,10 +280,14 @@ function Invoke-PSGPONewObjectOk {
     $ui.newErrorTextBlock.IsVisible = $false
     $say = { param([string]$Text) $ui.newErrorTextBlock.Text = $Text; $ui.newErrorTextBlock.IsVisible = $true }
     $text = { param([string]$Box) "$($ui[$Box].Text)".Trim() }
+    $problem = Get-PSGPOFormProblem -Form $State.Form
+    if ($problem) { & $say $problem; return }
     try {
+        # The attributes the domain adds to the form: written with the object, in one change.
+        $attributes = Get-PSGPOFormAttribute -Form $State.Form
         switch ($State.Kind) {
             'OrganizationalUnit' {
-                $made = $State.Directory.NewOrganizationalUnit($State.Container, (& $text 'newUnitNameTextBox'), '', [bool]$ui.newUnitProtectCheckBox.IsChecked)
+                $made = $State.Directory.NewOrganizationalUnit($State.Container, (& $text 'newUnitNameTextBox'), '', [bool]$ui.newUnitProtectCheckBox.IsChecked, $attributes)
             }
             'User' {
                 $password = "$($ui.newPasswordTextBox.Text)"
@@ -286,33 +299,35 @@ function Invoke-PSGPONewObjectOk {
                     $secure.MakeReadOnly()
                 }
                 $sam = & $text 'newSamTextBox'
+                # With an @, the whole name: another suffix than the domain (a list or a default of Forms.json).
                 $logon = & $text 'newLogonTextBox'
+                $suffix = if ($logon.Contains('@')) { '' } else { "@$($State.Directory.DomainName)" }
                 $user = [GPOToolsUser]@{
                     Name = & $text 'newFullNameTextBox'; ObjectClass = 'user'; GivenName = & $text 'newFirstNameTextBox'; Surname = & $text 'newLastNameTextBox'
                     DisplayName = & $text 'newFullNameTextBox'; SamAccountName = $sam
-                    UserPrincipalName = $(if ($logon) { "$logon@$($State.Directory.DomainName)" } elseif ($sam) { "$sam@$($State.Directory.DomainName)" })
+                    UserPrincipalName = $(if ($logon) { "$logon$suffix" } elseif ($sam) { "$sam@$($State.Directory.DomainName)" })
                     PasswordNeverExpires = [bool]$ui.newNeverExpiresCheckBox.IsChecked; IsDisabled = [bool]$ui.newDisabledCheckBox.IsChecked
                 }
-                $made = $State.Directory.NewObject($State.Container, $user, $secure, [bool]$ui.newMustChangeCheckBox.IsChecked)
+                $made = $State.Directory.NewObject($State.Container, $user, $secure, [bool]$ui.newMustChangeCheckBox.IsChecked, $attributes)
             }
             'Group' {
                 $group = [GPOToolsGroup]@{ Name = & $text 'newGroupNameTextBox'; ObjectClass = 'group'; SamAccountName = & $text 'newGroupSamTextBox' }
                 $type = if ($ui.newScopeDomainLocalRadio.IsChecked) { 0x4 } elseif ($ui.newScopeUniversalRadio.IsChecked) { 0x8 } else { 0x2 }
                 if ($ui.newTypeSecurityRadio.IsChecked) { $type = $type -bor 0x80000000 }
                 $group.SetGroupType([int]$type)
-                $made = $State.Directory.NewObject($State.Container, $group, $null, $false)
+                $made = $State.Directory.NewObject($State.Container, $group, $null, $false, $attributes)
             }
             'Computer' {
                 $sam = (& $text 'newComputerSamTextBox').TrimEnd('$')
                 $computer = [GPOToolsComputer]@{ Name = & $text 'newComputerNameTextBox'; ObjectClass = 'computer'; SamAccountName = $(if ($sam) { "$sam`$" }) }
-                $made = $State.Directory.NewObject($State.Container, $computer, $null, $false)
+                $made = $State.Directory.NewObject($State.Container, $computer, $null, $false, $attributes)
             }
             'Contact' {
                 $contact = [GPOToolsContact]@{
                     Name = & $text 'newContactFullTextBox'; ObjectClass = 'contact'; GivenName = & $text 'newContactFirstTextBox'; Surname = & $text 'newContactLastTextBox'
                     DisplayName = & $text 'newContactDisplayTextBox'
                 }
-                $made = $State.Directory.NewObject($State.Container, $contact, $null, $false)
+                $made = $State.Directory.NewObject($State.Container, $contact, $null, $false, $attributes)
             }
         }
     } catch {

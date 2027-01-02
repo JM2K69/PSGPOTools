@@ -358,25 +358,26 @@ HMAD audit: ApproveGpo by HARDENBOX\Administrator from dc on hardenbox.labo: T1 
 | 1062 | InitializeAuditShare | 1189 | SetDhcpPolicy |
 | 1063 | InitializeBackupShare | 1190 | RemoveDhcpPolicy |
 | 1064 | PurgeAuditLog | 1201 | NewReplicationSite |
-| 1101 | EnableAccount | 1202 | SetReplicationSite |
-| 1102 | DisableAccount | 1203 | RemoveReplicationSite |
-| 1103 | UnlockAccount | 1204 | NewReplicationSubnet |
-| 1104 | ResetPassword | 1205 | SetReplicationSubnet |
-| 1105 | ChangePassword | 1206 | RemoveReplicationSubnet |
-| 1111 | NewUser | 1207 | NewReplicationSiteLink |
-| 1112 | NewGroup | 1208 | SetReplicationSiteLink |
-| 1113 | NewComputer | 1209 | RemoveReplicationSiteLink |
-| 1114 | NewContact | 1210 | NewReplicationSiteLinkBridge |
-| 1115 | NewOrganizationalUnit | 1211 | SetReplicationSiteLinkBridge |
-| 1121 | RenameObject | 1212 | RemoveReplicationSiteLinkBridge |
-| 1122 | MoveObject | 1213 | MoveReplicationServer |
-| 1123 | RemoveObject | 1214 | SetReplicationServer |
-| 1124 | SetDeletionProtection | 1215 | NewReplicationConnection |
-| 1125 | SetAttributes | 1216 | SetReplicationConnection |
-| 1131 | AddGroupMember | 1217 | RemoveReplicationConnection |
-| 1132 | RemoveGroupMember | 1218 | SetReplicationTransport |
-| 1141 | ReadLapsPassword | 1219 | SyncReplication |
-| 1142 | SetLapsPasswordExpiration | 1221 | NewDirectoryObject |
+| 1065 | SaveForms | 1202 | SetReplicationSite |
+| 1101 | EnableAccount | 1203 | RemoveReplicationSite |
+| 1102 | DisableAccount | 1204 | NewReplicationSubnet |
+| 1103 | UnlockAccount | 1205 | SetReplicationSubnet |
+| 1104 | ResetPassword | 1206 | RemoveReplicationSubnet |
+| 1105 | ChangePassword | 1207 | NewReplicationSiteLink |
+| 1111 | NewUser | 1208 | SetReplicationSiteLink |
+| 1112 | NewGroup | 1209 | RemoveReplicationSiteLink |
+| 1113 | NewComputer | 1210 | NewReplicationSiteLinkBridge |
+| 1114 | NewContact | 1211 | SetReplicationSiteLinkBridge |
+| 1115 | NewOrganizationalUnit | 1212 | RemoveReplicationSiteLinkBridge |
+| 1121 | RenameObject | 1213 | MoveReplicationServer |
+| 1122 | MoveObject | 1214 | SetReplicationServer |
+| 1123 | RemoveObject | 1215 | NewReplicationConnection |
+| 1124 | SetDeletionProtection | 1216 | SetReplicationConnection |
+| 1125 | SetAttributes | 1217 | RemoveReplicationConnection |
+| 1131 | AddGroupMember | 1218 | SetReplicationTransport |
+| 1132 | RemoveGroupMember | 1219 | SyncReplication |
+| 1141 | ReadLapsPassword | 1221 | NewDirectoryObject |
+| 1142 | SetLapsPasswordExpiration | | |
 | 2000, 3000 | a warning, an error | | |
 | 4000 | the posture: a summary | 4001 | the posture: a *High* finding |
 

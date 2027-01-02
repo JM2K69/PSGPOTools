@@ -50,6 +50,11 @@ says what was tested, on Samba AD and on Active Directory. In short:
   never run. Whoever can write it decides the roles of the workflow: give that right to Tier 0
   only. A configuration that cannot be used, or is missing while the domain delegates the creation
   of GPOs, stops the creation of GPOs (it fails closed).
+- **The forms of the domain** (`SYSVOL\<domain>\PSGPOTools\Forms.json`) can hold PowerShell commands, which run in the
+  session of each administrator who opens a form. Give the right to write this folder to Tier 0 only, as for
+  a logon script. HMAD runs those of the domain of the computer, or of the account of the session, only
+  (`Start-HMAD -FormCommand`). The rest of the file is read as data, and checked. The forms help to fill a form: they are not a limit to what an account
+  may write.
 - **The audit log** is append-only, its lines chained and checked when read; the log of the system
   (for a SIEM) gets each change first.
 - **The backups** are checked against their SHA-256, and their paths must stay in the GPO folder.
