@@ -32,6 +32,8 @@ HMAD was named HGPM from 0.1.2-alpha to 0.5.2, and PSGPOTools before: the sectio
 
 ### Fixed
 
+* A console opened on a domain read from a file (`-Directory`) on a computer in a domain no longer checks the DNS partitions of the domain of the computer: it wrote a warning in the technical log each time (a parameter `Directory` not found).
+
 * The add-ons get the values typed in their fields of the HMAD window (`ConsoleField`) for every change made in the background: the line of the audit log of the central store installed, for instance, was written without them.
 
 * A window of HMAD that is closed leaves the memory with its pages and their workers: each one kept some MB of it until PowerShell ended. A few MB can stay each time, such as the code Avalonia compiles to show it.

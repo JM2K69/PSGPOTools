@@ -445,6 +445,24 @@ InModuleScope -ModuleName HMAD {
             $script:Asked | Should -Be 1
         }
 
+        It 'Checks no DNS partition for a directory read from a file, on a computer in a domain' {
+            $script:Asked = 0
+            Mock Get-PSGPODnsPartitionAdvice { $script:Asked++ }
+            Mock Write-PSGPOLogEntry { }
+            $Before = $script:TestPlatform.DomainName
+            $script:TestPlatform.DomainName = 'hardenbox.labo'
+            try {
+                $File = Import-PSGPODirectory -Path (Join-Path (Split-Path (Get-Module HMAD).Path) 'Samples' 'UsersAndComputers.sample.json')
+                Start-PSGPOMainWindow -View 'Audit' -DomainParameters @{ Directory = $File } -OnShown {
+                    param($Ui)
+                    Invoke-UiLoop -Until { $Ui.State.DnsCheck }
+                    $Ui.State.DnsCheck | Should -Be 'None' -Because 'the directory is not the domain of the computer'
+                }
+            } finally { $script:TestPlatform.DomainName = $Before }
+            $script:Asked | Should -Be 0
+            Should -Invoke Write-PSGPOLogEntry -Times 0 -Exactly -ParameterFilter { $Source -eq 'DNS' }
+        }
+
         It 'Has its own status bar on a tool that has none: the computer, its addresses and the version of HMAD, as they are drawn' {
             Start-PSGPOMainWindow -View 'Configuration' -OnShown {
                 param($Ui)

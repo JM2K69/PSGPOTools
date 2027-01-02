@@ -341,10 +341,11 @@ function Show-PSGPOMainWindow {
 
     # The DNS partitions without a domain of reference (PSGPODnsPartitionAdvice.ps1): read once, in
     # the background, when the first tool is open, and nothing is said when they cannot be. The
-    # domain is the one of the window; none with the sample directory.
+    # domain is the one of the window; none with the sample directory, nor with a directory read
+    # from a file (-Directory of a console), whatever the domain of the computer.
     function Start-PSGPODnsPartitionCheck {
         if ($main.DnsCheck) { return }
-        $main.DnsCheck = if ($DomainParameters.Server) { "$($DomainParameters.Server)" } else { "$($mainPlatform.DomainName)" }
+        $main.DnsCheck = if ($DomainParameters.Directory) { '' } elseif ($DomainParameters.Server) { "$($DomainParameters.Server)" } else { "$($mainPlatform.DomainName)" }
         if (-not $main.DnsCheck) { $main.DnsCheck = 'None'; return }
         # The window made again in another language: what it said before.
         if ($script:PSGPODnsPartitionAdvice.ContainsKey($main.DnsCheck)) { Show-PSGPODnsPartitionAdvice; return }
