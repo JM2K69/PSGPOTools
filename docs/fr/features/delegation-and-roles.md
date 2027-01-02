@@ -176,7 +176,7 @@ ou la tâche, et son état : **Attribué**, ou **Partiel** et combien de ses ent
 d'un rôle attribué au même compte sur le même conteneur est dite par le rôle. Le texte tapé au-dessus
 de la liste la filtre par compte, conteneur, rôle ou tâche. Les tâches du DNS que donnent les zones et
 les conteneurs des zones y sont aussi, leur dossier un chemin du DNS
-(`corp.contoso.com/DomainDnsZones/MicrosoftDNS/corp.contoso.com` ; [DNS](dns.md#delegation)).
+(`hardenbox.labo/DomainDnsZones/MicrosoftDNS/hardenbox.labo` ; [DNS](dns.md#delegation)).
 
 ![Qui détient quoi](../assets/screenshots/116-delegation-assignments.fr.png)
 

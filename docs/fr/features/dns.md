@@ -47,7 +47,7 @@ répliquées), ou les dossiers et enregistrements d'une zone ou d'un dossier :
 |---|---|
 | Nom | la première étiquette de l'enregistrement, ou *(identique au dossier parent)* |
 | Type | Source de nom (SOA), Serveur de noms (NS), Hôte (A), Hôte IPv6 (AAAA), Alias (CNAME), Serveur de messagerie (MX), Emplacement du service (SRV), Pointeur (PTR), Texte (TXT) |
-| Données | comme les montre le Gestionnaire DNS : `10.0.0.10`, `fs01.corp.contoso.com.`, `[10] mail.contoso.com.`, `[0][100][389] dc01.corp.contoso.com.`, `[214], dc01.corp.contoso.com., hostmaster.corp.contoso.com.` (le numéro de série de la zone, son serveur principal, sa boîte aux lettres) |
+| Données | comme les montre le Gestionnaire DNS : `10.0.0.10`, `fs01.hardenbox.labo.`, `[10] mail.hardenbox.labo.`, `[0][100][389] dc01.hardenbox.labo.`, `[214], dc01.hardenbox.labo., hostmaster.hardenbox.labo.` (le numéro de série de la zone, son serveur principal, sa boîte aux lettres) |
 | Horodateur | la dernière fois que l'ordinateur qui a inscrit l'enregistrement l'a actualisé (le vieillissement de la zone), ou *statique* |
 
 La ligne sous le nom d'une zone indique son type, vers quels serveurs DNS elle est répliquée, ses

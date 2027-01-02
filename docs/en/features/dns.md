@@ -45,7 +45,7 @@ or the folders and records of a zone or of a folder:
 |---|---|
 | Name | the first label of the record, or *(same as parent folder)* |
 | Type | Start of Authority (SOA), Name Server (NS), Host (A), IPv6 Host (AAAA), Alias (CNAME), Mail Exchanger (MX), Service Location (SRV), Pointer (PTR), Text (TXT) |
-| Data | as the DNS Manager shows it: `10.0.0.10`, `fs01.corp.contoso.com.`, `[10] mail.contoso.com.`, `[0][100][389] dc01.corp.contoso.com.`, `[214], dc01.corp.contoso.com., hostmaster.corp.contoso.com.` (the serial of the zone, its primary server, its mailbox) |
+| Data | as the DNS Manager shows it: `10.0.0.10`, `fs01.hardenbox.labo.`, `[10] mail.hardenbox.labo.`, `[0][100][389] dc01.hardenbox.labo.`, `[214], dc01.hardenbox.labo., hostmaster.hardenbox.labo.` (the serial of the zone, its primary server, its mailbox) |
 | Timestamp | when the computer that registered the record last refreshed it (the aging of the zone), or *static* |
 
 The line under the name of a zone says its type, to which DNS servers it is replicated, its dynamic

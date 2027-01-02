@@ -168,7 +168,7 @@ the task, and its state: **Granted**, or **Partial** and how many of its entries
 of a role granted to the same account on the same container is said by the role. The text typed
 above the list filters it by account, container, role or task. The tasks of the DNS the zones and the
 containers of the zones give are listed too, their folder a path of the DNS
-(`corp.contoso.com/DomainDnsZones/MicrosoftDNS/corp.contoso.com`; [DNS](dns.md#delegation)).
+(`hardenbox.labo/DomainDnsZones/MicrosoftDNS/hardenbox.labo`; [DNS](dns.md#delegation)).
 
 ![Who holds what](../assets/screenshots/116-delegation-assignments.png)
 
